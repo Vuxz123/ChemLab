@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.api.ui.compound;
 using com.ethnicthv.chemlab.client.core.renderer;
 using com.ethnicthv.chemlab.engine.api.molecule;
@@ -45,7 +46,7 @@ namespace com.ethnicthv.chemlab.client.ui.compound
             
             //Note: update molecule displayed
             _molecule2Display = molecule;
-            compoundName.text = _molecule2Display.GetTranslationKey(false);
+            compoundName.text = Translator.Instance.Translate(_molecule2Display.GetTranslationKey(false));
             RenderProgram.Instance.RegisterRenderEntity(_molecule2Display.GetFormula(), Vector3.zero);
             
             if (_centerRenderedMoleculeCoroutine != null)

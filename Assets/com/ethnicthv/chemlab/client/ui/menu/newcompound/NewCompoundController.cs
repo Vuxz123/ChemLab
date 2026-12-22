@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using com.ethnicthv.chemlab.client.api.core;
 using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.core.renderer;
 using com.ethnicthv.chemlab.engine.api.molecule;
@@ -250,6 +251,11 @@ namespace com.ethnicthv.chemlab.client.ui.menu.newcompound
             return true;
         }
 
+        public static void RegisterName(ITranslator translator, Molecule molecule, string displayName)
+        {
+            translator.AddTranslation(molecule.GetTranslationKey(false), displayName);
+        }
+
         public void CreateCompound()
         {
             if (_curViewIndex != 0) return;
@@ -264,7 +270,6 @@ namespace com.ethnicthv.chemlab.client.ui.menu.newcompound
 
             builder.ID(idInput.text);
             builder.TranslationKey(idInput.text);
-            Translator.Instance.AddTranslation(idInput.text, nameInput.text);
 
             if (Formula == null)
             {
@@ -345,7 +350,7 @@ namespace com.ethnicthv.chemlab.client.ui.menu.newcompound
             builder.Tag(_selectedTags.ToArray());
             //Note: create the molecule
 
-            builder.Build();
+            RegisterName(Translator.Instance, builder.Build(), nameInput.text);
             
             //Note: Reset all
             Formula = null;

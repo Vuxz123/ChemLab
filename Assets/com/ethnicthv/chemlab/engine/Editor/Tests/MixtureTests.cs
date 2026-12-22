@@ -73,5 +73,41 @@ namespace com.ethnicthv.chemlab.engine.tests
 
             Assert.AreEqual(RoomTemperature, result.GetTemperature(), 0.01f);
         }
+
+        private static Mixture DrySolid(float moles)
+        {
+            var mixture = Mixture.Pure(Molecules.Water);
+            mixture.AddMoles(Molecules.Copper, moles, out _);
+            mixture.SetTemperature(400f);
+            return mixture;
+        }
+
+        [Test]
+        public void SeparatePhases_AllLiquidBoiledOff_KeepsTheSolid()
+        {
+            var phases = DrySolid(2f).SeparatePhases(1f);
+
+            Assert.Greater(phases.LiquidVolume, 0f);
+            Assert.AreEqual(2f, phases.LiquidMixture.GetMoles(Molecules.Copper) * phases.LiquidVolume, 1e-4f);
+        }
+
+        [Test]
+        public void SeparatePhases_WithLiquid_DoesNotCountTheSolidVolume()
+        {
+            var mixture = Mixture.Pure(Molecules.Water);
+            mixture.AddMoles(Molecules.Copper, 2f, out _);
+
+            Assert.AreEqual(1f, mixture.SeparatePhases(1f).LiquidVolume, 1e-4f);
+        }
+
+        [Test]
+        public void UpdateColor_OnlySolid_IsAValidColor()
+        {
+            var solid = DrySolid(2f).SeparatePhases(1f).LiquidMixture;
+
+            solid.UpdateColor();
+
+            Assert.IsFalse(float.IsNaN(solid.GetColor().r));
+        }
     }
 }

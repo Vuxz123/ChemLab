@@ -302,6 +302,12 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 solidMoles[molecule] = moles * initialVolume;
             }
 
+            //Note: once all the liquid is gone, the solids left behind only take up their own volume
+            if (newLiquidVolume <= 0.0F)
+            {
+                newLiquidVolume = solidMoles.Sum(entry => entry.Value / entry.Key.GetPureConcentration());
+            }
+
             foreach (var (molecule, resultMoles) in liquidMoles)
             {
                 if (resultMoles == 0.0F) continue;
@@ -590,7 +596,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var totalBlue = 0.0F;
             var totalAlpha = 64 / 255f;
 
-            foreach (var entry in _mixtureComposition)
+            //Note: solids only give their color when there is nothing else in the Mixture
+            foreach (var entry in _mixtureComposition.Count > 0 ? _mixtureComposition : _solidMolecules)
             {
                 var color = ColorUtil.GetColor(entry.Key.GetColor());
                 var colorContribution = entry.Value * color.a;
