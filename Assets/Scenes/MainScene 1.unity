@@ -2965,7 +2965,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 565844300}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.menu.alltools.AllToolsViewController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: CreateTool
         m_Mode: 1
         m_Arguments:
@@ -4037,7 +4037,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1728205102}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.menu.newreaction.NewReactionController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: SubmitCatalyst
         m_Mode: 1
         m_Arguments:
@@ -5834,7 +5834,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 807625398}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.menu.newcompound.NewCompoundController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: OpenTagEditor
         m_Mode: 1
         m_Arguments:
@@ -7280,7 +7280,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 375433772}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.utility.PouringPanelController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: Pour
         m_Mode: 1
         m_Arguments:
@@ -15759,7 +15759,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1728205102}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.menu.newreaction.NewReactionController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: RemoveProduct
         m_Mode: 1
         m_Arguments:
@@ -15895,7 +15895,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1728205102}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.menu.newreaction.NewReactionController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: AddReactant
         m_Mode: 1
         m_Arguments:
@@ -16758,7 +16758,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 375433772}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.utility.PouringPanelController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: ClosePanel
         m_Mode: 1
         m_Arguments:
@@ -17281,7 +17281,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1728205102}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.menu.newreaction.NewReactionController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: OpenReactantEditor
         m_Mode: 1
         m_Arguments:
@@ -24885,7 +24885,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1728205102}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.menu.newreaction.NewReactionController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: RemoveCatalyst
         m_Mode: 1
         m_Arguments:
@@ -28214,7 +28214,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 807625398}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.menu.newcompound.NewCompoundController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: CreateCompound
         m_Mode: 1
         m_Arguments:
@@ -32818,7 +32818,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1728205102}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.menu.newreaction.NewReactionController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: SubmitReactant
         m_Mode: 1
         m_Arguments:
@@ -36913,7 +36913,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1728205102}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.menu.newreaction.NewReactionController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: CreateReaction
         m_Mode: 1
         m_Arguments:
@@ -40644,7 +40644,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1737201835}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.utility.AddMoleculePanelController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: ClosePanel
         m_Mode: 1
         m_Arguments:
@@ -42734,7 +42734,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1728205102}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.menu.newreaction.NewReactionController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: SubmitProduct
         m_Mode: 1
         m_Arguments:
@@ -44532,7 +44532,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1320986314}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.utility.AddMoleculeItemController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: OnClick
         m_Mode: 1
         m_Arguments:
@@ -44545,7 +44545,7 @@ MonoBehaviour:
         m_CallState: 2
       - m_Target: {fileID: 1737201835}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.utility.AddMoleculePanelController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: ClosePanel
         m_Mode: 1
         m_Arguments:
@@ -47753,7 +47753,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 725561684}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.menu.allcompound.AllCompoundViewController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: AddToBottle
         m_Mode: 1
         m_Arguments:
@@ -53495,7 +53495,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1728205102}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.menu.newreaction.NewReactionController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: AddProduct
         m_Mode: 1
         m_Arguments:
@@ -53767,7 +53767,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1728205102}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.menu.newreaction.NewReactionController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: AddCatalyst
         m_Mode: 1
         m_Arguments:
@@ -56596,7 +56596,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1728205102}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.menu.newreaction.NewReactionController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: OpenProductEditor
         m_Mode: 1
         m_Arguments:
@@ -59485,7 +59485,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1728205102}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.menu.newreaction.NewReactionController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: RemoveReactant
         m_Mode: 1
         m_Arguments:
@@ -60889,7 +60889,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1124078167}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.utility.NamingPanelController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: Rename
         m_Mode: 1
         m_Arguments:
@@ -68046,7 +68046,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1124078167}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.utility.NamingPanelController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: ClosePanel
         m_Mode: 1
         m_Arguments:
@@ -69173,7 +69173,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1728205102}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.menu.newreaction.NewReactionController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: OpenCatalystEditor
         m_Mode: 1
         m_Arguments:
@@ -69979,7 +69979,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 807625398}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.menu.newcompound.NewCompoundController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: SubmitTag
         m_Mode: 1
         m_Arguments:

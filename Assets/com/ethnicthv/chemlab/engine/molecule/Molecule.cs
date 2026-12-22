@@ -11,7 +11,6 @@ using com.ethnicthv.chemlab.engine.api.molecule.group;
 using com.ethnicthv.chemlab.engine.molecule.group;
 using com.ethnicthv.chemlab.engine.reaction;
 using Unity.Serialization.Json;
-using Unity.VisualScripting;
 using UnityEngine;
 using Formula = com.ethnicthv.chemlab.engine.formula.Formula;
 
@@ -97,13 +96,13 @@ namespace com.ethnicthv.chemlab.engine.molecule
             context.Writer.WriteKeyValue("latentHeat", value.GetLatentHeat());
             context.Writer.WriteKeyValue("color", value.GetColor());
             context.Writer.WriteKey("burnColor");
-            context.Writer.WriteValue(value._burnColor.ToHexString());
+            context.Writer.WriteValue(ColorUtility.ToHtmlStringRGBA(value._burnColor));
             context.Writer.WriteKey("burnIntensity");
             context.Writer.WriteValue(value._burnIntensity);
             context.Writer.WriteKey("gasColor");
-            context.Writer.WriteValue(value._gasColor.ToHexString());
+            context.Writer.WriteValue(ColorUtility.ToHtmlStringRGBA(value._gasColor));
             context.Writer.WriteKey("solidColor");
-            context.Writer.WriteValue(value._solidColor.ToHexString());
+            context.Writer.WriteValue(ColorUtility.ToHtmlStringRGBA(value._solidColor));
             context.Writer.WriteEndObject();
         }
 

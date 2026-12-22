@@ -4,7 +4,6 @@ using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.core.renderer;
 using com.ethnicthv.chemlab.engine.molecule;
 using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 

@@ -122,7 +122,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1400080710393833016}
-        m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.CloseButton, Assembly-CSharp
+        m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.CloseButton, Chemlab.Client
         m_MethodName: OnClick
         m_Mode: 1
         m_Arguments:

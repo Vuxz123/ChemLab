@@ -8,7 +8,6 @@ using com.ethnicthv.chemlab.engine.molecule;
 using com.ethnicthv.chemlab.engine.molecule.group;
 using com.ethnicthv.chemlab.engine.reaction;
 using com.ethnicthv.chemlab.engine.util;
-using com.ethnicthv.util;
 using UnityEngine;
 using Util = com.ethnicthv.chemlab.engine.mixture.MixtureUtil;
 

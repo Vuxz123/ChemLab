@@ -1,0 +1,32 @@
+{
+    "name": "Chemlab.Client",
+    "rootNamespace": "",
+    "references": [
+        "AYellowpaper.SerializedCollections",
+        "Chemlab.Engine",
+        "DOTween.Modules",
+        "Unity.Addressables",
+        "Unity.Collections",
+        "Unity.InputSystem",
+        "Unity.Mathematics",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.ResourceManager",
+        "Unity.Serialization",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "VContainer",
+        "VuTH.Common",
+        "VuTH.Common.DI",
+        "VuTH.Common.Log"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace com.ethnicthv.util
+namespace com.ethnicthv.chemlab.engine.util
 {
     public class ColorUtil
     {

@@ -1153,7 +1153,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 5692659053290336589}
         m_TargetAssemblyTypeName: com.ethnicthv.chemlab.client.ui.compound.ElementListOpenButtonController,
-          Assembly-CSharp
+          Chemlab.Client
         m_MethodName: OnClick
         m_Mode: 1
         m_Arguments:
