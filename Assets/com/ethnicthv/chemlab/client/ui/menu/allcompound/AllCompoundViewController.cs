@@ -2,6 +2,7 @@
 using System.Collections;
 using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.core.renderer;
+using com.ethnicthv.chemlab.client.ui.compound;
 using com.ethnicthv.chemlab.engine.molecule;
 using TMPro;
 using UnityEngine;
@@ -88,11 +89,7 @@ namespace com.ethnicthv.chemlab.client.ui.menu.allcompound
             
             if (!RenderProgram.Instance.HasAnyRenderEntity()) yield break;
             
-            var (lower, higher) = RenderProgram.Instance.GetBound(0);
-            
-            var center = (lower + higher) / 2;
-            
-            cameraBox.transform.position = center;
+            MoleculeCamera.Frame(cameraBox, RenderProgram.Instance.GetBound(0));
         }
 
         public void AddToBottle()

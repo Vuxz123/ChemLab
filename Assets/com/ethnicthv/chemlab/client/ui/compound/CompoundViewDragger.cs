@@ -9,7 +9,6 @@ namespace com.ethnicthv.chemlab.client.ui.compound
         public Transform cameraBox;
         [SerializeField] private float rotateSpeed = 100f;
         [SerializeField] private float zoomSpeed = 10f;
-        [SerializeField] private float zoom = -25f;
         
         public void OnDrag(PointerEventData eventData)
         {
@@ -24,12 +23,7 @@ namespace com.ethnicthv.chemlab.client.ui.compound
 
         public void OnScroll(PointerEventData eventData)
         {
-            var zoomValue = eventData.scrollDelta.y;
-            zoom += zoomValue * zoomSpeed;
-
-            Transform transform2;
-            (transform2 = mainCamera.transform).LookAt(cameraBox);
-            transform2.localPosition = new Vector3(0, 0, zoom);
+            MoleculeCamera.Zoom(mainCamera, eventData.scrollDelta.y * zoomSpeed);
         }
     }
 }

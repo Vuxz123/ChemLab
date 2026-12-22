@@ -55,11 +55,7 @@ namespace com.ethnicthv.chemlab.client.ui.compound
             
             if (!RenderProgram.Instance.HasAnyRenderEntity()) yield break;
             
-            var (lower, higher) = RenderProgram.Instance.GetBound(0);
-            
-            var center = (lower + higher) / 2;
-            
-            cameraBox.transform.position = center;
+            MoleculeCamera.Frame(cameraBox, RenderProgram.Instance.GetBound(0));
             
             //Note: update element list
             elementListPanelController.SetElementList(RenderProgram.Instance.GetElementColors());
