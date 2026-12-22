@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using com.ethnicthv.chemlab.engine.api.atom;
 using com.ethnicthv.chemlab.engine.api.error.molecule;
 using com.ethnicthv.chemlab.engine.api.molecule.group;
@@ -16,8 +17,12 @@ namespace com.ethnicthv.chemlab.engine.molecule.group
         
         private GroupDetectingProgram() { }
         
+        /// <summary>
+        /// Add a detector. A second detector of the same type is ignored.
+        /// </summary>
         public void RegisterDetector(IGroupDetector detector)
         {
+            if (_detectors.Any(registered => registered.GetType() == detector.GetType())) return;
             _detectors.Push(detector);
         }
 

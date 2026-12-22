@@ -1,5 +1,4 @@
-﻿using com.ethnicthv.chemlab.engine.molecule;
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 
 namespace com.ethnicthv.chemlab.client.ui.menu.newreaction
@@ -11,28 +10,10 @@ namespace com.ethnicthv.chemlab.client.ui.menu.newreaction
 
         private void Awake()
         {
-            reactantIdInput.onSubmit.AddListener(CheckIdValid);
-            ratioInput.onSubmit.AddListener(CheckNumberValid);
+            ReactionItemInput.ClearUnknownIdOnSubmit(reactantIdInput);
+            ReactionItemInput.ResetInvalidNumberOnSubmit(ratioInput);
         }
 
-        private void CheckIdValid(string id)
-        {
-            if (string.IsNullOrEmpty(id)) return;
-            if (Molecule.IsMolecule(id))
-            {
-                reactantIdInput.text = "";
-            }
-        }
-        
-        private void CheckNumberValid(string ratio)
-        {
-            if (string.IsNullOrEmpty(ratio)) return;
-            if (!int.TryParse(ratio, out _))
-            {
-                ratioInput.text = "1";
-            }
-        }
-        
         public (string id, int ratio) GetProduct()
         {
             var id = reactantIdInput.text;
@@ -42,8 +23,8 @@ namespace com.ethnicthv.chemlab.client.ui.menu.newreaction
         
         public bool IsValid()
         {
-            return !string.IsNullOrEmpty(reactantIdInput.text) && Molecule.IsMolecule(reactantIdInput.text) &&
-                   !string.IsNullOrEmpty(ratioInput.text);
+            return ReactionItemInput.HasKnownId(reactantIdInput) &&
+                   ReactionItemInput.HasNumber(ratioInput);
         }
     }
 }

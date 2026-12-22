@@ -13,22 +13,21 @@ namespace com.ethnicthv.chemlab.engine
         
         private void Awake()
         {
-            if (Instance == null)
-            {
-                Instance = this;
-                DontDestroyOnLoad(gameObject);
-            }
-            else
+            //Note: when the scene is loaded again, the engine of the first load is still running
+            if (Instance != null)
             {
                 Destroy(gameObject);
+                return;
             }
-            
+
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
             Setup();
         }
         
         private void Start()
         {
-            
+            if (Instance != this) return;
             chemicalThread.StartTick();
         }
 

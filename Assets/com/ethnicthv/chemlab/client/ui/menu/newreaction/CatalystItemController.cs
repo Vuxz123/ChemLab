@@ -1,5 +1,4 @@
-﻿using com.ethnicthv.chemlab.engine.molecule;
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 
 namespace com.ethnicthv.chemlab.client.ui.menu.newreaction
@@ -11,28 +10,10 @@ namespace com.ethnicthv.chemlab.client.ui.menu.newreaction
 
         private void Awake()
         {
-            reactantIdInput.onSubmit.AddListener(CheckIdValid);
-            orderInput.onSubmit.AddListener(CheckNumberValid);
+            ReactionItemInput.ClearUnknownIdOnSubmit(reactantIdInput);
+            ReactionItemInput.ResetInvalidNumberOnSubmit(orderInput);
         }
 
-        private void CheckIdValid(string id)
-        {
-            if (string.IsNullOrEmpty(id)) return;
-            if (Molecule.IsMolecule(id))
-            {
-                reactantIdInput.text = "";
-            }
-        }
-        
-        private void CheckNumberValid(string order)
-        {
-            if (string.IsNullOrEmpty(order)) return;
-            if (!int.TryParse(order, out _))
-            {
-                orderInput.text = "1";
-            }
-        }
-        
         public (string id, int order) GetCatalyst()
         {
             var id = reactantIdInput.text;
@@ -42,8 +23,8 @@ namespace com.ethnicthv.chemlab.client.ui.menu.newreaction
         
         public bool IsValid()
         {
-            return !string.IsNullOrEmpty(reactantIdInput.text) && Molecule.IsMolecule(reactantIdInput.text) &&
-                   !string.IsNullOrEmpty(orderInput.text);
+            return ReactionItemInput.HasKnownId(reactantIdInput) &&
+                   ReactionItemInput.HasNumber(orderInput);
         }
     }
 }

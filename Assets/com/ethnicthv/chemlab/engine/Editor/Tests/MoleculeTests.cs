@@ -4,6 +4,7 @@ using com.ethnicthv.chemlab.engine.api.molecule.group;
 using com.ethnicthv.chemlab.engine.formula;
 using com.ethnicthv.chemlab.engine.molecule;
 using com.ethnicthv.chemlab.engine.molecule.group;
+using com.ethnicthv.chemlab.engine.molecule.group.detector;
 using com.ethnicthv.chemlab.engine.molecule.group.functional;
 using NUnit.Framework;
 
@@ -58,6 +59,16 @@ namespace com.ethnicthv.chemlab.engine.tests
             var hydroxyl = (AlcoholFunctionalGroup)ethanol.GetAtomsInGroup(MoleculeGroup.Alcohol).First();
             Assert.AreEqual(Element.Oxygen, hydroxyl.Oxygen.GetElement());
             Assert.AreEqual(Element.Hydrogen, hydroxyl.Hydrogen.GetElement());
+        }
+
+        [Test]
+        public void Groups_DetectorRegisteredAgain_IsStillFoundOnce()
+        {
+            GroupDetectingProgram.Instance.RegisterDetector(new AlcoholGroupDetector());
+
+            GroupDetectingProgram.Instance.CheckMolecule(Build(Ethanol), out var groups);
+
+            CollectionAssert.AreEqual(new[] { MoleculeGroup.Alcohol }, groups);
         }
 
         [Test]
