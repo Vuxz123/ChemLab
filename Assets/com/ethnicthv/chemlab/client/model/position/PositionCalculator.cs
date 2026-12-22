@@ -9,7 +9,6 @@ namespace com.ethnicthv.chemlab.client.model.position
     public class PositionCalculator
     {
         private readonly DefaultLinear _linear = new();
-        private readonly DefaultRingsTopology _ringsTopology = new();
         
         public Vector3 GetCurrentPosition(IFormula formula, Atom currentAtom, GenericAtomModel previousAtomModel)
         {
@@ -23,28 +22,29 @@ namespace com.ethnicthv.chemlab.client.model.position
             
             inDirection.Normalize();
             
-            var branchIndex = GetBranchIndex(currentAtom, prevAtomData);
+            if (prevAtomData.InRing)
+            {
+                return RingTopology.GetDirection(formula, previousAtomModel.GetAtom(), currentAtom);
+            }
+
+            var parentAtom = previousAtomModel.ParentAtom?.GetAtom();
+            var branchIndex = GetBranchIndex(currentAtom, parentAtom, prevAtomData);
             var maxBranch = prevAtomData.Neighbors.Count;
 
-            if (!prevAtomData.InRing)
-            {
-                //Note: apply rotation of the parent atom to the final position
-                return previousAtomModel.GetRotation() * _linear.GetNextPriorityPosition(inDirection, maxBranch, branchIndex);
-            }
-            else
-            {
-                return new Vector3(0, 2, 0);
-            }
+            //Note: apply rotation of the parent atom to the final position
+            return previousAtomModel.GetRotation() * _linear.GetNextPriorityPosition(inDirection, maxBranch, branchIndex);
         }
         
-        private static int GetBranchIndex(Atom atom, FormulaAtomData prevAtomData)
+        /// <summary>
+        /// The index 0 points back to the parent, so the parent always takes it.
+        /// </summary>
+        private static int GetBranchIndex(Atom atom, Atom parentAtom, FormulaAtomData prevAtomData)
         {
-            for (var i = 0; i < prevAtomData.Neighbors.Count; i++)
+            var index = parentAtom == null ? 0 : 1;
+            foreach (var neighbor in prevAtomData.Neighbors)
             {
-                if (prevAtomData.Neighbors[i] == atom)
-                {
-                    return i;
-                }
+                if (neighbor == atom) return index;
+                if (neighbor != parentAtom) index++;
             }
 
             throw new System.Exception("Branch index not found");

@@ -77,6 +77,14 @@ namespace com.ethnicthv.chemlab.engine.tests
         }
 
         [Test]
+        public void Serialize_BranchesOfTheSameMass_AreAlwaysInTheSameOrder()
+        {
+            string Rewrite(string code) => ((Formula)Formula.Deserialize(code).Clone()).Serialize();
+
+            Assert.AreEqual(Rewrite("linear:CC(=O)OH"), Rewrite("linear:CC=(OH)O"));
+        }
+
+        [Test]
         public void Deserialize_FractionalCharge_DoesNotDependOnTheSystemLanguage()
         {
             var culture = CultureInfo.CurrentCulture;

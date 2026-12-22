@@ -18,6 +18,16 @@ namespace com.ethnicthv.chemlab.engine.formula
                 .FormRing(5, "benzene");
         }
         
-        public static FormulaTopology Benzene = new FormulaTopology(BenzeneFactory, "benzene");
+        public static readonly FormulaTopology Benzene = new(BenzeneFactory, "benzene");
+
+        //Note: without it, C# may skip creating the topologies above before they are looked for
+        static FormulaTopologies()
+        {
+        }
+
+        public static FormulaTopology Get(string topologyNamespace)
+        {
+            return FormulaTopology.GetTopology(topologyNamespace);
+        }
     }
 }

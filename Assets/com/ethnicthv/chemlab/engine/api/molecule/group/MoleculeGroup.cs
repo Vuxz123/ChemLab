@@ -17,6 +17,7 @@ namespace com.ethnicthv.chemlab.engine.api.molecule.group
 
         // Other hetero atoms
         Nitrile,
+        Phenol,
         Alcohol,
         Amine,
         Ether,
@@ -24,6 +25,7 @@ namespace com.ethnicthv.chemlab.engine.api.molecule.group
 
         // Carbon to carbon
         Alkene,
-        Alkyne
+        Alkyne,
+        Aromatic
     }
 }

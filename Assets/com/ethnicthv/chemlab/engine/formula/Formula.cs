@@ -111,6 +111,7 @@ namespace com.ethnicthv.chemlab.engine.formula
 
             var formula = CreateNewFormula(new Atom(Element.Carbon));
             var ring = new FormulaRing(size, formula);
+            ring.RingAtoms.Add(formula._startAtom);
             formula._rings = ring;
             return ring;
         }
@@ -199,21 +200,11 @@ namespace com.ethnicthv.chemlab.engine.formula
 
                 var atomData = CheckAtomData(atom);
 
-                if (atomData.InRing)
+                for (var j = 0; j < t; j++)
                 {
-                    var position = _rings.RingAtoms.IndexOf(atom);
-                    for (var j = 0; j < t; j++)
-                    {
-                        _rings.AddBranch(position, new Atom(Element.Hydrogen));
-                    }
-                }
-                else
-                {
-                    for (var j = 0; j < t; j++)
-                    {
-                        FormulaHelper.AddAtomToStructure(atom, new Atom(Element.Hydrogen), newStructure,
-                            Bond.BondType.Single);
-                    }
+                    var hydrogen = new Atom(Element.Hydrogen);
+                    FormulaHelper.AddAtomToStructure(atom, hydrogen, newStructure, Bond.BondType.Single);
+                    if (atomData.InRing) _rings.Branches.Add((_rings.RingAtoms.IndexOf(atom), hydrogen));
                 }
             }
 

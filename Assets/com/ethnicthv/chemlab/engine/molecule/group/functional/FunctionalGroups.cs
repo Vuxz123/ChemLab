@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using com.ethnicthv.chemlab.engine.api.atom;
 using com.ethnicthv.chemlab.engine.api.molecule.group;
 
@@ -28,7 +29,8 @@ namespace com.ethnicthv.chemlab.engine.molecule.group.functional
         : AcylFunctionalGroup(Carbon, CarbonylOxygen, Nitrogen);
 
     /// <summary>
-    /// C-O-H, the degree is the number of carbons bonded to the carbon: 1 is primary, 2 secondary, 3 tertiary.
+    /// C-O-H, also used by phenols, where the carbon belongs to an aromatic ring.
+    /// The degree is the number of carbons bonded to the carbon: 1 is primary, 2 secondary, 3 tertiary.
     /// </summary>
     public record AlcoholFunctionalGroup(Atom Carbon, Atom Oxygen, Atom Hydrogen, int Degree) : IFunctionalGroup;
 
@@ -50,4 +52,9 @@ namespace com.ethnicthv.chemlab.engine.molecule.group.functional
     /// C=C or C#C.
     /// </summary>
     public record UnsaturatedFunctionalGroup(Atom First, Atom Second) : IFunctionalGroup;
+
+    /// <summary>
+    /// The carbons of an aromatic ring, in order. Its double bonds are not alkenes.
+    /// </summary>
+    public record AromaticFunctionalGroup(IReadOnlyList<Atom> Carbons) : IFunctionalGroup;
 }

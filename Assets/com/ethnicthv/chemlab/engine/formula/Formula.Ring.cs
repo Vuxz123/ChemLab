@@ -138,54 +138,7 @@ namespace com.ethnicthv.chemlab.engine.formula
                     _numOfDoubleBond++;
                 }
 
-                // Note: check if ring is aromatic
-                if (RingAtoms.Count == 6 && _numOfDoubleBond == 3)
-                {
-                    var tempBool = 0;
-                    for (var i = 0; i < RingAtoms.Count; i++)
-                    {
-                        if (RingAtoms[i].GetElement() != Element.Carbon)
-                        {
-                            IsAromatic = false;
-                            break;
-                        }
-
-                        var bond = _formula.GetAtomBonds(RingAtoms[i])
-                            .First(b => b.GetDestinationAtom() == RingAtoms[(i + 1) % 6]);
-
-                        switch (bond.GetBondType())
-                        {
-                            case Bond.BondType.Single:
-                                if (tempBool == 1)
-                                {
-                                    IsAromatic = false;
-                                    break;
-                                }
-
-                                tempBool = -1;
-                                break;
-                            case Bond.BondType.Double:
-                                if (tempBool == 1)
-                                {
-                                    IsAromatic = false;
-                                    break;
-                                }
-
-                                tempBool = 1;
-                                break;
-                            case Bond.BondType.Aromatic:
-                            case Bond.BondType.Triple:
-                            default:
-                                IsAromatic = false;
-                                break;
-                        }
-
-                        if (IsAromatic == false)
-                        {
-                            break;
-                        }
-                    }
-                }
+                IsAromatic = HasAromaticBonds();
 
                 var c = RingAtoms.Sum(atom => FormulaHelper.GetAvailableConnections(atom, _formula.GetAtomBonds(atom)));
 
@@ -197,6 +150,20 @@ namespace com.ethnicthv.chemlab.engine.formula
                 MaxConnections = (int)c;
 
                 return _formula;
+            }
+
+            /// <summary>
+            /// Six carbons with a double bond on every second side.
+            /// </summary>
+            private bool HasAromaticBonds()
+            {
+                if (Size != 6 || RingAtoms.Any(atom => atom.GetElement() != Element.Carbon)) return false;
+
+                var bondTypes = RingAtoms.Select((atom, i) => _formula.GetAtomBonds(atom)
+                    .First(bond => bond.GetDestinationAtom() == RingAtoms[(i + 1) % Size]).GetBondType()).ToList();
+
+                return bondTypes.All(bondType => bondType is Bond.BondType.Single or Bond.BondType.Double) &&
+                       !bondTypes.Where((bondType, i) => bondType == bondTypes[(i + 1) % Size]).Any();
             }
 
             public void RemoveBond(Atom atom1, Atom atom2)

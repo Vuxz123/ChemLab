@@ -5,6 +5,7 @@ using com.ethnicthv.chemlab.engine.api.atom;
 using com.ethnicthv.chemlab.engine.api.element;
 using com.ethnicthv.chemlab.engine.api.molecule.formula;
 using com.ethnicthv.chemlab.engine.api.molecule.group;
+using com.ethnicthv.chemlab.engine.formula;
 using com.ethnicthv.chemlab.engine.molecule.group.functional;
 
 namespace com.ethnicthv.chemlab.engine.molecule.group
@@ -18,9 +19,15 @@ namespace com.ethnicthv.chemlab.engine.molecule.group
         private readonly IReadOnlyDictionary<Atom, IReadOnlyList<Bond>> _structure;
         private readonly Dictionary<MoleculeGroup, List<IFunctionalGroup>> _groups = new();
 
+        private readonly IReadOnlyList<Atom> _aromaticCarbons = System.Array.Empty<Atom>();
+
         private FunctionalGroupFinder(IFormula formula)
         {
             _structure = formula.GetStructure();
+            if (formula is not Formula { IsAromatic: true }) return;
+
+            _aromaticCarbons = formula.GetRings().GetRingAtoms();
+            Add(MoleculeGroup.Aromatic, new AromaticFunctionalGroup(_aromaticCarbons));
         }
 
         public static Dictionary<MoleculeGroup, List<IFunctionalGroup>> Find(IFormula formula)
@@ -142,7 +149,7 @@ namespace com.ethnicthv.chemlab.engine.molecule.group
 
             var hydrogen = neighbors.Find(atom => atom.GetElement() == Element.Hydrogen);
             if (hydrogen == null) return;
-            Add(MoleculeGroup.Alcohol,
+            Add(_aromaticCarbons.Contains(carbons[0]) ? MoleculeGroup.Phenol : MoleculeGroup.Alcohol,
                 new AlcoholFunctionalGroup(carbons[0], oxygen, hydrogen, CountCarbons(carbons[0])));
         }
 
@@ -179,6 +186,7 @@ namespace com.ethnicthv.chemlab.engine.molecule.group
                     //Note: a bond is listed by both of its atoms
                     var other = bond.GetDestinationAtom();
                     if (other.GetElement() != Element.Carbon || checkedAtoms.Contains(other)) continue;
+                    if (_aromaticCarbons.Contains(atom) && _aromaticCarbons.Contains(other)) continue;
 
                     if (bond.GetBondType() == Bond.BondType.Double)
                         Add(MoleculeGroup.Alkene, new UnsaturatedFunctionalGroup(atom, other));

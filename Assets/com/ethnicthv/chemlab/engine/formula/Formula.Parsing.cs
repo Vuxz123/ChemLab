@@ -26,10 +26,71 @@ namespace com.ethnicthv.chemlab.engine.formula
                 var newStructure = FormulaHelper.StripHydrogens(_structure);
                 body = FormulaHelper.GetMaximumBranchWithHighestMass(newStructure).Serialize();
             }
-            //TODO: serialize the branches of a cyclic formula
+            else
+            {
+                body = SerializeRingBranches();
+            }
 
             _optimumFrownsCode = prefix + ":" + body;
             return _optimumFrownsCode;
+        }
+
+        /// <summary>
+        /// The branch of each position, without the empty ones at the end.
+        /// An aromatic ring can be read from any position in both directions, so always the same reading is chosen.
+        /// </summary>
+        private string SerializeRingBranches()
+        {
+            var branches = _rings.RingAtoms.Select(SerializeRingBranch).ToArray();
+            if (!_rings.IsAromatic) return string.Join(",", branches).TrimEnd(',');
+
+            var best = branches;
+            foreach (var direction in new[] { 1, -1 })
+            {
+                for (var start = 0; start < branches.Length; start++)
+                {
+                    var turned = branches.Select((_, i) =>
+                        branches[(start + direction * i + branches.Length) % branches.Length]).ToArray();
+                    if (IsReadBefore(turned, best)) best = turned;
+                }
+            }
+
+            return string.Join(",", best).TrimEnd(',');
+        }
+
+        private static bool IsReadBefore(string[] first, string[] second)
+        {
+            for (var i = 0; i < first.Length; i++)
+            {
+                var order = string.CompareOrdinal(first[i], second[i]);
+                if (order != 0) return order > 0;
+            }
+
+            return false;
+        }
+
+        private string SerializeRingBranch(Atom ringAtom)
+        {
+            var root = _structure[ringAtom].Select(bond => bond.GetDestinationAtom())
+                .FirstOrDefault(atom => !_rings.RingAtoms.Contains(atom) && !atom.IsNeutralHydrogen());
+            if (root == null) return "";
+
+            var branch = new Dictionary<Atom, List<Bond>>();
+            var atoms = new Stack<Atom>();
+            atoms.Push(root);
+            while (atoms.TryPop(out var atom))
+            {
+                if (branch.ContainsKey(atom)) continue;
+                branch[atom] = _structure[atom].Where(bond => bond.GetDestinationAtom() != ringAtom).ToList();
+                foreach (var bond in branch[atom]) atoms.Push(bond.GetDestinationAtom());
+            }
+
+            return FormulaHelper.GetMaximumBranch(root, FormulaHelper.StripHydrogens(branch)).Serialize();
+        }
+
+        private static List<string> SplitSymbols(string code)
+        {
+            return Regex.Split(code.Trim(), "(?=\\p{Lu})").Where(symbol => symbol.Length > 0).ToList();
         }
 
         public static Formula Deserialize(string FROWNSstring)
@@ -47,19 +108,11 @@ namespace com.ethnicthv.chemlab.engine.formula
                 Formula formula;
                 if (topology == "linear")
                 {
-                    var symbols = Regex.Split(formulaString, "(?=\\p{Lu})").ToList();
-                    symbols.Remove(symbols[0]);
-                    formula = CreateGroupFromString(symbols);
+                    formula = CreateGroupFromString(SplitSymbols(formulaString));
                 }
                 else
                 {
-                    var t = FormulaTopology.GetTopology(topology);
-                    if (t == null)
-                    {
-                        throw new FormulaDeserializationException(
-                            "Missing base formula for Topology: " + topology);
-                    }
-
+                    var t = FormulaTopologies.Get(topology);
                     formula = t.Factory.Invoke();
 
                     var i = 0;
@@ -69,7 +122,7 @@ namespace com.ethnicthv.chemlab.engine.formula
                     for (var var8 = 0; var8 < var7; ++var8)
                     {
                         var group = var6[var8];
-                        if (i > formula._rings.GetConnections())
+                        if (i >= formula._rings.GetConnections())
                         {
                             throw new FormulaDeserializationException("Formula '" +
                                                                        FROWNSstring +
@@ -79,7 +132,7 @@ namespace com.ethnicthv.chemlab.engine.formula
 
                         var sideChain = string.IsNullOrWhiteSpace(group)
                             ? new Formula(new Atom(Element.Hydrogen))
-                            : CreateGroupFromString(Regex.Split(group, "(?=\\p{Lu})").ToList());
+                            : CreateGroupFromString(SplitSymbols(group));
 
                         //TODO: add way to specify the bond type
                         formula.AddGroupToPosition(sideChain, i);
@@ -89,7 +142,8 @@ namespace com.ethnicthv.chemlab.engine.formula
 
                 formula.AddAllHydrogens();
 
-                formula._optimumFrownsCode = FROWNSstring;
+                //Note: a ring can be written in several ways, so its code is always made from the structure
+                formula._optimumFrownsCode = formula.IsCyclic ? null : FROWNSstring;
                 return formula;
             }
             catch (Exception var11)

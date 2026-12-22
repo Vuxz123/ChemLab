@@ -282,7 +282,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 {
                     foreach (var group in groups)
                     {
-                        if (kind is MoleculeGroup.Alcohol or MoleculeGroup.CarboxylicAcid ||
+                        if (kind is MoleculeGroup.Alcohol or MoleculeGroup.Phenol or MoleculeGroup.CarboxylicAcid ||
                             group is AmineFunctionalGroup { HydrogenCount: > 0 } or
                                 AmideFunctionalGroup { HydrogenCount: > 0 })
                         {

@@ -92,7 +92,9 @@ namespace com.ethnicthv.chemlab.client.core.renderer
                 
                 var atomModelDict = new Dictionary<Atom, GenericAtomModel>();
                 
-                atomsQueue.Enqueue((formula.GetStartAtom(), null));
+                //Note: a ring has a fixed place, so the other atoms are placed around it
+                var startAtom = formula.GetRings()?.GetRingAtoms()[0] ?? formula.GetStartAtom();
+                atomsQueue.Enqueue((startAtom, null));
                 
                 var lowest = Vector3.positiveInfinity;
                 var highest = Vector3.negativeInfinity;
@@ -134,7 +136,8 @@ namespace com.ethnicthv.chemlab.client.core.renderer
                     
                     atomModelDict[atom] = atomModel;
                     
-                    //Note: skip first atom
+                    //Note: the first atom has no direction
+                    if (prevAtomModel == null) atomModel.Position = offset;
                     if (prevAtomModel != null)
                     {
                         //Note: calculate atom position
@@ -145,8 +148,6 @@ namespace com.ethnicthv.chemlab.client.core.renderer
                         var dirVec = _calculator.GetCurrentPosition(formula, atom, prevAtomModel);
                     
                         atomModel.Position = prevAtomModel.Position + dirVec * distance;
-                        //Note: add offset
-                        atomModel.Position += offset;
                     }
                     
                     if (atomModel.Position.x < lowest.x) lowest.x = atomModel.Position.x;

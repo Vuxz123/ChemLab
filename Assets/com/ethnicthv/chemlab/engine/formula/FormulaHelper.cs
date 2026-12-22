@@ -111,8 +111,12 @@ namespace com.ethnicthv.chemlab.engine.formula
                             connectedBranchesAndTheirBondTypes[branch] = connectedUnvisitedNodesAndTheirBondTypes[node];
                         }
 
-                        List<Branch> orderedConnectedBranches = new(connectedBranchesAndTheirBondTypes.Keys);
-                        orderedConnectedBranches.Sort((b1, b2) => b2.GetMass().CompareTo(b1.GetMass()));
+                        //Note: branches of the same mass need a fixed order, or a molecule could be written in two ways
+                        var orderedConnectedBranches = connectedBranchesAndTheirBondTypes
+                            .OrderByDescending(entry => entry.Key.GetMass())
+                            .ThenBy(entry => entry.Value)
+                            .ThenBy(entry => entry.Key.Serialize(), StringComparer.Ordinal)
+                            .Select(entry => entry.Key).ToList();
                         var biggestBranch = orderedConnectedBranches[0];
                         maximumBranch.Add(biggestBranch, connectedBranchesAndTheirBondTypes[biggestBranch]);
                         orderedConnectedBranches.RemoveAt(0);
