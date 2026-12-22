@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using com.ethnicthv.chemlab.client.core.renderer.context;
+﻿using com.ethnicthv.chemlab.client.core.renderer.context;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
@@ -22,7 +21,7 @@ namespace com.ethnicthv.chemlab.client.core.renderer.pass
 
         private class PassData
         {
-            public Stack<Matrix4x4> MatricesStack;
+            public Matrix4x4[] AtomMatrices;
             public Mesh AtomMesh;
             public Material AtomMaterial;
         }
@@ -37,9 +36,7 @@ namespace com.ethnicthv.chemlab.client.core.renderer.pass
                     RenderProgram.RP.CheckModelMatrix();
                     passData.AtomMaterial = _atomMaterial;
                     passData.AtomMesh = _atomMesh;
-                    passData.MatricesStack = new Stack<Matrix4x4>();
-
-                    RenderProgram.RP.RenderAtom(passData.MatricesStack, RenderState.Depth);
+                    passData.AtomMatrices = RenderProgram.RP.AtomMatrices;
 
                     builder.AllowPassCulling(false);
                 }
@@ -61,7 +58,7 @@ namespace com.ethnicthv.chemlab.client.core.renderer.pass
             
             if (data.AtomMaterial == null || data.AtomMesh == null) return;
 
-            cmd.DrawMeshInstanced(data.AtomMesh, 0, data.AtomMaterial, 1, data.MatricesStack.ToArray());
+            cmd.DrawMeshInstanced(data.AtomMesh, 0, data.AtomMaterial, 1, data.AtomMatrices);
         }
     }
 }

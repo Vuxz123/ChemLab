@@ -2,7 +2,7 @@
 using System.Runtime.InteropServices;
 using com.ethnicthv.chemlab.client.api.core;
 using com.ethnicthv.chemlab.client.api.core.render;
-using com.ethnicthv.chemlab.client.core.renderer.render;
+using com.ethnicthv.chemlab.client.model;
 using com.ethnicthv.chemlab.engine.api.element;
 using com.ethnicthv.chemlab.engine.api.molecule.formula;
 using Unity.Collections;
@@ -30,10 +30,7 @@ namespace com.ethnicthv.chemlab.client.core.renderer
         private GraphicsBuffer _atomRenderDataBuffer;
         // <-- end of program properties -->
 
-        // <-- renderers -->
-        private readonly BondRenderer _bondRenderer = new();
-        private readonly GenericAtomRenderer _atomRenderer = new();
-        // <-- end of renderers -->
+        private readonly MoleculeMatrices _matrices = new();
 
         // <-- state -->
         private bool _isDirty;
@@ -107,59 +104,15 @@ namespace com.ethnicthv.chemlab.client.core.renderer
             return _colorAssigner.GetElementColors();
         }
 
-        public void RenderAtom(Stack<Matrix4x4> matricesStack, out GraphicsBuffer atomRenderData,
-            RenderState state = RenderState.Opaque)
+        public Matrix4x4[] AtomMatrices => _matrices.Atoms;
+        public Matrix4x4[] SingleBondMatrices => _matrices.SingleBonds;
+        public Matrix4x4[] DoubleBondMatrices => _matrices.DoubleBonds;
+        public Matrix4x4[] TripleBondMatrices => _matrices.TripleBonds;
+        public GraphicsBuffer AtomDataBuffer => _atomRenderDataBuffer;
+
+        public void SetBondRadius(float bondRadius)
         {
-            var i = GetAtomCount();
-            _renderProcessor.ForeachElement((element, renderable) =>
-            {
-                var color = _colorAssigner.GetColorForElement(element);
-                
-                for (var t = 0; t <renderable.Atoms.Count; t++)
-                {
-                    i--;
-                    _atomRenderData[i] = new AtomRenderData
-                    {
-                        Color = new float4(color.r, color.g, color.b, color.a)
-                    };
-                }
-                
-                _atomRenderer.Render(renderable, matricesStack, state);
-            });
-            
-            _atomRenderDataBuffer.SetData(_atomRenderData);
-            atomRenderData = _atomRenderDataBuffer;
-        }
-        
-        public void RenderAtom(Stack<Matrix4x4> matricesStack,
-            RenderState state = RenderState.Opaque)
-        {
-            _renderProcessor.ForeachElement((_, renderable) =>
-            {
-                _atomRenderer.Render(renderable, matricesStack, state);
-            });
-        }
-        
-        public void RenderBond(
-            Stack<Matrix4x4> matricesStack1, 
-            Stack<Matrix4x4> matricesStack2, 
-            Stack<Matrix4x4> matricesStack3, 
-            RenderState state = RenderState.Opaque)
-        {
-            _renderProcessor.ForeachSingleBond(model =>
-            {
-                _bondRenderer.Render(model, matricesStack1, state);
-            });
-            
-            _renderProcessor.ForeachDoubleBond(model =>
-            {
-                _bondRenderer.Render(model, matricesStack2, state);
-            });
-            
-            _renderProcessor.ForeachTripleBond(model =>
-            {
-                _bondRenderer.Render(model, matricesStack3, state);
-            });
+            _matrices.BuildBonds(_renderProcessor, bondRadius);
         }
 
         public void CheckModelMatrix()
@@ -175,13 +128,29 @@ namespace com.ethnicthv.chemlab.client.core.renderer
             _colorAssigner.Clear();
             _atomRenderData = new NativeArray<AtomRenderData>(_renderProcessor.GetAtomCount(), Allocator.Persistent);
             _atomRenderDataBuffer = _atomRenderData.Length != 0 ? new GraphicsBuffer(GraphicsBuffer.Target.Constant, _atomRenderData.Length, Marshal.SizeOf<AtomRenderData>()) : null;
+            BuildAtoms();
+            _matrices.InvalidateBonds();
             _isDirty = false;
         }
-    }
 
-    public enum RenderState
-    {
-        Opaque,
-        Depth
+        private void BuildAtoms()
+        {
+            var atoms = new List<GenericAtomModel>(_renderProcessor.GetAtomCount());
+            foreach (var (element, elementAtoms) in _renderProcessor.Atoms)
+            {
+                var color = _colorAssigner.GetColorForElement(element);
+                foreach (var atom in elementAtoms)
+                {
+                    _atomRenderData[atoms.Count] = new AtomRenderData
+                    {
+                        Color = new float4(color.r, color.g, color.b, color.a)
+                    };
+                    atoms.Add(atom);
+                }
+            }
+
+            _matrices.BuildAtoms(atoms);
+            _atomRenderDataBuffer?.SetData(_atomRenderData);
+        }
     }
 }

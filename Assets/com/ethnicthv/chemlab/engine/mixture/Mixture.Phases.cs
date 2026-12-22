@@ -9,6 +9,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
 {
     public partial class Mixture
     {
+        private const float MinimumGasMoles = 0.000000001F;
+
+        [ThreadStatic] private static List<(Molecule, float)> _phaseBuffer;
+
         public void Scale(float volumeIncreaseFactor)
         {
             var keys = _mixtureComposition.Keys.ToList();
@@ -67,7 +71,6 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 if (molecule.IsSolid())
                 {
                     MixtureUtil.AddMolecule(molecule, value / totalAmount, resultMixture._temperature,
-                        resultMixture._newMolecules,
                         resultMixture._solidMolecules,
                         resultMixture._states,
                         resultMixture._novelMolecules,
@@ -76,7 +79,6 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 }
 
                 MixtureUtil.AddMolecule(molecule, value / totalAmount, resultMixture._temperature,
-                    resultMixture._newMolecules,
                     resultMixture._mixtureComposition,
                     resultMixture._states,
                     resultMixture._novelMolecules,
@@ -106,61 +108,52 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         public Phases SeparatePhases(float initialVolume, bool doCheck = false)
         {
-            Dictionary<Molecule, float> liquidMoles = new();
-            Dictionary<Molecule, float> gasMoles = new();
-            Dictionary<Molecule, float> solidMoles = new();
-
             var newLiquidVolume = 0.0F;
             var newGasVolume = 1.0F;
 
             var liquidMixture = new Mixture();
             var gasMixture = new Mixture();
-            
+
             foreach (var (molecule, concentration) in _mixtureComposition)
             {
-                var proportionGaseous = _states[molecule];
-
-                //Note: Liquid
-                var molesOfLiquidMolecule = concentration * (1.0F - proportionGaseous) * initialVolume;
-                liquidMoles[molecule] = molesOfLiquidMolecule;
+                var molesOfLiquidMolecule = concentration * (1.0F - _states[molecule]) * initialVolume;
                 newLiquidVolume += molesOfLiquidMolecule / molecule.GetPureConcentration();
-
-                //Note: Gas
-                gasMoles[molecule] = concentration * proportionGaseous * initialVolume;
-            }
-
-            foreach (var (molecule, moles) in _solidMolecules)
-            {
-                solidMoles[molecule] = moles * initialVolume;
             }
 
             //Note: once all the liquid is gone, the solids left behind only take up their own volume
             if (newLiquidVolume <= 0.0F)
             {
-                newLiquidVolume = solidMoles.Sum(entry => entry.Value / entry.Key.GetPureConcentration());
-            }
-
-            foreach (var (molecule, resultMoles) in liquidMoles)
-            {
-                if (resultMoles == 0.0F) continue;
-                liquidMixture.AddMoles(molecule, resultMoles / newLiquidVolume, out _);
-                liquidMixture._states[molecule] = 0.0F;
+                newLiquidVolume = _solidMolecules.Sum(entry =>
+                    entry.Value * initialVolume / entry.Key.GetPureConcentration());
             }
 
             var emptyGas = true;
-            
-            foreach (var (molecule, resultMoles) in gasMoles)
+
+            foreach (var (molecule, concentration) in _mixtureComposition)
             {
-                if (resultMoles < 0.000000001F) continue;
+                var proportionGaseous = _states[molecule];
+
+                //Note: Liquid
+                var liquidMoles = concentration * (1.0F - proportionGaseous) * initialVolume;
+                if (liquidMoles != 0.0F)
+                {
+                    liquidMixture.AddMoles(molecule, liquidMoles / newLiquidVolume, out _);
+                    liquidMixture._states[molecule] = 0.0F;
+                }
+
+                //Note: Gas
+                var gasMoles = concentration * proportionGaseous * initialVolume;
+                if (gasMoles < MinimumGasMoles) continue;
                 emptyGas = false;
-                gasMixture.AddMoles(molecule, resultMoles / newGasVolume, out _);
+                gasMixture.AddMoles(molecule, gasMoles / newGasVolume, out _);
                 gasMixture._states[molecule] = 1.0F;
             }
 
-            foreach (var (molecule, resultMoles) in solidMoles)
+            foreach (var (molecule, moles) in _solidMolecules)
             {
-                if (resultMoles == 0.0F) continue;
-                liquidMixture.AddMoles(molecule, resultMoles / newLiquidVolume, out _);
+                var solidMoles = moles * initialVolume;
+                if (solidMoles == 0.0F) continue;
+                liquidMixture.AddMoles(molecule, solidMoles / newLiquidVolume, out _);
             }
 
             foreach (var entry in _reactionResults)
@@ -176,8 +169,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
             if (doCheck)
             {
+                liquidMixture._recentChecks = _recentChecks;
                 liquidMixture.CheckMixture();
-                gasMixture.CheckMixture();
+                //Note: the gas is never ticked here, its reactions are checked if that ever happens
+                gasMixture.UpdateNextBoilingPoints();
             }
 
             liquidMixture._equilibrium = _equilibrium;
@@ -189,6 +184,90 @@ namespace com.ethnicthv.chemlab.engine.mixture
             }
 
             return new Phases(gasMixture, newGasVolume, liquidMixture, newLiquidVolume);
+        }
+
+        /// <summary>
+        /// Take the gas out of this Mixture. Gives the same result as <see cref="SeparatePhases"/>, but this Mixture
+        /// itself becomes the liquid, so nothing is allocated while there is no gas.
+        /// </summary>
+        /// <param name="volume">The volume of this Mixture, changed to the one of the liquid.</param>
+        /// <param name="gasVolume">The volume of the gas, 0 if there is none.</param>
+        /// <returns>The gas, or null if there is none.</returns>
+        public Mixture ReleaseGas(ref float volume, out float gasVolume)
+        {
+            _phaseBuffer ??= new List<(Molecule, float)>();
+            var initialVolume = volume;
+            var liquidVolume = 0.0F;
+            Mixture gas = null;
+
+            _phaseBuffer.Clear();
+            foreach (var (molecule, concentration) in _mixtureComposition)
+            {
+                var proportionGaseous = _states[molecule];
+
+                var liquidMoles = concentration * (1.0F - proportionGaseous) * initialVolume;
+                liquidVolume += liquidMoles / molecule.GetPureConcentration();
+                if (liquidMoles != 0.0F) _phaseBuffer.Add((molecule, liquidMoles));
+
+                var gasMoles = concentration * proportionGaseous * initialVolume;
+                if (gasMoles < MinimumGasMoles) continue;
+                gas ??= new Mixture();
+                gas.AddMoles(molecule, gasMoles, out _);
+                gas._states[molecule] = 1.0F;
+            }
+
+            var liquidCount = _phaseBuffer.Count;
+            var solidVolume = 0.0F;
+            foreach (var (molecule, concentration) in _solidMolecules)
+            {
+                var solidMoles = concentration * initialVolume;
+                solidVolume += solidMoles / molecule.GetPureConcentration();
+                if (solidMoles != 0.0F) _phaseBuffer.Add((molecule, solidMoles));
+            }
+
+            //Note: once all the liquid is gone, the solids left behind only take up their own volume
+            if (liquidVolume <= 0.0F) liquidVolume = solidVolume;
+
+            _mixtureComposition.Clear();
+            _solidMolecules.Clear();
+            _states.Clear();
+            _novelMolecules.Clear();
+            _moleculesToRemove.Clear();
+            for (var i = 0; i < _phaseBuffer.Count; i++)
+            {
+                var (molecule, moles) = _phaseBuffer[i];
+                var content = i < liquidCount ? _mixtureComposition : _solidMolecules;
+                content.Add(molecule, moles / liquidVolume);
+                _states[molecule] = 0.0F;
+                if (molecule.IsNovel()) _novelMolecules.Add(molecule);
+            }
+
+            ScaleReactionResults(initialVolume / liquidVolume, gas);
+
+            _molecules = null;
+            _boiling = false;
+            CheckMixture();
+
+            volume = liquidVolume;
+            gasVolume = 0.0F;
+            if (gas == null) return null;
+
+            gasVolume = 1.0F;
+            gas._temperature = _temperature;
+            gas._equilibrium = _equilibrium;
+            gas.UpdateNextBoilingPoints();
+            return gas;
+        }
+
+        private void ScaleReactionResults(float factor, Mixture gas)
+        {
+            if (_reactionResults.Count == 0) return;
+
+            foreach (var result in _reactionResults.Keys.ToList())
+            {
+                _reactionResults[result] *= factor;
+                if (gas != null) gas._reactionResults[result] = _reactionResults[result];
+            }
         }
 
         [Obsolete]

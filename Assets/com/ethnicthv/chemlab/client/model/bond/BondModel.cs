@@ -1,4 +1,5 @@
 ﻿using com.ethnicthv.chemlab.client.api.model;
+using com.ethnicthv.chemlab.client.core.renderer;
 using UnityEngine;
 
 namespace com.ethnicthv.chemlab.client.model.bond
@@ -27,6 +28,11 @@ namespace com.ethnicthv.chemlab.client.model.bond
         public Quaternion GetRotation()
         {
             return Rotation;
+        }
+
+        public ModelTransform GetTransform(float radius)
+        {
+            return new ModelTransform { Position = Position, Rotation = Rotation, Scale = new Vector3(radius, Length, radius) };
         }
 
         public Matrix4x4 GetModelMatrix()

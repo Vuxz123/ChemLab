@@ -1,4 +1,5 @@
 ﻿using com.ethnicthv.chemlab.client.api.model;
+using com.ethnicthv.chemlab.client.core.renderer;
 using com.ethnicthv.chemlab.client.model.util;
 using com.ethnicthv.chemlab.engine.api.atom;
 using UnityEngine;
@@ -49,6 +50,11 @@ namespace com.ethnicthv.chemlab.client.model
         public Matrix4x4 GetModelMatrix()
         {
             return Matrix4x4.TRS(Position, Rotation, _size);
+        }
+
+        public ModelTransform GetTransform()
+        {
+            return new ModelTransform { Position = Position, Rotation = Rotation, Scale = _size };
         }
 
         public Atom GetAtom()

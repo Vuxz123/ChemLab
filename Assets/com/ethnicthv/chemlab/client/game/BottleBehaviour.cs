@@ -15,7 +15,7 @@ using Environment = com.ethnicthv.chemlab.client.core.game.Environment;
 
 namespace com.ethnicthv.chemlab.client.game
 {
-    public class BottleBehaviour : MonoBehaviour, IInstrument, IInteractable, IMixtureContainer, IChemicalTicker,
+    public class BottleBehaviour : MonoBehaviour, IInstrument, IInteractable, IMixtureContainer, IParallelTicker,
         IHeatable, ISolidContainer, IGasContainer, IPluggable
     {
         // The thermal conductance (in watts per kelvin) of the area of this Vat.
@@ -31,6 +31,10 @@ namespace com.ethnicthv.chemlab.client.game
 
         private Mixture _contents;
         private float _volume;
+
+        private float _environmentTemperature;
+        private float _liquidFill;
+        private Color _liquidColor;
 
         private readonly BottleGas _gas = new();
         private LiquidDisplay _liquidDisplay;
@@ -81,15 +85,8 @@ namespace com.ethnicthv.chemlab.client.game
 
         private void UpdateLiquid()
         {
-            if (IsEmpty())
-            {
-                _liquidDisplay.Hide();
-                return;
-            }
-
-            var liquid = _contents.SeparatePhases(_volume).LiquidMixture;
-            liquid.UpdateColor();
-            _liquidDisplay.Show(_volume / maxVolume, liquid.GetColor());
+            if (_liquidFill <= 0) _liquidDisplay.Hide();
+            else _liquidDisplay.Show(_liquidFill, _liquidColor);
         }
 
         public void SetHeatPower(float heatPower, float maxTemperature = float.PositiveInfinity)
@@ -249,10 +246,28 @@ namespace com.ethnicthv.chemlab.client.game
 
         public void Tick()
         {
+            PrepareTick();
+            SimulateTick();
+            PresentTick();
+        }
+
+        public void PrepareTick()
+        {
+            _environmentTemperature = Environment.Instance.Temperature;
+        }
+
+        public void PresentTick()
+        {
+            UpdateLiquid();
+            UpdateBubble();
+        }
+
+        public void SimulateTick()
+        {
             if (_contents != null)
             {
                 // Note: Calculate the heat that is transferred to the mixture
-                var heat = (Environment.Instance.Temperature - _contents.GetTemperature()) *
+                var heat = (_environmentTemperature - _contents.GetTemperature()) *
                         heatConductivity; // Fourier's Law (sort of), the divide by 20 is for 20 ticks per second
                 heat /= 20; // divide by 20 is for 20 ticks per second
                 heat += _contents.LimitHeating(_heatPower / 20, _volume, _maxHeatTemperature);
@@ -269,15 +284,13 @@ namespace com.ethnicthv.chemlab.client.game
                 if (shouldUpdateFluidMixture)
                 {
                     // Note: remove Gas from the mixture
-                    var phases = _contents.SeparatePhases(_volume, true);
-                    _contents = phases.LiquidMixture;
-                    _volume = phases.LiquidVolume;
-                    _gas.Collect(phases);
+                    var gas = _contents.ReleaseGas(ref _volume, out var gasVolume);
+                    _gas.Collect(gas, gasVolume);
                 }
             }
 
-            UpdateLiquid();
-            UpdateBubble();
+            _liquidFill = IsEmpty() ? 0 : _volume / maxVolume;
+            if (_liquidFill > 0) _liquidColor = _contents.GetLiquidColor();
         }
 
         private void ViewContent()

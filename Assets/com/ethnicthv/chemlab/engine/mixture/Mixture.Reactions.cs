@@ -13,6 +13,17 @@ namespace com.ethnicthv.chemlab.engine.mixture
 {
     public partial class Mixture
     {
+        //Note: buffers of RunReactions, one set per thread as Mixtures are simulated in parallel
+        [ThreadStatic] private static List<(Molecule, float)> _oldContents;
+        [ThreadStatic] private static Dictionary<IReactingReaction, float> _reactionRates;
+        [ThreadStatic] private static List<IReactingReaction> _orderedReactions;
+        [ThreadStatic] private static Comparison<IReactingReaction> _compareRates;
+
+        private const int MaxRecentChecks = 4;
+
+        private ContentCheck _check;
+        private ContentCheck[] _recentChecks = Array.Empty<ContentCheck>();
+
         public bool IsAtEquilibrium()
         {
             return _equilibrium;
@@ -23,18 +34,12 @@ namespace com.ethnicthv.chemlab.engine.mixture
             _equilibrium = false;
         }
 
-        private void AddToGroup(MoleculeGroup getGroup, Molecule molecule)
-        {
-            if (!_moleculeGroups.ContainsKey(getGroup)) _moleculeGroups.Add(getGroup, new List<Molecule>());
-            _moleculeGroups[getGroup].Add(molecule);
-        }
-
-        private float CalculateReactionRate(IReactingReaction reaction, ReactionContext context)
+        private float CalculateReactionRate(IReactingReaction reaction)
         {
             var rate = reaction.GetRateConstant(_temperature) / TicksPerSecond;
-            foreach (var molecule in reaction.GetOrders().Keys)
+            foreach (var (molecule, order) in reaction.GetOrders())
             {
-                rate *= (float)Math.Pow(GetMoles(molecule), reaction.GetOrders()[molecule]);
+                rate *= (float)Math.Pow(GetMoles(molecule), order);
             }
 
             return rate;
@@ -52,22 +57,80 @@ namespace com.ethnicthv.chemlab.engine.mixture
         private void CheckMixture()
         {
             _isMixtureChecked = true;
-            foreach (var molecule in _newMolecules)
+            _check = FindRecentCheck() ?? CreateCheck();
+            UpdateNextBoilingPoints();
+        }
+
+        private ContentCheck FindRecentCheck()
+        {
+            if (!CanReuseChecks()) return null;
+
+            foreach (var check in _recentChecks)
+            {
+                if (check.IsFor(_mixtureComposition, _solidMolecules)) return check;
+            }
+
+            return null;
+        }
+
+        private ContentCheck CreateCheck()
+        {
+            var check = new ContentCheck(_mixtureComposition, _solidMolecules, FindGroups(), new List<IReactingReaction>());
+            FindPossibleReactions(check.Groups, check.Reactions);
+            if (!CanReuseChecks()) return check;
+
+            //Note: always a new array, as the old one can be shared with another Mixture
+            var recentChecks = new ContentCheck[Math.Min(_recentChecks.Length + 1, MaxRecentChecks)];
+            recentChecks[0] = check;
+            Array.Copy(_recentChecks, 0, recentChecks, 1, recentChecks.Length - 1);
+            _recentChecks = recentChecks;
+            return check;
+        }
+
+        /// <summary>
+        /// A check depends only on which Molecules there are, unless one of them has no moles or a generated reaction
+        /// looks at the amounts.
+        /// </summary>
+        private bool CanReuseChecks()
+        {
+            if (ReactionProgram.Instance.HasGeneratedReactions) return false;
+
+            foreach (var moles in _mixtureComposition.Values)
+            {
+                if (moles == 0) return false;
+            }
+
+            foreach (var moles in _solidMolecules.Values)
+            {
+                if (moles == 0) return false;
+            }
+
+            return true;
+        }
+
+        private Dictionary<MoleculeGroup, List<Molecule>> FindGroups()
+        {
+            var moleculeGroups = new Dictionary<MoleculeGroup, List<Molecule>>();
+            foreach (var molecule in _mixtureComposition.Keys.Concat(_solidMolecules.Keys))
             {
                 GroupDetectingProgram.Instance.CheckMolecule(molecule, out var groups);
-
                 foreach (var group in groups)
                 {
-                    AddToGroup(group, molecule);
+                    if (!moleculeGroups.ContainsKey(group)) moleculeGroups.Add(group, new List<Molecule>());
+                    moleculeGroups[group].Add(molecule);
                 }
             }
 
-            _newMolecules.Clear();
-            _possibleReaction.Clear();
+            return moleculeGroups;
+        }
+
+        private void FindPossibleReactions(Dictionary<MoleculeGroup, List<Molecule>> groups,
+            List<IReactingReaction> possibleReactions)
+        {
             var newPossibleReactions = new CustomList<IReactingReaction>();
 
             //Note: Add Dynamic Reaction
-            ReactionProgram.Instance.CheckForReaction(GetReactionContext(), in newPossibleReactions);
+            ReactionProgram.Instance.CheckForReaction(GetReactionContext(groups), in newPossibleReactions);
 
             //Note: Add Static Reaction
             //Note: a Reaction is listed by each of its reactants, so keep only one of each
@@ -82,48 +145,52 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 if (possibleReaction.GetOrders().Keys
                     .Any(necessaryReactantOrCatalyst => GetMoles(necessaryReactantOrCatalyst) == 0))
                     continue; // Skip Reactions which require a reactant or catalyst which is not present
-                _possibleReaction.AddLast(possibleReaction);
+                possibleReactions.Add(possibleReaction);
             }
-
-            UpdateNextBoilingPoints();
         }
 
         private void RunReactions()
         {
-            var context = GetReactionContext();
             _equilibrium = true; // Start by assuming we have reached equilibrium
 
-            Dictionary<Molecule, float> oldContents = new(_mixtureComposition);
+            _oldContents ??= new List<(Molecule, float)>();
+            _reactionRates ??= new Dictionary<IReactingReaction, float>();
+            _orderedReactions ??= new List<IReactingReaction>();
+            _compareRates ??= (a, b) => _reactionRates[b].CompareTo(_reactionRates[a]);
+            _oldContents.Clear();
+            _reactionRates.Clear();
+            _orderedReactions.Clear();
 
-            Dictionary<IReactingReaction, float> reactionRates = new(); // Rates of all Reactions
-            List<IReactingReaction>
-                orderedReactions = new(); // A list of Reactions in the order of their current rate, fastest first
-
-            foreach (var possibleReaction in _possibleReaction)
+            foreach (var (molecule, moles) in _mixtureComposition)
             {
-                if (possibleReaction.GetSolidReactantsAndCatalysts().Any(
-                        necessaryReactantOrCatalyst => GetMoles(necessaryReactantOrCatalyst) <= 0))
+                _oldContents.Add((molecule, moles));
+            }
+
+            foreach (var possibleReaction in _check.Reactions)
+            {
+                if (!HasAll(possibleReaction.GetSolidReactantsAndCatalysts()))
                     continue; // Check all Reactions have the necessary Item catalysts
 
-                reactionRates[possibleReaction] =
-                    CalculateReactionRate(possibleReaction, context); // Calculate the Reaction data for this sub-tick
-                orderedReactions.Add(
+                _reactionRates[possibleReaction] =
+                    CalculateReactionRate(possibleReaction); // Calculate the Reaction data for this sub-tick
+                _orderedReactions.Add(
                     possibleReaction); // Add the Reaction to the rate-ordered list, which is currently not sorted
             }
 
-            orderedReactions.Sort((a, b) =>
-                reactionRates[b].CompareTo(reactionRates[a])); // Sort the Reactions by their rate, fastest first
+            _orderedReactions.Sort(_compareRates); // Sort the Reactions by their rate, fastest first
 
             // Note: Do Reaction
-            foreach (var r in orderedReactions)
+            foreach (var r in _orderedReactions)
             {
                 // Go through each Reaction, fastest first
                 var molesOfReaction =
-                    reactionRates
+                    _reactionRates
                         [r]; // We are reacting over one tick, so moles of Reaction that take place in this time = rate of Reaction in M per sub-tick
 
-                foreach (var reactant in r.GetReactants())
+                var reactants = r.GetReactants();
+                for (var i = 0; i < reactants.Count; i++)
                 {
+                    var reactant = reactants[i];
                     var reactantMolarRatio = r.GetReactantMolarRatio(reactant);
                     var reactantConcentration = GetMoles(reactant);
                     if (reactantConcentration < reactantMolarRatio * molesOfReaction)
@@ -144,9 +211,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
             }
 
             // Check now if we have actually reached equilibrium or if that was a false assumption at the start
-            foreach (var molecule in oldContents.Keys)
+            foreach (var (molecule, oldMoles) in _oldContents)
             {
-                if (!Mathf.Approximately(oldContents[molecule], GetMoles(molecule)))
+                if (!Mathf.Approximately(oldMoles, GetMoles(molecule)))
                 {
                     // If there's something that has changed concentration noticeably in this tick...
                     _equilibrium = false; // ...we cannot have reached equilibrium
@@ -155,16 +222,30 @@ namespace com.ethnicthv.chemlab.engine.mixture
             }
         }
 
+        private bool HasAll(IReadOnlyList<Molecule> molecules)
+        {
+            for (var i = 0; i < molecules.Count; i++)
+            {
+                if (GetMoles(molecules[i]) <= 0) return false;
+            }
+
+            return true;
+        }
+
         private void DoReaction(IReactingReaction reaction, float molesPerLiter)
         {
-            foreach (var reactant in reaction.GetReactants())
+            var reactants = reaction.GetReactants();
+            for (var i = 0; i < reactants.Count; i++)
             {
+                var reactant = reactants[i];
                 AddMoles(reactant, -(molesPerLiter * reaction.GetReactantMolarRatio(reactant)),
                     out _);
             }
 
-            foreach (var product in reaction.GetProducts())
+            var products = reaction.GetProducts();
+            for (var i = 0; i < products.Count; i++)
             {
+                var product = products[i];
                 AddMoles(product, molesPerLiter * reaction.GetProductMolarRatio(product),
                     out _);
             }
@@ -194,7 +275,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             return new ReactionTickContext();
         }
 
-        private ReactionContext GetReactionContext()
+        private ReactionContext GetReactionContext(Dictionary<MoleculeGroup, List<Molecule>> groups)
         {
             //Note: Get full Mixture composition
 
@@ -212,7 +293,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 }
             }
 
-            return new ReactionContext(_moleculeGroups, contextComposition);
+            return new ReactionContext(groups, contextComposition);
         }
     }
 }

@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using com.ethnicthv.chemlab.client.core.renderer.type;
 using com.ethnicthv.chemlab.client.model;
 using com.ethnicthv.chemlab.client.model.bond;
 using com.ethnicthv.chemlab.client.model.position;
@@ -27,38 +26,10 @@ namespace com.ethnicthv.chemlab.client.core.renderer
         
         private int _atomCount = 0;
         
-        public void ForeachElement(Action<Element, RenderAtomRenderable> action)
-        {
-            foreach (var temp in _atoms)
-            {
-                var (element, atoms) = temp;
-                action(element, new RenderAtomRenderable(atoms));
-            }
-        }
-        
-        public void ForeachSingleBond(Action<SingleBondModel> action)
-        {
-            foreach (var bond in _1Bonds)
-            {
-                action(bond);
-            }
-        }
-        
-        public void ForeachDoubleBond(Action<DoubleBondModel> action)
-        {
-            foreach (var bond in _2Bonds)
-            {
-                action(bond);
-            }
-        }
-        
-        public void ForeachTripleBond(Action<TripleBondModel> action)
-        {
-            foreach (var bond in _3Bonds)
-            {
-                action(bond);
-            }
-        }
+        public IReadOnlyDictionary<Element, List<GenericAtomModel>> Atoms => _atoms;
+        public IReadOnlyList<SingleBondModel> SingleBonds => _1Bonds;
+        public IReadOnlyList<DoubleBondModel> DoubleBonds => _2Bonds;
+        public IReadOnlyList<TripleBondModel> TripleBonds => _3Bonds;
 
         public void AddFormula(IFormula formula, Vector3 offset)
         {

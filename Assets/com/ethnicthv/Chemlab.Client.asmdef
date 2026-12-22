@@ -6,6 +6,7 @@
         "Chemlab.Engine",
         "DOTween.Modules",
         "Unity.Addressables",
+        "Unity.Burst",
         "Unity.Collections",
         "Unity.InputSystem",
         "Unity.Mathematics",

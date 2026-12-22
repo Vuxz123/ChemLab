@@ -28,6 +28,9 @@ namespace com.ethnicthv.chemlab.client.core.renderer
 
         public override void Create()
         {
+            //Note: Unity creates the feature again when its settings change
+            _renderPass?.Dispose();
+
             _prePass = new ChemicalCompoundPrePass
             {
                 renderPassEvent = RenderPassEvent.BeforeRenderingPrePasses
@@ -61,6 +64,11 @@ namespace com.ethnicthv.chemlab.client.core.renderer
                 OutlineShader = outlineShader,
                 renderPassEvent = RenderPassEvent.AfterRenderingPostProcessing
             };
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            _renderPass?.Dispose();
         }
 
         public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)

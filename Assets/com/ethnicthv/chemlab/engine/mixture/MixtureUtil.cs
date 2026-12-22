@@ -8,7 +8,6 @@ namespace com.ethnicthv.chemlab.engine.mixture
     public static class MixtureUtil
     {
         public static float AddMoles(Molecule molecule, float moles, float temperature,
-            in Queue<Molecule> newMolecules,
             in Dictionary<Molecule, int> toRemove, 
             in Dictionary<Molecule, float> mixtureComposition, 
             in Dictionary<Molecule, float> states,
@@ -34,20 +33,19 @@ namespace com.ethnicthv.chemlab.engine.mixture
             }
                 
             //Note: else, add the molecule to the mixture
-            AddMolecule(molecule, moles, temperature, newMolecules, mixtureComposition, states, novels, out mutatingState);
+            AddMolecule(molecule, moles, temperature, mixtureComposition, states, novels, out mutatingState);
             mutatingState = true;
             return mixtureComposition[molecule];
         }
 
         public static void AddMolecule(Molecule molecule, float moles, float temperature,
-            in Queue<Molecule> newMolecules,
             in Dictionary<Molecule, float> mixtureComposition,
             in Dictionary<Molecule, float> states,
             in List<Molecule> novels,
             out bool mutatingState)
         {
             if (molecule.IsNovel()) novels.Add(molecule);
-            AddMoleculeNonCheck(molecule, moles, temperature, newMolecules, mixtureComposition, states, out mutatingState);
+            AddMoleculeNonCheck(molecule, moles, temperature, mixtureComposition, states, out mutatingState);
         }
         
         public static void RemoveMolecule(Molecule molecule, 
@@ -59,14 +57,12 @@ namespace com.ethnicthv.chemlab.engine.mixture
         }
         
         private static void AddMoleculeNonCheck(Molecule molecule, float moles, float temperature,
-            in Queue<Molecule> newMolecules,
             in Dictionary<Molecule, float> mixtureComposition, 
             in Dictionary<Molecule, float> states,
             out bool mutatingState)
         {
             mixtureComposition[molecule] = moles;
             states[molecule] = molecule.GetBoilingPoint() < temperature ? 1 : 0;
-            newMolecules.Enqueue(molecule);
             mutatingState = true;
         }
 

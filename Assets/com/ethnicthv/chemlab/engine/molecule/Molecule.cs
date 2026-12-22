@@ -149,6 +149,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
         }
 
         public void AddReactantReaction(ReactingReaction reaction) {
+            ReactionProgram.OnRegistryChanged();
             if (reaction.ContainsReactant(this)) _reactantReactions.Add(reaction);
         }
 

@@ -12,15 +12,28 @@ namespace com.ethnicthv.chemlab.engine.reaction
     {
         public static ReactionProgram Instance { get; } = new();
         
+        /// <summary>
+        /// Changes when a reaction or a group detector is registered, as older checks of a Mixture are outdated then.
+        /// </summary>
+        internal static int Version { get; private set; }
+
         private readonly List<IReaction> _reactions = new(); 
+
+        public bool HasGeneratedReactions => _reactions.Count > 0;
         
         private ReactionProgram() { }
         
         public void RegisterReaction(IReaction reaction)
         {
             _reactions.Add(reaction);
+            OnRegistryChanged();
         }
         
+        internal static void OnRegistryChanged()
+        {
+            Version++;
+        }
+
         public void CheckForReaction(ReactionContext context , in CustomList<IReactingReaction> results)
         {
             foreach (var reaction in _reactions)

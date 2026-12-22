@@ -33,6 +33,8 @@ namespace com.ethnicthv.chemlab.engine.reaction
         private Dictionary<Molecule, int> _orders;
 
         private List<Molecule> _solids;
+        private List<Molecule> _reactantList;
+        private List<Molecule> _productList;
 
         private ReactionResult _result;
 
@@ -65,14 +67,21 @@ namespace com.ethnicthv.chemlab.engine.reaction
             return _products.Keys.Contains(molecule);
         }
 
+        private static List<Molecule> GetKeys(Dictionary<Molecule, int> ratios, ref List<Molecule> cache)
+        {
+            //Note: the builder can still add a Molecule after the first call
+            if (cache == null || cache.Count != ratios.Count) cache = new List<Molecule>(ratios.Keys);
+            return cache;
+        }
+
         public IReadOnlyList<Molecule> GetReactants()
         {
-            return new List<Molecule>(_reactants.Keys);
+            return GetKeys(_reactants, ref _reactantList);
         }
 
         public IReadOnlyList<Molecule> GetProducts()
         {
-            return new List<Molecule>(_products.Keys);
+            return GetKeys(_products, ref _productList);
         }
 
         public float GetPreexponentialFactor()

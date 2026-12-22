@@ -5,6 +5,7 @@ using com.ethnicthv.chemlab.engine.api.atom;
 using com.ethnicthv.chemlab.engine.api.error.molecule;
 using com.ethnicthv.chemlab.engine.api.molecule.group;
 using com.ethnicthv.chemlab.engine.mixture;
+using com.ethnicthv.chemlab.engine.reaction;
 
 namespace com.ethnicthv.chemlab.engine.molecule.group
 {
@@ -24,6 +25,7 @@ namespace com.ethnicthv.chemlab.engine.molecule.group
         {
             if (_detectors.Any(registered => registered.GetType() == detector.GetType())) return;
             _detectors.Push(detector);
+            ReactionProgram.OnRegistryChanged();
         }
 
         public void CheckMolecule(Molecule molecule)
@@ -32,6 +34,15 @@ namespace com.ethnicthv.chemlab.engine.molecule.group
         }
 
         public void CheckMolecule(Molecule molecule, out List<MoleculeGroup> groups)
+        {
+            //Note: Mixtures on different threads can share a Molecule, and its groups are written here
+            lock (molecule)
+            {
+                DetectGroups(molecule, out groups);
+            }
+        }
+
+        private void DetectGroups(Molecule molecule, out List<MoleculeGroup> groups)
         {
             molecule.ClearGroups();
             groups = new List<MoleculeGroup>();

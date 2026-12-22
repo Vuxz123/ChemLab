@@ -1,4 +1,3 @@
-using com.ethnicthv.chemlab.client.core.renderer.render;
 using com.ethnicthv.chemlab.client.model;
 using com.ethnicthv.chemlab.client.model.bond;
 using com.ethnicthv.chemlab.engine.api.atom;
@@ -13,7 +12,5 @@ namespace com.ethnicthv.chemlab.client
         private SingleBondModel _singleBondModel;
         private GenericAtomModel _atomModel;
         
-        private BondRenderer _bondRenderer;
-        private GenericAtomRenderer _atomRenderer;
     }
 }

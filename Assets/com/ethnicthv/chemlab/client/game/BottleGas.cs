@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using com.ethnicthv.chemlab.engine.api.mixture;
 using com.ethnicthv.chemlab.engine.mixture;
 
 namespace com.ethnicthv.chemlab.client.game
@@ -19,22 +18,20 @@ namespace com.ethnicthv.chemlab.client.game
         /// <summary>
         /// Take the gas that the contents of the bottle released in this tick.
         /// </summary>
-        public void Collect(Phases phases)
+        public void Collect(Mixture released, float volume)
         {
             if (Mixture == null)
             {
-                Mixture = phases.GasMixture;
+                Mixture = released ?? Mixture.CreateMixture();
                 return;
             }
 
-            var mixtures = new Dictionary<Mixture, float> { { Mixture, 1f } };
-            if (phases.GasVolume > 0)
+            if (released != null)
             {
-                mixtures.Add(phases.GasMixture, 1f);
+                Mix(new Dictionary<Mixture, float> { { Mixture, 1f }, { released, 1f } });
             }
 
-            Mix(mixtures);
-            Volume = phases.GasVolume;
+            Volume = volume;
         }
 
         public void Add(Mixture mixture, float volume)

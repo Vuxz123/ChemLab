@@ -21,10 +21,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         private readonly Dictionary<Molecule, float> _solidMolecules = new();
 
-        private readonly Dictionary<MoleculeGroup, List<Molecule>> _moleculeGroups = new();
-
         private readonly Dictionary<ReactionResult, float> _reactionResults = new();
-        private readonly LinkedList<IReactingReaction> _possibleReaction = new();
 
         private readonly List<Molecule> _novelMolecules = new();
 
@@ -35,7 +32,6 @@ namespace com.ethnicthv.chemlab.engine.mixture
         private (float, Molecule) _nextHigherBoilingPoint = (float.MaxValue, null);
         private (float, Molecule) _nextLowerBoilingPoint = (0, null);
 
-        private readonly Queue<Molecule> _newMolecules = new();
         private readonly Dictionary<Molecule, int> _moleculesToRemove = new();
 
         private bool _isMixtureChecked;
@@ -95,11 +91,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
             foreach (var (molecule, moles) in _mixtureComposition) copy._mixtureComposition[molecule] = moles;
             foreach (var (molecule, state) in _states) copy._states[molecule] = state;
             foreach (var (molecule, moles) in _solidMolecules) copy._solidMolecules[molecule] = moles;
-            foreach (var (group, molecules) in _moleculeGroups) copy._moleculeGroups[group] = new List<Molecule>(molecules);
             foreach (var (result, moles) in _reactionResults) copy._reactionResults[result] = moles;
-            foreach (var reaction in _possibleReaction) copy._possibleReaction.AddLast(reaction);
+            copy._check = _check;
+            copy._recentChecks = _recentChecks;
             copy._novelMolecules.AddRange(_novelMolecules);
-            foreach (var molecule in _newMolecules) copy._newMolecules.Enqueue(molecule);
             foreach (var (molecule, ticks) in _moleculesToRemove) copy._moleculesToRemove[molecule] = ticks;
 
             return copy;
@@ -201,7 +196,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             if (!composition2Mutate.ContainsKey(molecule))
             {
                 Util.AddMolecule(molecule, moles, _temperature,
-                    _newMolecules, GetContent(), _states,
+                    GetContent(), _states,
                     _novelMolecules,
                     out _);
                 OnMoleculesChanged();
@@ -224,7 +219,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             isMutating = false;
             
             var t = Util.AddMoles(molecule, moles, _temperature,
-                _newMolecules, _moleculesToRemove,
+                _moleculesToRemove,
                 isSolid ? _solidMolecules : GetContent(), _states, _novelMolecules,
                 ref isMutating);
             if (isMutating) OnMoleculesChanged();
@@ -251,17 +246,38 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         public void UpdateColor()
         {
+            //Note: solids only give their color when there is nothing else in the Mixture
+            _color = MixColors(_mixtureComposition.Count > 0 ? _mixtureComposition : _solidMolecules, null);
+        }
+
+        /// <summary>
+        /// The color without the gas, the same as the one of the liquid given by <see cref="SeparatePhases"/>.
+        /// </summary>
+        public Color GetLiquidColor()
+        {
+            foreach (var (molecule, moles) in _mixtureComposition)
+            {
+                if (moles * (1.0F - _states[molecule]) > 0.0F) return MixColors(_mixtureComposition, _states);
+            }
+
+            return MixColors(_solidMolecules, null);
+        }
+
+        private static Color MixColors(Dictionary<Molecule, float> content, Dictionary<Molecule, float> states)
+        {
             var totalColorContribution = 0.0F;
             var totalRed = 0.0F;
             var totalGreen = 0.0F;
             var totalBlue = 0.0F;
             var totalAlpha = 64 / 255f;
 
-            //Note: solids only give their color when there is nothing else in the Mixture
-            foreach (var entry in _mixtureComposition.Count > 0 ? _mixtureComposition : _solidMolecules)
+            foreach (var (molecule, moles) in content)
             {
-                var color = ColorUtil.GetColor(entry.Key.GetColor());
-                var colorContribution = entry.Value * color.a;
+                var liquidMoles = states == null ? moles : moles * (1.0F - states[molecule]);
+                if (states != null && liquidMoles <= 0.0F) continue;
+
+                var color = ColorUtil.GetColor(molecule.GetColor());
+                var colorContribution = liquidMoles * color.a;
                 totalColorContribution += colorContribution;
                 totalRed += color.r * colorContribution;
                 totalGreen += color.g * colorContribution;
@@ -269,7 +285,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 totalAlpha = Mathf.Max(totalAlpha, color.a);
             }
 
-            _color = new Color(totalRed / totalColorContribution,
+            return new Color(totalRed / totalColorContribution,
                 totalGreen / totalColorContribution,
                 totalBlue / totalColorContribution,
                 totalAlpha);

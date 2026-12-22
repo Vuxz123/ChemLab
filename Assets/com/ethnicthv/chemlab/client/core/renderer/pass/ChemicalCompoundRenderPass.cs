@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Runtime.InteropServices;
-using com.ethnicthv.chemlab.client.model.bond;
+﻿using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
@@ -24,7 +22,10 @@ namespace com.ethnicthv.chemlab.client.core.renderer.pass
 
         private static readonly int Color1 = Shader.PropertyToID("_Color");
         private static readonly int RenderData = Shader.PropertyToID("UnityInstancing_PerUnitData");
-        private GraphicsBuffer _buffer;
+
+        private Material _singleBondMaterial;
+        private Material _doubleBondMaterial;
+        private Material _tripleBondMaterial;
 
         public ChemicalCompoundRenderPass(
             Material atomMaterial, Material bondMaterial,
@@ -44,10 +45,10 @@ namespace com.ethnicthv.chemlab.client.core.renderer.pass
 
         private class PassData
         {
-            public Stack<Matrix4x4> MatricesStack0;
-            public Stack<Matrix4x4> MatricesStack1;
-            public Stack<Matrix4x4> MatricesStack2;
-            public Stack<Matrix4x4> MatricesStack3;
+            public Matrix4x4[] AtomMatrices;
+            public Matrix4x4[] SingleBondMatrices;
+            public Matrix4x4[] DoubleBondMatrices;
+            public Matrix4x4[] TripleBondMatrices;
             public Mesh AtomMesh;
             public Mesh OneBondMesh;
             public Mesh TwoBondMesh;
@@ -71,41 +72,29 @@ namespace com.ethnicthv.chemlab.client.core.renderer.pass
             {
                 RenderProgram.RP.CheckModelMatrix();
 
-                var singleBondMaterial = new Material(_bondMaterial);
-                singleBondMaterial.SetColor(Color1, _singleBondColor);
-                var doubleBondMaterial = new Material(_bondMaterial);
-                doubleBondMaterial.SetColor(Color1, _doubleBondColor);
-                var tripleBondMaterial = new Material(_bondMaterial);
-                tripleBondMaterial.SetColor(Color1, _tripleBondColor);
-
                 passData.AtomMaterial = _atomMaterial;
-                passData.SingleBondMaterial = singleBondMaterial;
-                passData.DoubleBondMaterial = doubleBondMaterial;
-                passData.TripleBondMaterial = tripleBondMaterial;
+                passData.SingleBondMaterial = GetBondMaterial(ref _singleBondMaterial, _singleBondColor);
+                passData.DoubleBondMaterial = GetBondMaterial(ref _doubleBondMaterial, _doubleBondColor);
+                passData.TripleBondMaterial = GetBondMaterial(ref _tripleBondMaterial, _tripleBondColor);
                 passData.AtomMesh = _atomMesh;
                 passData.OneBondMesh = _oneBondMesh;
                 passData.TwoBondMesh = _twoBondMesh;
                 passData.ThreeBondMesh = _threeBondMesh;
-                passData.MatricesStack0 = new Stack<Matrix4x4>();
-                passData.MatricesStack1 = new Stack<Matrix4x4>();
-                passData.MatricesStack2 = new Stack<Matrix4x4>();
-                passData.MatricesStack3 = new Stack<Matrix4x4>();
-
                 var volumeComponent =
                     VolumeManager.instance.stack.GetComponent<ChemicalCompoundVolume>();
 
-                //Note: setting the bond radius
-                BondModel.BondRadius = volumeComponent.bondRadius.value;
+                RenderProgram.RP.SetBondRadius(volumeComponent.bondRadius.value);
 
-                RenderProgram.RP.RenderAtom(passData.MatricesStack0, out var atomRenderData);
-                RenderProgram.RP.RenderBond(
-                    passData.MatricesStack1, passData.MatricesStack2, passData.MatricesStack3);
+                passData.AtomMatrices = RenderProgram.RP.AtomMatrices;
+                passData.SingleBondMatrices = RenderProgram.RP.SingleBondMatrices;
+                passData.DoubleBondMatrices = RenderProgram.RP.DoubleBondMatrices;
+                passData.TripleBondMatrices = RenderProgram.RP.TripleBondMatrices;
 
                 builder.AllowPassCulling(false);
 
                 var resourceData = frameData.Get<UniversalResourceData>();
 
-                passData.AtomBuffer = builder.UseBuffer(renderGraph.ImportBuffer(atomRenderData));
+                passData.AtomBuffer = builder.UseBuffer(renderGraph.ImportBuffer(RenderProgram.RP.AtomDataBuffer));
 
                 builder.AllowGlobalStateModification(true);
 
@@ -113,6 +102,22 @@ namespace com.ethnicthv.chemlab.client.core.renderer.pass
                 builder.SetRenderAttachmentDepth(resourceData.activeDepthTexture);
                 builder.SetRenderFunc((PassData data, RasterGraphContext context) => ExecutePass(data, context));
             }
+        }
+
+        private Material GetBondMaterial(ref Material material, Color color)
+        {
+            if (material != null) return material;
+
+            material = new Material(_bondMaterial) { hideFlags = HideFlags.HideAndDontSave };
+            material.SetColor(Color1, color);
+            return material;
+        }
+
+        public void Dispose()
+        {
+            CoreUtils.Destroy(_singleBondMaterial);
+            CoreUtils.Destroy(_doubleBondMaterial);
+            CoreUtils.Destroy(_tripleBondMaterial);
         }
 
         private static void ExecutePass(PassData data, RasterGraphContext context)
@@ -124,11 +129,11 @@ namespace com.ethnicthv.chemlab.client.core.renderer.pass
             data.AtomMaterial.SetConstantBuffer(RenderData, data.AtomBuffer, 0,
                 Marshal.SizeOf<AtomRenderData>() * RenderProgram.RP.GetAtomCount());
 
-            cmd.DrawMeshInstanced(data.AtomMesh, 0, data.AtomMaterial, 0, data.MatricesStack0.ToArray());
+            cmd.DrawMeshInstanced(data.AtomMesh, 0, data.AtomMaterial, 0, data.AtomMatrices);
 
-            cmd.DrawMeshInstanced(data.OneBondMesh, 0, data.SingleBondMaterial, 0, data.MatricesStack1.ToArray());
-            cmd.DrawMeshInstanced(data.TwoBondMesh, 0, data.DoubleBondMaterial, 0, data.MatricesStack2.ToArray());
-            cmd.DrawMeshInstanced(data.ThreeBondMesh, 0, data.TripleBondMaterial, 0, data.MatricesStack3.ToArray());
+            cmd.DrawMeshInstanced(data.OneBondMesh, 0, data.SingleBondMaterial, 0, data.SingleBondMatrices);
+            cmd.DrawMeshInstanced(data.TwoBondMesh, 0, data.DoubleBondMaterial, 0, data.DoubleBondMatrices);
+            cmd.DrawMeshInstanced(data.ThreeBondMesh, 0, data.TripleBondMaterial, 0, data.TripleBondMatrices);
         }
     }
 }
