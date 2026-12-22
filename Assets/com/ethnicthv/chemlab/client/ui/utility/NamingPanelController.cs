@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace com.ethnicthv.chemlab.client.ui.utility
 {
-    public class NamingPanelController : MonoBehaviour, INamingPanelController
+    public class NamingPanelController : UtilityPanelController, INamingPanelController
     {
         [SerializeField] private TMP_InputField nameInputField;
         
@@ -17,26 +17,18 @@ namespace com.ethnicthv.chemlab.client.ui.utility
             _target = target;
         }
 
-        public void OpenPanel()
+        public override void OpenPanel()
         {
-            //Note: open the Utility Layer
-            transform.parent.gameObject.SetActive(true);
-            
-            //Note: open the naming panel
-            gameObject.SetActive(true);
-            
+            base.OpenPanel();
+
             //Note: set the input field text to the current name
             nameInputField.text = _target.GetName();
         }
 
-        public void ClosePanel()
+        public override void ClosePanel()
         {
-            //Note: close the Utility Layer
-            transform.parent.gameObject.SetActive(false);
-            
-            //Note: close the naming panel
-            gameObject.SetActive(false);
-            
+            base.ClosePanel();
+
             //Note: reset the input field
             nameInputField.text = "";
             

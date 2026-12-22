@@ -235,125 +235,51 @@ namespace com.ethnicthv.chemlab.client.ui.menu.newcompound
             OpenView(1);
         }
 
-        /// <summary>
-        /// Read an optional field: null if it is left blank, false if it is filled with anything but a positive number.
-        /// </summary>
-        private static bool TryReadPositive(TMP_InputField input, string fieldName, out float? value)
-        {
-            value = null;
-            if (string.IsNullOrEmpty(input.text)) return true;
-            if (!float.TryParse(input.text, out var parsed) || !(parsed > 0))
-            {
-                LogUtils.LogError("Invalid " + fieldName);
-                return false;
-            }
-
-            value = parsed;
-            return true;
-        }
-
         public static void RegisterName(ITranslator translator, Molecule molecule, string displayName)
         {
             translator.AddTranslation(molecule.GetTranslationKey(false), displayName);
         }
 
+        private CompoundForm ReadForm()
+        {
+            return new CompoundForm
+            {
+                Id = idInput.text,
+                Name = nameInput.text,
+                Formula = Formula,
+                Density = densityInput.text,
+                BoilingPoint = blInput.text,
+                IsBoilingPointInKelvins = blUnitInput.value != 0,
+                DipoleMoment = dmInput.text,
+                SpecificHeatCapacity = shcInput.text,
+                MolarHeatCapacity = mhcInput.text,
+                LatentHeat = lhInput.text,
+                LiquidColor = liquidColorInput.text,
+                BurningColor = burningColorInput.text,
+                BurnIntensity = burnIntensityInput.text,
+                GasColor = gasColorInput.text,
+                SolidColor = solidColorInput.text,
+                Tags = _selectedTags.ToArray()
+            };
+        }
+
         public void CreateCompound()
         {
             if (_curViewIndex != 0) return;
-            
-            var builder = Molecule.Builder.Create(false);
 
-            if (string.IsNullOrEmpty(idInput.text) || string.IsNullOrEmpty(nameInput.text))
+            var form = ReadForm();
+            if (!form.TryCreateBuilder(out var builder, out var error))
             {
-                this.LogError("Invalid id or name");
+                this.LogError(error);
                 return;
             }
 
-            builder.ID(idInput.text);
-            builder.TranslationKey(idInput.text);
+            RegisterName(Translator.Instance, builder.Build(), form.Name);
+            ResetForm();
+        }
 
-            if (Formula == null)
-            {
-                this.LogError("Invalid formula");
-                return;
-            }
-
-            if (!TryReadPositive(densityInput, "density", out var density) ||
-                !TryReadPositive(shcInput, "specific heat capacity", out var shc) ||
-                !TryReadPositive(mhcInput, "molar heat capacity", out var mhc) ||
-                !TryReadPositive(lhInput, "latent heat", out var lh)) return;
-
-            builder.Structure(Formula);
-
-            if (density.HasValue)
-            {
-                builder.Density(density.Value);
-            }
-
-            if (float.TryParse(blInput.text, out var bl))
-            {
-                if (blUnitInput.value == 0)
-                {
-                    builder.BoilingPoint(bl);
-                }
-                else
-                {
-                    builder.BoilingPointInKelvins(bl);
-                }
-            }
-
-            if (int.TryParse(dmInput.text, out var dm))
-            {
-                builder.DipoleMoment(dm);
-            }
-
-            if (shc.HasValue)
-            {
-                builder.SpecificHeatCapacity(shc.Value);
-            }
-
-            if (mhc.HasValue)
-            {
-                builder.MolarHeatCapacity(mhc.Value);
-            }
-
-            if (lh.HasValue)
-            {
-                builder.LatentHeat(lh.Value);
-            }
-
-            if (ColorUtility.TryParseHtmlString(liquidColorInput.text, out var liquidColor))
-            {
-                //Note: convert Unity Color to int
-                Color32 c = liquidColor;
-                var liquidColorInt = c.a << 24 | c.r << 16 | c.g << 8 | c.b;
-                builder.Color(liquidColorInt);
-            }
-
-            if (ColorUtility.TryParseHtmlString(burningColorInput.text, out var burningColor))
-            {
-                if (!float.TryParse(burnIntensityInput.text, out var burnIntensity)) burnIntensity = 1f;
-                builder.BurnColor(burningColor, burnIntensity);
-            }
-
-            if (ColorUtility.TryParseHtmlString(gasColorInput.text, out var gasColor))
-            {
-                //Note: convert Unity Color to int
-                builder.GasColor(gasColor);
-            }
-
-            if (ColorUtility.TryParseHtmlString(solidColorInput.text, out var solidColor))
-            {
-                //Note: convert Unity Color to int
-                builder.SolidColor(solidColor);
-            }
-
-            builder.Tag(_selectedTags.ToArray());
-            //Note: create the molecule
-
-            RegisterName(Translator.Instance, builder.Build(), nameInput.text);
-            
-            //Note: Reset all
+        private void ResetForm()
+        {
             Formula = null;
             
             idInput.text = "";

@@ -1,13 +1,12 @@
 ﻿using _VuTH.Common.Log;
 using com.ethnicthv.chemlab.client.api.core.game;
-using com.ethnicthv.chemlab.client.api.ui;
 using com.ethnicthv.chemlab.client.api.ui.utility;
 using TMPro;
 using UnityEngine;
 
 namespace com.ethnicthv.chemlab.client.ui.utility
 {
-    public class PouringPanelController : MonoBehaviour , IPouringPanelController
+    public class PouringPanelController : UtilityPanelController, IPouringPanelController
     {
         [SerializeField] private TMP_InputField amountInputField;
         
@@ -20,23 +19,10 @@ namespace com.ethnicthv.chemlab.client.ui.utility
             _target = target;
         }
         
-        public void OpenPanel()
+        public override void ClosePanel()
         {
-            //Note: open the Utility Layer
-            transform.parent.gameObject.SetActive(true);
-            
-            //Note: open the pouring panel
-            gameObject.SetActive(true);
-        }
+            base.ClosePanel();
 
-        public void ClosePanel()
-        {
-            //Note: close the Utility Layer
-            transform.parent.gameObject.SetActive(false);
-            
-            //Note: close the pouring panel
-            gameObject.SetActive(false);
-            
             //Note: reset the input field
             amountInputField.text = "";
             

@@ -1,9 +1,7 @@
 ﻿using _VuTH.Common.Log;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using com.ethnicthv.chemlab.client.api.core.game;
-using com.ethnicthv.chemlab.client.chemistry;
 using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.game.util;
 using com.ethnicthv.chemlab.client.ui;
@@ -11,7 +9,6 @@ using com.ethnicthv.chemlab.engine;
 using com.ethnicthv.chemlab.engine.api;
 using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
-using com.ethnicthv.util.pool;
 using UnityEngine;
 using UnityEngine.VFX;
 using Environment = com.ethnicthv.chemlab.client.core.game.Environment;
@@ -25,7 +22,6 @@ namespace com.ethnicthv.chemlab.client.game
         [SerializeField] private float heatConductivity = 1000f;
         [SerializeField] private float maxVolume = 1f;
         [SerializeField] private GameObject fillerPrefab;
-        [SerializeField] private List<SpriteRenderer> fillers;
         [SerializeField] private Transform fillersParent;
         [SerializeField] private VisualEffect bubbles;
 
@@ -33,19 +29,12 @@ namespace com.ethnicthv.chemlab.client.game
         private float _maxHeatTemperature = float.PositiveInfinity;
         private IHeater _heater;
 
-        private Mixture _tickGasMixture;
-        private float _tickGasVolume;
         private Mixture _contents;
         private float _volume;
 
-        private readonly Dictionary<SpriteRenderer, LiquidPart> _fillerParts = new();
-
-        private GameObjectPool<SpriteRenderer> _fillerPool;
-
-        private static readonly int FillThreshold = Shader.PropertyToID("_FillThreshold");
-        private static readonly int Fill = Shader.PropertyToID("_Fill");
-        private static readonly int FillerUpperBound = Shader.PropertyToID("_FillUpperBound");
-
+        private readonly BottleGas _gas = new();
+        private LiquidDisplay _liquidDisplay;
+        private BubbleDisplay _bubbleDisplay;
 
         public List<IInteractablePlugin> Plugins { get; } = new();
 
@@ -53,11 +42,8 @@ namespace com.ethnicthv.chemlab.client.game
 
         private void Awake()
         {
-            _fillerPool = new GameObjectPool<SpriteRenderer>(CreateFiller, ResetFiller);
-            foreach (var filler in fillers)
-            {
-                _fillerPool.Return(filler);
-            }
+            _liquidDisplay = new LiquidDisplay(fillerPrefab, fillersParent);
+            _bubbleDisplay = new BubbleDisplay(bubbles);
 
             ((IPluggable) this).TryAddAllPlugins(gameObject);
         }
@@ -78,98 +64,32 @@ namespace com.ethnicthv.chemlab.client.game
 
         private void Start()
         {
-            ResetLiquidDisplay();
             UpdateBubble();
         }
 
         private void UpdateBubble()
         {
-            if (_tickGasMixture == null || _tickGasVolume <= 0 || IsEmpty())
+            if (!_gas.HasGas || IsEmpty())
             {
-                bubbles.Stop();
+                _bubbleDisplay.Hide();
                 return;
             }
-            
-            bubbles.Play();
 
-            var color = _tickGasMixture?.GetColor() ?? Color.white;
-            
-            //Note: add some black to the color to make it darker
-            color.r = Mathf.Max(0, color.r - 0.1f);
-            color.g = Mathf.Max(0, color.g - 0.1f);
-            color.b = Mathf.Max(0, color.b - 0.1f);
-            
-            bubbles.SetVector4("Color", color);
+            _bubbleDisplay.Show(_gas.Mixture.GetColor());
+            _gas.Escape();
+        }
 
-            _tickGasVolume -= 0.025f;
-            if (_tickGasVolume <= 0)
+        private void UpdateLiquid()
+        {
+            if (IsEmpty())
             {
-                _tickGasMixture = null;
-            }
-        }
-
-        private SpriteRenderer CreateFiller()
-        {
-            var filler = Instantiate(fillerPrefab, fillersParent);
-            fillers.Add(filler.GetComponent<SpriteRenderer>());
-            return filler.GetComponent<SpriteRenderer>();
-        }
-
-        private static void ResetFiller(SpriteRenderer filler)
-        {
-            filler.material.SetFloat(Fill, 0);
-            filler.material.SetFloat(FillThreshold, 0);
-            filler.gameObject.SetActive(false);
-        }
-
-        private void ResetLiquidDisplay()
-        {
-            //Note: only return the fillers in use, returning a pooled one again would grow the pool forever
-            foreach (var f in _fillerParts.Keys)
-            {
-                _fillerPool.Return(f);
+                _liquidDisplay.Hide();
+                return;
             }
 
-            _fillerParts.Clear();
-        }
-
-        private void UpdateLiquidContent()
-        {
-            ResetLiquidDisplay();
-            if (_contents == null || _volume <= 0) return;
-            var phases = _contents.SeparatePhases(_volume);
-            phases.LiquidMixture.UpdateColor();
-
-            var color = phases.LiquidMixture.GetColor();
-
-            var fill = _volume / maxVolume;
-
-            LiquidPart part = new LiquidPart { height = fill, color = color };
-
-            _fillerParts[_fillerPool.Get()] = part;
-
-            UpdateLiquidDisplay();
-        }
-
-        private void UpdateLiquidDisplay()
-        {
-            var prevFill = 0f;
-            //Note: Go through the fillers in use from the lowest to the highest
-            foreach (var (f, part) in _fillerParts.OrderBy(entry => entry.Value.height))
-            {
-                UpdateFiller(f, part.height, prevFill, part.color);
-                prevFill = part.height;
-            }
-        }
-
-        private static void UpdateFiller(SpriteRenderer display, float fillAmount, float threshold, Color color)
-        {
-            var upperBound = 0.797f;
-            display.material.SetFloat(FillThreshold, threshold);
-            display.material.SetFloat(Fill, fillAmount);
-            display.material.SetFloat(FillerUpperBound, upperBound);
-            display.color = color;
-            display.gameObject.SetActive(true);
+            var liquid = _contents.SeparatePhases(_volume).LiquidMixture;
+            liquid.UpdateColor();
+            _liquidDisplay.Show(_volume / maxVolume, liquid.GetColor());
         }
 
         public void SetHeatPower(float heatPower, float maxTemperature = float.PositiveInfinity)
@@ -352,34 +272,11 @@ namespace com.ethnicthv.chemlab.client.game
                     var phases = _contents.SeparatePhases(_volume, true);
                     _contents = phases.LiquidMixture;
                     _volume = phases.LiquidVolume;
-                    if (_tickGasMixture != null)
-                    {
-                        var mixtures = new Dictionary<Mixture, float>
-                        {
-                            { _tickGasMixture, 1f }
-                        };
-
-                        if (phases.GasVolume > 0)
-                        {
-                            mixtures.Add(phases.GasMixture, 1f);
-                        }
-
-                        var (tickGasMixture, newVolume) = Mixture.Mix(mixtures);
-
-                        _tickGasMixture = tickGasMixture;
-
-                        _tickGasVolume = phases.GasVolume;
-
-                        _tickGasMixture.Scale(1/ newVolume);
-                    }
-                    else
-                    {
-                        _tickGasMixture = phases.GasMixture;
-                    }
+                    _gas.Collect(phases);
                 }
             }
 
-            UpdateLiquidContent();
+            UpdateLiquid();
             UpdateBubble();
         }
 
@@ -466,61 +363,33 @@ namespace com.ethnicthv.chemlab.client.game
 
         public Mixture GetGasMixture()
         {
-            return _tickGasMixture;
+            return _gas.Mixture;
         }
 
         public void SetGasMixture(Mixture mixture)
         {
-            _tickGasMixture = mixture;
+            _gas.Mixture = mixture;
         }
 
         public void AddGasMixture(Mixture mixture, float volume)
         {
-            if (_tickGasMixture == null)
-            {
-                _tickGasMixture = mixture;
-                _tickGasVolume = volume;
-            }
-            else
-            {
-                var mixtures = new Dictionary<Mixture, float>
-                {
-                    { _tickGasMixture, _tickGasVolume },
-                    { mixture, volume }
-                };
-
-                var (tickGasMixture, newVolume) = Mixture.Mix(mixtures);
-
-                _tickGasMixture = tickGasMixture;
-                _tickGasMixture.Scale(1/newVolume);
-                _tickGasVolume = 1;
-            }
+            _gas.Add(mixture, volume);
         }
 
         public bool TryGetGasMixture(out Mixture mixture)
         {
-            if (_tickGasMixture == null)
-            {
-                mixture = null;
-                return false;
-            }
-            if (_tickGasVolume <= 0)
-            {
-                mixture = null;
-                return false;
-            }
-            mixture = _tickGasMixture;
-            return true;
+            mixture = _gas.HasGas ? _gas.Mixture : null;
+            return mixture != null;
         }
 
         public bool HasGasMixture()
         {
-            return _tickGasMixture != null && _tickGasVolume > 0;
+            return _gas.HasGas;
         }
 
         public float GetGasVolume()
         {
-            return _tickGasVolume;
+            return _gas.Volume;
         }
     }
 }

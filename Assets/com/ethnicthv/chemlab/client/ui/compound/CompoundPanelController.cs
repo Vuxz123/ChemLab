@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace com.ethnicthv.chemlab.client.ui.compound
 {
-    public class CompoundPanelController : MonoBehaviour, ICompoundPanelController
+    public class CompoundPanelController : PanelController, ICompoundPanelController
     {
         [SerializeField] private Transform cameraBox;
         [SerializeField] private TextMeshProUGUI compoundName;
@@ -24,15 +24,9 @@ namespace com.ethnicthv.chemlab.client.ui.compound
             gameObject.SetActive(false);
         }
 
-        public void ClosePanel()
+        public override void OpenPanel()
         {
-            gameObject.SetActive(false);
-        }
-
-        public void OpenPanel()
-        {
-            gameObject.SetActive(true);
-            gameObject.transform.SetAsLastSibling();
+            base.OpenPanel();
             _centerRenderedMoleculeCoroutine = StartCoroutine(CenterRenderedMoleculeCoroutine());
         }
         

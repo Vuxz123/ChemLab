@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace com.ethnicthv.chemlab.client.ui.element
 {
-    public class ElementPanelController : MonoBehaviour, IElementPanelController, IPoolable
+    public class ElementPanelController : PanelController, IElementPanelController, IPoolable
     {
         [SerializeField] private ElementDisplayer elementDisplayer;
         [SerializeField] private TextMeshProUGUI nameText;
@@ -24,16 +24,10 @@ namespace com.ethnicthv.chemlab.client.ui.element
         private ElementProperty _elementProperty;
         private Action<Element> _onClose;
         
-        public void OpenPanel()
-        {
-            gameObject.SetActive(true);
-            gameObject.transform.SetAsLastSibling();
-        }
-
-        public void ClosePanel()
+        public override void ClosePanel()
         {
             _onClose(_element);
-            gameObject.SetActive(false);
+            base.ClosePanel();
         }
 
         public void SetupPanel(Element element)

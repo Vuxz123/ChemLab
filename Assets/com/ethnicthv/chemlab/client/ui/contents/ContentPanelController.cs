@@ -10,7 +10,7 @@ using UnityEngine.Serialization;
 
 namespace com.ethnicthv.chemlab.client.ui.contents
 {
-    public class ContentPanelController : MonoBehaviour, IContentPanelController, IChemicalTicker
+    public class ContentPanelController : PanelController, IContentPanelController, IChemicalTicker
     {
         [SerializeField] private ContentListController contentListController;
         [SerializeField] private TextMeshProUGUI temperatureText;
@@ -31,17 +31,6 @@ namespace com.ethnicthv.chemlab.client.ui.contents
         private void OnDisable()
         {
             ChemicalTickerHandler.RemoveTicker(this);
-        }
-
-        public void ClosePanel()
-        {
-            gameObject.SetActive(false);
-        }
-
-        public void OpenPanel()
-        {
-            gameObject.SetActive(true);
-            gameObject.transform.SetAsLastSibling();
         }
 
         public void SetupMixtureToDisplay(IMixtureContainer mixtureContainer)
