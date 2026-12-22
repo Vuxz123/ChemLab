@@ -233,6 +233,23 @@ namespace com.ethnicthv.chemlab.client.ui.menu.newcompound
             OpenView(1);
         }
 
+        /// <summary>
+        /// Read an optional field: null if it is left blank, false if it is filled with anything but a positive number.
+        /// </summary>
+        private static bool TryReadPositive(TMP_InputField input, string fieldName, out float? value)
+        {
+            value = null;
+            if (string.IsNullOrEmpty(input.text)) return true;
+            if (!float.TryParse(input.text, out var parsed) || !(parsed > 0))
+            {
+                Debug.LogError("Invalid " + fieldName);
+                return false;
+            }
+
+            value = parsed;
+            return true;
+        }
+
         public void CreateCompound()
         {
             if (_curViewIndex != 0) return;
@@ -255,14 +272,19 @@ namespace com.ethnicthv.chemlab.client.ui.menu.newcompound
                 return;
             }
 
+            if (!TryReadPositive(densityInput, "density", out var density) ||
+                !TryReadPositive(shcInput, "specific heat capacity", out var shc) ||
+                !TryReadPositive(mhcInput, "molar heat capacity", out var mhc) ||
+                !TryReadPositive(lhInput, "latent heat", out var lh)) return;
+
             builder.Structure(Formula);
 
-            if (string.IsNullOrEmpty(densityInput.text) && float.TryParse(densityInput.text, out var density))
+            if (density.HasValue)
             {
-                builder.Density(density);
+                builder.Density(density.Value);
             }
 
-            if (string.IsNullOrEmpty(blInput.text) && float.TryParse(blInput.text, out var bl))
+            if (float.TryParse(blInput.text, out var bl))
             {
                 if (blUnitInput.value == 0)
                 {
@@ -274,52 +296,47 @@ namespace com.ethnicthv.chemlab.client.ui.menu.newcompound
                 }
             }
 
-            if (string.IsNullOrEmpty(dmInput.text) && int.TryParse(dmInput.text, out var dm))
+            if (int.TryParse(dmInput.text, out var dm))
             {
                 builder.DipoleMoment(dm);
             }
 
-            if (string.IsNullOrEmpty(shcInput.text) && float.TryParse(shcInput.text, out var shc))
+            if (shc.HasValue)
             {
-                builder.SpecificHeatCapacity(shc);
+                builder.SpecificHeatCapacity(shc.Value);
             }
 
-            if (string.IsNullOrEmpty(mhcInput.text) && float.TryParse(mhcInput.text, out var mhc))
+            if (mhc.HasValue)
             {
-                builder.MolarHeatCapacity(mhc);
+                builder.MolarHeatCapacity(mhc.Value);
             }
 
-            if (string.IsNullOrEmpty(lhInput.text) && float.TryParse(lhInput.text, out var lh))
+            if (lh.HasValue)
             {
-                builder.LatentHeat(lh);
+                builder.LatentHeat(lh.Value);
             }
 
-            if (string.IsNullOrEmpty(liquidColorInput.text) &&
-                ColorUtility.TryParseHtmlString(liquidColorInput.text, out var liquidColor))
+            if (ColorUtility.TryParseHtmlString(liquidColorInput.text, out var liquidColor))
             {
                 //Note: convert Unity Color to int
-                var liquidColorInt = (int)(liquidColor.r * 255) << 16 | (int)(liquidColor.g * 255) << 8 |
-                                     (int)(liquidColor.b * 255);
+                Color32 c = liquidColor;
+                var liquidColorInt = c.a << 24 | c.r << 16 | c.g << 8 | c.b;
                 builder.Color(liquidColorInt);
             }
 
-            if (string.IsNullOrEmpty(burningColorInput.text)
-                && ColorUtility.TryParseHtmlString(burningColorInput.text, out var burningColor)
-                && string.IsNullOrEmpty(burnIntensityInput.text)
-                && float.TryParse(burnIntensityInput.text, out var burnIntensity))
+            if (ColorUtility.TryParseHtmlString(burningColorInput.text, out var burningColor))
             {
+                if (!float.TryParse(burnIntensityInput.text, out var burnIntensity)) burnIntensity = 1f;
                 builder.BurnColor(burningColor, burnIntensity);
             }
 
-            if (string.IsNullOrEmpty(gasColorInput.text) &&
-                ColorUtility.TryParseHtmlString(gasColorInput.text, out var gasColor))
+            if (ColorUtility.TryParseHtmlString(gasColorInput.text, out var gasColor))
             {
                 //Note: convert Unity Color to int
                 builder.GasColor(gasColor);
             }
 
-            if (string.IsNullOrEmpty(solidColorInput.text) &&
-                ColorUtility.TryParseHtmlString(solidColorInput.text, out var solidColor))
+            if (ColorUtility.TryParseHtmlString(solidColorInput.text, out var solidColor))
             {
                 //Note: convert Unity Color to int
                 builder.SolidColor(solidColor);

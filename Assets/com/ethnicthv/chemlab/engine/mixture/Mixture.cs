@@ -80,6 +80,35 @@ namespace com.ethnicthv.chemlab.engine.mixture
             _temperature = 298.15F;
         }
 
+        /// <summary>
+        /// Create an independent copy, so that two containers never share (and both mutate) the same Mixture.
+        /// </summary>
+        public Mixture Copy()
+        {
+            var copy = new Mixture
+            {
+                _temperature = _temperature,
+                _equilibrium = _equilibrium,
+                _boiling = _boiling,
+                _nextHigherBoilingPoint = _nextHigherBoilingPoint,
+                _nextLowerBoilingPoint = _nextLowerBoilingPoint,
+                _isMixtureChecked = _isMixtureChecked,
+                _color = _color
+            };
+
+            foreach (var (molecule, moles) in _mixtureComposition) copy._mixtureComposition[molecule] = moles;
+            foreach (var (molecule, state) in _states) copy._states[molecule] = state;
+            foreach (var (molecule, moles) in _solidMolecules) copy._solidMolecules[molecule] = moles;
+            foreach (var (group, molecules) in _moleculeGroups) copy._moleculeGroups[group] = new List<Molecule>(molecules);
+            foreach (var (result, moles) in _reactionResults) copy._reactionResults[result] = moles;
+            foreach (var reaction in _possibleReaction) copy._possibleReaction.AddLast(reaction);
+            copy._novelMolecules.AddRange(_novelMolecules);
+            foreach (var molecule in _newMolecules) copy._newMolecules.Enqueue(molecule);
+            foreach (var (molecule, ticks) in _moleculesToRemove) copy._moleculesToRemove[molecule] = ticks;
+
+            return copy;
+        }
+
         public Color GetColor()
         {
             return _color;

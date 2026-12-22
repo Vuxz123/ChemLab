@@ -64,17 +64,11 @@ namespace com.ethnicthv.chemlab.client.ui.utility
                 return;
             }
                 
-            if (_target.GetMixture() == null)
+            if (!_original.TryPourInto(_target, amount))
             {
-                _target.SetMixture(_original.GetMixture());
-                _target.SetVolume(amount);
+                Debug.LogError("Cannot pour into the target container");
+                return;
             }
-            else
-            {
-                _target.AddMixture(_original.GetMixture(), amount);
-            }
-                
-            _original.SetVolume(_original.GetVolume() - amount);
                 
             ClosePanel();
         }

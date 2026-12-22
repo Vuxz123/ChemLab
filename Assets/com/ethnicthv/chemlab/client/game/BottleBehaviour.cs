@@ -11,7 +11,6 @@ using com.ethnicthv.chemlab.engine.api;
 using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 using com.ethnicthv.util.pool;
-using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.VFX;
 using Environment = com.ethnicthv.chemlab.client.core.game.Environment;
@@ -53,6 +52,11 @@ namespace com.ethnicthv.chemlab.client.game
         private void Awake()
         {
             _fillerPool = new GameObjectPool<SpriteRenderer>(CreateFiller, ResetFiller);
+            foreach (var filler in fillers)
+            {
+                _fillerPool.Return(filler);
+            }
+
             ((IPluggable) this).TryAddAllPlugins(gameObject);
         }
 
@@ -118,10 +122,13 @@ namespace com.ethnicthv.chemlab.client.game
 
         private void ResetLiquidDisplay()
         {
-            foreach (var f in fillers)
+            //Note: only return the fillers in use, returning a pooled one again would grow the pool forever
+            foreach (var f in _fillerParts.Keys)
             {
                 _fillerPool.Return(f);
             }
+
+            _fillerParts.Clear();
         }
 
         private void UpdateLiquidContent()
@@ -144,13 +151,10 @@ namespace com.ethnicthv.chemlab.client.game
 
         private void UpdateLiquidDisplay()
         {
-            //Note: Sort the fillers by the height of the fillers from the lowest to the highest
-            fillers.Sort((a, b) => _fillerParts[a].height.CompareTo(_fillerParts[b].height));
-
             var prevFill = 0f;
-            foreach (var f in fillers)
+            //Note: Go through the fillers in use from the lowest to the highest
+            foreach (var (f, part) in _fillerParts.OrderBy(entry => entry.Value.height))
             {
-                var part = _fillerParts[f];
                 UpdateFiller(f, part.height, prevFill, part.color);
                 prevFill = part.height;
             }
@@ -389,9 +393,10 @@ namespace com.ethnicthv.chemlab.client.game
 
         private static void PourAll(IMixtureContainer original, IMixtureContainer target)
         {
-            var (mixture, volume) = original.GetMixtureAndVolume();
-            target.SetMixtureAndVolume(mixture, volume);
-            original.SetMixtureAndVolume(null, 0);
+            if (!original.TryPourInto(target, original.GetVolume()))
+            {
+                Debug.LogWarning("Cannot pour all: the original is empty or the target has not enough room");
+            }
         }
 
         private static void Pour(IMixtureContainer original, IMixtureContainer target)
@@ -411,6 +416,12 @@ namespace com.ethnicthv.chemlab.client.game
             if (moles <= 0)
             {
                 Debug.LogError("This is mixture, cannot take out solid molecules");
+                return;
+            }
+
+            if (IsEmpty())
+            {
+                Debug.LogWarning("Cannot add solid to an empty bottle");
                 return;
             }
 

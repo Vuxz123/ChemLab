@@ -194,17 +194,23 @@ namespace com.ethnicthv.chemlab.client.game
         
         private void TransferSolid(ISolidContainer other)
         {
-            if (other.IsSolidEmpty() || !other.ContainsSolidMolecule(_solidMolecule)) return;
+            if (IsSolidEmpty()) return;
+            //Note: the target must be empty or already hold the same solid
+            if (!other.IsSolidEmpty() && !other.ContainsSolidMolecule(_solidMolecule)) return;
             other.AddSolidMolecule(_solidMolecule, _solidMoles);
             ClearSolid();
         }
 
         private void AddToMixture(ISolidContainer other)
         {
-            if (other is BottleBehaviour)
+            if (IsSolidEmpty()) return;
+            //Note: keep the solid if there is no liquid to add it to
+            if (other is IMixtureContainer mixtureContainer && mixtureContainer.IsEmpty())
             {
-                Debug.LogWarning("Cannot add solid to bottle");
+                Debug.LogWarning("Cannot add solid to an empty container");
+                return;
             }
+
             other.AddSolidMolecule(_solidMolecule, _solidMoles);
             ClearSolid();
         }
