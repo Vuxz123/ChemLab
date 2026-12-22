@@ -1,4 +1,5 @@
-﻿using System;
+﻿using _VuTH.Common.Log;
+using System;
 using System.Collections.Generic;
 using com.ethnicthv.chemlab.client.api.core;
 using com.ethnicthv.chemlab.client.api.core.game;
@@ -45,7 +46,7 @@ namespace com.ethnicthv.chemlab.client.game
 
         public void OnInteract()
         {
-            Debug.Log("Interacted with solid holder");
+            this.Log("Interacted with solid holder");
         }
 
         public List<(string name, Action onClick)> GetOptions()
@@ -59,7 +60,7 @@ namespace com.ethnicthv.chemlab.client.game
 
         public void OnHover()
         {
-            Debug.Log("Hovered over solid holder");
+            this.Log("Hovered over solid holder");
         }
 
         public (GameObject panelObject, Action<GameObject> setupFunction) GetHoverPanel()
@@ -74,7 +75,7 @@ namespace com.ethnicthv.chemlab.client.game
 
         public void OnDrop(GameObject other)
         {
-            Debug.Log("Dropped on solid holder");
+            this.Log("Dropped on solid holder");
         }
 
         public List<(string name, Action onClick)> GetDropOptions(GameObject other)
@@ -189,7 +190,7 @@ namespace com.ethnicthv.chemlab.client.game
 
             solidRenderer.sprite = _solidDisplay.sprite;
             solidRenderer.color = _solidDisplay.color;
-            Debug.Log("Updated solid display");
+            this.Log("Updated solid display");
         }
         
         private void TransferSolid(ISolidContainer other)

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using _VuTH.Common.Log;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using com.ethnicthv.chemlab.client.api.core.game;
@@ -193,7 +194,7 @@ namespace com.ethnicthv.chemlab.client.game
 
         public void OnInteract()
         {
-            Debug.Log("Interacted with bottle");
+            this.Log("Interacted with bottle");
         }
 
         public List<(string name, Action onClick)> GetOptions()
@@ -242,7 +243,7 @@ namespace com.ethnicthv.chemlab.client.game
         public void OnDrop(GameObject other)
         {
             if (other == null) return;
-            Debug.Log("Dropped on " + other.name);
+            this.Log("Dropped on " + other.name);
             
             _pluggable.ForEachPlugin(plugin =>
             {
@@ -261,7 +262,7 @@ namespace com.ethnicthv.chemlab.client.game
             switch (otherInstrument)
             {
                 case IHeater heater:
-                    Debug.Log("Dropped on heater");
+                    this.Log("Dropped on heater");
                     options.Add(("Attach to heater", () => HeatingUtil.AttachHeater(this, heater)));
                     break;
                 case IMixtureContainer mixtureContainer:
@@ -425,7 +426,7 @@ namespace com.ethnicthv.chemlab.client.game
                 return;
             }
 
-            Debug.Log("Adding solid molecule");
+            this.Log("Adding solid molecule");
             _contents.AddMoles(solidMolecule, moles / _volume, out _);
         }
 

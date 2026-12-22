@@ -1,4 +1,5 @@
-﻿using System;
+﻿using _VuTH.Common;
+using System;
 using System.Collections.Generic;
 using com.ethnicthv.chemlab.client.api.core;
 using UnityEngine;
@@ -6,7 +7,7 @@ using UnityEngine.Serialization;
 
 namespace com.ethnicthv.chemlab.client.core.game
 {
-    public class Translator : MonoBehaviour , ITranslator
+    public class Translator : VSingleton<Translator, ITranslator>, ITranslator
     {
         [Serializable]
         public class Translation
@@ -15,22 +16,15 @@ namespace com.ethnicthv.chemlab.client.core.game
             public string value;
         }
         
-        public static ITranslator Instance { get; private set; }
-        
         [SerializeField] private List<Translation> translations;
         
         private readonly Dictionary<string, string> _translationMap = new();
         
-        private void Awake()
+        protected override void Awake()
         {
-            if (Instance != null)
-            {
-                Destroy(gameObject);
-                return;
-            }
+            base.Awake();
+            if (!IsPrimaryInstance) return;
 
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
             Setup();
         }
 

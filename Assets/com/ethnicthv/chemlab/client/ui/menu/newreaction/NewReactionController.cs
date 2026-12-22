@@ -1,4 +1,5 @@
-﻿using System;
+﻿using _VuTH.Common.Log;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using com.ethnicthv.chemlab.engine.molecule;
@@ -259,19 +260,19 @@ namespace com.ethnicthv.chemlab.client.ui.menu.newreaction
             if (_curViewIndex != 0) return;
             if (string.IsNullOrEmpty(idInput.text))
             {
-                Debug.Log("Reaction ID is empty");
+                this.Log("Reaction ID is empty");
                 return;
             }
 
             if (reactants.Count == 0)
             {
-                Debug.Log("No reactants");
+                this.Log("No reactants");
                 return;
             }
 
             if (products.Count == 0)
             {
-                Debug.Log("No products");
+                this.Log("No products");
                 return;
             }
 

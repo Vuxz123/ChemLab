@@ -25,7 +25,7 @@
             #pragma vertex vert
             #pragma fragment frag
 
-            #include "Library/PackageCache/com.unity.postprocessing/PostProcessing/Shaders/StdLib.hlsl"
+            #include "Packages/com.unity.postprocessing/PostProcessing/Shaders/StdLib.hlsl"
 
             struct appdata
             {

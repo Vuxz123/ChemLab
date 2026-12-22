@@ -1,4 +1,5 @@
-﻿using System;
+﻿using _VuTH.Common.Log;
+using System;
 using System.Collections.Generic;
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game;
@@ -67,7 +68,7 @@ namespace com.ethnicthv.chemlab.client.game
 
         public void OnInteract()
         {
-            Debug.Log("Interacted with heater");
+            this.Log("Interacted with heater");
 
             _pluggable.Plugins.ForEach(plugin => plugin.OnInteract());
         }
@@ -108,7 +109,7 @@ namespace com.ethnicthv.chemlab.client.game
         public void OnDrop(GameObject other)
         {
             if (other == null) return;
-            Debug.Log("Dropped on " + other.name);
+            this.Log("Dropped on " + other.name);
 
             _pluggable.Plugins.ForEach(plugin => plugin.OnDrop(other));
         }
@@ -116,16 +117,16 @@ namespace com.ethnicthv.chemlab.client.game
         public List<(string name, Action onClick)> GetDropOptions(GameObject other)
         {
             if (other == null) return null;
-            Debug.Log("Checking drop options for " + other.name);
+            this.Log("Checking drop options for " + other.name);
 
             var options = new List<(string name, Action onClick)>();
 
             if (InstrumentManager.TryGetInstrument(other, out var otherInstrument))
             {
-                Debug.Log("Dropped on " + other.name);
+                this.Log("Dropped on " + other.name);
                 if (otherInstrument is IHeatable heatable)
                 {
-                    Debug.Log("Dropped on heatable");
+                    this.Log("Dropped on heatable");
                     options.Add(("Attach", () => HeatingUtil.AttachHeater(heatable, this)));
                 }
             }
@@ -173,13 +174,13 @@ namespace com.ethnicthv.chemlab.client.game
 
         private void ToggleOnOff()
         {
-            Debug.Log("Toggling heater");
+            this.Log("Toggling heater");
             SetOnOff(!_isOn);
         }
 
         private void ToggleMode()
         {
-            Debug.Log("Toggling heat mode");
+            this.Log("Toggling heat mode");
             SetMode(_heatMode == HeatMode.Heat ? HeatMode.SuperHeat : HeatMode.Heat);
         }
 
