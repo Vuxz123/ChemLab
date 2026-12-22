@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using com.ethnicthv.chemlab.engine.api.atom;
+using com.ethnicthv.chemlab.engine.api.element;
 using com.ethnicthv.chemlab.engine.formula;
 using NUnit.Framework;
 
@@ -44,6 +45,14 @@ namespace com.ethnicthv.chemlab.engine.tests
             return shuffled;
         }
 
+        [TestCase("linear:HH")]
+        [TestCase("linear:HOH")]
+        [TestCase("linear:CC(=O)OH")]
+        [TestCase("linear:CC~(~O^-0.5)O^-0.5")]
+        [TestCase("linear:HOS(=O)(=O)OS(=O)(=O)OH")]
+        [TestCase("linear:CC(C)(CC=C)CC(N)C(=O)OH")]
+        [TestCase("linear:CC(CC(C)C)CC(CC(C)C)CC")]
+        [TestCase("benzene:CC(C)(C)CO,,C(=O)N")]
         [TestCase("benzene:C,OH")]
         [TestCase("linear:CC1CCCCC1OH")]
         [TestCase("linear:C1CCCCN1^1")]
@@ -66,6 +75,37 @@ namespace com.ethnicthv.chemlab.engine.tests
             }
 
             Assert.AreEqual(expected, Code(expected), "read again");
+        }
+
+        [TestCase("linear:CCOH", "linear:OCC")]
+        [TestCase("linear:CC(=O)OH", "linear:OC(=O)C")]
+        [TestCase("linear:HOH", "linear:O")]
+        [TestCase("linear:C=(Cl)C", "linear:ClC=C")]
+        [TestCase("linear:C#CC=CCOH", "linear:OCC=CC#C")]
+        [TestCase("linear:N^1", "linear:N^1(H)(H)(H)H")]
+        public void Serialize_ChainWrittenInAnotherWay_GivesTheSameCode(string first, string second)
+        {
+            Assert.AreEqual(Code(first), Code(second));
+        }
+
+        [TestCase("linear:HH", "linear:HH")]
+        [TestCase("linear:HOH", "linear:O")]
+        [TestCase("linear:OCC", "linear:CCO")]
+        [TestCase("linear:OC(=O)C", "linear:CC(=O)O")]
+        [TestCase("benzene:,,C(=O)OH", "benzene:C(=O)O")]
+        public void Serialize_WritesAReadableCode(string code, string expected)
+        {
+            Assert.AreEqual(expected, Code(code));
+        }
+
+        [Test]
+        public void Serialize_AfterAChangeOfTheBonds_WritesTheNewStructure()
+        {
+            var formula = Formula.CreateNewChainCarbonFormula(3);
+            Assert.AreEqual("linear:CCC", formula.Serialize());
+
+            formula.AddAtom(new Atom(Element.Oxygen));
+            Assert.AreEqual("linear:CCCO", formula.Serialize());
         }
 
         // The double bonds of an aromatic ring have no fixed place

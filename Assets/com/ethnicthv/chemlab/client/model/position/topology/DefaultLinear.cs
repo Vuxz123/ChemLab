@@ -30,8 +30,11 @@ namespace com.ethnicthv.chemlab.client.model.position.topology
         {
             switch (maxBranch)
             {
+                case 1:
+                    return inDirection;
                 case < 4:
                 {
+                    //Note: the first branch goes back to the parent, the others are spread evenly from there
                     var angle = 360f / maxBranch;
                     
                     var axis = Vector3.Cross(Vector3.up, inDirection);
@@ -40,7 +43,7 @@ namespace com.ethnicthv.chemlab.client.model.position.topology
                         axis = Vector3.Cross(Vector3.right, inDirection);
                     }
                     
-                    var rotation = Quaternion.AngleAxis(angle * (branchIndex + 1), axis);
+                    var rotation = Quaternion.AngleAxis(180f + angle * branchIndex, axis);
                     
                     return rotation * inDirection;
                 }

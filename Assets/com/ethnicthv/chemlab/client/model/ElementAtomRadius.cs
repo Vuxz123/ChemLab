@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using com.ethnicthv.chemlab.engine.api.atom;
 using com.ethnicthv.chemlab.engine;
 using com.ethnicthv.chemlab.engine.api.element;
 
@@ -129,5 +130,10 @@ namespace com.ethnicthv.chemlab.client.model
         };
         
         public static IReadOnlyDictionary<Element, float> Radius => _rawRadius;
+
+        public static float GetBondLength(Atom first, Atom second)
+        {
+            return Radius[first.GetElement()] + Radius[second.GetElement()] + 1;
+        }
     }
 }

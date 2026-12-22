@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using com.ethnicthv.chemlab.client.model;
 using com.ethnicthv.chemlab.client.model.bond;
 using com.ethnicthv.chemlab.client.model.position;
+using com.ethnicthv.chemlab.client.model.position.topology.rings;
 using com.ethnicthv.chemlab.engine.api;
 using com.ethnicthv.chemlab.engine.api.atom;
 using com.ethnicthv.chemlab.engine.api.element;
@@ -95,6 +97,7 @@ namespace com.ethnicthv.chemlab.client.core.renderer
                 //Note: a ring has a fixed place, so the other atoms are placed around it
                 var startAtom = formula.GetRings().Count > 0 ? formula.GetRings()[0].Atoms[0] : formula.GetStartAtom();
                 atomsQueue.Enqueue((startAtom, null));
+                var ringLayout = new RingLayout(formula);
                 
                 var lowest = Vector3.positiveInfinity;
                 var highest = Vector3.negativeInfinity;
@@ -136,18 +139,22 @@ namespace com.ethnicthv.chemlab.client.core.renderer
                     
                     atomModelDict[atom] = atomModel;
                     
-                    //Note: the first atom has no direction
-                    if (prevAtomModel == null) atomModel.Position = offset;
-                    if (prevAtomModel != null)
+                    //Note: the first atom has no direction, and the ones around a ring are placed with it
+                    if (prevAtomModel == null)
                     {
-                        //Note: calculate atom position
-                        var curARadius = ElementAtomRadius.Radius[atom.GetElement()];
-                        var prevARadius = ElementAtomRadius.Radius[prevAtomModel.GetAtom().GetElement()];
-                        var distance = prevARadius + curARadius + 1;
-                    
+                        atomModel.Position = offset;
+                    }
+                    else if (!ringLayout.TryGetPosition(atom, out atomModel.Position))
+                    {
+                        var distance = ElementAtomRadius.GetBondLength(prevAtomModel.GetAtom(), atom);
                         var dirVec = _calculator.GetCurrentPosition(formula, atom, prevAtomModel);
-                    
                         atomModel.Position = prevAtomModel.Position + dirVec * distance;
+                    }
+
+                    if (ringLayout.NeedsPlace(atom))
+                    {
+                        ringLayout.Place(atom, atomModel.Position, prevAtomModel,
+                            atomModelDict.Values.Where(model => model != atomModel));
                     }
                     
                     if (atomModel.Position.x < lowest.x) lowest.x = atomModel.Position.x;

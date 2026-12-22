@@ -14,6 +14,9 @@ namespace com.ethnicthv.chemlab.engine.formula
 {
     public partial class Formula
     {
+        /// <summary>
+        /// The code of the molecule. It is made from the structure, so it does not depend on the code that was read.
+        /// </summary>
         public string Serialize()
         {
             if (_optimumFrownsCode != null)
@@ -27,13 +30,12 @@ namespace com.ethnicthv.chemlab.engine.formula
 
         private string SerializeStructure()
         {
-            var structure = FormulaHelper.StripHydrogens(_structure);
-            if (!IsCyclic) return "linear:" + FormulaHelper.GetMaximumBranchWithHighestMass(structure).Serialize();
-
             if (GetRings().Count == 1 && IsBenzene(GetRings()[0]))
                 return FormulaTopologies.Benzene + ":" + SerializeRingBranches(GetRings()[0].Atoms);
 
-            return "linear:" + CanonicalSerializer.Serialize(structure, GetRings());
+            var structure = FormulaHelper.StripHydrogens(_structure);
+            //Note: hydrogen gas has nothing else to write
+            return "linear:" + CanonicalSerializer.Serialize(structure.Count > 0 ? structure : _structure, GetRings());
         }
 
         private static bool IsBenzene(Ring ring)
@@ -90,7 +92,7 @@ namespace com.ethnicthv.chemlab.engine.formula
                 foreach (var bond in branch[atom]) atoms.Push(bond.GetDestinationAtom());
             }
 
-            return FormulaHelper.GetMaximumBranch(root, FormulaHelper.StripHydrogens(branch)).Serialize();
+            return CanonicalSerializer.Serialize(FormulaHelper.StripHydrogens(branch), Array.Empty<Ring>(), root);
         }
 
         private static List<string> SplitSymbols(string code)
@@ -157,8 +159,6 @@ namespace com.ethnicthv.chemlab.engine.formula
                 ringClosures.AddBondsTo(formula);
                 if (addHydrogens) formula.AddAllHydrogens();
 
-                //Note: a ring can be written in several ways, so its code is always made from the structure
-                formula._optimumFrownsCode = formula.IsCyclic ? null : FROWNSstring;
                 return formula;
             }
             catch (Exception var11)

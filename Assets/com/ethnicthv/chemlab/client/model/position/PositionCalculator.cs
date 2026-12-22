@@ -1,6 +1,5 @@
 ﻿using UnityEngine;
 using com.ethnicthv.chemlab.client.model.position.topology;
-using com.ethnicthv.chemlab.client.model.position.topology.rings;
 using com.ethnicthv.chemlab.engine.api.atom;
 using com.ethnicthv.chemlab.engine.api.molecule.formula;
 
@@ -22,11 +21,6 @@ namespace com.ethnicthv.chemlab.client.model.position
             
             inDirection.Normalize();
             
-            if (prevAtomData.InRing)
-            {
-                return RingTopology.GetDirection(formula, previousAtomModel.GetAtom(), currentAtom);
-            }
-
             var parentAtom = previousAtomModel.ParentAtom?.GetAtom();
             var branchIndex = GetBranchIndex(currentAtom, parentAtom, prevAtomData);
             var maxBranch = prevAtomData.Neighbors.Count;

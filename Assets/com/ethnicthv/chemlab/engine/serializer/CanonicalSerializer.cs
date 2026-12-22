@@ -8,7 +8,7 @@ using com.ethnicthv.chemlab.engine.api.molecule.formula;
 namespace com.ethnicthv.chemlab.engine.serializer
 {
     /// <summary>
-    /// Writes a structure with rings always in the same way, whatever the order of its atoms and the place of the double
+    /// Writes a structure always in the same way, whatever the order of its atoms and the place of the double
     /// bonds in its aromatic rings.
     /// The atoms are ranked by what they are, then by the ranks of their neighbors until nothing changes. When atoms still
     /// have the same rank, each of them is tried as the first one, and the first code in alphabetical order is kept.
@@ -21,10 +21,12 @@ namespace com.ethnicthv.chemlab.engine.serializer
         private readonly bool[] _inRing;
         private readonly bool[] _hasSharedDoubleBond;
         private readonly List<(int Atom, int BondType)>[] _neighbors;
+        private readonly Atom _start;
         private string _bestCode;
 
-        private CanonicalSerializer(Dictionary<Atom, List<Bond>> structure, IReadOnlyList<Ring> rings)
+        private CanonicalSerializer(Dictionary<Atom, List<Bond>> structure, IReadOnlyList<Ring> rings, Atom start)
         {
+            _start = start;
             _atoms = structure.Keys.ToList();
             var indices = new Dictionary<Atom, int>();
             foreach (var atom in _atoms) indices.Add(atom, indices.Count);
@@ -50,9 +52,13 @@ namespace com.ethnicthv.chemlab.engine.serializer
                 .ToList()).ToArray();
         }
 
-        public static string Serialize(Dictionary<Atom, List<Bond>> structure, IReadOnlyList<Ring> rings)
+        /// <param name="structure"> The atoms and bonds to write </param>
+        /// <param name="rings"> The rings of the structure </param>
+        /// <param name="start"> The first atom of the code, null to choose it </param>
+        public static string Serialize(Dictionary<Atom, List<Bond>> structure, IReadOnlyList<Ring> rings,
+            Atom start = null)
         {
-            var serializer = new CanonicalSerializer(structure, rings);
+            var serializer = new CanonicalSerializer(structure, rings, start);
             serializer.Search(serializer.Refine(serializer.GetFirstRanks()));
             return serializer._bestCode;
         }
@@ -64,7 +70,7 @@ namespace com.ethnicthv.chemlab.engine.serializer
         {
             return Rank(_atoms.Select((atom, i) => new[]
             {
-                _neighbors[i].Count, _inRing[i] ? 1 : 0, (int)atom.GetElement(), atom.RGroupNumber,
+                atom == _start ? 0 : 1, _neighbors[i].Count, _inRing[i] ? 1 : 0, (int)atom.GetElement(), atom.RGroupNumber,
                 BitConverter.SingleToInt32Bits(atom.FormalCharge), _hasSharedDoubleBond[i] ? 1 : 0
             }).ToArray());
         }
@@ -135,11 +141,19 @@ namespace com.ethnicthv.chemlab.engine.serializer
             var structure = new Dictionary<Atom, List<Bond>>();
             foreach (var i in order)
             {
-                structure.Add(_atoms[i], _neighbors[i].OrderBy(neighbor => ranks[neighbor.Atom]).Select(neighbor =>
+                structure.Add(_atoms[i], _neighbors[i].OrderByDescending(IsShortBranch).ThenBy(neighbor => ranks[neighbor.Atom]).Select(neighbor =>
                     new Bond(_atoms[i], _atoms[neighbor.Atom], GetBondType(i, neighbor, partners))).ToList());
             }
 
             return RingSerializer.Serialize(structure);
+        }
+
+        /// <summary>
+        /// Written before the others, as the last one continues the chain: CC(=O)O, not CC=(O)O.
+        /// </summary>
+        private bool IsShortBranch((int Atom, int BondType) neighbor)
+        {
+            return _neighbors[neighbor.Atom].Count == 1 && neighbor.BondType > (int)Bond.BondType.Single;
         }
 
         private static Bond.BondType GetBondType(int atom, (int Atom, int BondType) neighbor,

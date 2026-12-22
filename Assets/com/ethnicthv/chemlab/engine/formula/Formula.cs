@@ -118,7 +118,7 @@ namespace com.ethnicthv.chemlab.engine.formula
             Bond.BondType bondType = Bond.BondType.Single)
         {
             AddGroupToStructure(_structure, _currentAtom, group, bondType);
-            _rings = null;
+            OnBondsChanged();
             if (!isSideGroup)
             {
                 _currentAtom = group._currentAtom;
@@ -136,7 +136,7 @@ namespace com.ethnicthv.chemlab.engine.formula
                 throw new Exception("The atoms are already bonded");
 
             FormulaHelper.AddBondToStructure(first, second, _structure, bondType);
-            _rings = null;
+            OnBondsChanged();
             return this;
         }
 
@@ -150,7 +150,7 @@ namespace com.ethnicthv.chemlab.engine.formula
             }
 
             FormulaHelper.AddAtomToStructure(_currentAtom, newAtom, _structure, bondType);
-            _rings = null;
+            OnBondsChanged();
             if (move)
             {
                 _currentAtom = newAtom;
@@ -261,7 +261,13 @@ namespace com.ethnicthv.chemlab.engine.formula
         {
             RemoveHalfBond(atom1, atom2);
             RemoveHalfBond(atom2, atom1);
+            OnBondsChanged();
+        }
+
+        private void OnBondsChanged()
+        {
             _rings = null;
+            _optimumFrownsCode = null;
         }
 
         private void RemoveHalfBond(Atom source, Atom destination)

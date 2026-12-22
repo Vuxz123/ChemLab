@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using com.ethnicthv.chemlab.engine.api;
 using com.ethnicthv.chemlab.engine.api.atom;
@@ -57,7 +58,7 @@ namespace com.ethnicthv.chemlab.engine.serializer
             var text = ElementProperty.GetElementProperty(atom.GetElement()).Symbol;
             //Note: the first number of an R-Group is always its own
             if (atom.GetElement() == Element.RGroup) text += atom.RGroupNumber;
-            text += WriteRingNumbers(atom) + Node.SerializeCharge(atom);
+            text += WriteRingNumbers(atom) + WriteCharge(atom);
 
             var nextBonds = _nextBonds[atom];
             if (nextBonds.Count == 0) return text;
@@ -71,6 +72,12 @@ namespace com.ethnicthv.chemlab.engine.serializer
             }
 
             return text + Write(chain.GetDestinationAtom());
+        }
+
+        private static string WriteCharge(Atom atom)
+        {
+            if (atom.FormalCharge == 0) return "";
+            return "^" + atom.FormalCharge.ToString(atom.FormalCharge % 1 != 0 ? "G" : "F0", CultureInfo.InvariantCulture);
         }
 
         private string WriteRingNumbers(Atom atom)
