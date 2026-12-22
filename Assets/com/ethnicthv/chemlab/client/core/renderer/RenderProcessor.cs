@@ -93,7 +93,7 @@ namespace com.ethnicthv.chemlab.client.core.renderer
                 var atomModelDict = new Dictionary<Atom, GenericAtomModel>();
                 
                 //Note: a ring has a fixed place, so the other atoms are placed around it
-                var startAtom = formula.GetRings()?.GetRingAtoms()[0] ?? formula.GetStartAtom();
+                var startAtom = formula.GetRings().Count > 0 ? formula.GetRings()[0].Atoms[0] : formula.GetStartAtom();
                 atomsQueue.Enqueue((startAtom, null));
                 
                 var lowest = Vector3.positiveInfinity;

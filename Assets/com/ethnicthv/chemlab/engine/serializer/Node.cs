@@ -42,11 +42,7 @@ namespace com.ethnicthv.chemlab.engine.serializer
                 s += _atom.RGroupNumber;
             }
 
-            if (_atom.FormalCharge != 0.0D)
-            {
-                s = s + "^" + _atom.FormalCharge.ToString(
-                    _atom.FormalCharge % 1.0D != 0.0D ? "G" : "F0", CultureInfo.InvariantCulture);
-            }
+            s += SerializeCharge(_atom);
 
             if (!isTerminal && nextEdge != null)
             {
@@ -62,6 +58,13 @@ namespace com.ethnicthv.chemlab.engine.serializer
             }
 
             return s;
+        }
+
+        public static string SerializeCharge(Atom atom)
+        {
+            if (atom.FormalCharge == 0.0D) return "";
+            return "^" + atom.FormalCharge.ToString(
+                atom.FormalCharge % 1.0D != 0.0D ? "G" : "F0", CultureInfo.InvariantCulture);
         }
 
         public Atom GetAtom()

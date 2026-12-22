@@ -15,7 +15,9 @@ namespace com.ethnicthv.chemlab.client.model.position.topology.rings
         /// <param name="neighbor"> The next atom of the ring, or the first one of a branch </param>
         public static Vector3 GetDirection(IFormula formula, Atom ringAtom, Atom neighbor)
         {
-            var ringAtoms = formula.GetRings().GetRingAtoms().ToList();
+            //TODO: rings that share atoms are still placed one by one, without turning the second one to fit
+            var rings = formula.GetRings().Where(ring => ring.Atoms.Contains(ringAtom)).ToList();
+            var ringAtoms = (rings.Find(ring => ring.Atoms.Contains(neighbor)) ?? rings[0]).Atoms.ToList();
             var outward = GetCorner(ringAtoms.IndexOf(ringAtom), ringAtoms.Count);
 
             var neighborIndex = ringAtoms.IndexOf(neighbor);

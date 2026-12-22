@@ -18,12 +18,12 @@ namespace com.ethnicthv.chemlab.engine.formula
         private Atom _startAtom;
         // <-- end -->
 
-        // <-- mutate by adding structure to the formula -->
-        private FormulaRing _rings;
+        // <-- found in the structure when needed, null after a change of the bonds -->
+        private IReadOnlyList<Ring> _rings;
         // <-- end -->
 
-        public bool IsAromatic => _rings is { IsAromatic: true };
-        public bool IsCyclic => _rings != null;
+        public bool IsAromatic => GetRings().Any(ring => ring.IsAromatic);
+        public bool IsCyclic => GetRings().Count > 0;
 
         private Atom _currentAtom;
         private string _optimumFrownsCode;
@@ -32,14 +32,12 @@ namespace com.ethnicthv.chemlab.engine.formula
         {
             _startAtom = null;
             _structure = new Dictionary<Atom, List<Bond>>();
-            _rings = null;
         }
 
         private Formula(Atom startAtom)
         {
             _startAtom = startAtom;
             _structure = new Dictionary<Atom, List<Bond>>();
-            _rings = null;
             _currentAtom = startAtom;
             _structure.Add(startAtom, new List<Bond>());
         }
@@ -57,7 +55,7 @@ namespace com.ethnicthv.chemlab.engine.formula
                 _structure = CloneStructure()
             };
 
-            formula._rings = _rings?.CloneRing(formula);
+            formula._rings = _rings;
             formula._startAtom = _startAtom;
             formula._currentAtom = _currentAtom;
             formula._optimumFrownsCode = null;
@@ -102,36 +100,8 @@ namespace com.ethnicthv.chemlab.engine.formula
             return formula;
         }
 
-        public static FormulaRing CreateNewRingCarbonFormula(int size)
-        {
-            if (size < 3)
-            {
-                throw new Exception("Ring size must be greater than 2");
-            }
-
-            var formula = CreateNewFormula(new Atom(Element.Carbon));
-            var ring = new FormulaRing(size, formula);
-            ring.RingAtoms.Add(formula._startAtom);
-            formula._rings = ring;
-            return ring;
-        }
-
-        public Formula AddAtom(Atom newAtom, Bond.BondType bondType = Bond.BondType.Single, bool move = true)
-        {
-            var currentAtomData = CheckAtomData(_currentAtom);
-            if (currentAtomData.InRing)
-            {
-                throw new Exception("Cannot modify Atoms in cycle, use GetRings().AddBranch() instead");
-            }
-            
-            return AddAtomI(newAtom, bondType, move);
-        }
-
         public Formula AddStructure(Formula structure, Bond.BondType bondType = Bond.BondType.Single)
         {
-            if (_rings != null && structure.IsCyclic)
-                throw new Exception("Cannot add cyclic structure to cyclic formula");
-
             AddAtom(structure._startAtom, bondType);
             foreach (var (key, value) in structure.GetStructure())
             {
@@ -147,13 +117,8 @@ namespace com.ethnicthv.chemlab.engine.formula
         private Formula AddGroup(Formula group, bool isSideGroup = true,
             Bond.BondType bondType = Bond.BondType.Single)
         {
-            var currentAtomData = CheckAtomData(_currentAtom);
-            if (currentAtomData.InRing)
-            {
-                throw new Exception("Cannot modify Atoms in cycle, use GetRings().AddBranch() instead");
-            }
-            
             AddGroupToStructure(_structure, _currentAtom, group, bondType);
+            _rings = null;
             if (!isSideGroup)
             {
                 _currentAtom = group._currentAtom;
@@ -162,15 +127,20 @@ namespace com.ethnicthv.chemlab.engine.formula
             return this;
         }
 
-        private Formula AddGroupToPosition(Formula group, int position, Bond.BondType bondType = Bond.BondType.Single)
+        /// <summary>
+        /// Bond two atoms that are already in the formula, which closes a ring.
+        /// </summary>
+        public Formula AddBond(Atom first, Atom second, Bond.BondType bondType = Bond.BondType.Single)
         {
-            AddGroupToStructure(_structure, _rings.RingAtoms[position], group, bondType);
-            _rings.Branches.Add((position, group._startAtom));
-            _currentAtom = group._currentAtom;
+            if (_structure[first].Any(bond => bond.GetDestinationAtom() == second))
+                throw new Exception("The atoms are already bonded");
+
+            FormulaHelper.AddBondToStructure(first, second, _structure, bondType);
+            _rings = null;
             return this;
         }
 
-        private Formula AddAtomI(Atom newAtom, Bond.BondType bondType = Bond.BondType.Single, bool move = true)
+        public Formula AddAtom(Atom newAtom, Bond.BondType bondType = Bond.BondType.Single, bool move = true)
         {
             //Note: Check current state of the current top atom
             var currentAtomData = CheckAtomData(_currentAtom);
@@ -180,6 +150,7 @@ namespace com.ethnicthv.chemlab.engine.formula
             }
 
             FormulaHelper.AddAtomToStructure(_currentAtom, newAtom, _structure, bondType);
+            _rings = null;
             if (move)
             {
                 _currentAtom = newAtom;
@@ -198,13 +169,10 @@ namespace com.ethnicthv.chemlab.engine.formula
                 var t = GetValencyToFill(atom, totalBonds) - totalBonds;
                 if (!(t > 0.0D)) continue;
 
-                var atomData = CheckAtomData(atom);
-
                 for (var j = 0; j < t; j++)
                 {
-                    var hydrogen = new Atom(Element.Hydrogen);
-                    FormulaHelper.AddAtomToStructure(atom, hydrogen, newStructure, Bond.BondType.Single);
-                    if (atomData.InRing) _rings.Branches.Add((_rings.RingAtoms.IndexOf(atom), hydrogen));
+                    FormulaHelper.AddAtomToStructure(atom, new Atom(Element.Hydrogen), newStructure,
+                        Bond.BondType.Single);
                 }
             }
 
@@ -243,9 +211,9 @@ namespace com.ethnicthv.chemlab.engine.formula
             return new ReadOnlyDictionary<Atom, IReadOnlyList<Bond>>(result);
         }
 
-        public IFormulaRing GetRings()
+        public IReadOnlyList<Ring> GetRings()
         {
-            return _rings;
+            return _rings ??= RingFinder.Find(_structure);
         }
 
         public Atom GetStartAtom()
@@ -281,7 +249,7 @@ namespace com.ethnicthv.chemlab.engine.formula
                 return new FormulaAtomData(element, false, false, isCarbon, hydrogenCount,
                     availableConnectivity, neighbors);
 
-            var inRing = _rings != null && _rings.RingAtoms.Contains(atom);
+            var inRing = GetRings().Any(ring => ring.Atoms.Contains(atom));
             availableConnectivity = (float)FormulaHelper.GetAvailableConnections(atom, _structure[atom]);
             neighbors = _structure[atom].Select(bond => bond.GetDestinationAtom()).ToList();
 
@@ -291,66 +259,20 @@ namespace com.ethnicthv.chemlab.engine.formula
 
         public void RemoveBond(Atom atom1, Atom atom2)
         {
-            var atom1Data = CheckAtomData(atom1);
-            var atom2Data = CheckAtomData(atom2);
-            switch (atom1Data.InRing)
-            {
-                case false when !atom2Data.InRing:
-                {
-                    var bond = _structure[atom1].First(b => b.GetDestinationAtom() == atom2);
-                    RemoveBondNonCheckRing(bond);
-
-                    var stack = new Stack<Atom>();
-
-                    stack.Push(bond.GetDestinationAtom());
-
-                    while (stack.TryPop(out var temp))
-                    {
-                        foreach (var neighbor in _structure[temp]
-                                     .Where(neighbor => neighbor.GetDestinationAtom() == atom1))
-                        {
-                            RemoveBondNonCheckRing(neighbor);
-                            stack.Push(neighbor.GetSourceAtom());
-                        }
-                    }
-
-                    break;
-                }
-                case true when atom2Data.InRing:
-                {
-                    _rings.RemoveBond(atom1, atom2);
-
-                    break;
-                }
-            }
+            RemoveHalfBond(atom1, atom2);
+            RemoveHalfBond(atom2, atom1);
+            _rings = null;
         }
 
-        private void RemoveBondNonCheckRing(Bond bond)
+        private void RemoveHalfBond(Atom source, Atom destination)
         {
-            var sourceAtom = bond.GetSourceAtom();
-            var destinationAtom = bond.GetDestinationAtom();
-            _structure[sourceAtom].Remove(bond);
-            _structure[destinationAtom].Remove(bond);
-            if (_structure[sourceAtom].Count == 0)
-            {
-                _structure.Remove(sourceAtom);
-            }
-
-            if (_structure[destinationAtom].Count == 0)
-            {
-                _structure.Remove(destinationAtom);
-            }
+            _structure[source].RemoveAll(bond => bond.GetDestinationAtom() == destination);
+            if (_structure[source].Count == 0) _structure.Remove(source);
         }
 
         private static void AddGroupToStructure(Dictionary<Atom, List<Bond>> structureToMutate, Atom rootAtom,
             Formula group, Bond.BondType bondType)
         {
-            if (group.IsCyclic)
-            {
-                throw new Exception(
-                    "Cannot add Cycles as side-groups - to create a Cyclic Molecule, start with the Cycle and use addGroupAtPosition(), or use Formula.joinFormulae if this is in a Generic Reaction");
-            }
-
             foreach (var entry in group._structure)
             {
                 if (structureToMutate.ContainsKey(entry.Key))
@@ -365,22 +287,9 @@ namespace com.ethnicthv.chemlab.engine.formula
         }
 
         public static Formula JoinFormulae(Formula formula1, Formula formula2, Bond.BondType bondType) {
-            Formula formula;
-            if (formula2.IsCyclic) {
-                if (formula1.IsCyclic) {
-                    throw new FormulaModificationException(formula1, "Cannot join two cyclic structures.");
-                }
-
-                formula1._startAtom = formula1._currentAtom;
-                formula2.AddGroup(formula1, false, bondType);
-                formula = formula2;
-            } else {
-                formula2._startAtom = formula2._currentAtom;
-                formula1.AddGroup(formula2, true, bondType);
-                formula = formula1;
-            }
-
-            return (Formula)formula.Clone();
+            formula2._startAtom = formula2._currentAtom;
+            formula1.AddGroup(formula2, true, bondType);
+            return (Formula)formula1.Clone();
         }
     }
 }

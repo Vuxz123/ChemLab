@@ -7,6 +7,7 @@ using com.ethnicthv.chemlab.engine.api;
 using com.ethnicthv.chemlab.engine.api.atom;
 using com.ethnicthv.chemlab.engine.api.element;
 using com.ethnicthv.chemlab.engine.api.error.formula;
+using com.ethnicthv.chemlab.engine.serializer;
 
 namespace com.ethnicthv.chemlab.engine.formula
 {
@@ -19,31 +20,29 @@ namespace com.ethnicthv.chemlab.engine.formula
                 return _optimumFrownsCode;
             }
 
-            var body = "";
-            var prefix = IsCyclic ? _rings.Topology : "linear";
-            if (!IsCyclic)
-            {
-                var newStructure = FormulaHelper.StripHydrogens(_structure);
-                body = FormulaHelper.GetMaximumBranchWithHighestMass(newStructure).Serialize();
-            }
-            else
-            {
-                body = SerializeRingBranches();
-            }
-
-            _optimumFrownsCode = prefix + ":" + body;
+            _optimumFrownsCode = SerializeStructure();
             return _optimumFrownsCode;
+        }
+
+        private string SerializeStructure()
+        {
+            var structure = FormulaHelper.StripHydrogens(_structure);
+            if (!IsCyclic) return "linear:" + FormulaHelper.GetMaximumBranchWithHighestMass(structure).Serialize();
+
+            if (GetRings().Count == 1 && IsAromatic)
+                return FormulaTopologies.Benzene + ":" + SerializeRingBranches(GetRings()[0].Atoms);
+
+            //TODO: always start from the same atom, so a molecule has one code only
+            return "linear:" + RingSerializer.Serialize(structure);
         }
 
         /// <summary>
         /// The branch of each position, without the empty ones at the end.
-        /// An aromatic ring can be read from any position in both directions, so always the same reading is chosen.
+        /// The ring can be read from any position in both directions, so always the same reading is chosen.
         /// </summary>
-        private string SerializeRingBranches()
+        private string SerializeRingBranches(IReadOnlyList<Atom> ringAtoms)
         {
-            var branches = _rings.RingAtoms.Select(SerializeRingBranch).ToArray();
-            if (!_rings.IsAromatic) return string.Join(",", branches).TrimEnd(',');
-
+            var branches = ringAtoms.Select(atom => SerializeRingBranch(atom, ringAtoms)).ToArray();
             var best = branches;
             foreach (var direction in new[] { 1, -1 })
             {
@@ -69,10 +68,10 @@ namespace com.ethnicthv.chemlab.engine.formula
             return false;
         }
 
-        private string SerializeRingBranch(Atom ringAtom)
+        private string SerializeRingBranch(Atom ringAtom, IReadOnlyList<Atom> ringAtoms)
         {
             var root = _structure[ringAtom].Select(bond => bond.GetDestinationAtom())
-                .FirstOrDefault(atom => !_rings.RingAtoms.Contains(atom) && !atom.IsNeutralHydrogen());
+                .FirstOrDefault(atom => !ringAtoms.Contains(atom) && !atom.IsNeutralHydrogen());
             if (root == null) return "";
 
             var branch = new Dictionary<Atom, List<Bond>>();
@@ -93,7 +92,15 @@ namespace com.ethnicthv.chemlab.engine.formula
             return Regex.Split(code.Trim(), "(?=\\p{Lu})").Where(symbol => symbol.Length > 0).ToList();
         }
 
+        /// <summary>
+        /// Read a formula. In a "linear:" one, atoms with the same number are bonded: "linear:C1CCCCC1" is cyclohexane.
+        /// </summary>
         public static Formula Deserialize(string FROWNSstring)
+        {
+            return Deserialize(FROWNSstring, true);
+        }
+
+        private static Formula Deserialize(string FROWNSstring, bool addHydrogens)
         {
             try
             {
@@ -106,14 +113,15 @@ namespace com.ethnicthv.chemlab.engine.formula
                 var topology = topologyAndFormula[0];
                 var formulaString = topologyAndFormula[1];
                 Formula formula;
+                var ringClosures = new RingClosures();
                 if (topology == "linear")
                 {
-                    formula = CreateGroupFromString(SplitSymbols(formulaString));
+                    formula = CreateGroupFromString(SplitSymbols(formulaString), ringClosures);
                 }
                 else
                 {
-                    var t = FormulaTopologies.Get(topology);
-                    formula = t.Factory.Invoke();
+                    formula = Deserialize("linear:" + FormulaTopologies.GetCode(topology), false);
+                    var positions = formula.GetAtoms();
 
                     var i = 0;
                     var var6 = formulaString.Split(",");
@@ -122,25 +130,26 @@ namespace com.ethnicthv.chemlab.engine.formula
                     for (var var8 = 0; var8 < var7; ++var8)
                     {
                         var group = var6[var8];
-                        if (i >= formula._rings.GetConnections())
+                        if (i >= positions.Count)
                         {
                             throw new FormulaDeserializationException("Formula '" +
                                                                        FROWNSstring +
                                                                        "' has too many groups for its Topology. There should be " +
-                                                                       formula._rings.GetConnections() + ".");
+                                                                       positions.Count + ".");
                         }
 
                         var sideChain = string.IsNullOrWhiteSpace(group)
                             ? new Formula(new Atom(Element.Hydrogen))
-                            : CreateGroupFromString(SplitSymbols(group));
+                            : CreateGroupFromString(SplitSymbols(group), ringClosures);
 
                         //TODO: add way to specify the bond type
-                        formula.AddGroupToPosition(sideChain, i);
+                        formula.MoveToAtom(positions[i]).AddGroup(sideChain);
                         ++i;
                     }
                 }
 
-                formula.AddAllHydrogens();
+                ringClosures.AddBondsTo(formula);
+                if (addHydrogens) formula.AddAllHydrogens();
 
                 //Note: a ring can be written in several ways, so its code is always made from the structure
                 formula._optimumFrownsCode = formula.IsCyclic ? null : FROWNSstring;
@@ -152,7 +161,11 @@ namespace com.ethnicthv.chemlab.engine.formula
             }
         }
 
-        private static Formula CreateGroupFromString(IReadOnlyList<string> symbols)
+        // An element, its ring numbers with their bonds, its charge and the bond to the next atom, as "C1=2^-1="
+        private static readonly Regex SymbolPattern =
+            new(@"^(?<element>\p{L}+)(?<ring>[=#~]?\d)*(\^(?<charge>[-+.\d]+))?[=#~]?$");
+
+        private static Formula CreateGroupFromString(IReadOnlyList<string> symbols, RingClosures ringClosures)
         {
             var formula = new Formula();
             var hasFormulaBeenInstantiated = false;
@@ -205,7 +218,7 @@ namespace com.ethnicthv.chemlab.engine.formula
 
                             if (brackets != 0) continue;
                             subSymbols.Add(symbols[i][..j]);
-                            groupsToAdd.Add(CreateGroupFromString(subSymbols), groupBond);
+                            groupsToAdd.Add(CreateGroupFromString(subSymbols, ringClosures), groupBond);
                             subSymbols = new List<string>();
                             groupBond = FormulaHelper.TrailingBondType(symbols[i]);
                             added = true;
@@ -218,50 +231,36 @@ namespace com.ethnicthv.chemlab.engine.formula
                     }
                 }
 
-                var stripBond = true;
-                nextAtomBond = Bond.BondType.Single;
-                switch (symbol[^1])
-                {
-                    case '=':
-                        nextAtomBond = Bond.BondType.Double;
-                        break;
-                    case '#':
-                        nextAtomBond = Bond.BondType.Triple;
-                        break;
-                    case '~':
-                        nextAtomBond = Bond.BondType.Aromatic;
-                        break;
-                    default:
-                        stripBond = false;
-                        break;
-                }
+                var match = SymbolPattern.Match(symbol);
+                if (!match.Success) throw new Exception("Cannot read '" + symbol + "'");
 
-                if (stripBond) symbol = symbol[..^1];
+                nextAtomBond = BondSerialize.Deserialize(symbol[^1]);
 
-                // Check for charge
-                var charge = 0.0f;
-                var symbolAndCharge = symbol.Split("^");
-                
-                if (symbolAndCharge.Length != 1)
-                {
-                    symbol = symbolAndCharge[0];
-                    charge = float.Parse(symbolAndCharge[1], CultureInfo.InvariantCulture);
-                }
+                var element = ElementProperty.GetElementProperty(match.Groups["element"].Value).GetElement();
+                var charge = match.Groups["charge"].Success
+                    ? float.Parse(match.Groups["charge"].Value, CultureInfo.InvariantCulture)
+                    : 0.0f;
+                var ringNumbers = match.Groups["ring"].Captures.Select(capture => capture.Value).ToList();
 
-                // Check if this is a numbered R-Group
-                var lastChar = symbol[^1];
+                // The first number of an R-Group is its own
                 var rGroupNumber = 0;
-                if (char.IsDigit(lastChar))
+                if (element == Element.RGroup && ringNumbers.Count > 0)
                 {
-                    symbol = symbol[..^1];
-                    rGroupNumber = int.Parse((lastChar - '0').ToString());
+                    rGroupNumber = ringNumbers[0][^1] - '0';
+                    ringNumbers.RemoveAt(0);
                 }
 
-                var atom = new Atom(ElementProperty.GetElementProperty(symbol).GetElement(), charge)
+                var atom = new Atom(element, charge)
                 {
                     RGroupNumber = rGroupNumber
                 };
-                
+
+                foreach (var number in ringNumbers)
+                {
+                    ringClosures.Add(number[^1], atom,
+                        number.Length > 1 ? BondSerialize.Deserialize(number[0]) : null);
+                }
+
                 // Add the Atom to the Formula
                 if (hasFormulaBeenInstantiated)
                 { //if this is not the first Atom

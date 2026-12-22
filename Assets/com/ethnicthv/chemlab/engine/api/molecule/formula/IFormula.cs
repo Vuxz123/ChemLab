@@ -8,7 +8,7 @@ namespace com.ethnicthv.chemlab.engine.api.molecule.formula
     {
         public Dictionary<Atom, List<Bond>> CloneStructure();
         public IReadOnlyDictionary<Atom, IReadOnlyList<Bond>> GetStructure();
-        public IFormulaRing GetRings();
+        public IReadOnlyList<Ring> GetRings();
         public Atom GetStartAtom();
         public IReadOnlyList<Atom> GetAtoms();
         public IReadOnlyList<Bond> GetBonds();

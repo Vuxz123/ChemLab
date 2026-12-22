@@ -1,33 +1,23 @@
-﻿using com.ethnicthv.chemlab.engine.api;
-using com.ethnicthv.chemlab.engine.api.atom;
-using com.ethnicthv.chemlab.engine.api.element;
+using System.Collections.Generic;
+using com.ethnicthv.chemlab.engine.api.error.formula;
 
 namespace com.ethnicthv.chemlab.engine.formula
 {
-    public class FormulaTopologies
+    /// <summary>
+    /// Short names for common rings, as "benzene:C,OH". The groups are added to the atoms in the order of the code.
+    /// </summary>
+    public static class FormulaTopologies
     {
-        private static Formula BenzeneFactory()
-        {
-            var f = Formula.CreateNewRingCarbonFormula(6);
-            return f
-                .SetAtom(new Atom(Element.Carbon), Bond.BondType.Double)
-                .SetAtom(new Atom(Element.Carbon), Bond.BondType.Single)
-                .SetAtom(new Atom(Element.Carbon), Bond.BondType.Double)
-                .SetAtom(new Atom(Element.Carbon), Bond.BondType.Single)
-                .SetAtom(new Atom(Element.Carbon), Bond.BondType.Double)
-                .FormRing(5, "benzene");
-        }
-        
-        public static readonly FormulaTopology Benzene = new(BenzeneFactory, "benzene");
+        public const string Benzene = "benzene";
 
-        //Note: without it, C# may skip creating the topologies above before they are looked for
-        static FormulaTopologies()
+        private static readonly Dictionary<string, string> Codes = new()
         {
-        }
+            { Benzene, "C1=CC=CC=C1" }
+        };
 
-        public static FormulaTopology Get(string topologyNamespace)
+        public static string GetCode(string topology)
         {
-            return FormulaTopology.GetTopology(topologyNamespace);
+            return Codes.TryGetValue(topology, out var code) ? code : throw new TopologyNotFoundException(topology);
         }
     }
 }

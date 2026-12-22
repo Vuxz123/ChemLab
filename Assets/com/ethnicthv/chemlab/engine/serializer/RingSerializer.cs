@@ -1,0 +1,101 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using com.ethnicthv.chemlab.engine.api;
+using com.ethnicthv.chemlab.engine.api.atom;
+using com.ethnicthv.chemlab.engine.api.element;
+
+namespace com.ethnicthv.chemlab.engine.serializer
+{
+    /// <summary>
+    /// Writes a structure with any rings: every bond that closes a ring becomes a number after both of its atoms.
+    /// </summary>
+    public class RingSerializer
+    {
+        private readonly Dictionary<Atom, List<Bond>> _structure;
+        private readonly Dictionary<Atom, List<Bond>> _nextBonds = new();
+        private readonly Dictionary<Atom, List<Bond>> _closingBonds = new();
+        private readonly Dictionary<(Atom, Atom), int> _openNumbers = new();
+
+        private RingSerializer(Dictionary<Atom, List<Bond>> structure)
+        {
+            _structure = structure;
+        }
+
+        public static string Serialize(Dictionary<Atom, List<Bond>> structure)
+        {
+            var serializer = new RingSerializer(structure);
+            var start = structure.Keys.First();
+            serializer.SplitBonds(start, null);
+            return serializer.Write(start);
+        }
+
+        private void SplitBonds(Atom atom, Atom previous)
+        {
+            _nextBonds.Add(atom, new List<Bond>());
+            _closingBonds.Add(atom, new List<Bond>());
+            foreach (var bond in _structure[atom])
+            {
+                var other = bond.GetDestinationAtom();
+                if (other == previous) continue;
+
+                if (!_nextBonds.ContainsKey(other))
+                {
+                    _nextBonds[atom].Add(bond);
+                    SplitBonds(other, atom);
+                }
+                else if (_closingBonds[atom].All(closing => closing.GetDestinationAtom() != other))
+                {
+                    _closingBonds[atom].Add(bond);
+                    _closingBonds[other].Add(new Bond(other, atom, bond.GetBondType()));
+                }
+            }
+        }
+
+        private string Write(Atom atom)
+        {
+            var text = ElementProperty.GetElementProperty(atom.GetElement()).Symbol;
+            //Note: the first number of an R-Group is always its own
+            if (atom.GetElement() == Element.RGroup) text += atom.RGroupNumber;
+            text += WriteRingNumbers(atom) + Node.SerializeCharge(atom);
+
+            var nextBonds = _nextBonds[atom];
+            if (nextBonds.Count == 0) return text;
+
+            var chain = nextBonds[^1];
+            text += BondSerialize.Serialize(chain.GetBondType());
+            for (var i = 0; i < nextBonds.Count - 1; i++)
+            {
+                text += "(" + BondSerialize.Serialize(nextBonds[i].GetBondType()) +
+                        Write(nextBonds[i].GetDestinationAtom()) + ")";
+            }
+
+            return text + Write(chain.GetDestinationAtom());
+        }
+
+        private string WriteRingNumbers(Atom atom)
+        {
+            var text = "";
+            var closed = new List<(Atom, Atom)>();
+            foreach (var bond in _closingBonds[atom])
+            {
+                var other = bond.GetDestinationAtom();
+                if (_openNumbers.TryGetValue((other, atom), out var number))
+                {
+                    closed.Add((other, atom));
+                    text += number;
+                    continue;
+                }
+
+                number = Enumerable.Range(1, 9).FirstOrDefault(free => !_openNumbers.ContainsValue(free));
+                if (number == 0) throw new Exception("More than 9 rings are open at the same time");
+                _openNumbers.Add((atom, other), number);
+                text += BondSerialize.Serialize(bond.GetBondType()) + number;
+            }
+
+            //Note: only free them now, so an atom never has the same number twice
+            foreach (var bond in closed) _openNumbers.Remove(bond);
+            return text;
+        }
+    }
+}

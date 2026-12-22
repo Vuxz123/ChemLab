@@ -43,8 +43,9 @@ namespace com.ethnicthv.chemlab.engine.tests
 
             Assert.IsTrue(formula.IsCyclic);
             Assert.IsTrue(formula.IsAromatic);
-            Assert.AreEqual(6, formula.GetRings().GetRingAtoms().Distinct().Count());
-            foreach (var carbon in formula.GetRings().GetRingAtoms())
+            Assert.AreEqual(1, formula.GetRings().Count);
+            Assert.AreEqual(6, formula.GetRings()[0].Atoms.Distinct().Count());
+            foreach (var carbon in formula.GetRings()[0].Atoms)
             {
                 Assert.AreEqual(Element.Carbon, carbon.GetElement());
                 Assert.AreEqual(3, formula.GetAtomBonds(carbon).Count);
