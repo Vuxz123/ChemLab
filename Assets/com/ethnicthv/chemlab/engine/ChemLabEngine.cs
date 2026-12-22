@@ -1,5 +1,3 @@
-using com.ethnicthv.chemlab.engine.molecule.group;
-using com.ethnicthv.chemlab.engine.molecule.group.detector;
 using com.ethnicthv.chemlab.engine.reaction;
 using UnityEngine;
 
@@ -39,11 +37,6 @@ namespace com.ethnicthv.chemlab.engine
         private void Setup()
         {
             var temp = StaticReactions.SodiumDissolution;
-            // Register detectors
-            GroupDetectingProgram.Instance.RegisterDetector(new AlcoholGroupDetector());
-            GroupDetectingProgram.Instance.RegisterDetector(new OrganicAcidDetector());
-            
-            //
         }
     }
 }

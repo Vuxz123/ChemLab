@@ -113,8 +113,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var moleculeGroups = new Dictionary<MoleculeGroup, List<Molecule>>();
             foreach (var molecule in _mixtureComposition.Keys.Concat(_solidMolecules.Keys))
             {
-                GroupDetectingProgram.Instance.CheckMolecule(molecule, out var groups);
-                foreach (var group in groups)
+                foreach (var group in molecule.GetGroups())
                 {
                     if (!moleculeGroups.ContainsKey(group)) moleculeGroups.Add(group, new List<Molecule>());
                     moleculeGroups[group].Add(molecule);

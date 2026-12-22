@@ -1,25 +1,29 @@
-﻿namespace com.ethnicthv.chemlab.engine.api.molecule.group
+namespace com.ethnicthv.chemlab.engine.api.molecule.group
 {
+    /// <summary>
+    /// The kinds of functional group. Every one of them is found by FunctionalGroupFinder.
+    /// Details that only split a kind further, such as a tertiary amine, belong to the <see cref="IFunctionalGroup"/>.
+    /// </summary>
     public enum MoleculeGroup
     {
-        Acid,
-        Base,
-        Alcohol,
+        // Carbonyl carbon, most senior first: each one has a single group
+        CarboxylicAcid,
+        AcidAnhydride,
+        Ester,
+        AcylHalide,
+        Amide,
         Aldehyde,
         Ketone,
+
+        // Other hetero atoms
+        Nitrile,
+        Alcohol,
         Amine,
-        Amide,
-        Ester,
         Ether,
-        Alkane,
-        Alkene,
-        Alkyne,
-        Aromatic,
         Halide,
-        CarboxylicAcid,
-        NonTertiaryAmine,
-        UnsubstitutedAmide,
-        Carbonyl,
-        Nitrile
+
+        // Carbon to carbon
+        Alkene,
+        Alkyne
     }
 }

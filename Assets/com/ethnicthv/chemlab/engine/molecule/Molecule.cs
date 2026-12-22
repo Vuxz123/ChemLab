@@ -15,7 +15,7 @@ using Formula = com.ethnicthv.chemlab.engine.formula.Formula;
 
 namespace com.ethnicthv.chemlab.engine.molecule
 {
-    public partial class Molecule : IMutableMolecule, IJsonAdapter<Molecule>
+    public partial class Molecule : IMolecule, IJsonAdapter<Molecule>
     {
         private static readonly Dictionary<string, Molecule> MoleculeRegistry = new();
         
@@ -52,7 +52,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
         private readonly List<ReactingReaction> _reactantReactions = new();
         private readonly List<ReactingReaction> _productReactions = new();
 
-        private readonly Dictionary<MoleculeGroup, List<IFunctionalGroup>> _groups = new();
+        private Dictionary<MoleculeGroup, List<IFunctionalGroup>> _groups = new();
         private readonly HashSet<MoleculeTag> _tags = new();
 
         private string _translationKey;
@@ -185,37 +185,9 @@ namespace com.ethnicthv.chemlab.engine.molecule
             return _groups.Keys;
         }
 
-        public void DeleteGroup(MoleculeGroup group)
-        {
-            _groups.Remove(group);
-        }
-
-        public void AddGroup(MoleculeGroup group)
-        {
-            if (!_groups.ContainsKey(group)) _groups.Add(group, new List<IFunctionalGroup>());
-        }
-
-        public void AddFunctionalGroup(MoleculeGroup group, IFunctionalGroup atom)
-        {
-            if (!_groups.ContainsKey(group)) return;
-            _groups[group].Add(atom);
-        }
-
-        public void AddFunctionalGroup(MoleculeGroup group, IFunctionalGroup[] atom)
-        {
-            if (!_groups.ContainsKey(group)) return;
-            _groups[group].AddRange(atom);
-        }
-
-        public void RemoveFunctionalGroup(MoleculeGroup group, IFunctionalGroup atom)
-        {
-            if (!_groups.ContainsKey(group)) return;
-            _groups[group].Remove(atom);
-        }
-
         public IReadOnlyCollection<IFunctionalGroup> GetAtomsInGroup(MoleculeGroup group)
         {
-            return _groups[group];
+            return _groups.TryGetValue(group, out var found) ? found : Array.Empty<IFunctionalGroup>();
         }
 
         public bool IsIon()
@@ -231,11 +203,6 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public bool IsCyclic()
         {
             return _formula.IsCyclic;
-        }
-
-        public void ClearGroups()
-        {
-            _groups.Clear();
         }
 
         public int GetCharge()
@@ -403,11 +370,6 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
             chargeString += (_charge < 0 ? "-" : "+");
             return chargeString;
-        }
-
-        private void RefreshFunctionalGroups()
-        {
-            GroupDetectingProgram.Instance.CheckMolecule(this);
         }
 
         public bool IsNovel()

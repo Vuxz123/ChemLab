@@ -13,7 +13,7 @@ namespace com.ethnicthv.chemlab.engine.reaction
         public static ReactionProgram Instance { get; } = new();
         
         /// <summary>
-        /// Changes when a reaction or a group detector is registered, as older checks of a Mixture are outdated then.
+        /// Changes when a reaction is registered, as older checks of a Mixture are outdated then.
         /// </summary>
         internal static int Version { get; private set; }
 

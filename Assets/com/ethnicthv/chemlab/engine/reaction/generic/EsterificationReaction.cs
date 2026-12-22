@@ -26,7 +26,7 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
                     var carboxylCopy = (Formula)carboxylMolecule.GetFormula().Clone();
 
                     var alcoholFunctionalGroup = (AlcoholFunctionalGroup)alcoholPart;
-                    var carboxylFunctionalGroup = (CarboxylFunctionGroup)carboxylPart;
+                    var carboxylFunctionalGroup = (CarboxylFunctionalGroup)carboxylPart;
 
                     alcoholCopy.RemoveBond(alcoholFunctionalGroup.Oxygen, alcoholFunctionalGroup.Hydrogen);
                     carboxylCopy.RemoveBond(carboxylFunctionalGroup.Carbon, carboxylFunctionalGroup.Oxygen);

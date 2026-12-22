@@ -1,10 +1,13 @@
 using System;
 using System.Linq;
 using com.ethnicthv.chemlab.engine.api;
+using com.ethnicthv.chemlab.engine.api.atom;
 using com.ethnicthv.chemlab.engine.api.element;
 using com.ethnicthv.chemlab.engine.api.error.molecule;
 using com.ethnicthv.chemlab.engine.api.molecule;
 using com.ethnicthv.chemlab.engine.api.molecule.group;
+using com.ethnicthv.chemlab.engine.molecule.group;
+using com.ethnicthv.chemlab.engine.molecule.group.functional;
 using UnityEngine;
 using Formula = com.ethnicthv.chemlab.engine.formula.Formula;
 
@@ -209,7 +212,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 }
 
                 //Note: the boiling point estimate depends on the groups
-                _molecule.RefreshFunctionalGroups();
+                _molecule._groups = FunctionalGroupFinder.Find(_molecule._formula);
 
                 if (!_hasForcedDensity && _molecule._charge != 0)
                 {
@@ -275,36 +278,47 @@ namespace com.ethnicthv.chemlab.engine.molecule
             {
                 var hydrogenBondingGroups = 0;
                 var carbonyls = 0;
-                var halogens = 0;
-                var nitriles = 0;
-                foreach (var group in molecule._groups.Keys)
+                foreach (var (kind, groups) in molecule._groups)
                 {
-                    if (group is MoleculeGroup.Alcohol or MoleculeGroup.NonTertiaryAmine or MoleculeGroup.CarboxylicAcid
-                        or MoleculeGroup.UnsubstitutedAmide)
+                    foreach (var group in groups)
                     {
-                        ++hydrogenBondingGroups;
-                    }
+                        if (kind is MoleculeGroup.Alcohol or MoleculeGroup.CarboxylicAcid ||
+                            group is AmineFunctionalGroup { HydrogenCount: > 0 } or
+                                AmideFunctionalGroup { HydrogenCount: > 0 })
+                        {
+                            ++hydrogenBondingGroups;
+                        }
 
-                    if (group is MoleculeGroup.Carbonyl or MoleculeGroup.CarboxylicAcid
-                        or MoleculeGroup.UnsubstitutedAmide)
-                    {
-                        ++carbonyls;
-                    }
-
-                    if (group == MoleculeGroup.Halide)
-                    {
-                        ++halogens;
-                    }
-
-                    if (group == MoleculeGroup.Nitrile)
-                    {
-                        ++nitriles;
+                        if (kind is MoleculeGroup.Aldehyde or MoleculeGroup.Ketone or MoleculeGroup.CarboxylicAcid
+                            or MoleculeGroup.Amide)
+                        {
+                            ++carbonyls;
+                        }
                     }
                 }
 
+                var halideCorrection = molecule.GetAtomsInGroup(MoleculeGroup.Halide)
+                    .Sum(halide => GetHalideCorrection(((HalideFunctionalGroup)halide).Halogen));
+                var nitriles = molecule.GetAtomsInGroup(MoleculeGroup.Nitrile).Count;
+
                 return 2.042599F * molecule.GetMass() + 34.32621F * hydrogenBondingGroups +
-                       13.089986F * carbonyls - 44.779274F * halogens + 63.981052F * nitriles +
+                       13.089986F * carbonyls + halideCorrection + 63.981052F * nitriles +
                        178.17686F;
+            }
+
+            /// <summary>
+            /// The mass of a halogen raises the boiling point much less than the same mass of carbons would.
+            /// </summary>
+            private static float GetHalideCorrection(Atom halogen)
+            {
+                return halogen.GetElement() switch
+                {
+                    Element.Fluorine => -45F,
+                    Element.Chlorine => -25F,
+                    Element.Bromine => -88F,
+                    Element.Iodine => -152F,
+                    _ => 0F
+                };
             }
 
             private static int EstimateDipoleMoment(Molecule molecule)

@@ -65,7 +65,7 @@ namespace com.ethnicthv.chemlab.engine
                 ParallelTickers.Add(parallelTicker);
             }
 
-            //Note: generated reactions read the groups of Molecules that other Mixtures can be detecting at the same time
+            //Note: generated reactions build new Molecules, which is not made for several threads
             if (ParallelTickers.Count < MinimumParallelTickers || ReactionProgram.Instance.HasGeneratedReactions)
             {
                 foreach (var ticker in ParallelTickers)
