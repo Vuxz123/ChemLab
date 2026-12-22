@@ -1,0 +1,332 @@
+using System;
+using System.Linq;
+using com.ethnicthv.chemlab.engine.api;
+using com.ethnicthv.chemlab.engine.api.element;
+using com.ethnicthv.chemlab.engine.api.error.molecule;
+using com.ethnicthv.chemlab.engine.api.molecule;
+using com.ethnicthv.chemlab.engine.api.molecule.group;
+using UnityEngine;
+using Formula = com.ethnicthv.chemlab.engine.formula.Formula;
+
+namespace com.ethnicthv.chemlab.engine.molecule
+{
+    public partial class Molecule
+    {
+        public class Builder
+        {
+            private readonly Molecule _molecule = new()
+            {
+                _charge = 0,
+                _density = 1000.0F
+            };
+
+            private bool _hasForcedDensity;
+            private bool _hasForcedBoilingPoint;
+            private bool _hasForcedDipoleMoment;
+            private bool _hasForcedMolarHeatCapacity;
+            private bool _hasForcedLatentHeat;
+            private string _translationKey;
+
+            private bool _novel;
+
+            public static Builder Create(bool isNovel)
+            {
+                return new Builder
+                {
+                    _novel = isNovel
+                };
+            }
+
+            public Builder ID(string id)
+            {
+                _molecule._id = id;
+                TranslationKey(id);
+                return this;
+            }
+
+            public Builder Structure(Formula structure)
+            {
+                try
+                {
+                    _molecule._formula = structure;
+                    return this;
+                }
+                catch (Exception var3)
+                {
+                    throw E("Cannot use structure.", var3);
+                }
+            }
+
+            public Builder Density(float density)
+            {
+                _molecule._density = density;
+                _hasForcedDensity = true;
+                return this;
+            }
+
+            public Builder BoilingPoint(float boilingPoint)
+            {
+                return BoilingPointInKelvins(boilingPoint + 273.0F);
+            }
+
+            public Builder BoilingPointInKelvins(float boilingPoint)
+            {
+                _molecule._boilingPoint = boilingPoint;
+                _hasForcedBoilingPoint = true;
+                return this;
+            }
+
+            public Builder DipoleMoment(int dipoleMoment)
+            {
+                _molecule._dipoleMoment = dipoleMoment;
+                _hasForcedDipoleMoment = true;
+                return this;
+            }
+
+            /// <param name="specificHeatCapacity">In J/(kg.K)</param>
+            public Builder SpecificHeatCapacity(float specificHeatCapacity)
+            {
+                return MolarHeatCapacity(specificHeatCapacity * CalculateMass() / 1000.0F);
+            }
+
+            public Builder MolarHeatCapacity(float molarHeatCapacity)
+            {
+                if (molarHeatCapacity <= 0.0F)
+                {
+                    throw E("Molar heat capacity must be greater than 0.");
+                }
+
+                _molecule._molarHeatCapacity = molarHeatCapacity;
+                _hasForcedMolarHeatCapacity = true;
+                return this;
+            }
+
+            public Builder LatentHeat(float latentHeat)
+            {
+                if (latentHeat <= 0.0F)
+                {
+                    throw E("Latent heat of fusion must be greater than 0.");
+                }
+                else
+                {
+                    _molecule._latentHeat = latentHeat;
+                    _hasForcedLatentHeat = true;
+                    return this;
+                }
+            }
+
+            public Builder TranslationKey(String translationKey)
+            {
+                _translationKey = translationKey;
+                return this;
+            }
+
+            public Builder Color(int color)
+            {
+                _molecule._color = color;
+                return this;
+            }
+            
+            public Builder BurnColor(Color color, float intensity)
+            {
+                _molecule._burnColor = color;
+                _molecule._burnIntensity = intensity;
+                return this;
+            }
+            
+            public Builder GasColor(Color color)
+            {
+                _molecule._gasColor = color;
+                return this;
+            }
+            
+            public Builder SolidColor(Color color)
+            {
+                _molecule._solidColor = color;
+                return this;
+            }
+
+            public Builder Hypothetical()
+            {
+                return Tag(MoleculeTag.Hypothetical);
+            }
+            
+            public Builder Solid()
+            {
+                return Tag(MoleculeTag.Solid);
+            }
+            
+            public Builder UnsolvableGas()
+            {
+                return Tag(MoleculeTag.UnsolvableGas);
+            }
+            
+            public Builder Burnable()
+            {
+                return Tag(MoleculeTag.Burnable);
+            }
+
+            public Builder Tag(params MoleculeTag[] tags)
+            {
+                var var3 = tags.Length;
+
+                for (var i = 0; i < var3; ++i)
+                {
+                    _molecule._tags.Add(tags[i]);
+                }
+
+                return this;
+            }
+
+            public Molecule Build()
+            {
+                _molecule._mass = CalculateMass();
+                _molecule._translationKey = _translationKey;
+                if (_molecule._formula == null)
+                {
+                    throw E("Molecule's structure has not been declared.");
+                }
+
+                if (_molecule.GetAtoms().Count >= 100)
+                {
+                    throw E("Molecule has too many Atoms");
+                }
+                
+                if (_novel) {
+                    Debug.LogWarning("Molecule " + _molecule._id + " is novel, it will not be registered.");
+                    var equivalentMolecule = _molecule.GetEquivalent();
+                    if (equivalentMolecule != _molecule) {
+                        return equivalentMolecule;
+                    }
+                }
+
+                var charge = _molecule.GetAtoms().Aggregate(0.0f, (current, atom) => current + atom.FormalCharge);
+
+                _molecule._charge = (int)charge;
+                if (_molecule.GetMolecularFormula().ContainsKey(Element.RGroup))
+                {
+                    Hypothetical();
+                }
+
+                //Note: the boiling point estimate depends on the groups
+                _molecule.RefreshFunctionalGroups();
+
+                if (!_hasForcedDensity && _molecule._charge != 0)
+                {
+                    _molecule._density = EstimateDensity(_molecule);
+                }
+
+                if (!_hasForcedBoilingPoint && _molecule._charge == 0)
+                {
+                    _molecule._boilingPoint = EstimateBoilingPoint(_molecule);
+                }
+
+                if (_molecule._charge != 0)
+                {
+                    BoilingPointInKelvins(float.MaxValue);
+                }
+
+                if (!_hasForcedDipoleMoment)
+                {
+                    _molecule._dipoleMoment = EstimateDipoleMoment(_molecule);
+                }
+
+                if (!_hasForcedMolarHeatCapacity)
+                {
+                    _molecule._molarHeatCapacity = 100.0F;
+                }
+
+                if (!_hasForcedLatentHeat)
+                {
+                    _molecule._latentHeat = 20000.0F;
+                }
+
+                if (_molecule._color == 0)
+                {
+                    _molecule._color = 553648127;
+                }
+                
+                _molecule._novel = _novel;
+
+                if (!_novel) {
+                    if (_molecule._id == null) {
+                        throw E("Molecule's ID has not been declared.");
+                    }
+
+                    MoleculeRegistry[_molecule.GetFullID()] = _molecule;
+                }
+
+                return _molecule;
+            }
+
+            private float CalculateMass()
+            {
+                var atoms = _molecule.GetAtoms();
+
+                return atoms.Sum(atom => ElementProperty.GetElementProperty(atom.GetElement()).AtomicMass);
+            }
+
+            private static float EstimateDensity(Molecule molecule)
+            {
+                return 1000.0F;
+            }
+
+            private static float EstimateBoilingPoint(Molecule molecule)
+            {
+                var hydrogenBondingGroups = 0;
+                var carbonyls = 0;
+                var halogens = 0;
+                var nitriles = 0;
+                foreach (var group in molecule._groups.Keys)
+                {
+                    if (group is MoleculeGroup.Alcohol or MoleculeGroup.NonTertiaryAmine or MoleculeGroup.CarboxylicAcid
+                        or MoleculeGroup.UnsubstitutedAmide)
+                    {
+                        ++hydrogenBondingGroups;
+                    }
+
+                    if (group is MoleculeGroup.Carbonyl or MoleculeGroup.CarboxylicAcid
+                        or MoleculeGroup.UnsubstitutedAmide)
+                    {
+                        ++carbonyls;
+                    }
+
+                    if (group == MoleculeGroup.Halide)
+                    {
+                        ++halogens;
+                    }
+
+                    if (group == MoleculeGroup.Nitrile)
+                    {
+                        ++nitriles;
+                    }
+                }
+
+                return 2.042599F * molecule.GetMass() + 34.32621F * hydrogenBondingGroups +
+                       13.089986F * carbonyls - 44.779274F * halogens + 63.981052F * nitriles +
+                       178.17686F;
+            }
+
+            private static int EstimateDipoleMoment(Molecule molecule)
+            {
+                return 0;
+            }
+
+            private MoleculeConstructionException E(string message)
+            {
+                return new MoleculeConstructionException(AddInfoToMessage(message), _molecule);
+            }
+
+            private MoleculeConstructionException E(string message, Exception e)
+            {
+                return new MoleculeConstructionException(AddInfoToMessage(message), _molecule, e);
+            }
+
+            private string AddInfoToMessage(string message)
+            {
+                var id = _molecule._id ?? "Unknown ID";
+                return "Problem building Molecule (" + id + "): " + message;
+            }
+        }
+    }
+}
