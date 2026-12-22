@@ -114,7 +114,8 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void EstimatedBoilingPoint_Phenol_IncludesHydrogenBonding()
         {
-            var phenol = Molecule.Builder.Create(true).Structure(Formula.Deserialize("benzene:OH")).Build();
+            // The registered phenol has its real boiling point
+            var phenol = Molecule.Builder.Create(true).Structure(Formula.Deserialize("benzene:OH,C")).Build();
 
             Assert.AreEqual(2.042599f * phenol.GetMass() + 178.17686f + 34.32621f, phenol.GetBoilingPoint(), 0.01f);
         }

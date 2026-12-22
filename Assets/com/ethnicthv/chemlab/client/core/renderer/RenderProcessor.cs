@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using com.ethnicthv.chemlab.client.model;
 using com.ethnicthv.chemlab.client.model.bond;
 using com.ethnicthv.chemlab.client.model.position;
@@ -15,8 +14,6 @@ namespace com.ethnicthv.chemlab.client.core.renderer
 {
     public class RenderProcessor
     {
-        private readonly PositionCalculator _calculator = new();
-        
         private readonly LinkedList<(IFormula, Vector3)> _storageFormulas = new();
 
         private readonly Dictionary<Element, List<GenericAtomModel>> _atoms = new();
@@ -98,6 +95,8 @@ namespace com.ethnicthv.chemlab.client.core.renderer
                 var startAtom = formula.GetRings().Count > 0 ? formula.GetRings()[0].Atoms[0] : formula.GetStartAtom();
                 atomsQueue.Enqueue((startAtom, null));
                 var ringLayout = new RingLayout(formula);
+                var calculator = new PositionCalculator(formula);
+                var placed = new Dictionary<Atom, Vector3>();
                 
                 var lowest = Vector3.positiveInfinity;
                 var highest = Vector3.negativeInfinity;
@@ -144,18 +143,13 @@ namespace com.ethnicthv.chemlab.client.core.renderer
                     {
                         atomModel.Position = offset;
                     }
-                    else if (!ringLayout.TryGetPosition(atom, out atomModel.Position))
+                    else if (!placed.TryGetValue(atom, out atomModel.Position))
                     {
-                        var distance = ElementAtomRadius.GetBondLength(prevAtomModel.GetAtom(), atom);
-                        var dirVec = _calculator.GetCurrentPosition(formula, atom, prevAtomModel);
-                        atomModel.Position = prevAtomModel.Position + dirVec * distance;
+                        atomModel.Position = calculator.GetPosition(atom, prevAtomModel, placed);
                     }
 
-                    if (ringLayout.NeedsPlace(atom))
-                    {
-                        ringLayout.Place(atom, atomModel.Position, prevAtomModel,
-                            atomModelDict.Values.Where(model => model != atomModel));
-                    }
+                    placed[atom] = atomModel.Position;
+                    if (ringLayout.NeedsPlace(atom)) ringLayout.Place(atom, prevAtomModel, placed);
                     
                     if (atomModel.Position.x < lowest.x) lowest.x = atomModel.Position.x;
                     if (atomModel.Position.y < lowest.y) lowest.y = atomModel.Position.y;

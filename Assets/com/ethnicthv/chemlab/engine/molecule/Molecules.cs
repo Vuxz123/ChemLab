@@ -109,5 +109,96 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 .AddAtom(new Atom(Element.Oxygen, -1), move: false)
             ).Tag(MoleculeTag.AcidRain)
             .Build();
+
+        public static readonly Molecule NitricAcid = Builder().ID("nitric_acid")
+            .Structure(Formula.Deserialize("linear:HON^1(=O)O^-1"))
+            .BoilingPoint(83f).Density(1512f).MolarHeatCapacity(109.9f)
+            .Tag(MoleculeTag.AcutelyToxic).Tag(MoleculeTag.AcidRain)
+            .Build();
+
+        public static readonly Molecule Nitrate = Builder().ID("nitrate")
+            .Structure(Formula.Deserialize("linear:O^-1N^1(=O)O^-1"))
+            .Build();
+
+        public static readonly Molecule Bromine = Builder().ID("bromine")
+            .Structure(Formula.Deserialize("linear:BrBr"))
+            .BoilingPoint(58.8f).Density(3102.8f).MolarHeatCapacity(75.7f)
+            .Color(unchecked((int)0xC08C2A0F)).GasColor(new Color(0.65f, 0.25f, 0.1f))
+            .Tag(MoleculeTag.AcutelyToxic).Tag(MoleculeTag.OzoneDepleter)
+            .Build();
+
+        public static readonly Molecule HydrobromicAcid = Builder().ID("hydrobromic_acid")
+            .Structure(Formula.Deserialize("linear:HBr"))
+            .BoilingPoint(-66.8f).Density(1490f).MolarHeatCapacity(29.1f)
+            .Tag(MoleculeTag.AcutelyToxic)
+            .Build();
+
+        public static readonly Molecule Bromide = Builder().ID("bromide")
+            .Structure(Formula.CreateNewFormula(new Atom(Element.Bromine, -1))).Build();
+
+        // Always dissolved here, as it is only used as a catalyst
+        public static readonly Molecule IronTribromide = Builder().ID("iron_III_bromide")
+            .Structure(Formula.CreateNewFormula(new Atom(Element.Iron))
+                .AddAtom(new Atom(Element.Bromine), move: false)
+                .AddAtom(new Atom(Element.Bromine), move: false)
+                .AddAtom(new Atom(Element.Bromine), move: false))
+            .BoilingPoint(600f).Density(4500f)
+            .Color(unchecked((int)0xC0782814))
+            .Build();
+
+        public static readonly Molecule Benzene = Builder().ID("benzene")
+            .Structure(Formula.Deserialize("benzene:"))
+            .BoilingPoint(80.1f).Density(876.5f).MolarHeatCapacity(134.8f)
+            .Tag(MoleculeTag.AcutelyToxic).Tag(MoleculeTag.Solvent).Tag(MoleculeTag.Smelly)
+            .Build();
+
+        public static readonly Molecule Toluene = Builder().ID("toluene")
+            .Structure(Formula.Deserialize("benzene:C"))
+            .BoilingPoint(110.6f).Density(866.9f).MolarHeatCapacity(157.3f)
+            .Tag(MoleculeTag.Solvent).Tag(MoleculeTag.Smelly)
+            .Build();
+
+        public static readonly Molecule Phenol = Builder().ID("phenol")
+            .Structure(Formula.Deserialize("benzene:OH"))
+            .BoilingPoint(181.7f).Density(1070f).MolarHeatCapacity(220.9f)
+            .Tag(MoleculeTag.AcutelyToxic).Tag(MoleculeTag.Smelly)
+            .Build();
+
+        public static readonly Molecule Phenolate = Builder().ID("phenolate")
+            .Structure(Formula.Deserialize("benzene:O^-1")).Build();
+
+        public static readonly Molecule Aniline = Builder().ID("aniline")
+            .Structure(Formula.Deserialize("benzene:N"))
+            .BoilingPoint(184.1f).Density(1021.7f).MolarHeatCapacity(191.9f)
+            .Tag(MoleculeTag.AcutelyToxic).Tag(MoleculeTag.Smelly)
+            .Build();
+
+        public static readonly Molecule Anilinium = Builder().ID("anilinium")
+            .Structure(Formula.Deserialize("benzene:N^1")).Build();
+
+        public static readonly Molecule BenzoicAcid = Builder().ID("benzoic_acid")
+            .Structure(Formula.Deserialize("benzene:C(=O)OH"))
+            .BoilingPoint(249.2f).Density(1265f).MolarHeatCapacity(146.7f)
+            .Build();
+
+        public static readonly Molecule Benzoate = Builder().ID("benzoate")
+            .Structure(Formula.Deserialize("benzene:C~(~O^-0.5)O^-0.5")).Build();
+
+        public static readonly Molecule Nitrobenzene = Builder().ID("nitrobenzene")
+            .Structure(Formula.Deserialize("benzene:N^1(=O)O^-1"))
+            .BoilingPoint(210.9f).Density(1199f).MolarHeatCapacity(185.8f)
+            .Tag(MoleculeTag.AcutelyToxic).Tag(MoleculeTag.Smelly)
+            .Build();
+
+        public static readonly Molecule Bromobenzene = Builder().ID("bromobenzene")
+            .Structure(Formula.Deserialize("benzene:Br"))
+            .BoilingPoint(156f).Density(1495f).MolarHeatCapacity(154.3f)
+            .Tag(MoleculeTag.Smelly)
+            .Build();
+
+        public static readonly Molecule BenzenesulfonicAcid = Builder().ID("benzenesulfonic_acid")
+            .Structure(Formula.Deserialize("benzene:S(=O)(=O)OH"))
+            .Density(1320f)
+            .Build();
     }
 }

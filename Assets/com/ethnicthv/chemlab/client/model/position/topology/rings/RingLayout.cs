@@ -19,7 +19,6 @@ namespace com.ethnicthv.chemlab.client.model.position.topology.rings
         private readonly IFormula _formula;
         private readonly HashSet<Atom> _ringAtoms;
         private readonly HashSet<Atom> _placedRingAtoms = new();
-        private readonly Dictionary<Atom, Vector3> _positions = new();
 
         public RingLayout(IFormula formula)
         {
@@ -27,25 +26,17 @@ namespace com.ethnicthv.chemlab.client.model.position.topology.rings
             _ringAtoms = new HashSet<Atom>(formula.GetRings().SelectMany(ring => ring.Atoms));
         }
 
-        /// <summary>
-        /// The position of an atom in a ring or next to one, if the ring is placed.
-        /// </summary>
-        public bool TryGetPosition(Atom atom, out Vector3 position)
-        {
-            return _positions.TryGetValue(atom, out position);
-        }
-
         public bool NeedsPlace(Atom atom)
         {
             return _ringAtoms.Contains(atom) && !_placedRingAtoms.Contains(atom);
         }
 
-        /// <param name="atom"> The atom of the rings that is reached first </param>
-        /// <param name="position"> The position of this atom </param>
+        /// <param name="atom"> The atom of the rings that is reached first, already placed </param>
         /// <param name="parent"> The atom it is reached from, null for the first atom of the molecule </param>
-        /// <param name="others"> The atoms that are already placed </param>
-        public void Place(Atom atom, Vector3 position, GenericAtomModel parent, IEnumerable<GenericAtomModel> others)
+        /// <param name="placed"> The positions of the atoms, the rings and the atoms around them are added to it </param>
+        public void Place(Atom atom, GenericAtomModel parent, Dictionary<Atom, Vector3> placed)
         {
+            var position = placed[atom];
             var shape = new RingSystemShape(_formula, atom).Positions;
             _placedRingAtoms.UnionWith(shape.Keys);
 
@@ -66,15 +57,14 @@ namespace com.ethnicthv.chemlab.client.model.position.topology.rings
             var turn = Quaternion.identity;
             if (parent != null)
             {
-                turn = FindTurn(group, atom, position, parent, others.Where(other => other != parent)
-                    .Select(other => other.Position)
-                    .Concat(_positions.Where(entry => entry.Key != atom && entry.Key != parent.GetAtom())
-                        .Select(entry => entry.Value)).ToList());
+                turn = FindTurn(group, atom, position, parent, placed
+                    .Where(entry => entry.Key != atom && entry.Key != parent.GetAtom())
+                    .Select(entry => entry.Value).ToList());
                 group.Remove(parent.GetAtom());
             }
 
             var start = group[atom];
-            foreach (var (placedAtom, place) in group) _positions[placedAtom] = position + turn * (place - start);
+            foreach (var (placedAtom, place) in group) placed[placedAtom] = position + turn * (place - start);
         }
 
         /// <summary>

@@ -47,6 +47,12 @@ namespace com.ethnicthv.chemlab.client.tests
         [TestCase("linear:C1=CC=C(C=C1)CC2=CC=CC=C2", TestName = "Diphenylmethane")]
         [TestCase("linear:C1=CC=C(C=C1)C=CC2=CC=CC=C2", TestName = "Stilbene")]
         [TestCase("benzene:OC(=O)C,C(=O)OH", TestName = "Aspirin")]
+        [TestCase("benzene:N^1(=O)O^-1")]
+        [TestCase("benzene:S(=O)(=O)OH")]
+        [TestCase("benzene:C,N^1(=O)O^-1,,N^1(=O)O^-1")]
+        [TestCase("benzene:OH,OH,OH")]
+        [TestCase("linear:HOCC(OH)COH")]
+        [TestCase("linear:CN(C)CCN(C)C")]
         [TestCase("benzene:CC")]
         [TestCase("benzene:C(=O)OH")]
         [TestCase("benzene:OH,,,N")]
@@ -107,6 +113,51 @@ namespace com.ethnicthv.chemlab.client.tests
                 Assert.AreEqual(120, Vector3.Angle(directions[1], directions[2]), 0.5f);
                 Assert.AreEqual(120, Vector3.Angle(directions[2], directions[0]), 0.5f);
             }
+        }
+
+        // Free electron pairs take room too, except when they are shared with a double bond or an aromatic ring
+        [TestCase("linear:HOH", Element.Oxygen, 104.5f, TestName = "Water")]
+        [TestCase("linear:CCOH", Element.Oxygen, 104.5f, TestName = "Ethanol")]
+        [TestCase("linear:COC", Element.Oxygen, 104.5f, TestName = "Ether")]
+        [TestCase("benzene:OH", Element.Oxygen, 104.5f, TestName = "Phenol")]
+        [TestCase("benzene:COH", Element.Oxygen, 104.5f, TestName = "Benzyl alcohol")]
+        [TestCase("linear:N", Element.Nitrogen, 109.5f, TestName = "Ammonia")]
+        [TestCase("linear:CN", Element.Nitrogen, 109.5f, TestName = "Methylamine")]
+        [TestCase("linear:CN(C)C", Element.Nitrogen, 109.5f, TestName = "Trimethylamine")]
+        [TestCase("benzene:N", Element.Nitrogen, 120f, TestName = "Aniline")]
+        [TestCase("linear:CC(=O)N", Element.Nitrogen, 120f, TestName = "Acetamide")]
+        [TestCase("linear:CC=NC", Element.Nitrogen, 120f, TestName = "Imine")]
+        [TestCase("benzene:N^1(=O)O^-1", Element.Nitrogen, 120f, TestName = "Nitrobenzene")]
+        [TestCase("linear:O=C=O", Element.Carbon, 180f, TestName = "Carbon dioxide")]
+        [TestCase("linear:C#N", Element.Carbon, 180f, TestName = "Hydrogen cyanide")]
+        public void Atoms_HaveTheRightAngles(string code, Element element, float expected)
+        {
+            var formula = Formula.Deserialize(code);
+            var positions = Positions(formula);
+            var checkedAngles = 0;
+            foreach (var atom in formula.GetAtoms().Where(atom => atom.GetElement() == element))
+            {
+                var directions = formula.GetAtomBonds(atom)
+                    .Select(bond => positions[bond.GetDestinationAtom()] - positions[atom]).ToList();
+                for (var i = 0; i < directions.Count; i++)
+                {
+                    for (var j = 0; j < i; j++)
+                    {
+                        Assert.AreEqual(expected, Vector3.Angle(directions[i], directions[j]), 0.5f);
+                        checkedAngles++;
+                    }
+                }
+            }
+
+            Assert.Greater(checkedAngles, 0);
+        }
+
+        [TestCase("benzene:OH")]
+        [TestCase("benzene:C(=O)OH")]
+        [TestCase("benzene:N")]
+        public void GroupsOfAFlatRing_StayInItsPlane(string code)
+        {
+            foreach (var position in Positions(Formula.Deserialize(code)).Values) Assert.AreEqual(0, position.z, 0.001f);
         }
 
         [Test]

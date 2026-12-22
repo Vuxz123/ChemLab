@@ -22,7 +22,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
             if (molecule.IsNovel())
             {
                 //Note: check if any molecule in the mixture has the same full id as the novel molecule
-                var found = novels.FirstOrDefault(m => m.GetFullID().Equals(molecule.GetFullID()));
+                //Note: a molecule that ran out is still in the list, but not in the mixture
+                var composition = mixtureComposition;
+                var found = novels.FirstOrDefault(m =>
+                    composition.ContainsKey(m) && m.GetFullID().Equals(molecule.GetFullID()));
 
                 //Note: if a molecule with the same full id is found, add the moles to it
                 if (found != null)
@@ -44,7 +47,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             in List<Molecule> novels,
             out bool mutatingState)
         {
-            if (molecule.IsNovel()) novels.Add(molecule);
+            if (molecule.IsNovel() && !novels.Contains(molecule)) novels.Add(molecule);
             AddMoleculeNonCheck(molecule, moles, temperature, mixtureComposition, states, out mutatingState);
         }
         

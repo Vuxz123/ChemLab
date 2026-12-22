@@ -50,8 +50,14 @@ namespace com.ethnicthv.chemlab.engine.reaction
             // ReactingReaction.CreateBuilder().Acid(Molecules.HYDROGEN_IODIDE, Molecules.IODIDE, -9.3f);
             ReactingReaction.CreateBuilder().Acid(Molecules.Hydrogensulfate, Molecules.Sulfate, 1.99f);
             // ReactingReaction.CreateBuilder().Acid(Molecules.HYPOCHLOROUS_ACID, Molecules.HYPOCHLORITE, 7.53f);
-            // ReactingReaction.CreateBuilder().Acid(Molecules.NITRIC_ACID, Molecules.NITRATE, -1.3f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.NitricAcid, Molecules.Nitrate, -1.3f);
             ReactingReaction.CreateBuilder().Acid(Molecules.SulfuricAcid, Molecules.Hydrogensulfate, -2.18f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.HydrobromicAcid, Molecules.Bromide, -9f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.Phenol, Molecules.Phenolate, 9.95f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.BenzoicAcid, Molecules.Benzoate, 4.2f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.Anilinium, Molecules.Aniline, 4.6f);
+
+            AromaticReactions.Register();
         }
     }
 }

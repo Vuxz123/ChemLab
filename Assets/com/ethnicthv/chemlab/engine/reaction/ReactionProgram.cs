@@ -19,13 +19,17 @@ namespace com.ethnicthv.chemlab.engine.reaction
 
         private readonly List<IReaction> _reactions = new(); 
 
-        public bool HasGeneratedReactions => _reactions.Count > 0;
+        /// <summary>
+        /// Whether a reaction has to look at each Mixture again every time, on the main thread.
+        /// </summary>
+        public bool NeedsNewChecks { get; private set; }
         
         private ReactionProgram() { }
         
         public void RegisterReaction(IReaction reaction)
         {
             _reactions.Add(reaction);
+            NeedsNewChecks |= reaction is not IContentReaction;
             OnRegistryChanged();
         }
         

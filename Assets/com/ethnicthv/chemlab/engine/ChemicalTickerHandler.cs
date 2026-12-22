@@ -65,8 +65,8 @@ namespace com.ethnicthv.chemlab.engine
                 ParallelTickers.Add(parallelTicker);
             }
 
-            //Note: generated reactions build new Molecules, which is not made for several threads
-            if (ParallelTickers.Count < MinimumParallelTickers || ReactionProgram.Instance.HasGeneratedReactions)
+            //Note: some generated reactions are not made for several threads
+            if (ParallelTickers.Count < MinimumParallelTickers || ReactionProgram.Instance.NeedsNewChecks)
             {
                 foreach (var ticker in ParallelTickers)
                 {

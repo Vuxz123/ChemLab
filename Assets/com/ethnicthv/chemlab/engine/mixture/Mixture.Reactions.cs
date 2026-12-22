@@ -93,7 +93,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// </summary>
         private bool CanReuseChecks()
         {
-            if (ReactionProgram.Instance.HasGeneratedReactions) return false;
+            if (ReactionProgram.Instance.NeedsNewChecks) return false;
 
             foreach (var moles in _mixtureComposition.Values)
             {

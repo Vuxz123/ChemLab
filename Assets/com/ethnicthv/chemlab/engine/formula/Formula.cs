@@ -292,6 +292,32 @@ namespace com.ethnicthv.chemlab.engine.formula
             FormulaHelper.AddBondToStructure(rootAtom, group._startAtom, structureToMutate, bondType);
         }
 
+        /// <summary>
+        /// A copy of this formula where a group takes the place of a hydrogen.
+        /// </summary>
+        /// <param name="hydrogen"> The hydrogen that is replaced </param>
+        /// <param name="group"> The group, which starts with a hydrogen that leaves too </param>
+        public Formula ReplaceHydrogen(Atom hydrogen, Formula group)
+        {
+            var root = _structure[hydrogen][0].GetDestinationAtom();
+            var result = (Formula)Clone();
+            result.RemoveBond(root, hydrogen);
+            if (result._startAtom == hydrogen) result._startAtom = root;
+            if (result._currentAtom == hydrogen) result._currentAtom = root;
+
+            var groupHydrogen = group._startAtom;
+            var groupRoot = group._structure[groupHydrogen][0].GetDestinationAtom();
+            foreach (var (atom, bonds) in group._structure)
+            {
+                if (atom == groupHydrogen) continue;
+                result._structure.Add(atom, bonds.Where(bond => bond.GetDestinationAtom() != groupHydrogen).ToList());
+            }
+
+            FormulaHelper.AddBondToStructure(root, groupRoot, result._structure, Bond.BondType.Single);
+            result.OnBondsChanged();
+            return result;
+        }
+
         public static Formula JoinFormulae(Formula formula1, Formula formula2, Bond.BondType bondType) {
             formula2._startAtom = formula2._currentAtom;
             formula1.AddGroup(formula2, true, bondType);

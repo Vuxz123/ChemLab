@@ -26,6 +26,20 @@ namespace com.ethnicthv.chemlab.client.model.position.topology
             _4BranchDirections[3] = v3;
         }
         
+        /// <param name="inDirection"> The direction from the parent </param>
+        /// <param name="angle"> The angle between a branch and the next one </param>
+        /// <param name="branchIndex"> 0 goes back to the parent </param>
+        public Vector3 GetBentPosition(Vector3 inDirection, float angle, int branchIndex)
+        {
+            var axis = Vector3.Cross(Vector3.up, inDirection);
+            if (axis == Vector3.zero)
+            {
+                axis = Vector3.Cross(Vector3.right, inDirection);
+            }
+
+            return Quaternion.AngleAxis(180f + angle * branchIndex, axis) * inDirection;
+        }
+
         public Vector3 GetNextPriorityPosition(Vector3 inDirection, int maxBranch, int branchIndex)
         {
             switch (maxBranch)
@@ -37,15 +51,7 @@ namespace com.ethnicthv.chemlab.client.model.position.topology
                     //Note: the first branch goes back to the parent, the others are spread evenly from there
                     var angle = 360f / maxBranch;
                     
-                    var axis = Vector3.Cross(Vector3.up, inDirection);
-                    if (axis == Vector3.zero)
-                    {
-                        axis = Vector3.Cross(Vector3.right, inDirection);
-                    }
-                    
-                    var rotation = Quaternion.AngleAxis(180f + angle * branchIndex, axis);
-                    
-                    return rotation * inDirection;
+                    return GetBentPosition(inDirection, angle, branchIndex);
                 }
                 case 4 :
                 {
