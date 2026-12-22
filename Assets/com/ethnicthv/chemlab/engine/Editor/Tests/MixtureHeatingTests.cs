@@ -61,7 +61,6 @@ namespace com.ethnicthv.chemlab.engine.tests
         }
 
         [Test]
-        [Ignore("Known bug: cooling right after boiling skips the condensation")]
         public void Heat_CoolingTheGas_CondensesItBack()
         {
             var energy = _energyToBoilingPoint + _energyToFullyBoil + 20f * _water.GetVolumetricHeatCapacity();
@@ -71,6 +70,30 @@ namespace com.ethnicthv.chemlab.engine.tests
 
             Assert.AreEqual(298.15f, _water.GetTemperature(), 0.1f);
             Assert.AreEqual(1f, _water.SeparatePhases(1f).LiquidVolume, 0.001f);
+        }
+
+        [Test]
+        public void Heat_CoolingWhileBoiling_CondensesBeforeTheTemperatureDrops()
+        {
+            _water.Heat(_energyToBoilingPoint + _energyToFullyBoil * 0.5f);
+            _water.Tick(out _);
+
+            _water.Heat(-_energyToFullyBoil * 0.25f);
+
+            Assert.AreEqual(WaterBoilingPoint, _water.GetTemperature(), 0.01f);
+            Assert.AreEqual(0.75f, _water.SeparatePhases(1f).LiquidVolume, 0.001f);
+        }
+
+        [Test]
+        public void Heat_AgainAfterCondensing_BoilsAgain()
+        {
+            _water.Heat(_energyToBoilingPoint + _energyToFullyBoil);
+            _water.Heat(-_energyToFullyBoil - _energyToBoilingPoint);
+
+            _water.Heat(_energyToBoilingPoint + _energyToFullyBoil * 0.25f);
+
+            Assert.AreEqual(WaterBoilingPoint, _water.GetTemperature(), 0.01f);
+            Assert.AreEqual(0.75f, _water.SeparatePhases(1f).LiquidVolume, 0.001f);
         }
     }
 }

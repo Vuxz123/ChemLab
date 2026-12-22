@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using com.ethnicthv.chemlab.engine.api;
@@ -190,7 +191,7 @@ namespace com.ethnicthv.chemlab.engine.formula
                 if (symbolAndCharge.Length != 1)
                 {
                     symbol = symbolAndCharge[0];
-                    charge = float.Parse(symbolAndCharge[1]);
+                    charge = float.Parse(symbolAndCharge[1], CultureInfo.InvariantCulture);
                 }
 
                 // Check if this is a numbered R-Group

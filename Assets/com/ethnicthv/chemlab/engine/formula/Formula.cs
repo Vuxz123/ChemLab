@@ -194,8 +194,7 @@ namespace com.ethnicthv.chemlab.engine.formula
             foreach (var atom in _structure.Keys)
             {
                 double totalBonds = FormulaHelper.GetTotalConnections(atom, _structure[atom]);
-                var t = ElementProperty.GetElementProperty(atom.GetElement()).GetNextLowestValency(totalBonds) -
-                        totalBonds;
+                var t = GetValencyToFill(atom, totalBonds) - totalBonds;
                 if (!(t > 0.0D)) continue;
 
                 var atomData = CheckAtomData(atom);
@@ -220,6 +219,15 @@ namespace com.ethnicthv.chemlab.engine.formula
 
             _structure = newStructure;
             return this;
+        }
+
+        private static double GetValencyToFill(Atom atom, double totalBonds)
+        {
+            //Note: the valence of 2 of carbon is only for carbon monoxide, hydrogens always complete it to 4.
+            //A carbocation keeps the lower valence, as it has only three bonds.
+            if (atom.GetElement() == Element.Carbon && atom.FormalCharge <= 0.0F) return 4.0D;
+
+            return ElementProperty.GetElementProperty(atom.GetElement()).GetNextLowestValency(totalBonds);
         }
 
         public Formula MoveToAtom(Atom atom)

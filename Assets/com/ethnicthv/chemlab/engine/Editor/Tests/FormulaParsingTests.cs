@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using com.ethnicthv.chemlab.engine.api;
 using com.ethnicthv.chemlab.engine.api.element;
@@ -20,7 +21,9 @@ namespace com.ethnicthv.chemlab.engine.tests
         [TestCase("linear:C#C", 2, 2, 0)]
         [TestCase("linear:CCC(=O)OH", 3, 6, 2)]
         [TestCase("linear:CC(=O)OC", 3, 6, 2)]
-        [Ignore("Known bug: carbon accepts a valence of 2, so chains miss hydrogens")]
+        [TestCase("linear:C", 1, 4, 0)]
+        [TestCase("linear:CC^1", 2, 5, 0)]
+        [TestCase("linear:CC~(~O^-0.5)O^-0.5", 2, 3, 2)]
         public void Deserialize_LinearFormula_AddsTheMissingHydrogens(string code, int carbon, int hydrogen, int oxygen)
         {
             var formula = Formula.Deserialize(code);
@@ -59,7 +62,8 @@ namespace com.ethnicthv.chemlab.engine.tests
         [TestCase("linear:CCOH")]
         [TestCase("linear:CC(C)C")]
         [TestCase("linear:CCC(=O)OH")]
-        [Ignore("Known bug: single bonds are written as '-', which the parser cannot read")]
+        [TestCase("linear:C#C")]
+        [TestCase("linear:CC~(~O^-0.5)O^-0.5")]
         public void Serialize_ThenDeserialize_GivesTheSameAtoms(string code)
         {
             var original = Formula.Deserialize(code);
@@ -69,6 +73,26 @@ namespace com.ethnicthv.chemlab.engine.tests
             foreach (var element in new[] { Element.Carbon, Element.Hydrogen, Element.Oxygen })
             {
                 Assert.AreEqual(Count(original, element), Count(copy, element), element.ToString());
+            }
+        }
+
+        [Test]
+        public void Deserialize_FractionalCharge_DoesNotDependOnTheSystemLanguage()
+        {
+            var culture = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = new CultureInfo("vi-VN");
+
+                var acetate = Formula.Deserialize("linear:CC~(~O^-0.5)O^-0.5");
+                var copy = Formula.Deserialize(((Formula)acetate.Clone()).Serialize());
+
+                Assert.AreEqual(-1f, acetate.GetAtoms().Sum(atom => atom.FormalCharge));
+                Assert.AreEqual(-1f, copy.GetAtoms().Sum(atom => atom.FormalCharge));
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = culture;
             }
         }
     }

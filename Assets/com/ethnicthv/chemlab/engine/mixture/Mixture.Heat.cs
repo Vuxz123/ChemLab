@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using com.ethnicthv.chemlab.engine.molecule;
 
 namespace com.ethnicthv.chemlab.engine.mixture
@@ -42,7 +43,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                     {
                         // If there is leftover energy once the Molecule has been boiled
                         _states[molecule] = 1; // Convert the Molecule fully to gas
-                        UpdateNextBoilingPoints(true);
+                        UpdateNextBoilingPoints();
                         _boiling =
                             false; // If we're just increasing the temperature, then all Molecule are either fully gaseous or liquid
                         Heat(energyDensity - energyRequiredToFullyBoil); // Continue heating
@@ -64,6 +65,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                             _states[molecule] = boiled;
                         }
 
+                        UpdateNextBoilingPoints();
                         _boiling =
                             true; // Set the fact that there is a Molecule which will be not fully gaseous or liquid
                     }
@@ -96,7 +98,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 {
                     // If there is more energy that needs to be released than the condensation can supply
                     _states[molecule] = 0; // Convert the Molecule fully to liquid
-                    UpdateNextBoilingPoints(true);
+                    UpdateNextBoilingPoints();
                     _boiling = false; // If we're just increasing the temperature, then all Molecule are either fully gaseous or liquid
                     Heat(energyDensity + energyRequiredToFullyBoil); // Continue cooling
                 }
@@ -112,6 +114,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                         _states[molecule] = 1.0F - boiled;
                     }
 
+                    UpdateNextBoilingPoints();
                     _boiling = true; // Set the fact that a Molecule is currently not fully gaseous or liquid
                 }
 
@@ -154,19 +157,22 @@ namespace com.ethnicthv.chemlab.engine.mixture
             return totalHeatCapacity;
         }
 
-        private void UpdateNextBoilingPoints(bool ignoreCurrentTemperature = false)
+        private void UpdateNextBoilingPoints()
         {
             _nextHigherBoilingPoint = (float.MaxValue, null);
             _nextLowerBoilingPoint = (0f, null);
             foreach (var molecule in _mixtureComposition.Keys)
             {
                 var bp = molecule.GetBoilingPoint();
-                if (bp < _temperature || (Math.Abs(bp - _temperature) < 0.001 && !ignoreCurrentTemperature))
+                //Note: at its boiling point, a Molecule can condense only if it has gas and boil only if it has liquid
+                var isAtBoilingPoint = Math.Abs(bp - _temperature) < 0.001;
+                var gasPart = _states.GetValueOrDefault(molecule);
+                if (isAtBoilingPoint ? gasPart > 0.0F : bp < _temperature)
                 {
                     if (bp > _nextLowerBoilingPoint.Item1) _nextLowerBoilingPoint = (bp, molecule);
                 }
 
-                if (bp > _temperature || (Math.Abs(bp - _temperature) < 0.001 && !ignoreCurrentTemperature))
+                if (isAtBoilingPoint ? gasPart < 1.0F : bp > _temperature)
                 {
                     // If the boiling point is higher than the current temperature.
                     if (bp < _nextHigherBoilingPoint.Item1) _nextHigherBoilingPoint = (bp, molecule);

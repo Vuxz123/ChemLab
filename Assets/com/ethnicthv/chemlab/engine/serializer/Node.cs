@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using com.ethnicthv.chemlab.engine.api;
 using com.ethnicthv.chemlab.engine.api.atom;
@@ -43,9 +44,8 @@ namespace com.ethnicthv.chemlab.engine.serializer
 
             if (_atom.FormalCharge != 0.0D)
             {
-                s = s + "^" + (_atom.FormalCharge % 1.0D != 0.0D
-                    ? $"{_atom.FormalCharge}"
-                    : $"{_atom.FormalCharge:F0}");
+                s = s + "^" + _atom.FormalCharge.ToString(
+                    _atom.FormalCharge % 1.0D != 0.0D ? "G" : "F0", CultureInfo.InvariantCulture);
             }
 
             if (!isTerminal && nextEdge != null)

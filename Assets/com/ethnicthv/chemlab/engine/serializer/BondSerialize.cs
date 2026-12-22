@@ -2,16 +2,17 @@
 
 namespace com.ethnicthv.chemlab.engine.serializer
 {
+    //Note: the symbols must match the ones read by Formula.Deserialize
     public class BondSerialize
     {
         public static string Serialize(Bond.BondType bond)
         {
             return bond switch
             {
-                Bond.BondType.Single => "-",
+                Bond.BondType.Single => "",
                 Bond.BondType.Double => "=",
                 Bond.BondType.Triple => "#",
-                Bond.BondType.Aromatic => ":",
+                Bond.BondType.Aromatic => "~",
                 _ => ""
             };
         }
@@ -20,10 +21,9 @@ namespace com.ethnicthv.chemlab.engine.serializer
         {
             return bond switch
             {
-                '-' => Bond.BondType.Single,
                 '=' => Bond.BondType.Double,
                 '#' => Bond.BondType.Triple,
-                ':' => Bond.BondType.Aromatic,
+                '~' => Bond.BondType.Aromatic,
                 _ => Bond.BondType.Single
             };
         }
