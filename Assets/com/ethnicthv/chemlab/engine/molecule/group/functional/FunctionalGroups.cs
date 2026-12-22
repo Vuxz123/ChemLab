@@ -54,7 +54,7 @@ namespace com.ethnicthv.chemlab.engine.molecule.group.functional
     public record UnsaturatedFunctionalGroup(Atom First, Atom Second) : IFunctionalGroup;
 
     /// <summary>
-    /// The carbons of an aromatic ring, in order. Its double bonds are not alkenes.
+    /// The atoms of an aromatic ring, in order. Its double bonds are not alkenes.
     /// </summary>
-    public record AromaticFunctionalGroup(IReadOnlyList<Atom> Carbons) : IFunctionalGroup;
+    public record AromaticFunctionalGroup(IReadOnlyList<Atom> Atoms) : IFunctionalGroup;
 }

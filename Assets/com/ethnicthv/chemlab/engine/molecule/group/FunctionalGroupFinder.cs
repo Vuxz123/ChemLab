@@ -49,10 +49,11 @@ namespace com.ethnicthv.chemlab.engine.molecule.group
                 case Element.Carbon:
                     CheckCarbon(atom);
                     break;
-                case Element.Oxygen:
+                //Note: in an aromatic ring their free electrons belong to the ring, so they do not react as an ether or amine
+                case Element.Oxygen when !IsInAromaticRing(atom):
                     CheckOxygen(atom);
                     break;
-                case Element.Nitrogen:
+                case Element.Nitrogen when !IsInAromaticRing(atom):
                     CheckNitrogen(atom);
                     break;
                 case Element.Fluorine:
@@ -149,7 +150,7 @@ namespace com.ethnicthv.chemlab.engine.molecule.group
 
             var hydrogen = neighbors.Find(atom => atom.GetElement() == Element.Hydrogen);
             if (hydrogen == null) return;
-            Add(_aromaticRings.Any(ring => ring.Atoms.Contains(carbons[0])) ? MoleculeGroup.Phenol : MoleculeGroup.Alcohol,
+            Add(IsInAromaticRing(carbons[0]) ? MoleculeGroup.Phenol : MoleculeGroup.Alcohol,
                 new AlcoholFunctionalGroup(carbons[0], oxygen, hydrogen, CountCarbons(carbons[0])));
         }
 
@@ -217,6 +218,11 @@ namespace com.ethnicthv.chemlab.engine.molecule.group
             if (atom.GetElement() != Element.Carbon || _structure[atom].Count != 3) return false;
             oxygen = GetNeighbors(atom, Bond.BondType.Double).FirstOrDefault(IsNeutral(Element.Oxygen));
             return oxygen != null;
+        }
+
+        private bool IsInAromaticRing(Atom atom)
+        {
+            return _aromaticRings.Any(ring => ring.Atoms.Contains(atom));
         }
 
         private int CountCarbons(Atom atom)

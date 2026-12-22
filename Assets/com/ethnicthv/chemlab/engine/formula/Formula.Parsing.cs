@@ -7,6 +7,7 @@ using com.ethnicthv.chemlab.engine.api;
 using com.ethnicthv.chemlab.engine.api.atom;
 using com.ethnicthv.chemlab.engine.api.element;
 using com.ethnicthv.chemlab.engine.api.error.formula;
+using com.ethnicthv.chemlab.engine.api.molecule.formula;
 using com.ethnicthv.chemlab.engine.serializer;
 
 namespace com.ethnicthv.chemlab.engine.formula
@@ -29,11 +30,16 @@ namespace com.ethnicthv.chemlab.engine.formula
             var structure = FormulaHelper.StripHydrogens(_structure);
             if (!IsCyclic) return "linear:" + FormulaHelper.GetMaximumBranchWithHighestMass(structure).Serialize();
 
-            if (GetRings().Count == 1 && IsAromatic)
+            if (GetRings().Count == 1 && IsBenzene(GetRings()[0]))
                 return FormulaTopologies.Benzene + ":" + SerializeRingBranches(GetRings()[0].Atoms);
 
-            //TODO: always start from the same atom, so a molecule has one code only
-            return "linear:" + RingSerializer.Serialize(structure);
+            return "linear:" + CanonicalSerializer.Serialize(structure, GetRings());
+        }
+
+        private static bool IsBenzene(Ring ring)
+        {
+            return ring.IsAromatic && ring.Atoms.Count == 6 &&
+                   ring.Atoms.All(atom => atom.GetElement() == Element.Carbon && atom.FormalCharge == 0);
         }
 
         /// <summary>

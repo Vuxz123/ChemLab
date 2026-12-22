@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using com.ethnicthv.chemlab.engine.api;
 using com.ethnicthv.chemlab.engine.api.atom;
-using com.ethnicthv.chemlab.engine.api.element;
 using com.ethnicthv.chemlab.engine.api.molecule.formula;
 
 namespace com.ethnicthv.chemlab.engine.formula
@@ -87,8 +86,10 @@ namespace com.ethnicthv.chemlab.engine.formula
                 if (IsNew(candidate, knownRings)) rings.Add(StartWithTheFirstAtom(candidate));
             }
 
-            return rings.OrderBy(ring => ring[0]).Select(ring => ring.Select(index => _atoms[index]).ToList())
-                .Select(atoms => new Ring(atoms, IsAromatic(atoms))).ToList();
+            var ringAtoms = rings.OrderBy(ring => ring[0])
+                .Select(ring => ring.Select(index => _atoms[index]).ToList()).ToList();
+            var aromaticRings = AromaticRingFinder.Find(_structure, ringAtoms);
+            return ringAtoms.Select(atoms => new Ring(atoms, aromaticRings.Contains(atoms))).ToList();
         }
 
         private const int Unreached = -1;
@@ -180,20 +181,6 @@ namespace com.ethnicthv.chemlab.engine.formula
             var previous = ring[(start + ring.Count - 1) % ring.Count];
             var direction = next < previous ? 1 : ring.Count - 1;
             return ring.Select((_, i) => ring[(start + direction * i) % ring.Count]).ToList();
-        }
-
-        /// <summary>
-        /// Six carbons with a double bond on every second side.
-        /// </summary>
-        private bool IsAromatic(List<Atom> atoms)
-        {
-            if (atoms.Count != 6 || atoms.Any(atom => atom.GetElement() != Element.Carbon)) return false;
-
-            var bondTypes = atoms.Select((atom, i) => _structure[atom]
-                .First(bond => bond.GetDestinationAtom() == atoms[(i + 1) % 6]).GetBondType()).ToList();
-
-            return bondTypes.All(bondType => bondType is Bond.BondType.Single or Bond.BondType.Double) &&
-                   !bondTypes.Where((bondType, i) => bondType == bondTypes[(i + 1) % 6]).Any();
         }
     }
 }
