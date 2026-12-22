@@ -368,71 +368,7 @@ namespace com.ethnicthv.chemlab.engine.formula
                 var newStructure = FormulaHelper.StripHydrogens(_structure);
                 body = FormulaHelper.GetMaximumBranchWithHighestMass(newStructure).Serialize();
             }
-            else
-            {
-                // //updateSideChainStructures();
-                // List<Branch> identity = new (topology.getConnections());
-                // if (topology.getConnections() > 0)
-                // {
-                //     for (int i = 0; i < topology.getConnections(); ++i)
-                //     {
-                //         Formula sideChain =
-                //             (Formula)((Pair)sideChains[i]).getSecond();
-                //         if (sideChain.getAllAtoms().size() != 0 && !sideChain.startingAtom.isNeutralHydrogen())
-                //         {
-                //             identity.add(sideChain.getStrippedBranchStartingWithAtom(sideChain.startingAtom));
-                //         }
-                //         else
-                //         {
-                //             identity.add(new Branch(new Node(new Atom(Element.HYDROGEN))));
-                //         }
-                //     }
-                // }
-                //
-                // List<List<Branch>> possibleReflections = new ArrayList(topology.getReflections().length + 1);
-                // possibleReflections.add(identity);
-                // int[][] var16 = topology.getReflections();
-                // int i = var16.length;
-                //
-                // for (int var7 = 0; var7 < i; ++var7)
-                // {
-                //     int[] reflectionOrder = var16[var7];
-                //     List<Branch> reflection = new ArrayList(topology.getConnections());
-                //     int[] var10 = reflectionOrder;
-                //     int var11 = reflectionOrder.length;
-                //
-                //     for (int var12 = 0; var12 < var11; ++var12)
-                //     {
-                //         int reflectedBranchPosition = var10[var12];
-                //         reflection.add((Branch)identity.get(reflectedBranchPosition));
-                //     }
-                //
-                //     possibleReflections.add(reflection);
-                // }
-                //
-                // Collections.sort(possibleReflections, (r1, r2)-> {
-                //     return getReflectionComparison(r1).compareTo(getReflectionComparison(r2));
-                // });
-                // List<Branch> bestReflection = (List)possibleReflections.get(0);
-                // if (bestReflection.size() > 0)
-                // {
-                //     for (i = 0; i < topology.getConnections(); ++i)
-                //     {
-                //         Branch branch = (Branch)bestReflection[i];
-                //         if (!branch.getStartNode().getAtom().isNeutralHydrogen())
-                //         {
-                //             body = body + branch.serialize();
-                //         }
-                //
-                //         body = body + ",";
-                //     }
-                // }
-                //
-                // if (body.length() > 0)
-                // {
-                //     body = body.substring(0, body.length() - 1);
-                // }
-            }
+            //TODO: serialize the branches of a cyclic formula
 
             _optimumFrownsCode = prefix + ":" + body;
             return _optimumFrownsCode;
@@ -704,10 +640,6 @@ namespace com.ethnicthv.chemlab.engine.formula
                     }
 
                     formula = t.Factory.Invoke();
-                    // if (formula._rings.GetConnections() == 0)
-                    // {
-                    //     return formula.refreshFunctionalGroups();
-                    // }
 
                     var i = 0;
                     var var6 = formulaString.Split(",");
@@ -734,8 +666,7 @@ namespace com.ethnicthv.chemlab.engine.formula
                     }
                 }
 
-                formula.AddAllHydrogens()/*.refreshFunctionalGroups()*/;
-                //formula.updateSideChainStructures();
+                formula.AddAllHydrogens();
 
                 formula._optimumFrownsCode = FROWNSstring;
                 return formula;

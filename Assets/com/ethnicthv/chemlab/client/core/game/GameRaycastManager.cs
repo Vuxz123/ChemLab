@@ -1,6 +1,6 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 using com.ethnicthv.assets.input;
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.ui;
@@ -24,6 +24,7 @@ namespace com.ethnicthv.chemlab.client.core.game
         public event Action<RaycastHit> OnRaycastHit = delegate { };
 
         private GameInteract _gameInteract;
+        private DragHandler _dragHandler;
 
         private bool _isLeftPointerOverGameObject;
         private bool _isRightPointerOverGameObject;
@@ -40,12 +41,13 @@ namespace com.ethnicthv.chemlab.client.core.game
         {
             Instance = this;
 
+            _dragHandler = new DragHandler(this, draggableLayer, tableLayer, dragVelocity, OpenDropOptionsPanel);
             _gameInteract = new GameInteract();
 
             _gameInteract.GameEnvironment.Interact.performed += _ => OnLeftClick();
             _gameInteract.GameEnvironment.Options.performed += _ => OnRightClick();
             _gameInteract.GameEnvironment.Hold.performed += _ => OnDragStart();
-            _gameInteract.GameEnvironment.Hold.canceled += _ => OnDragEnd();
+            _gameInteract.GameEnvironment.Hold.canceled += _ => _dragHandler.End();
             _gameInteract.GameEnvironment.MouseMove.performed += _ => OnMouseMove();
 
             _gameInteract.Enable();
@@ -58,12 +60,15 @@ namespace com.ethnicthv.chemlab.client.core.game
 
         private void Update()
         {
-            if (Mouse.current.leftButton.wasPressedThisFrame)
+            var mouse = Mouse.current;
+            if (mouse == null) return;
+
+            if (mouse.leftButton.wasPressedThisFrame)
             {
                 _isLeftPointerOverGameObject = EventSystem.current.IsPointerOverGameObject(PointerInputModule.kMouseLeftId);
             }
 
-            if (Mouse.current.rightButton.wasPressedThisFrame)
+            if (mouse.rightButton.wasPressedThisFrame)
             {
                 _isRightPointerOverGameObject = EventSystem.current.IsPointerOverGameObject(PointerInputModule.kMouseRightId);
             }
@@ -80,8 +85,7 @@ namespace com.ethnicthv.chemlab.client.core.game
             _skipFrames = skipFixedFrames;
 
             if (EventSystem.current.IsPointerOverGameObject(PointerInputModule.kMouseLeftId)) return;
-            var ray = ClientManager.Instance.mainCamera.ScreenPointToRay(Input.mousePosition);
-            if (!Physics.Raycast(ray, out var hit)) return;
+            if (!PointerRaycast.TryHit(out var hit)) return;
 
             OnRaycastHit.Invoke(hit);
             
@@ -121,144 +125,63 @@ namespace com.ethnicthv.chemlab.client.core.game
             
             if (_isLeftPointerOverGameObject) return;
 
-            var ray = ClientManager.Instance.mainCamera.ScreenPointToRay(Input.mousePosition);
-
-            if (!Physics.Raycast(ray, out var hit)) return;
+            if (!PointerRaycast.TryHit(out var hit)) return;
 
             if (InteractableManager.TryGetInteractable(hit.collider.gameObject, out var interactable))
             {
                 interactable.OnInteract();
             }
 
-#if UNITY_EDITOR
-            _debugRaycastHits.Enqueue(hit.point);
-            if (_debugRaycastHits.Count > 5)
-            {
-                _debugRaycastHits.Dequeue();
-            }
-#endif
+            RecordDebugHit(hit.point);
         }
 
         private void OnRightClick()
         {
             if (_isRightPointerOverGameObject) return;
 
-            var ray = ClientManager.Instance.mainCamera.ScreenPointToRay(Input.mousePosition);
-
-            if (!Physics.Raycast(ray, out var hit)) return;
+            if (!PointerRaycast.TryHit(out var hit)) return;
 
             if (InteractableManager.TryGetInteractable(hit.collider.gameObject, out var interactable))
             {
                 OpenOptionsPanel(interactable);
             }
 
-#if UNITY_EDITOR
-            _debugRaycastHits.Enqueue(hit.point);
-            if (_debugRaycastHits.Count > 5)
-            {
-                _debugRaycastHits.Dequeue();
-            }
-#endif
+            RecordDebugHit(hit.point);
         }
 
-        private void OpenOptionsPanel(IInteractable interactable)
+        private static void OpenOptionsPanel(IInteractable interactable)
         {
             var options = interactable.GetOptions();
             if (options == null || options.Count == 0) return;
-            
-            UIManager.Instance.OptionsPanelController.SetupOptions(options, Mouse.current.position.value);
-            UIManager.Instance.OptionsPanelController.OpenPanel();
+            OpenOptionsPanel(options);
         }
-        
-        private void OpenDropOptionsPanel(IInteractable interactable, GameObject other)
+
+        private static void OpenDropOptionsPanel(IInteractable interactable, GameObject other)
         {
             var options = interactable.GetDropOptions(other);
             if (options == null) return;
-            
-            UIManager.Instance.OptionsPanelController.SetupOptions(options, Mouse.current.position.value);
-            UIManager.Instance.OptionsPanelController.OpenPanel();
+            OpenOptionsPanel(options);
         }
 
-        private Coroutine _dragCoroutine;
-        private Vector3 _velocity = Vector3.zero;
-        private IInteractable _dragInteractable;
-        private GameObject _dragGameObject;
-        private int _originalLayer;
+        private static void OpenOptionsPanel(IReadOnlyList<(string, Action)> options)
+        {
+            UIManager.Instance.OptionsPanelController.SetupOptions(options, Input.mousePosition);
+            UIManager.Instance.OptionsPanelController.OpenPanel();
+        }
 
         private void OnDragStart()
         {
             if (_isLeftPointerOverGameObject) return;
-
-            var ray = ClientManager.Instance.mainCamera.ScreenPointToRay(Input.mousePosition);
-            if (!Physics.Raycast(ray, out var hit, maxDistance: Mathf.Infinity, layerMask: draggableLayer)) return;
-
-            var colliderGameObject = hit.collider.gameObject;
-            
-            if (InstrumentManager.TryGetInstrument(colliderGameObject, out var instrument))
-            {
-                switch (instrument)
-                {
-                    case IHeater heater when heater.IsAttachedToHeatable(out _):
-                    case IHeatable heatable when heatable.IsAttachedToHeater(out _):
-                        return;
-                }
-            }
-            
-            if (!InteractableManager.TryGetInteractable(colliderGameObject, out var interactable)) return;
-            
-            //Note: change layer of the interactable to prevent raycast from hitting it to
-            _originalLayer = colliderGameObject.layer;
-            colliderGameObject.layer = LayerMask.NameToLayer("Ignore Raycast");
-            
-            _dragInteractable = interactable;
-            _dragGameObject = colliderGameObject;
-            _dragCoroutine = StartCoroutine(DragCoroutine(colliderGameObject, interactable));
+            _dragHandler.Begin();
         }
 
-        private IEnumerator DragCoroutine(GameObject go, IInteractable interactable)
+        [Conditional("UNITY_EDITOR")]
+        private void RecordDebugHit(Vector3 point)
         {
-            while (true)
-            {
-                if (EventSystem.current.IsPointerOverGameObject(PointerInputModule.kMouseLeftId))
-                {
-                    go.layer = _originalLayer;
-                    _dragCoroutine = null;
-                    OnDragEnd();
-                    yield break;
-                }
-                
-                var ray = ClientManager.Instance.mainCamera.ScreenPointToRay(Input.mousePosition);
-                var interactableTransform = interactable.GetMainTransform();
-                var newPosition = interactable.GetMainTransform().position;
-                if (Physics.Raycast(ray, out var hit, maxDistance: Mathf.Infinity, layerMask: tableLayer))
-                {
-                    newPosition = hit.point;
-                }
-
-                interactableTransform.position = Vector3.SmoothDamp(interactableTransform.position, newPosition,
-                    ref _velocity, 1 / dragVelocity);
-                yield return null;
-            }
-        }
-
-        private void OnDragEnd()
-        {
-            if (_dragCoroutine != null)
-            {
-                StopCoroutine(_dragCoroutine);
-                var ray = ClientManager.Instance.mainCamera.ScreenPointToRay(Input.mousePosition);
-                GameObject other = null;
-                if (Physics.Raycast(ray, out var hit, maxDistance: Mathf.Infinity, layerMask: draggableLayer))
-                {
-                    other = hit.collider.gameObject;
-                    OpenDropOptionsPanel(_dragInteractable, other);
-                }
-                _dragInteractable.OnDrop(other);
-                _dragGameObject.layer = _originalLayer;
-            }
-            _dragInteractable = null;
-            _dragGameObject = null;
-            _dragCoroutine = null;
+#if UNITY_EDITOR
+            _debugRaycastHits.Enqueue(point);
+            if (_debugRaycastHits.Count > 5) _debugRaycastHits.Dequeue();
+#endif
         }
 
 #if UNITY_EDITOR

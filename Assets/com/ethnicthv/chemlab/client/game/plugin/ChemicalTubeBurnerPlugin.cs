@@ -94,11 +94,9 @@ namespace com.ethnicthv.chemlab.client.game.plugin
         {
             if (bottleBehaviour.HasGasMixture() && _isIgniting)
             {
-                Debug.LogWarning("Has gas mixture");
                 if (CheckIfAnyGasBurnable(bottleBehaviour.GetGasMixture(), out var burnableGas))
                 {
                     fireEffect.gameObject.SetActive(true);
-                    Debug.LogWarning("Has burnable gas");
                     fireEffect.SetVector4("Color", GetBurnColor(burnableGas));
                     fireEffect.Play();
                 }

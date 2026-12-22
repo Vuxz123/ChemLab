@@ -57,9 +57,6 @@ namespace com.ethnicthv.chemlab.engine.reaction
             return PriorityDefault;
         }
 
-        // public abstract Dictionary<Molecule, float> GetConsumedMolecules(ReactionTickContext context);
-        // public abstract Dictionary<Molecule, float> GetProducedMolecules(ReactionTickContext context);
-
         public bool ContainsReactant(Molecule molecule)
         {
             return _reactants.Keys.Contains(molecule);

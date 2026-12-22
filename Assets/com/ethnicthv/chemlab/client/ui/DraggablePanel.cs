@@ -28,27 +28,7 @@ namespace com.ethnicthv.chemlab.client.ui
             var mousePosition = Input.mousePosition;
             mousePosition.z = 10.0f; //distance of the plane from the camera
             mousePosition = Camera.main.ScreenToWorldPoint(mousePosition);
-            var pointerPosition = ClampToWindow(mousePosition);
-            Vector3 position = mousePosition - _pointerOffset;
-            mainPanel.position = position;
-        }
-        
-        private Vector3 ClampToWindow(Vector3 mousePosition)
-        {
-            var rawPointerPosition = mousePosition;
-            var localPointerPosition = rawPointerPosition;
-            
-            var sizeDelta = mainPanel.sizeDelta;
-            var halfWidth = sizeDelta.x * 0.5f;
-            var halfHeight = sizeDelta.y * 0.5f;
-            
-            var position = mainPanel.position;
-            // position.x = Mathf.Clamp(localPointerPosition.x, -halfWidth, halfWidth);
-            // position.y = Mathf.Clamp(localPointerPosition.y, -halfHeight, halfHeight);
-
-            position = localPointerPosition;
-            
-            return position;
+            mainPanel.position = mousePosition - _pointerOffset;
         }
     }
 }

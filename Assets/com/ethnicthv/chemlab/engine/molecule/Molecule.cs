@@ -566,7 +566,6 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
                 for (var i = 0; i < var3; ++i)
                 {
-                    //MoleculeTag.registerMoleculeToTag(_molecule, tag);
                     _molecule._tags.Add(tags[i]);
                 }
 

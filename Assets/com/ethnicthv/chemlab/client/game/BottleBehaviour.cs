@@ -337,9 +337,6 @@ namespace com.ethnicthv.chemlab.client.game
                 heat /= 20; // divide by 20 is for 20 ticks per second
                 heat += _contents.LimitHeating(_heatPower / 20, _volume, _maxHeatTemperature);
 
-                // Debug.Log("Temperature: " + Environment.Instance.Temperature + " " + _contents.GetTemperature());
-                // Debug.Log("Heating: " + heat + " " + heat / (_volume * _contents.GetVolumetricHeatCapacity()));
-
                 if (Mathf.Abs(heat / (_volume * _contents.GetVolumetricHeatCapacity())) > 0.0000001f && _volume != 0d)
                 {
                     // Only bother heating if the temperature change will be somewhat significant
@@ -355,8 +352,6 @@ namespace com.ethnicthv.chemlab.client.game
                     var phases = _contents.SeparatePhases(_volume, true);
                     _contents = phases.LiquidMixture;
                     _volume = phases.LiquidVolume;
-                    // Debug.LogError("Liquid volume: " + phases.LiquidVolume + " " +
-                    //                _contents.RecalculateVolume(phases.LiquidVolume));
                     if (_tickGasMixture != null)
                     {
                         var mixtures = new Dictionary<Mixture, float>
@@ -398,7 +393,7 @@ namespace com.ethnicthv.chemlab.client.game
         {
             if (!original.TryPourInto(target, original.GetVolume()))
             {
-                Debug.LogWarning("Cannot pour all: the original is empty or the target has not enough room");
+                LogUtils.LogWarning("Cannot pour all: the original is empty or the target has not enough room");
             }
         }
 
@@ -412,19 +407,19 @@ namespace com.ethnicthv.chemlab.client.game
         {
             if (!solidMolecule.IsSolid())
             {
-                Debug.LogError("Trying to add non-solid molecule to solid container");
+                this.LogError("Trying to add non-solid molecule to solid container");
                 return;
             }
 
             if (moles <= 0)
             {
-                Debug.LogError("This is mixture, cannot take out solid molecules");
+                this.LogError("This is mixture, cannot take out solid molecules");
                 return;
             }
 
             if (IsEmpty())
             {
-                Debug.LogWarning("Cannot add solid to an empty bottle");
+                this.LogWarning("Cannot add solid to an empty bottle");
                 return;
             }
 
@@ -434,7 +429,7 @@ namespace com.ethnicthv.chemlab.client.game
 
         public void RemoveSolidMolecule(Molecule solidMolecule)
         {
-            Debug.LogError("This is mixture, cannot take out solid molecules");
+            this.LogError("This is mixture, cannot take out solid molecules");
         }
 
         public bool IsSolidEmpty()
@@ -444,7 +439,7 @@ namespace com.ethnicthv.chemlab.client.game
 
         public void ClearSolid()
         {
-            Debug.LogError("This is mixture, cannot take out solid molecules");
+            this.LogError("This is mixture, cannot take out solid molecules");
         }
 
         public bool ContainsSolidMolecule(Molecule solidMolecule)

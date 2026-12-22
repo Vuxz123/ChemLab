@@ -1,4 +1,5 @@
-﻿using com.ethnicthv.chemlab.client.api.core.game;
+﻿using _VuTH.Common.Log;
+using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.api.ui;
 using com.ethnicthv.chemlab.client.api.ui.utility;
 using TMPro;
@@ -48,25 +49,25 @@ namespace com.ethnicthv.chemlab.client.ui.utility
         {
             if (_original == null || _target == null)
             {
-                Debug.LogError("Original or target container is null");
+                this.LogError("Original or target container is null");
                 return;
             }
             if (!CheckValidPourAmount(out var amount)) return;
             if (_original.GetVolume() < amount)
             {
-                Debug.LogError("Not enough volume to pour");
+                this.LogError("Not enough volume to pour");
                 return;
             }
                 
             if (_target.GetVolume() + amount > _target.GetMaxVolume())
             {
-                Debug.LogError("Target container is full");
+                this.LogError("Target container is full");
                 return;
             }
                 
             if (!_original.TryPourInto(_target, amount))
             {
-                Debug.LogError("Cannot pour into the target container");
+                this.LogError("Cannot pour into the target container");
                 return;
             }
                 
@@ -83,11 +84,11 @@ namespace com.ethnicthv.chemlab.client.ui.utility
                     amount = parsedAmount;
                     return true;
                 }
-                Debug.LogError("Invalid pour amount");
+                this.LogError("Invalid pour amount");
                 return false;
             }
 
-            Debug.LogError("Invalid input");
+            this.LogError("Invalid input");
             return false;
         }
     }

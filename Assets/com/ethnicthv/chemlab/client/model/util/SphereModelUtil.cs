@@ -63,27 +63,6 @@ namespace com.ethnicthv.chemlab.client.model.util
             AddTriangle(4, 3, 5, triangles, triStack, 0);
             AddTriangle(2, 4, 5, triangles, triStack, 0);
             AddTriangle(1, 2, 5, triangles, triStack, 0);
-
-            // regular pyramid shape
-            // var v0 = new Vector3(radius, radius, radius);
-            // var v1 = new Vector3(-radius, radius, -radius);
-            // var v2 = new Vector3(-radius, -radius, radius);
-            // var v3 = new Vector3(radius, -radius, -radius);
-            //
-            // v0.Normalize();
-            // v1.Normalize();
-            // v2.Normalize();
-            // v3.Normalize();
-            //
-            // vertices.Add(v0 * radius);
-            // vertices.Add(v1 * radius);
-            // vertices.Add(v2 * radius);
-            // vertices.Add(v3 * radius);
-            //
-            // AddTriangle(0, 1, 2, triangles, triStack, 0);
-            // AddTriangle(0, 2, 3, triangles, triStack, 0);
-            // AddTriangle(0, 3, 1, triangles, triStack, 0);
-            // AddTriangle(1, 3, 2, triangles, triStack, 0);
         }
 
         private static int AddVertex(Vector3 vertex, List<Vector3> vertices)

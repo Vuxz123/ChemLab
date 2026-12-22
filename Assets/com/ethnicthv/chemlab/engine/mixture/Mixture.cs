@@ -171,10 +171,6 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 RunReactions();
                 shouldUpdateFluidMixture = true;
             }
-            // else
-            // {
-            //     // Debug.Log("Mixture is at equilibrium");
-            // }
 
             // Note: Remove _moleculesToRemove
             foreach (var molecule in _moleculesToRemove.Keys)
@@ -399,8 +395,6 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
             foreach (var (molecule, value) in moleculesAndMoles)
             {
-                //resultMixture.internalAddMolecule(molecule, value / totalAmount, false);
-
                 if (molecule.IsSolid())
                 {
                     MixtureUtil.AddMolecule(molecule, value / totalAmount, resultMixture._temperature,
@@ -675,7 +669,6 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 rate *= (float)Math.Pow(GetMoles(molecule), reaction.GetOrders()[molecule]);
             }
 
-            //if (reaction.NeedsUV()) rate *= context.UVPower;
             return rate;
         }
 
@@ -691,14 +684,12 @@ namespace com.ethnicthv.chemlab.engine.mixture
         private void CheckMixture()
         {
             _isMixtureChecked = true;
-            // Debug.LogWarning("Checking Mixture");
             foreach (var molecule in _newMolecules)
             {
                 GroupDetectingProgram.Instance.CheckMolecule(molecule, out var groups);
 
                 foreach (var group in groups)
                 {
-                    // Debug.Log("Group: " + group);
                     AddToGroup(group, molecule);
                 }
             }
@@ -718,10 +709,6 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 newPossibleReactions.Push(reaction);
             }
 
-            // Debug.Log("New Possible Reactions: " + newPossibleReactions.GetList().Count);
-            // Debug.Log(newPossibleReactions.GetList()
-            //     .Aggregate("", (current, reaction) => current + reaction.GetId() + "\n"));
-
             foreach (var possibleReaction in newPossibleReactions.GetList())
             {
                 if (possibleReaction.GetOrders().Keys
@@ -735,13 +722,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         private void RunReactions()
         {
-            // Debug.LogWarning("Running Reactions");
             var context = GetReactionContext();
             _equilibrium = true; // Start by assuming we have reached equilibrium
 
             Dictionary<Molecule, float> oldContents = new(_mixtureComposition);
-
-            // Debug.LogWarning(oldContents.Keys.Aggregate("" , (current, molecule) => current + molecule.GetFullID() + " Moles: " + oldContents[molecule] + "\n"));
 
             Dictionary<IReactingReaction, float> reactionRates = new(); // Rates of all Reactions
             List<IReactingReaction>
@@ -801,33 +785,20 @@ namespace com.ethnicthv.chemlab.engine.mixture
                     break;
                 }
             }
-
-            // if (_equilibrium)
-            // {
-            //     Debug.LogError("Mixture is at equilibrium");
-            //     foreach (var m in oldContents.Keys)
-            //     {
-            //         Debug.LogError("Molecule: " + m.GetFullID() + " Old Moles: " + oldContents[m] + " New Moles: " +
-            //                        GetMoles(m));
-            //     }
-            // }
         }
 
         private void DoReaction(IReactingReaction reaction, float molesPerLiter)
         {
-            // Debug.Log("Do Reaction: " + reaction.GetId() + " Moles: " + molesPerLiter);
             foreach (var reactant in reaction.GetReactants())
             {
                 AddMoles(reactant, -(molesPerLiter * reaction.GetReactantMolarRatio(reactant)),
                     out _);
-                // Debug.Log("Reactant: " + reactant.GetFullID() + " Moles: " + GetMoles(reactant));
             }
 
             foreach (var product in reaction.GetProducts())
             {
                 AddMoles(product, molesPerLiter * reaction.GetProductMolarRatio(product),
                     out _);
-                // Debug.Log("Product: " + product.GetFullID() + " Moles: " + GetMoles(product));
             }
 
             Heat(-reaction.GetEnthalpyChange() * 1000.0F * molesPerLiter);

@@ -43,7 +43,6 @@ namespace com.ethnicthv.chemlab.client.core.renderer
                 color = GetRandomColor();
             }
             _elementColors[element] = color;
-            Debug.Log($"Color for {element} is {color}");
             return color;
         }
         

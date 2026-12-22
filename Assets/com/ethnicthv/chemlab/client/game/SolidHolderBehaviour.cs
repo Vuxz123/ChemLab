@@ -117,7 +117,7 @@ namespace com.ethnicthv.chemlab.client.game
             }
             else
             {
-                Debug.LogWarning("SolidHolder already contains a different solid molecule");
+                this.LogWarning("SolidHolder already contains a different solid molecule");
             }
         }
 
@@ -208,7 +208,7 @@ namespace com.ethnicthv.chemlab.client.game
             //Note: keep the solid if there is no liquid to add it to
             if (other is IMixtureContainer mixtureContainer && mixtureContainer.IsEmpty())
             {
-                Debug.LogWarning("Cannot add solid to an empty container");
+                this.LogWarning("Cannot add solid to an empty container");
                 return;
             }
 

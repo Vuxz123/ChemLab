@@ -1,4 +1,5 @@
-﻿using com.ethnicthv.chemlab.client.api.core.game;
+﻿using _VuTH.Common.Log;
+using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.api.ui.utility;
 using TMPro;
 using UnityEngine;
@@ -47,13 +48,13 @@ namespace com.ethnicthv.chemlab.client.ui.utility
         {
             if (_target == null)
             {
-                Debug.LogError("Target container is null");
+                this.LogError("Target container is null");
                 return;
             }
                 
             if (string.IsNullOrEmpty(nameInputField.text))
             {
-                Debug.LogError("Invalid name");
+                this.LogError("Invalid name");
                 return;
             }
                 

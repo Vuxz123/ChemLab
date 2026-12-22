@@ -25,9 +25,5 @@ namespace com.ethnicthv.chemlab.engine.api.reaction
         public bool isOneOff() {
             return _oneOff;
         }
-
-        // public ICollection<PrecipitateReactionResult> getAllPrecipitates() {
-        //     return Collections.emptySet();
-        // }
     }
 }

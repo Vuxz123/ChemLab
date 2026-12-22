@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using _VuTH.Common.Log;
+using System.Collections.Generic;
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.engine.api.mixture;
 using UnityEngine;
@@ -13,7 +14,7 @@ namespace com.ethnicthv.chemlab.client.core.game
         {
             if (MixtureContainers.ContainsKey(gameObject))
             {
-                Debug.LogWarning($"MixtureContainerManager: {gameObject} already registered");
+                LogUtils.LogWarning($"MixtureContainerManager: {gameObject} already registered");
                 MixtureContainers[gameObject] = mixtureContainer;
                 return;
             }

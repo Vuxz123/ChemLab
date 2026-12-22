@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using _VuTH.Common.Log;
+using System.Globalization;
 using com.ethnicthv.chemlab.client.api.ui.contents;
 using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.engine.api.molecule;
@@ -59,7 +60,7 @@ namespace com.ethnicthv.chemlab.client.ui.contents
         {
             if (_molecule == null)
             {
-                Debug.LogError("Molecule is null");
+                this.LogError("Molecule is null");
                 return;
             }
             UIManager.Instance.CompoundPanelController.SetDisplayedMolecule(_molecule);

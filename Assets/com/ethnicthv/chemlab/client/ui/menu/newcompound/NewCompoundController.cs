@@ -1,4 +1,5 @@
-﻿using System;
+﻿using _VuTH.Common.Log;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -243,7 +244,7 @@ namespace com.ethnicthv.chemlab.client.ui.menu.newcompound
             if (string.IsNullOrEmpty(input.text)) return true;
             if (!float.TryParse(input.text, out var parsed) || !(parsed > 0))
             {
-                Debug.LogError("Invalid " + fieldName);
+                LogUtils.LogError("Invalid " + fieldName);
                 return false;
             }
 
@@ -264,7 +265,7 @@ namespace com.ethnicthv.chemlab.client.ui.menu.newcompound
 
             if (string.IsNullOrEmpty(idInput.text) || string.IsNullOrEmpty(nameInput.text))
             {
-                Debug.LogError("Invalid id or name");
+                this.LogError("Invalid id or name");
                 return;
             }
 
@@ -273,7 +274,7 @@ namespace com.ethnicthv.chemlab.client.ui.menu.newcompound
 
             if (Formula == null)
             {
-                Debug.LogError("Invalid formula");
+                this.LogError("Invalid formula");
                 return;
             }
 

@@ -126,7 +126,6 @@ namespace com.ethnicthv.chemlab.client.core.renderer.pass
 
             cmd.DrawMeshInstanced(data.AtomMesh, 0, data.AtomMaterial, 0, data.MatricesStack0.ToArray());
 
-            // Debug.Log("Drawing bonds : one = " + data.MatricesStack1.Count + ", two = " + data.MatricesStack2.Count + ", three = " + data.MatricesStack3.Count + ".");
             cmd.DrawMeshInstanced(data.OneBondMesh, 0, data.SingleBondMaterial, 0, data.MatricesStack1.ToArray());
             cmd.DrawMeshInstanced(data.TwoBondMesh, 0, data.DoubleBondMaterial, 0, data.MatricesStack2.ToArray());
             cmd.DrawMeshInstanced(data.ThreeBondMesh, 0, data.TripleBondMaterial, 0, data.MatricesStack3.ToArray());

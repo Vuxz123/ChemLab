@@ -38,7 +38,6 @@ namespace com.ethnicthv.chemlab.client.core.game
         
         public string Translate(string key)
         {
-            //Debug.Log("Translating: " + key);
             return _translationMap.TryGetValue(key, out var value) ? value : key;
         }
         

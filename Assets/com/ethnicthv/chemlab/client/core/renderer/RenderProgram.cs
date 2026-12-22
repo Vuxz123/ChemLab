@@ -45,7 +45,6 @@ namespace com.ethnicthv.chemlab.client.core.renderer
 
         private void Awake()
         {
-            Debug.Log("RenderProgram Awake");
             if (Instance == null)
             {
                 Instance = this;
