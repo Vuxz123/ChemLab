@@ -32,7 +32,7 @@ namespace com.ethnicthv.chemlab.engine.molecule.group.detector
                     goto Rule2;
                 }
 
-                if (x.GetElement() == Element.Carbon || y.GetElement() == Element.Hydrogen)
+                if (x.GetElement() == Element.Carbon && y.GetElement() == Element.Hydrogen)
                 {
                     goto Rule2;
                 }
@@ -41,7 +41,7 @@ namespace com.ethnicthv.chemlab.engine.molecule.group.detector
 
                 //Note: Rule 2 is to check if the connected carbon atom is connected to 3 bonds and one of them is a double bond to an oxygen atom
                 Rule2:
-                var cBonds = structure[y];
+                var cBonds = structure[x];
                 if (cBonds.Count != 3) continue;
                 Atom t = null;
                 foreach (var b in cBonds)
@@ -64,7 +64,7 @@ namespace com.ethnicthv.chemlab.engine.molecule.group.detector
 
         public MoleculeGroup GetGroup()
         {
-            return MoleculeGroup.Acid;
+            return MoleculeGroup.CarboxylicAcid;
         }
     }
 }

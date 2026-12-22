@@ -1,0 +1,77 @@
+using System.Collections.Generic;
+using com.ethnicthv.chemlab.engine.mixture;
+using com.ethnicthv.chemlab.engine.molecule;
+using com.ethnicthv.chemlab.engine.reaction;
+using NUnit.Framework;
+
+namespace com.ethnicthv.chemlab.engine.tests
+{
+    public class MixtureTests
+    {
+        private const float RoomTemperature = 298.15f;
+        private const float TicksPerSecond = 20f;
+
+        private static Mixture MixtureOf(Molecule molecule, float concentration)
+        {
+            var mixture = Mixture.CreateMixture();
+            mixture.AddMoles(molecule, concentration, out _);
+            return mixture;
+        }
+
+        [Test]
+        public void Mix_SingleMixture_KeepsItsContent()
+        {
+            var (result, volume) = Mixture.Mix(new Dictionary<Mixture, float>
+            {
+                { MixtureOf(Molecules.Hydrogen, 2f), 3f }
+            });
+
+            Assert.AreEqual(2f, result.GetMoles(Molecules.Hydrogen), 1e-5f);
+            Assert.AreEqual(3f, volume, 1e-5f);
+        }
+
+        [Test]
+        public void Tick_ReactionWithTwoDissolvedReactants_RunsOnce()
+        {
+            var (mixture, _) = Mixture.Mix(new Dictionary<Mixture, float>
+            {
+                { MixtureOf(Molecules.Proton, 2f), 1f },
+                { MixtureOf(Molecules.Hydroxide, 2f), 1f }
+            });
+            var consumedPerTick = StaticReactions.AcidBaseNeutralization.GetRateConstant(RoomTemperature)
+                                  / TicksPerSecond;
+
+            mixture.Tick(out _);
+
+            Assert.AreEqual(1f - consumedPerTick, mixture.GetMoles(Molecules.Proton), consumedPerTick * 0.05f);
+        }
+
+        [Test]
+        public void Tick_ReactantAddedAtEquilibrium_StartsReacting()
+        {
+            var mixture = Mixture.Pure(Molecules.Water);
+            mixture.Tick(out _);
+            Assert.IsTrue(mixture.IsAtEquilibrium());
+
+            mixture.AddMoles(Molecules.Sodium, 1f, out _);
+            mixture.Tick(out _);
+
+            Assert.Greater(mixture.GetMoles(Molecules.SodiumIon), 0f);
+        }
+
+        [Test]
+        public void Mix_WithSolidAtSameTemperature_KeepsTemperature()
+        {
+            var waterWithCopper = Mixture.Pure(Molecules.Water);
+            waterWithCopper.AddMoles(Molecules.Copper, 5f, out _);
+
+            var (result, _) = Mixture.Mix(new Dictionary<Mixture, float>
+            {
+                { waterWithCopper, 1f },
+                { Mixture.Pure(Molecules.Water), 1f }
+            });
+
+            Assert.AreEqual(RoomTemperature, result.GetTemperature(), 0.01f);
+        }
+    }
+}

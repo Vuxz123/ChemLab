@@ -477,9 +477,10 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 return this;
             }
 
+            /// <param name="specificHeatCapacity">In J/(kg.K)</param>
             public Builder SpecificHeatCapacity(float specificHeatCapacity)
             {
-                return MolarHeatCapacity(specificHeatCapacity / CalculateMass());
+                return MolarHeatCapacity(specificHeatCapacity * CalculateMass() / 1000.0F);
             }
 
             public Builder MolarHeatCapacity(float molarHeatCapacity)
@@ -602,6 +603,9 @@ namespace com.ethnicthv.chemlab.engine.molecule
                     Hypothetical();
                 }
 
+                //Note: the boiling point estimate depends on the groups
+                _molecule.RefreshFunctionalGroups();
+
                 if (!_hasForcedDensity && _molecule._charge != 0)
                 {
                     _molecule._density = EstimateDensity(_molecule);
@@ -639,8 +643,6 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 
                 _molecule._novel = _novel;
 
-                _molecule.RefreshFunctionalGroups();
-                
                 if (!_novel) {
                     if (_molecule._id == null) {
                         throw E("Molecule's ID has not been declared.");

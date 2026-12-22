@@ -58,14 +58,14 @@ namespace com.ethnicthv.chemlab.engine.mixture
             if (molecule.GetCharge() == 0)
             {
                 mixture.AddMoles(molecule, molecule.GetPureConcentration(),
-                    out mixture._isMixtureChecked);
+                    out _);
                 return mixture;
             }
 
             var otherIon = molecule.GetCharge() < 0 ? Molecules.SodiumIon : Molecules.Chloride;
             var chargeMagnitude = Math.Abs(molecule.GetCharge());
-            mixture.AddMoles(molecule, 1.0F, out mixture._isMixtureChecked);
-            mixture.AddMoles(otherIon, chargeMagnitude, out mixture._isMixtureChecked);
+            mixture.AddMoles(molecule, 1.0F, out _);
+            mixture.AddMoles(otherIon, chargeMagnitude, out _);
 
 #pragma warning disable CS0612 // Type or member is obsolete
             mixture.RecalculateVolume(1000);
@@ -164,7 +164,6 @@ namespace com.ethnicthv.chemlab.engine.mixture
             if (!_isMixtureChecked)
             {
                 CheckMixture();
-                _isMixtureChecked = true;
             }
 
             if (!_equilibrium)
@@ -193,7 +192,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         public void RemoveMolecule(Molecule molecule)
         {
-            Util.RemoveMolecule(molecule, _moleculesToRemove, out _isMixtureChecked);
+            Util.RemoveMolecule(molecule, _moleculesToRemove, out _);
+            OnMoleculesChanged();
         }
 
         public void SetMoles(Molecule molecule, float moles)
@@ -211,7 +211,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 Util.AddMolecule(molecule, moles, _temperature,
                     _newMolecules, GetContent(), _states,
                     _novelMolecules,
-                    out _isMixtureChecked);
+                    out _);
+                OnMoleculesChanged();
                 return;
             }
 
@@ -228,12 +229,13 @@ namespace com.ethnicthv.chemlab.engine.mixture
         public float AddMoles(Molecule molecule, float moles, out bool isMutating)
         {
             var isSolid = molecule.IsSolid();
+            isMutating = false;
             
             var t = Util.AddMoles(molecule, moles, _temperature,
                 _newMolecules, _moleculesToRemove,
                 isSolid ? _solidMolecules : GetContent(), _states, _novelMolecules,
-                ref _isMixtureChecked);
-            isMutating = _isMixtureChecked;
+                ref isMutating);
+            if (isMutating) OnMoleculesChanged();
             
             if (molecule.GetBoilingPoint() < _temperature)
             {
@@ -303,7 +305,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             foreach (var (molecule, resultMoles) in liquidMoles)
             {
                 if (resultMoles == 0.0F) continue;
-                liquidMixture.AddMoles(molecule, resultMoles / newLiquidVolume, out liquidMixture._isMixtureChecked);
+                liquidMixture.AddMoles(molecule, resultMoles / newLiquidVolume, out _);
                 liquidMixture._states[molecule] = 0.0F;
             }
 
@@ -313,14 +315,14 @@ namespace com.ethnicthv.chemlab.engine.mixture
             {
                 if (resultMoles < 0.000000001F) continue;
                 emptyGas = false;
-                gasMixture.AddMoles(molecule, resultMoles / newGasVolume, out gasMixture._isMixtureChecked);
+                gasMixture.AddMoles(molecule, resultMoles / newGasVolume, out _);
                 gasMixture._states[molecule] = 1.0F;
             }
 
             foreach (var (molecule, resultMoles) in solidMoles)
             {
                 if (resultMoles == 0.0F) continue;
-                liquidMixture.AddMoles(molecule, resultMoles / newLiquidVolume, out liquidMixture._isMixtureChecked);
+                liquidMixture.AddMoles(molecule, resultMoles / newLiquidVolume, out _);
             }
 
             foreach (var entry in _reactionResults)
@@ -358,8 +360,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 case 0:
                     return (new Mixture(), 0);
                 case 1:
-                    var firstKey = mixtures.Keys.GetEnumerator().Current;
-                    return firstKey == null ? (new Mixture(), 0) : (firstKey,  mixtures[firstKey]);
+                    var (onlyMixture, onlyAmount) = mixtures.First();
+                    return (onlyMixture, onlyAmount);
             }
 
             var resultMixture = new Mixture();
@@ -400,7 +402,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                         resultMixture._solidMolecules,
                         resultMixture._states,
                         resultMixture._novelMolecules,
-                        out resultMixture._isMixtureChecked);
+                        out _);
                     continue;
                 }
 
@@ -409,7 +411,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                     resultMixture._mixtureComposition,
                     resultMixture._states,
                     resultMixture._novelMolecules,
-                    out resultMixture._isMixtureChecked);
+                    out _);
 
                 resultMixture._states[molecule] = 0.0F;
             }
@@ -562,6 +564,11 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 totalHeatCapacity += entry.Key.GetMolarHeatCapacity() * entry.Value;
             }
 
+            foreach (var entry in _solidMolecules)
+            {
+                totalHeatCapacity += entry.Key.GetMolarHeatCapacity() * entry.Value;
+            }
+
             return totalHeatCapacity;
         }
 
@@ -653,8 +660,18 @@ namespace com.ethnicthv.chemlab.engine.mixture
             return rate;
         }
 
+        /// <summary>
+        /// A Molecule appeared or ran out, so other Reactions may be possible now.
+        /// </summary>
+        private void OnMoleculesChanged()
+        {
+            _isMixtureChecked = false;
+            _equilibrium = false;
+        }
+
         private void CheckMixture()
         {
+            _isMixtureChecked = true;
             // Debug.LogWarning("Checking Mixture");
             foreach (var molecule in _newMolecules)
             {
@@ -675,8 +692,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
             ReactionProgram.Instance.CheckForReaction(GetReactionContext(), in newPossibleReactions);
 
             //Note: Add Static Reaction
+            //Note: a Reaction is listed by each of its reactants, so keep only one of each
             foreach (var reaction in _mixtureComposition.Keys.SelectMany(possibleReactant =>
-                         possibleReactant.GetReactantReactions()))
+                         possibleReactant.GetReactantReactions()).Distinct())
             {
                 newPossibleReactions.Push(reaction);
             }
@@ -750,9 +768,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
                     continue;
                 }
 
-                _isMixtureChecked |=
-                    DoReaction(r,
-                        molesOfReaction); // Increment the amount of this Reaction which has occured, add all products and remove all reactants
+                DoReaction(r,
+                    molesOfReaction); // Increment the amount of this Reaction which has occured, add all products and remove all reactants
             }
 
             // Check now if we have actually reached equilibrium or if that was a false assumption at the start
@@ -777,27 +794,25 @@ namespace com.ethnicthv.chemlab.engine.mixture
             // }
         }
 
-        private bool DoReaction(IReactingReaction reaction, float molesPerLiter)
+        private void DoReaction(IReactingReaction reaction, float molesPerLiter)
         {
             // Debug.Log("Do Reaction: " + reaction.GetId() + " Moles: " + molesPerLiter);
-            var shouldRefreshPossibleReactions = false;
             foreach (var reactant in reaction.GetReactants())
             {
                 AddMoles(reactant, -(molesPerLiter * reaction.GetReactantMolarRatio(reactant)),
-                    out shouldRefreshPossibleReactions);
+                    out _);
                 // Debug.Log("Reactant: " + reactant.GetFullID() + " Moles: " + GetMoles(reactant));
             }
 
             foreach (var product in reaction.GetProducts())
             {
                 AddMoles(product, molesPerLiter * reaction.GetProductMolarRatio(product),
-                    out shouldRefreshPossibleReactions);
+                    out _);
                 // Debug.Log("Product: " + product.GetFullID() + " Moles: " + GetMoles(product));
             }
 
             Heat(-reaction.GetEnthalpyChange() * 1000.0F * molesPerLiter);
             IncrementReactionResults(reaction, molesPerLiter);
-            return shouldRefreshPossibleReactions;
         }
 
         private void IncrementReactionResults(IReactingReaction reaction, float molesPerBucket)

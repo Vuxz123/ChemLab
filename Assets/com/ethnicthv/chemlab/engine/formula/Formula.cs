@@ -25,7 +25,7 @@ namespace com.ethnicthv.chemlab.engine.formula
         private FormulaRing _rings;
         // <-- end -->
 
-        public bool IsAromatic => _rings.IsAromatic;
+        public bool IsAromatic => _rings is { IsAromatic: true };
         public bool IsCyclic => _rings != null;
 
         private Atom _currentAtom;
@@ -60,8 +60,9 @@ namespace com.ethnicthv.chemlab.engine.formula
                 _structure = CloneStructure()
             };
 
-            formula._rings = _rings.CloneRing(formula);
+            formula._rings = _rings?.CloneRing(formula);
             formula._startAtom = _startAtom;
+            formula._currentAtom = _currentAtom;
             formula._optimumFrownsCode = null;
 
             return formula;

@@ -350,7 +350,7 @@ namespace com.ethnicthv.chemlab.engine.reaction
                     .PreexponentialFactor(0.5F * (float)Math.Pow(10.0D, -pKa)).Build();
 
                 var associationReaction = new ReactionBuilder(_results);
-                associationReaction.ID(id[1] + ".association").AddReactant(conjugateBase)
+                associationReaction.ID(id + ".association").AddReactant(conjugateBase)
                     .AddReactant(Molecules.Proton).AddProduct(acid).ActivationEnergy(2.477721F)
                     .PreexponentialFactor(1.0F).Build();
                 return dissociationReaction;
