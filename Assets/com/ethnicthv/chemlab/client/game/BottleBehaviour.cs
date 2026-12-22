@@ -30,6 +30,7 @@ namespace com.ethnicthv.chemlab.client.game
         [SerializeField] private VisualEffect bubbles;
 
         private float _heatPower;
+        private float _maxHeatTemperature = float.PositiveInfinity;
         private IHeater _heater;
 
         private Mixture _tickGasMixture;
@@ -171,9 +172,10 @@ namespace com.ethnicthv.chemlab.client.game
             display.gameObject.SetActive(true);
         }
 
-        public void SetHeatPower(float heatPower)
+        public void SetHeatPower(float heatPower, float maxTemperature = float.PositiveInfinity)
         {
             _heatPower = heatPower;
+            _maxHeatTemperature = maxTemperature;
         }
 
         public bool IsHeating()
@@ -330,10 +332,10 @@ namespace com.ethnicthv.chemlab.client.game
             if (_contents != null)
             {
                 // Note: Calculate the heat that is transferred to the mixture
-                var heat = _heatPower;
-                heat += (Environment.Instance.Temperature - _contents.GetTemperature()) *
+                var heat = (Environment.Instance.Temperature - _contents.GetTemperature()) *
                         heatConductivity; // Fourier's Law (sort of), the divide by 20 is for 20 ticks per second
                 heat /= 20; // divide by 20 is for 20 ticks per second
+                heat += _contents.LimitHeating(_heatPower / 20, _volume, _maxHeatTemperature);
 
                 // Debug.Log("Temperature: " + Environment.Instance.Temperature + " " + _contents.GetTemperature());
                 // Debug.Log("Heating: " + heat + " " + heat / (_volume * _contents.GetVolumetricHeatCapacity()));

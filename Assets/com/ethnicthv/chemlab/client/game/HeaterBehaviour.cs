@@ -14,6 +14,10 @@ namespace com.ethnicthv.chemlab.client.game
         [SerializeField] private TextMeshPro heatModeText;
         [SerializeField] private SpriteRenderer onOffIndicator;
         [SerializeField] private Transform heatablePosition;
+        [Tooltip("In Celsius degrees")]
+        [SerializeField] private float heatMaxTemperature = 500f;
+        [Tooltip("In Celsius degrees")]
+        [SerializeField] private float superHeatMaxTemperature = 1200f;
 
         private bool _isOn;
         private HeatMode _heatMode = HeatMode.Heat;
@@ -138,7 +142,8 @@ namespace com.ethnicthv.chemlab.client.game
 
         private void UpdateHeatable()
         {
-            _heatable?.SetHeatPower(_isOn ? _heatPower : 0);
+            var maxTemperature = _heatMode == HeatMode.SuperHeat ? superHeatMaxTemperature : heatMaxTemperature;
+            _heatable?.SetHeatPower(_isOn ? _heatPower : 0, maxTemperature + 273.15f);
         }
 
         private void UpdateHeatPower()

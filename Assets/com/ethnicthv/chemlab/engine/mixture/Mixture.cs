@@ -561,6 +561,18 @@ namespace com.ethnicthv.chemlab.engine.mixture
             _temperature = Math.Max(_temperature, 1.0E-4F);
         }
 
+        /// <summary>
+        /// The part of the heat that a source of the given temperature can give in one step,
+        /// so that it never makes the Mixture hotter than itself.
+        /// </summary>
+        public float LimitHeating(float heat, float volume, float maxTemperature)
+        {
+            if (_temperature >= maxTemperature) return 0.0F;
+
+            var heatToReachMaximum = (maxTemperature - _temperature) * GetVolumetricHeatCapacity() * volume;
+            return Math.Min(heat, heatToReachMaximum);
+        }
+
         public float GetVolumetricHeatCapacity()
         {
             var totalHeatCapacity = 0.0F;

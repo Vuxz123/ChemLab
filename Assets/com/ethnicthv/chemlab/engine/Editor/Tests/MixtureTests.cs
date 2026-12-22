@@ -109,5 +109,34 @@ namespace com.ethnicthv.chemlab.engine.tests
 
             Assert.IsFalse(float.IsNaN(solid.GetColor().r));
         }
+
+        [TestCase(1f)]
+        [TestCase(0.05f)]
+        public void LimitHeating_DrySolid_StopsAtTheMaximumTemperature(float moles)
+        {
+            const float maxTemperature = 773.15f;
+            var phases = DrySolid(moles).SeparatePhases(1f, true);
+            var solid = phases.LiquidMixture;
+
+            for (var i = 0; i < 100; i++)
+            {
+                var heat = solid.LimitHeating(750f, phases.LiquidVolume, maxTemperature);
+                solid.Heat(heat / phases.LiquidVolume);
+            }
+
+            Assert.AreEqual(maxTemperature, solid.GetTemperature(), 0.1f);
+        }
+
+        [Test]
+        public void LimitHeating_AboveTheMaximumTemperature_GivesNoHeat()
+        {
+            Assert.AreEqual(0f, DrySolid(1f).LimitHeating(750f, 1f, 350f));
+        }
+
+        [Test]
+        public void LimitHeating_FarBelowTheMaximumTemperature_GivesAllTheHeat()
+        {
+            Assert.AreEqual(750f, Mixture.Pure(Molecules.Water).LimitHeating(750f, 1f, 773.15f));
+        }
     }
 }
