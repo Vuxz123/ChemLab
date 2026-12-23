@@ -35,15 +35,15 @@ namespace com.ethnicthv.chemlab.engine.tests
         {
             var (mixture, _) = Mixture.Mix(new Dictionary<Mixture, float>
             {
-                { MixtureOf(Molecules.Proton, 2f), 1f },
-                { MixtureOf(Molecules.Hydroxide, 2f), 1f }
+                { MixtureOf(Molecules.Proton, 0.04f), 1f },
+                { MixtureOf(Molecules.Hydroxide, 0.04f), 1f }
             });
             var consumedPerTick = StaticReactions.AcidBaseNeutralization.GetRateConstant(RoomTemperature)
-                                  / TicksPerSecond;
+                                  * 0.02f * 0.02f / TicksPerSecond;
 
             mixture.Tick(out _);
 
-            Assert.AreEqual(1f - consumedPerTick, mixture.GetMoles(Molecules.Proton), consumedPerTick * 0.05f);
+            Assert.AreEqual(0.02f - consumedPerTick, mixture.GetMoles(Molecules.Proton), consumedPerTick * 0.05f);
         }
 
         [Test]

@@ -19,6 +19,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         public readonly List<Equilibrium> Salts;
 
         public readonly List<Equilibrium> SaltExchanges;
+        public readonly List<RedoxReaction> Redox;
 
         private readonly Molecule[] _fluids;
         private readonly Molecule[] _solids;
@@ -31,6 +32,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             Reactions = reactions;
             Salts = SaltEquilibria.FindDissolutions(fluids.Keys, solids.Keys);
             SaltExchanges = SaltEquilibria.FindExchanges(Salts);
+            Redox = RedoxReaction.FindAll(fluids.Keys, solids.Keys);
             _fluids = GetKeys(fluids);
             _solids = GetKeys(solids);
             _version = ReactionProgram.Version;

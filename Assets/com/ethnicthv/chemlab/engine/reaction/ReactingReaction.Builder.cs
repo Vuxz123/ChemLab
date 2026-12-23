@@ -200,8 +200,18 @@ namespace com.ethnicthv.chemlab.engine.reaction
                 var associationReaction = new ReactionBuilder(_results);
                 associationReaction.ID(id + ".association").AddReactant(conjugateBase)
                     .AddReactant(Molecules.Proton).AddProduct(acid).ActivationEnergy(2.477721F)
-                    .PreexponentialFactor(1.0F).Build();
+                    .PreexponentialFactor(GetAssociationFactor(acid, pKa)).Build();
                 return dissociationReaction;
+            }
+
+            /// <summary>
+            /// A strong acid breaks up again in the same tick, so there is always a tick of association left. That is more
+            /// than the acid really has, and one that is a gas would leave the water with it.
+            /// </summary>
+            private static float GetAssociationFactor(Molecule acid, float pKa)
+            {
+                var isGas = acid.GetBoilingPoint() < 298.15F;
+                return isGas && pKa < 0.0F ? (float)Math.Pow(10.0D, pKa) : 1.0F;
             }
 
             public ReactionBuilder Reversible()

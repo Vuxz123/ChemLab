@@ -9,7 +9,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         private const double SaltSpeed = 0.1;
 
         // Smaller changes, compared to what is there, are only rounding errors
-        private const double SaltPrecision = 0.000001;
+        private const double SmallestChange = 0.000001;
 
         // In moles for a liter, what is left of a solid dissolves at once
         private const double SmallestSolid = 0.00001;
@@ -34,7 +34,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             foreach (var salt in _check.Salts)
             {
                 var moles = salt.FindMoles(this, waterVolume);
-                if (Math.Abs(moles) <= SaltPrecision * salt.GetPossibleMolesBack(this)) continue;
+                if (Math.Abs(moles) <= SmallestChange * salt.GetPossibleMolesBack(this)) continue;
 
                 var isLastPart = moles > 0 && moles >= salt.GetPossibleMoles(this) && moles < SmallestSolid;
                 React(salt, isLastPart ? moles : moles * SaltSpeed);
@@ -47,7 +47,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
                 var moles = exchange.FindMoles(this, waterVolume);
                 var (solid, count) = exchange.Reactants[0];
-                if (moles * count <= SaltPrecision * GetMoles(solid)) continue;
+                if (moles * count <= SmallestChange * GetMoles(solid)) continue;
 
                 React(exchange, moles * count < SmallestSolid ? moles : moles * SaltSpeed);
             }

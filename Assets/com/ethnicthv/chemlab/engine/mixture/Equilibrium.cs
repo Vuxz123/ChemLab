@@ -89,14 +89,19 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var product = 1.0;
             foreach (var (molecule, count) in side)
             {
-                //Note: there is always enough of them, so their amount makes no difference
-                if (molecule.IsSolid() || molecule == Molecules.Water) continue;
+                //Note: there is always enough of them, or they leave as bubbles, so their amount makes no difference
+                if (molecule.IsSolid() || molecule == Molecules.Water || IsGas(molecule, mixture)) continue;
 
                 var concentration = GetConcentration(mixture, molecule, waterVolume, count * moles);
                 for (var n = 0; n < count; n++) product *= concentration;
             }
 
             return product;
+        }
+
+        public static bool IsGas(Molecule molecule, Mixture mixture)
+        {
+            return molecule.GetBoilingPoint() < mixture.GetTemperature();
         }
 
         private static double GetConcentration(Mixture mixture, Molecule molecule, double waterVolume, double added)

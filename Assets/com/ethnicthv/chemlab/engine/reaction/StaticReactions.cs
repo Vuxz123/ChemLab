@@ -8,8 +8,6 @@ namespace com.ethnicthv.chemlab.engine.reaction
         
         public static readonly ReactingReaction SodiumDissolution;
 
-        public static readonly ReactingReaction CopperDissolution;
-        
         static StaticReactions()
         {
             AcidBaseNeutralization = ReactingReaction.CreateBuilder()
@@ -17,6 +15,8 @@ namespace com.ethnicthv.chemlab.engine.reaction
                 .AddReactant(Molecules.Hydroxide, 1, 1)
                 .AddReactant(Molecules.Proton, 1, 1)
                 .AddProduct(Molecules.Water)
+                //Note: as fast as they meet, there is never much of both
+                .ActivationEnergy(2.477721F)
                 .PreexponentialFactor(500F)
                 .Build();
             
@@ -30,17 +30,6 @@ namespace com.ethnicthv.chemlab.engine.reaction
                 .PreexponentialFactor(1.0F)
                 .ActivationEnergy(1f)
                 .Build();
-            
-            CopperDissolution = ReactingReaction.CreateBuilder()
-                .ID("copper_dissolution")
-                .AddReactant(Molecules.Copper, 1, 1)
-                .AddReactant(Molecules.Proton, 2, 1)
-                .AddProduct(Molecules.Copper2Ion, 1)
-                .AddProduct(Molecules.Hydrogen, 1)
-                .ActivationEnergy(1f)
-                .PreexponentialFactor(1.0F)
-                .Build();
-            
             
             ReactingReaction.CreateBuilder().Acid(Molecules.AceticAcid, Molecules.Acetate, 4.76f);
             ReactingReaction.CreateBuilder().Acid(Molecules.Ammonium, Molecules.Ammonia, 9.25f);
