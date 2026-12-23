@@ -100,16 +100,16 @@ namespace com.ethnicthv.assets.input
                     ""id"": ""6113ad4e-e440-4b37-9e8c-54188247b012"",
                     ""expectedControlType"": """",
                     ""processors"": """",
-                    ""interactions"": ""Tap"",
+                    ""interactions"": """",
                     ""initialStateCheck"": false
                 },
                 {
-                    ""name"": ""Hold"",
+                    ""name"": ""Use"",
                     ""type"": ""Button"",
                     ""id"": ""a50b0826-939f-46c2-89fa-44bb32763c6c"",
                     ""expectedControlType"": """",
                     ""processors"": """",
-                    ""interactions"": ""Hold"",
+                    ""interactions"": """",
                     ""initialStateCheck"": false
                 },
                 {
@@ -138,6 +138,24 @@ namespace com.ethnicthv.assets.input
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": true
+                },
+                {
+                    ""name"": ""Operate"",
+                    ""type"": ""Button"",
+                    ""id"": ""0bdc4643-c8ae-4862-8929-04e9ed6c73c3"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Cursor"",
+                    ""type"": ""Button"",
+                    ""id"": ""4e7f3532-bf9e-43ec-9dfa-5257d8028aaa"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -145,7 +163,7 @@ namespace com.ethnicthv.assets.input
                     ""name"": """",
                     ""id"": ""bfc8177a-1d49-4445-97a4-98fe84c962c8"",
                     ""path"": ""<Mouse>/leftButton"",
-                    ""interactions"": ""Tap"",
+                    ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""Interact"",
@@ -155,18 +173,18 @@ namespace com.ethnicthv.assets.input
                 {
                     ""name"": """",
                     ""id"": ""dc6880b7-a073-4ff2-a7c6-e7e359e0057f"",
-                    ""path"": ""<Mouse>/leftButton"",
-                    ""interactions"": ""Hold"",
+                    ""path"": ""<Mouse>/rightButton"",
+                    ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
-                    ""action"": ""Hold"",
+                    ""action"": ""Use"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
                 {
                     ""name"": """",
                     ""id"": ""50c14055-8453-4cc3-9463-5d53fbfb250e"",
-                    ""path"": ""<Mouse>/rightButton"",
+                    ""path"": ""<Keyboard>/f"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
@@ -294,6 +312,28 @@ namespace com.ethnicthv.assets.input
                     ""action"": ""Walk"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""8156e3e7-a7ad-4c04-b6f7-9620b34f4264"",
+                    ""path"": ""<Keyboard>/e"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Operate"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""3b93be42-88f2-49cf-9d6e-23a6b6bac291"",
+                    ""path"": ""<Keyboard>/tab"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Cursor"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -303,10 +343,12 @@ namespace com.ethnicthv.assets.input
             // GameEnvironment
             m_GameEnvironment = asset.FindActionMap("GameEnvironment", throwIfNotFound: true);
             m_GameEnvironment_Interact = m_GameEnvironment.FindAction("Interact", throwIfNotFound: true);
-            m_GameEnvironment_Hold = m_GameEnvironment.FindAction("Hold", throwIfNotFound: true);
+            m_GameEnvironment_Use = m_GameEnvironment.FindAction("Use", throwIfNotFound: true);
             m_GameEnvironment_Options = m_GameEnvironment.FindAction("Options", throwIfNotFound: true);
             m_GameEnvironment_MouseMove = m_GameEnvironment.FindAction("MouseMove", throwIfNotFound: true);
             m_GameEnvironment_Walk = m_GameEnvironment.FindAction("Walk", throwIfNotFound: true);
+            m_GameEnvironment_Operate = m_GameEnvironment.FindAction("Operate", throwIfNotFound: true);
+            m_GameEnvironment_Cursor = m_GameEnvironment.FindAction("Cursor", throwIfNotFound: true);
         }
 
         ~@GameInteract()
@@ -388,10 +430,12 @@ namespace com.ethnicthv.assets.input
         private readonly InputActionMap m_GameEnvironment;
         private List<IGameEnvironmentActions> m_GameEnvironmentActionsCallbackInterfaces = new List<IGameEnvironmentActions>();
         private readonly InputAction m_GameEnvironment_Interact;
-        private readonly InputAction m_GameEnvironment_Hold;
+        private readonly InputAction m_GameEnvironment_Use;
         private readonly InputAction m_GameEnvironment_Options;
         private readonly InputAction m_GameEnvironment_MouseMove;
         private readonly InputAction m_GameEnvironment_Walk;
+        private readonly InputAction m_GameEnvironment_Operate;
+        private readonly InputAction m_GameEnvironment_Cursor;
         /// <summary>
         /// Provides access to input actions defined in input action map "GameEnvironment".
         /// </summary>
@@ -408,9 +452,9 @@ namespace com.ethnicthv.assets.input
             /// </summary>
             public InputAction @Interact => m_Wrapper.m_GameEnvironment_Interact;
             /// <summary>
-            /// Provides access to the underlying input action "GameEnvironment/Hold".
+            /// Provides access to the underlying input action "GameEnvironment/Use".
             /// </summary>
-            public InputAction @Hold => m_Wrapper.m_GameEnvironment_Hold;
+            public InputAction @Use => m_Wrapper.m_GameEnvironment_Use;
             /// <summary>
             /// Provides access to the underlying input action "GameEnvironment/Options".
             /// </summary>
@@ -423,6 +467,14 @@ namespace com.ethnicthv.assets.input
             /// Provides access to the underlying input action "GameEnvironment/Walk".
             /// </summary>
             public InputAction @Walk => m_Wrapper.m_GameEnvironment_Walk;
+            /// <summary>
+            /// Provides access to the underlying input action "GameEnvironment/Operate".
+            /// </summary>
+            public InputAction @Operate => m_Wrapper.m_GameEnvironment_Operate;
+            /// <summary>
+            /// Provides access to the underlying input action "GameEnvironment/Cursor".
+            /// </summary>
+            public InputAction @Cursor => m_Wrapper.m_GameEnvironment_Cursor;
             /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
@@ -452,9 +504,9 @@ namespace com.ethnicthv.assets.input
                 @Interact.started += instance.OnInteract;
                 @Interact.performed += instance.OnInteract;
                 @Interact.canceled += instance.OnInteract;
-                @Hold.started += instance.OnHold;
-                @Hold.performed += instance.OnHold;
-                @Hold.canceled += instance.OnHold;
+                @Use.started += instance.OnUse;
+                @Use.performed += instance.OnUse;
+                @Use.canceled += instance.OnUse;
                 @Options.started += instance.OnOptions;
                 @Options.performed += instance.OnOptions;
                 @Options.canceled += instance.OnOptions;
@@ -464,6 +516,12 @@ namespace com.ethnicthv.assets.input
                 @Walk.started += instance.OnWalk;
                 @Walk.performed += instance.OnWalk;
                 @Walk.canceled += instance.OnWalk;
+                @Operate.started += instance.OnOperate;
+                @Operate.performed += instance.OnOperate;
+                @Operate.canceled += instance.OnOperate;
+                @Cursor.started += instance.OnCursor;
+                @Cursor.performed += instance.OnCursor;
+                @Cursor.canceled += instance.OnCursor;
             }
 
             /// <summary>
@@ -478,9 +536,9 @@ namespace com.ethnicthv.assets.input
                 @Interact.started -= instance.OnInteract;
                 @Interact.performed -= instance.OnInteract;
                 @Interact.canceled -= instance.OnInteract;
-                @Hold.started -= instance.OnHold;
-                @Hold.performed -= instance.OnHold;
-                @Hold.canceled -= instance.OnHold;
+                @Use.started -= instance.OnUse;
+                @Use.performed -= instance.OnUse;
+                @Use.canceled -= instance.OnUse;
                 @Options.started -= instance.OnOptions;
                 @Options.performed -= instance.OnOptions;
                 @Options.canceled -= instance.OnOptions;
@@ -490,6 +548,12 @@ namespace com.ethnicthv.assets.input
                 @Walk.started -= instance.OnWalk;
                 @Walk.performed -= instance.OnWalk;
                 @Walk.canceled -= instance.OnWalk;
+                @Operate.started -= instance.OnOperate;
+                @Operate.performed -= instance.OnOperate;
+                @Operate.canceled -= instance.OnOperate;
+                @Cursor.started -= instance.OnCursor;
+                @Cursor.performed -= instance.OnCursor;
+                @Cursor.canceled -= instance.OnCursor;
             }
 
             /// <summary>
@@ -538,12 +602,12 @@ namespace com.ethnicthv.assets.input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnInteract(InputAction.CallbackContext context);
             /// <summary>
-            /// Method invoked when associated input action "Hold" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// Method invoked when associated input action "Use" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
             /// </summary>
             /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-            void OnHold(InputAction.CallbackContext context);
+            void OnUse(InputAction.CallbackContext context);
             /// <summary>
             /// Method invoked when associated input action "Options" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
             /// </summary>
@@ -565,6 +629,20 @@ namespace com.ethnicthv.assets.input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnWalk(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Operate" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnOperate(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Cursor" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnCursor(InputAction.CallbackContext context);
         }
     }
 }

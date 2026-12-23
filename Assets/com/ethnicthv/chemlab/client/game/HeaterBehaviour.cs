@@ -3,30 +3,48 @@ using System;
 using System.Collections.Generic;
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game;
+using com.ethnicthv.chemlab.client.core.game.hand;
+using com.ethnicthv.chemlab.client.game.device;
 using com.ethnicthv.chemlab.client.game.util;
 using TMPro;
 using UnityEngine;
 
 namespace com.ethnicthv.chemlab.client.game
 {
-    public class HeaterBehaviour : MonoBehaviour, IInstrument, IHeater, IInteractable, IPluggable
+    public class HeaterBehaviour : MonoBehaviour, IInstrument, IHeater, IInteractable, IPluggable, IControlPanel,
+        IHasMass
     {
         [SerializeField] private TextMeshPro heatModeText;
         [SerializeField] private Renderer onOffIndicator;
         [Tooltip("Which material of the renderer is the light")]
         [SerializeField] private int onOffMaterial;
-        [SerializeField] private Transform heatablePosition;
-        [Tooltip("In Celsius degrees")]
-        [SerializeField] private float heatMaxTemperature = 500f;
-        [Tooltip("In Celsius degrees")]
-        [SerializeField] private float superHeatMaxTemperature = 1200f;
+        [SerializeField] private ToolSlot plate;
+        [Tooltip("They turn with the temperature")]
+        [SerializeField] private Transform[] knobs;
+        [SerializeField] private Transform lever;
+
+        // The numbers of the controls
+        private const int Switch = 0;
+        private const int Warmer = 1;
+        private const int Cooler = 2;
+
+        // In Celsius degrees
+        private static readonly int[] Temperatures = { 50, 100, 150, 200, 300, 500, 1200 };
+        private const int StrongestHeat = 500;
+
+        // In watts
+        private const float Power = 15000;
+        private const float HighPower = 50000;
+
+        private const float KnobStep = 40;
+        private const float LeverTurn = 25;
+
+        // In grams
+        private const float Mass = 2500;
 
         private bool _isOn;
-        private HeatMode _heatMode = HeatMode.Heat;
-        private float _heatPower;
-
+        private int _level = 2;
         private IHeatable _heatable;
-
 
         public List<IInteractablePlugin> Plugins { get; } = new();
 
@@ -39,31 +57,54 @@ namespace com.ethnicthv.chemlab.client.game
 
         private void Start()
         {
-            SetMode(HeatMode.Heat);
+            SetLevel(_level);
             SetOnOff(false);
         }
 
         private void OnEnable()
         {
             InstrumentManager.AddInstrument(gameObject, this);
-            InteractableManager.RegisterInteractable(gameObject, this);
+            plate.Changed += UpdatePlate;
         }
 
         private void OnDisable()
         {
             InstrumentManager.RemoveInstrument(gameObject);
-            InteractableManager.UnregisterInteractable(gameObject);
+            plate.Changed -= UpdatePlate;
         }
 
         public void SetHeatable(IHeatable heatable)
         {
             _heatable = heatable;
-            if (heatable == null) return;
-            heatable.SetHeater(this);
             UpdateHeatable();
+        }
 
-            var position = heatablePosition.position;
-            ((IInstrument)heatable).GetMainTransform().position = position;
+        private void UpdatePlate()
+        {
+            if (_heatable != null) HeatingUtil.DetachHeater(_heatable, this);
+            var heatable = plate.IsFree ? null : plate.Tool.GetComponentInChildren<IHeatable>();
+            if (heatable != null) HeatingUtil.AttachHeater(heatable, this);
+        }
+
+        public string GetOperation(int control)
+        {
+            return control switch
+            {
+                Warmer => _level < Temperatures.Length - 1 ? "Warmer" : null,
+                Cooler => _level > 0 ? "Cooler" : null,
+                _ => _isOn ? "Turn off" : "Turn on"
+            };
+        }
+
+        public void Operate(int control)
+        {
+            if (control == Switch) SetOnOff(!_isOn);
+            else SetLevel(Mathf.Clamp(_level + (control == Warmer ? 1 : -1), 0, Temperatures.Length - 1));
+        }
+
+        public float GetMass()
+        {
+            return Mass;
         }
 
         public bool IsAttachedToHeatable(out IHeatable heatable)
@@ -74,23 +115,12 @@ namespace com.ethnicthv.chemlab.client.game
 
         public void OnInteract()
         {
-            this.Log("Interacted with heater");
-
             _pluggable.Plugins.ForEach(plugin => plugin.OnInteract());
         }
 
         public List<(string name, Action onClick)> GetOptions()
         {
-            var options = new List<(string name, Action onClick)>
-            {
-                ("Change mode", ToggleMode),
-                ("Turn on/off", ToggleOnOff),
-            };
-
-            if (IsAttachedToHeatable(out var heatable))
-            {
-                options.Add(("Detach", () => HeatingUtil.DetachHeater(heatable, this)));
-            }
+            var options = new List<(string name, Action onClick)>();
 
             _pluggable.Plugins.ForEach(plugin => plugin.OnGetOptions(ref options));
 
@@ -123,20 +153,8 @@ namespace com.ethnicthv.chemlab.client.game
         public List<(string name, Action onClick)> GetDropOptions(GameObject other)
         {
             if (other == null) return null;
-            this.Log("Checking drop options for " + other.name);
 
             var options = new List<(string name, Action onClick)>();
-
-            if (InstrumentManager.TryGetInstrument(other, out var otherInstrument))
-            {
-                this.Log("Dropped on " + other.name);
-                if (otherInstrument is IHeatable heatable)
-                {
-                    this.Log("Dropped on heatable");
-                    options.Add(("Attach", () => HeatingUtil.AttachHeater(heatable, this)));
-                }
-            }
-
             _pluggable.Plugins.ForEach(plugin => plugin.OnGetDropOptions(other, ref options));
 
             return options;
@@ -144,57 +162,25 @@ namespace com.ethnicthv.chemlab.client.game
 
         private void UpdateHeatable()
         {
-            var maxTemperature = _heatMode == HeatMode.SuperHeat ? superHeatMaxTemperature : heatMaxTemperature;
-            _heatable?.SetHeatPower(_isOn ? _heatPower : 0, maxTemperature + 273.15f);
+            var temperature = Temperatures[_level];
+            var power = temperature > StrongestHeat ? HighPower : Power;
+            _heatable?.SetHeatPower(_isOn ? power : 0, temperature + 273.15f);
         }
 
-        private void UpdateHeatPower()
+        private void SetLevel(int level)
         {
-            _heatPower = _heatMode switch
-            {
-                HeatMode.Heat => 15000,
-                HeatMode.SuperHeat => 50000,
-                _ => 0
-            };
-
+            _level = level;
+            heatModeText.text = $"{Temperatures[level]} °C";
+            foreach (var knob in knobs) knob.localRotation = Quaternion.Euler(0, 0, -KnobStep * level);
             UpdateHeatable();
-        }
-
-        private void SetMode(HeatMode mode)
-        {
-            _heatMode = mode;
-            heatModeText.text = _heatMode switch
-            {
-                HeatMode.Heat => "Heat",
-                HeatMode.SuperHeat => "S.Heat",
-                _ => throw new ArgumentOutOfRangeException()
-            };
-            UpdateHeatPower();
         }
 
         private void SetOnOff(bool isOn)
         {
             _isOn = isOn;
-            UpdateHeatable();
+            lever.localRotation = Quaternion.Euler(isOn ? LeverTurn : -LeverTurn, 0, 0);
             onOffIndicator.materials[onOffMaterial].color = _isOn ? Color.green : Color.red;
-        }
-
-        private void ToggleOnOff()
-        {
-            this.Log("Toggling heater");
-            SetOnOff(!_isOn);
-        }
-
-        private void ToggleMode()
-        {
-            this.Log("Toggling heat mode");
-            SetMode(_heatMode == HeatMode.Heat ? HeatMode.SuperHeat : HeatMode.Heat);
-        }
-
-        private enum HeatMode
-        {
-            Heat,
-            SuperHeat
+            UpdateHeatable();
         }
     }
 }

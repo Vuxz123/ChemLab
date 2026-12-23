@@ -509,6 +509,7 @@ GameObject:
   - component: {fileID: 9066853630859210481}
   - component: {fileID: 1862271691653037772}
   - component: {fileID: 4788835767550908187}
+  - component: {fileID: 7061225624271677521}
   - component: {fileID: 5007513814630092277}
   m_Layer: 8
   m_Name: Visual
@@ -981,6 +982,18 @@ MonoBehaviour:
     - 0.40682277
   liquid: {fileID: 1415053969016953712}
   tubeMaterial: {fileID: 2100000, guid: dd91c047b718a35489f5d162bd34d0b7, type: 2}
+--- !u!114 &7061225624271677521
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8089612564465337399}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf126c1e4538fe43abd05ab105812d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.tool.PouringTool
 --- !u!114 &5007513814630092277
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -997,6 +1010,7 @@ MonoBehaviour:
   content: {fileID: 5778279285370109842}
   powder: {fileID: 2100000, guid: ee4fa67927f6e4745bd8e821386bfba8, type: 2}
   label: {fileID: 7396917080528832249}
+  cap: {fileID: 3468667695947480758}
 --- !u!1 &8384696143694533449
 GameObject:
   m_ObjectHideFlags: 0

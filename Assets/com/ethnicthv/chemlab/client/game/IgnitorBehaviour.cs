@@ -3,11 +3,23 @@ using System.Collections.Generic;
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game;
 using UnityEngine;
+using com.ethnicthv.chemlab.client.core.game.hand;
+using com.ethnicthv.chemlab.client.game.device;
+using UnityEngine.VFX;
 
 namespace com.ethnicthv.chemlab.client.game
 {
-    public class IgnitorBehaviour : MonoBehaviour, IInteractable, IPluggable
+    public class IgnitorBehaviour : MonoBehaviour, IInteractable, IPluggable, IFlame, IControlPanel, IHandTool,
+        IUsePoint, IHasMass
     {
+        // In grams
+        private const float Mass = 500;
+        private const float FlameHeight = 1.2f;
+
+        [SerializeField] private VisualEffect flame;
+
+        public bool IsLit { get; private set; }
+
         public List<IInteractablePlugin> Plugins { get; } = new();
 
         private IPluggable _pluggable => this;
@@ -17,14 +29,47 @@ namespace com.ethnicthv.chemlab.client.game
             _pluggable.TryAddAllPlugins(gameObject);
         }
 
-        private void OnEnable()
+        private void Start()
         {
-            InteractableManager.RegisterInteractable(gameObject, this);
+            flame.gameObject.SetActive(IsLit);
         }
-        
-        private void OnDisable()
+
+        public string GetOperation(int control)
         {
-            InteractableManager.UnregisterInteractable(gameObject);
+            return IsLit ? "Put out" : "Light";
+        }
+
+        public void Operate(int control)
+        {
+            IsLit = !IsLit;
+            flame.gameObject.SetActive(IsLit);
+            if (IsLit) flame.Play();
+        }
+
+        public Vector3 GetUsePoint(HandPose pose)
+        {
+            return ToolPlace.GetTop(gameObject) + Vector3.up * FlameHeight;
+        }
+
+        public string GetUse(GameObject target, out HandPose pose)
+        {
+            pose = HandPose.Over;
+            return IsLit && target.GetComponentInParent<IIgnitable>() != null ? "Light the gas" : null;
+        }
+
+        public string Use(GameObject target, float seconds, float usedSeconds)
+        {
+            target.GetComponentInParent<IIgnitable>().Ignite();
+            return null;
+        }
+
+        public void EndUse()
+        {
+        }
+
+        public float GetMass()
+        {
+            return Mass;
         }
 
         public void OnInteract()

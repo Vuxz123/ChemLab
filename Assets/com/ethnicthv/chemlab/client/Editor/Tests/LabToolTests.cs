@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using com.ethnicthv.chemlab.client.api.core.game;
+using com.ethnicthv.chemlab.client.core.game.hand;
 using com.ethnicthv.chemlab.client.editor;
 using com.ethnicthv.chemlab.client.game;
 using NUnit.Framework;
@@ -16,13 +17,13 @@ namespace com.ethnicthv.chemlab.client.tests
             return AssetDatabase.LoadAssetAtPath<GameObject>(LabToolBuilder.ToolFolder + name + ".prefab");
         }
 
-        private static IEnumerable<string> ContainerNames => LabToolBuilder.Containers.Select(container => container.Name);
+        private static IEnumerable<string> ContainerNames => LabToolBuilder.Containers.Select(container => container.Name).Append(LabToolBuilder.CentrifugeTube);
 
         private static IEnumerable<string> ToolNames =>
-            ContainerNames.Concat(new[] { "Hot Plate", "Bunsen Burner", "Evaporating Dish", "Watch Glass" });
+            ContainerNames.Concat(new[] { "Hot Plate", "Bunsen Burner", "Evaporating Dish", "Watch Glass", "Spoon", "Thermometer", "Test Tube Rack", "Iron Stand" });
 
         [TestCaseSource(nameof(ToolNames))]
-        public void Tool_IsSolidAndCanBeDragged(string name)
+        public void Tool_IsSolidAndCanBeTaken(string name)
         {
             var tool = Load(name);
             Assert.IsNotNull(tool, "missing prefab");
@@ -33,7 +34,7 @@ namespace com.ethnicthv.chemlab.client.tests
             Assert.IsNotNull(visual.GetComponent<IInteractable>());
             Assert.AreEqual(LayerMask.NameToLayer("Draggable"), visual.gameObject.layer);
             var collider = visual.GetComponent<BoxCollider>();
-            Assert.Greater(collider.size.z, 0.3f);
+            Assert.Greater(collider.size.z, 0.25f);
             Assert.AreEqual(0, collider.center.y - collider.size.y / 2, 0.01f, "does not stand on the table");
             foreach (var renderer in tool.GetComponentsInChildren<MeshRenderer>(true))
                 Assert.That(renderer.sharedMaterials, Has.None.Null, renderer.name);
@@ -71,6 +72,14 @@ namespace com.ethnicthv.chemlab.client.tests
             Assert.That(used, Has.None.Contains("assets/game/inst/"));
             Assert.That(used, Has.None.Contains("assets/images/inst/"));
             foreach (var name in ToolNames) Assert.That(used, Has.Member(LabToolBuilder.ToolFolder + name + ".prefab"));
+        }
+
+        [TestCase("Test Tube Rack", 6)]
+        [TestCase("Iron Stand", 2)]
+        [TestCase("Hot Plate", 1)]
+        public void Tool_HasPlacesForOthers(string name, int count)
+        {
+            Assert.AreEqual(count, Load(name).GetComponentsInChildren<ToolSlot>().Length);
         }
 
         private static float GetMaxVolume(string name)

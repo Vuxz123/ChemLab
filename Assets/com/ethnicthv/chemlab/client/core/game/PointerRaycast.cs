@@ -4,11 +4,13 @@ namespace com.ethnicthv.chemlab.client.core.game
 {
     public static class PointerRaycast
     {
-        // How far the player reaches, about three meters.
-        private const float Reach = 45;
+        // How far the player reaches, about two meters.
+        public const float Reach = 32;
+
+        private static readonly Vector3 Middle = new(0.5f, 0.5f);
 
         /// <summary>
-        /// Find what is under the pointer in the main camera, as far as the player reaches.
+        /// Find what is in the middle of the view, as far as the player reaches.
         /// </summary>
         public static bool TryHit(out RaycastHit hit, int layerMask = Physics.DefaultRaycastLayers)
         {
@@ -17,7 +19,7 @@ namespace com.ethnicthv.chemlab.client.core.game
 
         public static Ray GetRay()
         {
-            return ClientManager.Instance.mainCamera.ScreenPointToRay(Input.mousePosition);
+            return ClientManager.Instance.mainCamera.ViewportPointToRay(Middle);
         }
     }
 }

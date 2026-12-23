@@ -2,31 +2,43 @@ using System;
 using System.Collections.Generic;
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game;
+using com.ethnicthv.chemlab.engine.molecule;
 using TMPro;
 using UnityEngine;
 
 namespace com.ethnicthv.chemlab.client.game.room
 {
     /// <summary>
-    /// A labelled jar. Drop it on a tool to put some of its substance in there.
+    /// A labelled jar. Liquids are poured out of it, solids are taken out with a spoon.
     /// </summary>
-    public class SubstanceJar : MonoBehaviour, IInteractable
+    public class SubstanceJar : MonoBehaviour, IInteractable, ILiquidSource, ISolidSource, IHasMass
     {
         private const float Fill = 0.8f;
+
+        // The cap is off while the jar is tilted, and a moment after a spoon was in it
+        private const float LargestClosedTilt = 20;
+        private const float OpenSeconds = 0.4f;
+
+        // In grams
+        private const float Mass = 400;
 
         [SerializeField] private Vessel vessel;
         [SerializeField] private Renderer content;
         [SerializeField] private Material powder;
         [SerializeField] private TextMeshPro label;
+        [SerializeField] private Renderer cap;
 
+        private Substance _substance;
         private SubstanceSupply _supply;
         private Vector3 _home;
         private bool _isExtra;
+        private float _openUntil;
 
         /// <param name="substance">What is in the jar</param>
         /// <param name="isExtra">Whether the jar has no place of its own in the cabinets</param>
         public void Setup(Substance substance, bool isExtra)
         {
+            _substance = substance;
             _supply = new SubstanceSupply(substance);
             _isExtra = isExtra;
             _home = transform.parent.position;
@@ -39,22 +51,42 @@ namespace com.ethnicthv.chemlab.client.game.room
                 : _supply.GetMixture().GetLiquidColor());
         }
 
-        private void OnEnable()
-        {
-            InteractableManager.RegisterInteractable(gameObject, this);
-        }
-
-        private void OnDisable()
-        {
-            InteractableManager.UnregisterInteractable(gameObject);
-        }
-
         //Note: the jar is round, so its label can always be read
         private void LateUpdate()
         {
+            cap.enabled = Time.time > _openUntil && Vector3.Angle(transform.up, Vector3.up) < LargestClosedTilt;
+            //Note: in the hand it can be tilted
+            if (!GetComponent<Collider>().enabled)
+            {
+                transform.localRotation = Quaternion.identity;
+                return;
+            }
+
             var view = transform.position - ClientManager.Instance.mainCamera.transform.position;
             view.y = 0;
             if (view != Vector3.zero) transform.rotation = Quaternion.LookRotation(view);
+        }
+
+        public IMixtureContainer GetLiquid()
+        {
+            return _substance.IsSolid ? null : _supply;
+        }
+
+        public Molecule FindSolid()
+        {
+            return _substance.IsSolid ? _substance.Molecule : null;
+        }
+
+        public float TakeSolid(float grams, out float water)
+        {
+            water = 0;
+            _openUntil = Time.time + OpenSeconds;
+            return grams;
+        }
+
+        public float GetMass()
+        {
+            return Mass;
         }
 
         public Transform GetMainTransform()

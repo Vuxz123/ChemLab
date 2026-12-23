@@ -21,6 +21,8 @@ namespace com.ethnicthv.chemlab.client.game
         private Mesh _mesh;
         private Material _material;
         private float _fill = -1;
+        private MeshFilter _sediment;
+        private float _sedimentFill = -1;
 
         public VesselShape Shape => shape;
         public Material TubeMaterial => tubeMaterial;
@@ -58,6 +60,51 @@ namespace com.ethnicthv.chemlab.client.game
             liquid.gameObject.SetActive(true);
         }
 
+        /// <summary>
+        /// Show the solids on the bottom, in front of the liquid.
+        /// </summary>
+        public void ShowSediment(float fill, Color color)
+        {
+            if (_sediment == null)
+            {
+                _sediment = Instantiate(liquid, liquid.transform.parent);
+                _sediment.name = "Sediment";
+                _sediment.sharedMesh = new Mesh { name = "Sediment" };
+                _sediment.GetComponent<Renderer>().sortingOrder++;
+            }
+
+            if (Mathf.Abs(fill - _sedimentFill) > SmallestChange)
+            {
+                _sedimentFill = fill;
+                LiquidMesh.Build(_sediment.sharedMesh, shape, GetLevel(fill));
+            }
+
+            color.a = 1;
+            _sediment.GetComponent<Renderer>().material.color = color;
+            _sediment.gameObject.SetActive(true);
+        }
+
+        public void HideSediment()
+        {
+            if (_sediment != null) _sediment.gameObject.SetActive(false);
+        }
+
+        /// <summary>
+        /// Where the liquid leaves when the vessel is tilted.
+        /// </summary>
+        public Vector3 FindLowestOfRim()
+        {
+            var lowest = Mouth;
+            for (var side = 0; side < VesselShape.Sides; side++)
+            {
+                var point = transform.TransformPoint(Vector3.up * shape.Top +
+                                                     VesselShape.GetDirection(side) * shape.GetRadius(shape.Top, side));
+                if (point.y < lowest.y) lowest = point;
+            }
+
+            return lowest;
+        }
+
         public void HideLiquid()
         {
             liquid.gameObject.SetActive(false);
@@ -83,6 +130,7 @@ namespace com.ethnicthv.chemlab.client.game
         {
             Destroy(_mesh);
             Destroy(_material);
+            if (_sediment != null) Destroy(_sediment.sharedMesh);
         }
     }
 }

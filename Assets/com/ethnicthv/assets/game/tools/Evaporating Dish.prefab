@@ -162,6 +162,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.SolidHolderBehaviour
   solidRenderer: {fileID: 3409809906683616486}
+  capacity: 50
+  emptyMass: 60
 --- !u!114 &555776038848953931
 MonoBehaviour:
   m_ObjectHideFlags: 0

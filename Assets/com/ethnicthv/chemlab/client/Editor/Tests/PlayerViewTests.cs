@@ -40,40 +40,5 @@ namespace com.ethnicthv.chemlab.client.tests
             Assert.AreEqual(1, view.GetDirection(Vector2.one).magnitude, 0.001f);
             Assert.AreEqual(Vector3.zero, view.GetDirection(Vector2.zero));
         }
-
-        [Test]
-        public void PointerPress_WithoutMovement_IsAClick()
-        {
-            var press = new PointerPress();
-            press.Begin();
-            press.Move(new Vector2(1, 1));
-            Assert.IsFalse(press.IsDrag);
-            Assert.IsTrue(press.End());
-        }
-
-        [Test]
-        public void PointerPress_ThatMovedAndCameBack_IsADrag()
-        {
-            var press = new PointerPress();
-            press.Begin();
-            press.Move(new Vector2(20, 0));
-            press.Move(new Vector2(-20, 0));
-            Assert.IsTrue(press.IsDrag);
-            Assert.IsFalse(press.End());
-        }
-
-        [Test]
-        public void PointerPress_ForgetsTheLastDrag()
-        {
-            var press = new PointerPress();
-            press.Move(new Vector2(50, 0));
-            Assert.IsFalse(press.IsDrag, "moved without being pressed");
-            Assert.IsFalse(press.End(), "ended without being pressed");
-            press.Begin();
-            press.Move(new Vector2(50, 0));
-            press.End();
-            press.Begin();
-            Assert.IsTrue(press.End());
-        }
     }
 }

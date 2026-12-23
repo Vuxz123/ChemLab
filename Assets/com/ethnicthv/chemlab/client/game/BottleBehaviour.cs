@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game;
-using com.ethnicthv.chemlab.client.game.util;
 using com.ethnicthv.chemlab.client.ui;
 using com.ethnicthv.chemlab.engine;
 using com.ethnicthv.chemlab.engine.api;
@@ -16,13 +15,23 @@ using Environment = com.ethnicthv.chemlab.client.core.game.Environment;
 namespace com.ethnicthv.chemlab.client.game
 {
     public class BottleBehaviour : MonoBehaviour, IInstrument, IInteractable, IMixtureContainer, IParallelTicker,
-        IHeatable, ISolidContainer, IGasContainer, IPluggable
+        IHeatable, ISolidContainer, IGasContainer, IPluggable, IHasMass, ILiquidSource, ISolidSource, ISolidReceiver
     {
         // The thermal conductance (in watts per kelvin) of the area of this Vat.
         [SerializeField] private float heatConductivity = 1000f;
         [SerializeField] private float maxVolume = 1f;
+        [Tooltip("In grams")]
+        [SerializeField] private float emptyMass = 100f;
         [SerializeField] private Vessel vessel;
         [SerializeField] private VisualEffect bubbles;
+
+        // Of the size, this stays with the solids on the bottom when the liquid is poured out
+        private const float Residue = 0.005f;
+
+        // In grams of water for each gram of solid
+        private const float Wetness = 0.3f;
+
+        private const float SedimentGramsPerLiter = 1500;
 
         private float _heatPower;
         private float _maxHeatTemperature = float.PositiveInfinity;
@@ -33,6 +42,9 @@ namespace com.ethnicthv.chemlab.client.game
 
         private float _environmentTemperature;
         private float _liquidFill;
+        private float _sedimentFill;
+        private Color _sedimentColor;
+        private bool _isSettled;
         private Color _liquidColor;
 
         private readonly BottleGas _gas = new();
@@ -57,7 +69,6 @@ namespace com.ethnicthv.chemlab.client.game
         private void OnEnable()
         {
             InstrumentManager.AddInstrument(gameObject, this);
-            InteractableManager.RegisterInteractable(gameObject, this);
             ChemicalTickerHandler.AddTicker(this);
             _gasTube.Open();
         }
@@ -65,7 +76,6 @@ namespace com.ethnicthv.chemlab.client.game
         private void OnDisable()
         {
             InstrumentManager.RemoveInstrument(gameObject);
-            InteractableManager.UnregisterInteractable(gameObject);
             ChemicalTickerHandler.RemoveTicker(this);
             _gasTube.Close();
             _gasTubeDisplay.Hide();
@@ -130,6 +140,9 @@ namespace com.ethnicthv.chemlab.client.game
         {
             if (_liquidFill <= 0) vessel.HideLiquid();
             else vessel.ShowLiquid(_liquidFill, _liquidColor);
+
+            if (_sedimentFill > 0) vessel.ShowSediment(_sedimentFill, _sedimentColor);
+            else vessel.HideSediment();
         }
 
         public void SetHeatPower(float heatPower, float maxTemperature = float.PositiveInfinity)
@@ -166,11 +179,6 @@ namespace com.ethnicthv.chemlab.client.game
                 ("View content", ViewContent),
             };
 
-            if (IsAttachedToHeater(out var heater))
-            {
-                options.Add(("Detach from heater", () => HeatingUtil.DetachHeater(this, heater)));
-            }
-            
             if (_gasTube.IsConnected) options.Add(("Remove gas tube", _gasTube.Detach));
 
             _pluggable.ForEachPlugin(plugin =>
@@ -223,18 +231,12 @@ namespace com.ethnicthv.chemlab.client.game
 
             var options = new List<(string name, Action onClick)>();
 
-            switch (otherInstrument)
+            if (otherInstrument is IMixtureContainer mixtureContainer)
             {
-                case IHeater heater:
-                    this.Log("Dropped on heater");
-                    options.Add(("Attach to heater", () => HeatingUtil.AttachHeater(this, heater)));
-                    break;
-                case IMixtureContainer mixtureContainer:
-                    options.Add(("Pour All", () => PourAll(this, mixtureContainer)));
-                    options.Add(("Pour", () => Pour(this, mixtureContainer)));
-                    if (mixtureContainer is BottleBehaviour bottle && _gasTube.CanLeadTo(bottle._gasTube))
-                        options.Add(("Lead gas into", () => LeadGasTo(bottle)));
-                    break;
+                options.Add(("Pour All", () => PourAll(this, mixtureContainer)));
+                options.Add(("Pour", () => Pour(this, mixtureContainer)));
+                if (mixtureContainer is BottleBehaviour bottle && _gasTube.CanLeadTo(bottle._gasTube))
+                    options.Add(("Lead gas into", () => LeadGasTo(bottle)));
             }
             
             _pluggable.ForEachPlugin(plugin =>
@@ -268,6 +270,76 @@ namespace com.ethnicthv.chemlab.client.game
         public void SetMixture(Mixture mixture)
         {
             _contents = mixture;
+            _isSettled = false;
+        }
+
+        /// <summary>
+        /// The solids lie on the bottom now, until something is added.
+        /// </summary>
+        public void Settle()
+        {
+            _isSettled = !IsEmpty() && _contents.HasSolids();
+        }
+
+        public Mixture GetPourableMixture()
+        {
+            return _isSettled ? _contents.CopyWithoutSolids() : _contents;
+        }
+
+        public float GetPourableVolume()
+        {
+            return _isSettled ? Mathf.Max(0, _volume - Residue * maxVolume) : _volume;
+        }
+
+        public void TakeVolume(float amount)
+        {
+            var remaining = _volume - amount;
+            if (remaining <= 0)
+            {
+                Clear();
+                return;
+            }
+
+            //Note: there is as much solid as before, but in less liquid
+            if (_isSettled) _contents.ScaleSolids(_volume / remaining);
+            SetVolume(remaining);
+        }
+
+        public float GetMass()
+        {
+            return emptyMass + (IsEmpty() ? 0 : _volume * _contents.GetMassPerLiter());
+        }
+
+        public IMixtureContainer GetLiquid()
+        {
+            return this;
+        }
+
+        public Molecule FindSolid()
+        {
+            return IsEmpty() ? null : _contents.FindMainSolid();
+        }
+
+        public float TakeSolid(float grams, out float water)
+        {
+            var solid = FindSolid();
+            var taken = solid == null
+                ? 0
+                : _contents.TakeSolid(solid, grams / solid.GetMass() / _volume) * _volume * solid.GetMass();
+            water = Mathf.Min(Wetness * taken, 1000 * GetPourableVolume());
+            if (water > 0) TakeVolume(water / 1000);
+            return taken;
+        }
+
+        public bool CanReceive(Molecule solid, out string problem)
+        {
+            problem = IsEmpty() ? "There is no liquid in it" : null;
+            return problem == null;
+        }
+
+        public void Receive(Molecule solid, float moles, float water)
+        {
+            AddSolidMolecule(solid, moles);
         }
 
         public void SetMixtureAndVolume(Mixture mixture, float volume)
@@ -338,7 +410,19 @@ namespace com.ethnicthv.chemlab.client.game
             }
 
             _liquidFill = IsEmpty() ? 0 : _volume / maxVolume;
-            if (_liquidFill > 0) _liquidColor = _contents.GetLiquidColor();
+            if (_liquidFill > 0) _liquidColor = _contents.GetLiquidColor(!_isSettled);
+            FindSediment();
+        }
+
+        private void FindSediment()
+        {
+            var solid = _isSettled ? FindSolid() : null;
+            _sedimentFill = 0;
+            if (solid == null) return;
+
+            var grams = _contents.GetMoles(solid) * _volume * solid.GetMass();
+            _sedimentFill = Mathf.Clamp(grams / SedimentGramsPerLiter / maxVolume, 0.02f, 0.9f);
+            _sedimentColor = SolidDisplayManager.Instance.GetSolidColor(solid);
         }
 
         private void ViewContent()
@@ -381,8 +465,8 @@ namespace com.ethnicthv.chemlab.client.game
                 return;
             }
 
-            this.Log("Adding solid molecule");
             _contents.AddMoles(solidMolecule, moles / _volume, out _);
+            _isSettled = false;
         }
 
         public void RemoveSolidMolecule(Molecule solidMolecule)

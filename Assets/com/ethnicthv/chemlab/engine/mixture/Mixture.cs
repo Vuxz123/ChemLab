@@ -271,11 +271,14 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// The color without the gas, the same as the one of the liquid given by <see cref="SeparatePhases"/>. Salts that are
         /// not dissolved make it cloudy.
         /// </summary>
-        public Color GetLiquidColor()
+        /// <param name="isCloudy"> Whether the salts float in the liquid, or lie on the bottom </param>
+        public Color GetLiquidColor(bool isCloudy = true)
         {
             foreach (var (molecule, moles) in _mixtureComposition)
             {
-                if (moles * (1.0F - _states[molecule]) > 0.0F) return AddSalts(MixColors(_mixtureComposition, _states));
+                if (moles * (1.0F - _states[molecule]) <= 0.0F) continue;
+                var liquid = MixColors(_mixtureComposition, _states);
+                return isCloudy ? AddSalts(liquid) : liquid;
             }
 
             return MixColors(_solidMolecules, null);

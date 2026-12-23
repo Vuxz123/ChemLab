@@ -1,8 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using com.ethnicthv.chemlab.client.core.game;
+using com.ethnicthv.chemlab.client.core.game.hand;
 using com.ethnicthv.chemlab.client.editor;
+using com.ethnicthv.chemlab.client.game;
+using com.ethnicthv.chemlab.client.game.device;
 using com.ethnicthv.chemlab.client.game.room;
+using com.ethnicthv.chemlab.client.game.tool;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -102,6 +106,61 @@ namespace com.ethnicthv.chemlab.client.tests
             var store = Find<SubstanceStore>().Single();
             Assert.GreaterOrEqual(store.SpotCount, SubstanceCatalog.CommonCount);
             Assert.GreaterOrEqual(Find<SubstanceCabinet>().Count, 1);
+        }
+
+        [Test]
+        public void Scene_HasNoMissingScripts()
+        {
+            foreach (var item in Find<Transform>())
+                Assert.AreEqual(0, GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(item.gameObject), item.name);
+        }
+
+        [Test]
+        public void Player_HasAHandAndDoesNotSeeItself()
+        {
+            var hand = Find<HandController>().Single();
+            Assert.IsNotNull(hand.GetComponent<PlayerController>());
+            Assert.AreEqual(0, Physics.DefaultRaycastLayers & 1 << hand.gameObject.layer);
+        }
+
+        [Test]
+        public void Doors_CanMoveAndBeLookedAt()
+        {
+            var doors = Find<Door>();
+            Assert.Greater(doors.Count, 30);
+            foreach (var door in doors)
+            {
+                Assert.IsFalse(door.gameObject.isStatic, door.name);
+                Assert.IsTrue(door.IsClosed, door.name);
+                Assert.IsNotNull(door.GetComponent<Collider>(), door.name);
+                Assert.IsNotEmpty(door.GetOperation(), door.name);
+                Assert.IsNotEmpty(door.GetComponentsInChildren<MeshRenderer>(), door.name);
+            }
+        }
+
+        [Test]
+        public void EveryJar_IsBehindADoor()
+        {
+            var doors = Find<Door>().Select(door => door.GetComponent<Collider>().bounds).ToList();
+            var cabinets = Find<SubstanceCabinet>();
+            foreach (var cabinet in cabinets)
+                Assert.IsTrue(doors.Any(door => Vector3.Distance(door.center, cabinet.transform.position) < 12), cabinet.name);
+        }
+
+        [Test]
+        public void Machines_HaveAPlaceAndASwitch()
+        {
+            Assert.AreEqual(1, GetSlots<ElectronicScale>());
+            Assert.AreEqual(1, GetSlots<Microscope>());
+            Assert.AreEqual(1, GetSlots<Desiccator>());
+            Assert.AreEqual(6, GetSlots<Centrifuge>());
+            Assert.IsNotNull(Find<Sink>().First().GetComponent<Control>());
+            Assert.IsNotNull(Find<Centrifuge>().Single().GetComponent<Control>());
+        }
+
+        private int GetSlots<T>() where T : Component
+        {
+            return Find<T>().Single().GetComponentsInChildren<ToolSlot>().Length;
         }
 
         [Test]

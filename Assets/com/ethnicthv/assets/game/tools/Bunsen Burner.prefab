@@ -132,6 +132,7 @@ GameObject:
   - component: {fileID: 74367490911690639}
   - component: {fileID: 8398864271642775110}
   - component: {fileID: 1374422983179638561}
+  - component: {fileID: 8625704722439755352}
   - component: {fileID: 5878927513202024422}
   m_Layer: 8
   m_Name: Visual
@@ -190,6 +191,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78d17466edd5412f8d8cf71d79da55b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.IgnitorBehaviour
+  flame: {fileID: 1322031491904003618}
+--- !u!114 &8625704722439755352
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2437144269441021854}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d67482d46776d24aa544b1522b4f61f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Control
+  number: 0
 --- !u!114 &5878927513202024422
 MonoBehaviour:
   m_ObjectHideFlags: 0

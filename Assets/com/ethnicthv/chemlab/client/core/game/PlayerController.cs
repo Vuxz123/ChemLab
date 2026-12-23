@@ -1,5 +1,6 @@
 using System.Linq;
 using com.ethnicthv.assets.input;
+using com.ethnicthv.chemlab.client.core.game.hand;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -7,7 +8,7 @@ using UnityEngine.EventSystems;
 namespace com.ethnicthv.chemlab.client.core.game
 {
     /// <summary>
-    /// Walks through the laboratory, and looks around while the right button is held.
+    /// Walks through the laboratory and looks around, while the mouse is not needed as a pointer.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class PlayerController : MonoBehaviour
@@ -15,13 +16,16 @@ namespace com.ethnicthv.chemlab.client.core.game
         [SerializeField] private Transform eyes;
         [SerializeField] private float speed = 28;
         [SerializeField] private float degreesPerPixel = 0.15f;
-        [Tooltip("The player stands still while one of these is open")]
+        [Tooltip("The mouse is a pointer while one of these is open")]
         [SerializeField] private GameObject[] blockingViews;
 
-        private readonly PointerPress _lookPress = new();
+        private readonly CursorCapture _cursor = new();
         private CharacterController _body;
         private GameInteract _gameInteract;
         private PlayerView _view;
+
+        /// <summary> Whether the mouse turns the head </summary>
+        public bool IsCaptured => _cursor.IsCaptured;
 
         private void Awake()
         {
@@ -29,6 +33,14 @@ namespace com.ethnicthv.chemlab.client.core.game
             var angles = eyes.eulerAngles;
             _view = new PlayerView(angles.y, Mathf.DeltaAngle(0, angles.x));
             _gameInteract = new GameInteract();
+        }
+
+        //Note: the player pushes doors and drawers aside
+        private void Start()
+        {
+            foreach (var part in FindObjectsByType<MovingSurface>(FindObjectsSortMode.None)
+                         .SelectMany(surface => surface.GetComponentsInChildren<Collider>()))
+                Physics.IgnoreCollision(_body, part);
         }
 
         private void OnEnable()
@@ -49,9 +61,13 @@ namespace com.ethnicthv.chemlab.client.core.game
         private void Update()
         {
             var actions = _gameInteract.GameEnvironment;
-            var isBlocked = blockingViews.Any(view => view.activeInHierarchy);
-            Look(actions, isBlocked);
-            Walk(isBlocked || IsTyping() ? Vector2.zero : actions.Walk.ReadValue<Vector2>());
+            var isTyping = IsTyping();
+            _cursor.Update(blockingViews.Any(view => view.activeInHierarchy), actions.Cursor.WasPressedThisFrame() && !isTyping);
+            Cursor.lockState = IsCaptured ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !IsCaptured;
+
+            if (IsCaptured) Turn(actions.MouseMove.ReadValue<Vector2>() * degreesPerPixel);
+            Walk(!IsCaptured || isTyping ? Vector2.zero : actions.Walk.ReadValue<Vector2>());
         }
 
         /// <summary>
@@ -66,17 +82,6 @@ namespace com.ethnicthv.chemlab.client.core.game
         {
             _view.Turn(angles);
             eyes.rotation = _view.Rotation;
-        }
-
-        private void Look(GameInteract.GameEnvironmentActions actions, bool isBlocked)
-        {
-            if (actions.Options.WasPressedThisFrame() && !isBlocked && !EventSystem.current.IsPointerOverGameObject())
-                _lookPress.Begin();
-            if (actions.Options.WasReleasedThisFrame() || isBlocked) _lookPress.End();
-
-            var delta = actions.MouseMove.ReadValue<Vector2>();
-            _lookPress.Move(delta);
-            if (_lookPress.IsDrag) Turn(delta * degreesPerPixel);
         }
 
         private static bool IsTyping()

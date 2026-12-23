@@ -6,18 +6,22 @@ using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.engine.molecule;
 using UnityEngine;
+using com.ethnicthv.chemlab.client.game.tool;
 
 namespace com.ethnicthv.chemlab.client.game
 {
-    public class SolidHolderBehaviour : MonoBehaviour, IInstrument, ISolidContainer, IInteractable, IPluggable
+    public class SolidHolderBehaviour : MonoBehaviour, IInstrument, ISolidContainer, IInteractable, IPluggable, IHandTool,
+        IHasMass, ISolidSource, ISolidReceiver
     {
         [SerializeField] private Renderer solidRenderer;
+        [Tooltip("In grams")]
+        [SerializeField] private float capacity = 50;
+        [Tooltip("In grams")]
+        [SerializeField] private float emptyMass = 60;
 
-        private Molecule _solidMolecule;
-        private float _solidMoles;
-        
-        private float _mass;
-        
+        private readonly SolidPortion _portion = new();
+        private Vector3 _heapSize;
+        private float _given;
 
         public List<IInteractablePlugin> Plugins { get; } = new();
 
@@ -26,12 +30,12 @@ namespace com.ethnicthv.chemlab.client.game
         private void Awake()
         {
             _pluggable.TryAddAllPlugins(gameObject);
+            _heapSize = solidRenderer.transform.localScale;
         }
 
         private void OnEnable()
         {
             InstrumentManager.AddInstrument(gameObject, this);
-            InteractableManager.RegisterInteractable(gameObject, this);
             
             UpdateSolid();
         }
@@ -39,12 +43,10 @@ namespace com.ethnicthv.chemlab.client.game
         private void OnDisable()
         {
             InstrumentManager.RemoveInstrument(gameObject);
-            InteractableManager.UnregisterInteractable(gameObject);
         }
 
         public void OnInteract()
         {
-            this.Log("Interacted with solid holder");
         }
 
         public List<(string name, Action onClick)> GetOptions()
@@ -58,7 +60,6 @@ namespace com.ethnicthv.chemlab.client.game
 
         public void OnHover()
         {
-            this.Log("Hovered over solid holder");
         }
 
         public (GameObject panelObject, Action<GameObject> setupFunction) GetHoverPanel()
@@ -73,7 +74,6 @@ namespace com.ethnicthv.chemlab.client.game
 
         public void OnDrop(GameObject other)
         {
-            this.Log("Dropped on solid holder");
         }
 
         public List<(string name, Action onClick)> GetDropOptions(GameObject other)
@@ -101,96 +101,116 @@ namespace com.ethnicthv.chemlab.client.game
 
         public void AddSolidMolecule(Molecule solidMolecule, float moles)
         {
-            if (_solidMolecule == null)
-            {
-                _solidMolecule = solidMolecule;
-                
-                UpdateSolid();
-                
-                _solidMoles = moles;
-            }
-            else if (_solidMolecule == solidMolecule)
-            {
-                _solidMoles += moles;
-            }
-            else
+            Receive(solidMolecule, moles, 0);
+        }
+
+        public bool CanReceive(Molecule solid, out string problem)
+        {
+            problem = !_portion.CanAdd(solid) ? "There is another solid" : _portion.Grams >= capacity ? "It is full" : null;
+            return problem == null;
+        }
+
+        public void Receive(Molecule solid, float moles, float water)
+        {
+            if (!_portion.CanAdd(solid))
             {
                 this.LogWarning("SolidHolder already contains a different solid molecule");
+                return;
             }
+
+            _portion.Add(solid, moles, water);
+            UpdateSolid();
+        }
+
+        public Molecule FindSolid()
+        {
+            return _portion.Solid;
+        }
+
+        public float TakeSolid(float grams, out float water)
+        {
+            var part = _portion.Take(grams);
+            UpdateSolid();
+            water = part.Water;
+            return part.Grams;
+        }
+
+        /// <param name="water"> In grams, how much water leaves the solid </param>
+        public void Dry(float water)
+        {
+            _portion.Dry(water);
+        }
+
+        public float GetMass()
+        {
+            return emptyMass + _portion.Mass;
+        }
+
+        public string GetUse(GameObject target, out HandPose pose)
+        {
+            pose = HandPose.Tilt;
+            return SolidTransfer.GetUse(_portion, target);
+        }
+
+        public string Use(GameObject target, float seconds, float usedSeconds)
+        {
+            if (usedSeconds <= 0) _given = 0;
+            var message = SolidTransfer.Put(_portion, target, seconds, usedSeconds, ref _given);
+            UpdateSolid();
+            return message;
+        }
+
+        public void EndUse()
+        {
         }
 
         public void RemoveSolidMolecule(Molecule solidMolecule)
         {
-            if (_solidMolecule != solidMolecule) return;
-            _solidMoles = 0;
-            _solidMolecule = null;
-            UpdateSolid();
+            if (_portion.Solid == solidMolecule) ClearSolid();
         }
 
         public bool IsSolidEmpty()
         {
-            return _solidMolecule == null || _solidMoles <= 0;
+            return _portion.IsEmpty;
         }
 
         public void ClearSolid()
         {
-            _solidMoles = 0;
-            _solidMolecule = null;
+            _portion.Clear();
             UpdateSolid();
         }
 
         public bool ContainsSolidMolecule(Molecule solidMolecule)
         {
-            return _solidMolecule == solidMolecule;
+            return !_portion.IsEmpty && _portion.Solid == solidMolecule;
         }
 
         public float GetSolidMoleculeAmount(Molecule solidMolecule)
         {
-            return _solidMolecule == solidMolecule ? _solidMoles : 0;
+            return ContainsSolidMolecule(solidMolecule) ? _portion.Moles : 0;
         }
 
         public bool TryGetSolidMoleculeAmount(Molecule solidMolecule, out float amount)
         {
-            if (_solidMolecule == solidMolecule)
-            {
-                amount = _solidMoles;
-                return true;
-            }
-
-            amount = 0;
-            return false;
+            amount = GetSolidMoleculeAmount(solidMolecule);
+            return amount > 0;
         }
 
         private void UpdateSolid()
         {
-            if (_solidMolecule == null)
-            {
-                _mass = 0;
-            }
-            else
-            {
-                var molarMass = _solidMolecule.GetMass();
-                _mass = _solidMoles * molarMass;
-            }
-            
-            UpdateSolidDisplay();
-        }
-        
-        private void UpdateSolidDisplay()
-        {
-            solidRenderer.enabled = _solidMolecule != null;
-            if (_solidMolecule == null) return;
+            solidRenderer.enabled = !_portion.IsEmpty;
+            if (_portion.IsEmpty) return;
 
-            solidRenderer.material.color = SolidDisplayManager.Instance.GetSolidColor(_solidMolecule);
-            this.Log("Updated solid display");
+            solidRenderer.material.color = SolidDisplayManager.Instance.GetSolidColor(_portion.Solid);
+            solidRenderer.transform.localScale = _heapSize * Mathf.Pow(Mathf.Clamp01(_portion.Grams / capacity), 1 / 3f);
         }
-        
+
         private void TransferSolid(ISolidContainer other)
         {
             if (IsSolidEmpty()) return;
             //Note: the target must be empty or already hold the same solid
-            if (!other.IsSolidEmpty() && !other.ContainsSolidMolecule(_solidMolecule)) return;
-            other.AddSolidMolecule(_solidMolecule, _solidMoles);
+            if (!other.IsSolidEmpty() && !other.ContainsSolidMolecule(_portion.Solid)) return;
+            other.AddSolidMolecule(_portion.Solid, _portion.Moles);
             ClearSolid();
         }
 
@@ -204,7 +224,7 @@ namespace com.ethnicthv.chemlab.client.game
                 return;
             }
 
-            other.AddSolidMolecule(_solidMolecule, _solidMoles);
+            other.AddSolidMolecule(_portion.Solid, _portion.Moles);
             ClearSolid();
         }
     }

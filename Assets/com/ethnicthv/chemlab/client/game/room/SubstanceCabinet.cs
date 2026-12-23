@@ -1,34 +1,33 @@
 using System;
 using System.Collections.Generic;
 using com.ethnicthv.chemlab.client.api.core.game;
-using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.ui;
 using UnityEngine;
 
 namespace com.ethnicthv.chemlab.client.game.room
 {
     /// <summary>
-    /// Click the cabinet to search for a substance that has no jar in it.
+    /// Touch the cabinet to search for a substance that has no jar in it.
     /// </summary>
-    public class SubstanceCabinet : MonoBehaviour, IInteractable
+    public class SubstanceCabinet : MonoBehaviour, IInteractable, IOperable
     {
         [SerializeField] private SubstanceStore store;
-
-        private void OnEnable()
-        {
-            InteractableManager.RegisterInteractable(gameObject, this);
-        }
-
-        private void OnDisable()
-        {
-            InteractableManager.UnregisterInteractable(gameObject);
-        }
 
         public void OnInteract()
         {
             var panel = UIManager.Instance.Utility.SubstancePanelController;
             panel.SetupPanel(store);
             panel.OpenPanel();
+        }
+
+        public string GetOperation()
+        {
+            return "Search substances";
+        }
+
+        public void Operate()
+        {
+            OnInteract();
         }
 
         public List<(string name, Action onClick)> GetOptions()

@@ -35,6 +35,7 @@ namespace com.ethnicthv.chemlab.client.ui.menu.alltools
         public void CreateTool()
         {
             var tool = Instantiate(_prefab, toolContainer);
+            tool.name = _prefab.name;
             bench.TryPlace(tool.transform, tool.GetComponentInChildren<BoxCollider>());
             var n = nameInput.text;
             var interactablePlugin = tool.transform.GetChild(0).GetComponents<IHasName>();

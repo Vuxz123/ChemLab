@@ -1,0 +1,65 @@
+using System;
+using System.Linq;
+using com.ethnicthv.chemlab.engine.molecule;
+
+namespace com.ethnicthv.chemlab.engine.mixture
+{
+    // What lies undissolved on the bottom
+    public partial class Mixture
+    {
+        /// <summary> In grams per liter, with everything that is in the mixture </summary>
+        public float GetMassPerLiter()
+        {
+            return _mixtureComposition.Concat(_solidMolecules).Sum(entry => entry.Key.GetMass() * entry.Value);
+        }
+
+        public bool HasSolids()
+        {
+            return _solidMolecules.Count > 0;
+        }
+
+        /// <summary> The solid that there is the most of, null if there is none </summary>
+        public Molecule FindMainSolid()
+        {
+            return _solidMolecules.OrderByDescending(entry => entry.Key.GetMass() * entry.Value)
+                .Select(entry => entry.Key).FirstOrDefault();
+        }
+
+        /// <summary> A copy with only what is above the solids </summary>
+        public Mixture CopyWithoutSolids()
+        {
+            var copy = Copy();
+            foreach (var solid in _solidMolecules.Keys) copy._moleculesToRemove.Remove(solid);
+            copy._solidMolecules.Clear();
+            copy.OnMoleculesChanged();
+            return copy;
+        }
+
+        /// <summary> Change the amount of all solids, as when only the liquid around them becomes less </summary>
+        public void ScaleSolids(float factor)
+        {
+            foreach (var solid in _solidMolecules.Keys.ToList()) _solidMolecules[solid] *= factor;
+        }
+
+        /// <returns> How many moles per liter were there to take </returns>
+        public float TakeSolid(Molecule solid, float moles)
+        {
+            if (!_solidMolecules.TryGetValue(solid, out var present)) return 0;
+
+            var taken = Math.Min(moles, present);
+            if (taken < present)
+            {
+                _solidMolecules[solid] = present - taken;
+            }
+            else
+            {
+                _solidMolecules.Remove(solid);
+                _moleculesToRemove.Remove(solid);
+                OnMoleculesChanged();
+            }
+
+            DisturbEquilibrium();
+            return taken;
+        }
+    }
+}

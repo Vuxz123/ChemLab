@@ -1,11 +1,16 @@
 using System.IO;
 using System.Linq;
+using System;
+using com.ethnicthv.chemlab.client.core.game.hand;
 using com.ethnicthv.chemlab.client.game;
+using com.ethnicthv.chemlab.client.game.device;
 using com.ethnicthv.chemlab.client.game.room;
+using com.ethnicthv.chemlab.client.game.tool;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Object = UnityEngine.Object;
 
 namespace com.ethnicthv.chemlab.client.editor
 {
@@ -38,6 +43,10 @@ namespace com.ethnicthv.chemlab.client.editor
         private const float CounterMiddle = (CounterBack - 36.4f) / 2;
 
         private const float CabinetHeight = 12;
+
+        // How far they open, in degrees and centimeters
+        private const float DoorTurn = 100;
+        private static readonly Vector3 DrawerMove = new(0, 0, -36);
         private const int JarsPerShelf = 4;
 
         // The free places in the models: the middle of the surface and the size of the room above it, in centimeters
@@ -83,7 +92,9 @@ namespace com.ethnicthv.chemlab.client.editor
             AddMachineWall(furniture);
             AddSubstanceWall(furniture, room);
             AddEntrance(furniture);
-            foreach (var renderer in room.GetComponentsInChildren<MeshRenderer>())
+            //Note: static things cannot move
+            foreach (var renderer in room.GetComponentsInChildren<MeshRenderer>().Where(renderer =>
+                         renderer.GetComponentInParent<MovingSurface>() == null && renderer.GetComponentInParent<IControlPanel>() == null))
                 GameObjectUtility.SetStaticEditorFlags(renderer.gameObject, StaticEditorFlags.BatchingStatic);
         }
 
@@ -138,11 +149,11 @@ namespace com.ethnicthv.chemlab.client.editor
             for (var i = 0; i < counters.Length; i++)
                 AddCounter(parent, counters[i], new Vector3(x, 0, -16 + i * Step), 90);
 
-            AddModel(parent, "machine_microscope", new Vector3(x, 0, -17), 90);
-            AddModel(parent, "machine_electronic_scale", new Vector3(x, 0, -10.5f), 90);
-            AddModel(parent, "misc_scale", new Vector3(x + 1, 0, -2.5f), 90);
-            AddModel(parent, "machine_centrifuge", new Vector3(x, 0, 5), 90);
-            AddModel(parent, "machine_desiccator", new Vector3(x + 1, 0, 12), 90);
+            AddMicroscope(parent, new Vector3(x, 0, -17));
+            AddScale(parent, new Vector3(x, 0, -10.5f));
+            AddModel(parent, "misc_scale", new Vector3(x + 1, 0, -3.2f), 90);
+            AddCentrifuge(parent, new Vector3(x + 0.5f, 0, 4.4f));
+            AddDesiccator(parent, new Vector3(x + 1, 0, 12));
 
             var window = new Vector3(Right, 15, -2);
             AddBox(parent, "Window", "LabSky", window + Vector3.left * 0.1f, new Vector3(0.2f, 13, 26));
@@ -182,8 +193,6 @@ namespace com.ethnicthv.chemlab.client.editor
             Set(store, "counters", new[] { side });
             AddSign(parent, "SUBSTANCES", new Vector3(0, CabinetHeight + 6.2f, Back - CabinetBack * Scale), 0);
             AddModel(parent, "misc_wash_bottle", new Vector3(-8, 0, z + 3.5f), 0);
-            AddModel(parent, "bottle_test_tube_rack", new Vector3(-24, 0, z + 2), 0);
-            AddModel(parent, "heating_equipment_iron_stand", new Vector3(26, 0, z + 2), 0);
         }
 
         private static void AddEntrance(GameObject parent)
@@ -195,10 +204,161 @@ namespace com.ethnicthv.chemlab.client.editor
             AddModel(parent, "ppe_fire_extinguisher_clamp", new Vector3(20, -4, Front + 1.4f), 180);
         }
 
+        // In the middle of the machines there is something to put a tool on, or to look at
+        private static void AddMicroscope(GameObject parent, Vector3 position)
+        {
+            const float scale = 1.3f * Scale;
+            var machine = AddMachine(parent, "machine_microscope", position, scale, _ => true);
+            var stage = LabToolBuilder.AddSlot(machine, "Stage", scale * new Vector3(0, 11.5f, -12.4f), ToolSlot.ToolKind.Dish, 3);
+            LabToolBuilder.Set(machine.AddComponent<Microscope>(), "stage", stage);
+        }
+
+        private static void AddScale(GameObject parent, Vector3 position)
+        {
+            const float scale = 1.5f * Scale;
+            var machine = AddMachine(parent, "machine_electronic_scale", position, scale, _ => true);
+            var platform = LabToolBuilder.AddSlot(machine, "Platform", scale * new Vector3(0, 8, 0), ToolSlot.ToolKind.Any, 6);
+
+            var panel = LabToolBuilder.AddChild(machine, "Display");
+            panel.transform.localPosition = scale * new Vector3(0, 6.6f, -11.2f);
+            panel.transform.localRotation = Quaternion.Euler(35, 0, 0);
+            panel.AddComponent<MeshFilter>().sharedMesh = CreateBox(new Vector3(2.4f, 0.7f, 0.1f));
+            panel.AddComponent<MeshRenderer>().sharedMaterial = LabMaterials.Get("LabPlastic");
+            var text = AddMachineText(panel, new Vector3(0, 0, -0.07f), new Vector2(2.3f, 0.6f), 4.5f);
+
+            var balance = machine.AddComponent<ElectronicScale>();
+            LabToolBuilder.Set(balance, "platform", platform);
+            LabToolBuilder.Set(balance, "display", text);
+        }
+
+        private static TextMeshPro AddMachineText(GameObject parent, Vector3 position, Vector2 size, float fontSize)
+        {
+            var text = LabToolBuilder.AddText(parent, "Text", fontSize);
+            text.rectTransform.sizeDelta = size;
+            text.transform.localPosition = position;
+            text.color = new Color(0.55f, 1, 0.65f);
+            text.sortingOrder = 0;
+            return text;
+        }
+
+        private static void AddCentrifuge(GameObject parent, Vector3 position)
+        {
+            const string model = "machine_centrifuge";
+            const float scale = 1.6f * Scale;
+            var machine = AddMachine(parent, model, position, scale, name => !name.EndsWith("lid") && !name.EndsWith("chamber"));
+            var body = machine.transform.GetChild(0);
+            var rotor = AddMovingPart(body, model, name => name.EndsWith("chamber"));
+            foreach (var (x, z) in new[] { (-2.7f, -2.2f), (-3.4f, 0.8f), (-1.5f, 3.2f), (1.5f, 3.2f), (3.4f, 0.8f), (2.7f, -2.2f) })
+            {
+                var place = new Vector3(x, 3.1f, z + 0.2f) - Vector3.up * rotor.transform.localPosition.y;
+                LabToolBuilder.AddSlot(rotor, "Hole", place, ToolSlot.ToolKind.Container, 0.5f);
+            }
+
+            var lid = AddDoor(body, model, name => name.EndsWith("lid"), new Vector3(80, 0, 0), Vector3.zero);
+            var centrifuge = machine.AddComponent<Centrifuge>();
+            LabToolBuilder.Set(centrifuge, "lid", lid);
+            LabToolBuilder.Set(machine.GetComponent<SlotGroup>(), "cover", lid);
+            LabToolBuilder.Set(centrifuge, "rotor", rotor.transform);
+        }
+
+        private static void AddDesiccator(GameObject parent, Vector3 position)
+        {
+            const string model = "machine_desiccator";
+            var machine = AddMachine(parent, model, position, Scale, name => !name.EndsWith("lid"));
+            var body = machine.transform.GetChild(0);
+            var lid = AddDoor(body, model, name => name.EndsWith("lid"), new Vector3(75, 0, 0), Vector3.zero, new Vector3(0, 24.5f, 21));
+            var slot = LabToolBuilder.AddSlot(body.gameObject, "Mesh", new Vector3(0, 3.9f, 0), ToolSlot.ToolKind.Dish, 4);
+            var desiccator = machine.AddComponent<Desiccator>();
+            LabToolBuilder.Set(desiccator, "lid", lid);
+            LabToolBuilder.Set(machine.GetComponent<SlotGroup>(), "cover", lid);
+            LabToolBuilder.Set(desiccator, "slot", slot);
+            //Note: there is nothing to switch on
+            Object.DestroyImmediate(machine.GetComponent<Control>());
+        }
+
+        /// <summary>
+        /// A machine of the right wall. Its origin is on the table, and all of it is one switch.
+        /// </summary>
+        private static GameObject AddMachine(GameObject parent, string model, Vector3 position, float scale, Predicate<string> isBody)
+        {
+            var machine = LabToolBuilder.AddChild(parent, model);
+            machine.transform.localPosition = position;
+            machine.transform.localRotation = Quaternion.Euler(0, 90, 0);
+            var body = LabToolBuilder.AddChild(machine, "Body");
+            body.transform.localScale = Vector3.one * scale;
+            AddMesh(body, LabModelPainter.Paint(model, model, isBody, Vector3.zero));
+            body.transform.localPosition = Vector3.down * scale * body.GetComponent<MeshFilter>().sharedMesh.bounds.min.y;
+            machine.AddComponent<SlotGroup>();
+            machine.AddComponent<Control>();
+            return machine;
+        }
+
+        private static void AddMesh(GameObject item, (Mesh Mesh, Material[] Materials) model)
+        {
+            item.layer = LayerMask.NameToLayer(TableLayer);
+            item.AddComponent<MeshFilter>().sharedMesh = model.Mesh;
+            item.AddComponent<MeshRenderer>().sharedMaterials = model.Materials;
+            item.AddComponent<MeshCollider>().sharedMesh = model.Mesh;
+        }
+
+        /// <summary>
+        /// Add a part of a model to its body, with its own origin.
+        /// </summary>
+        private static GameObject AddMovingPart(Transform body, string model, Predicate<string> isWanted, Vector3? pivot = null)
+        {
+            var (name, origin) = LabModelPainter.FindParts(model, isWanted).First();
+            var part = LabToolBuilder.AddChild(body.gameObject, name);
+            part.transform.localPosition = pivot ?? origin;
+            AddMesh(part, LabModelPainter.Paint(model, name, isWanted, pivot ?? origin));
+            return part;
+        }
+
+        /// <param name="turn"> How it opens, in degrees </param>
+        /// <param name="move"> How it opens, in centimeters </param>
+        private static Door AddDoor(Transform body, string model, Predicate<string> isWanted, Vector3 turn, Vector3 move,
+            Vector3? pivot = null)
+        {
+            var door = AddMovingPart(body, model, isWanted, pivot).AddComponent<Door>();
+            LabToolBuilder.Set(door, "openTurn", turn);
+            LabToolBuilder.Set(door, "openMove", move);
+            return door;
+        }
+
         private static GameObject AddCounter(GameObject parent, string model, Vector3 position, float angle)
         {
             position.y = _floor;
-            return AddModel(parent, model, position, angle);
+            var (mesh, materials) = LabModelPainter.Paint(model, model, name => !IsMoving(name), Vector3.zero);
+            var counter = AddModel(parent, model, position, angle, true, (mesh, materials));
+            foreach (var (name, pivot) in LabModelPainter.FindParts(model, IsMoving).ToList())
+            {
+                if (name.Contains("knob")) AddSink(counter, model, name);
+                //Note: the doors open to the player, to the left and to the right
+                else if (name.Contains("door"))
+                    AddDoor(counter.transform, model, part => part == name, new Vector3(0, pivot.x > 0 ? DoorTurn : -DoorTurn, 0), Vector3.zero);
+                else AddDoor(counter.transform, model, part => part == name, Vector3.zero, DrawerMove);
+            }
+
+            return counter;
+        }
+
+        private static bool IsMoving(string part)
+        {
+            return part.Contains("door") || part.Contains("shelf.") || part.Contains("faucet_knob");
+        }
+
+        private static void AddSink(GameObject counter, string model, string knob)
+        {
+            //Note: measured in the model, in centimeters
+            var spout = LabToolBuilder.AddChild(counter, "Spout").transform;
+            spout.localPosition = new Vector3(0, 47.7f, -3.9f);
+            var drain = LabToolBuilder.AddChild(counter, "Drain").transform;
+            drain.localPosition = new Vector3(0, 19.2f, -3.9f);
+            var sink = counter.AddComponent<Sink>();
+            LabToolBuilder.Set(sink, "spout", spout);
+            LabToolBuilder.Set(sink, "drain", drain);
+            LabToolBuilder.Set(sink, "knob", AddMovingPart(counter.transform, model, part => part == knob).transform);
+            LabToolBuilder.Set(sink, "waterMaterial", LabMaterials.Get("GasTube"));
+            counter.AddComponent<Control>();
         }
 
         private static void AddToolCabinet(GameObject parent, bool isDivided, Vector3 position, float angle)
@@ -223,15 +383,53 @@ namespace com.ethnicthv.chemlab.client.editor
 
         private static GameObject AddCabinet(GameObject parent, string model, Vector3 middle, float angle)
         {
-            return AddModel(parent, model, middle + Vector3.down * CabinetBack * Scale, angle);
+            var cabinet = AddModel(parent, model, middle + Vector3.down * CabinetBack * Scale, angle);
+            foreach (var side in new[] { -1, 1 }) AddGlassDoor(cabinet, side);
+            return cabinet;
+        }
+
+        /// <summary>
+        /// The models of the wall cabinets are open, so their doors are made here. In centimeters.
+        /// </summary>
+        private static void AddGlassDoor(GameObject cabinet, int side)
+        {
+            const float width = 30.8f, height = 61.5f, thickness = 1.6f, border = 4;
+            var door = LabToolBuilder.AddChild(cabinet, "Glass Door");
+            door.layer = LayerMask.NameToLayer(TableLayer);
+            door.transform.localPosition = new Vector3(side * CabinetBack, 0, -thickness / 2);
+            var middle = new Vector3(-side * width / 2, 0, 0);
+            var (across, up) = ((width - border) / 2, (height - border) / 2);
+            foreach (var edge in new[] { -1, 1 })
+            {
+                AddPiece("LabFront", middle + Vector3.right * edge * across, new Vector3(border, height, thickness));
+                AddPiece("LabFront", middle + Vector3.up * edge * up, new Vector3(width - 2 * border, border, thickness));
+            }
+
+            AddPiece("LabGlass", middle, new Vector3(width - 2 * border, height - 2 * border, 0.4f));
+            AddPiece("LabSteel", new Vector3(-side * (width - border / 2), -14, -thickness), new Vector3(1.2f, 14, 2));
+            var box = door.AddComponent<BoxCollider>();
+            box.center = middle;
+            box.size = new Vector3(width, height, thickness);
+            LabToolBuilder.Set(door.AddComponent<Door>(), "openTurn", new Vector3(0, side > 0 ? DoorTurn : -DoorTurn, 0));
+
+            void AddPiece(string material, Vector3 position, Vector3 size)
+            {
+                var piece = LabToolBuilder.AddChild(door, material);
+                piece.transform.localPosition = position;
+                piece.AddComponent<MeshFilter>().sharedMesh = CreateBox(size);
+                var renderer = piece.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = LabMaterials.Get(material);
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+            }
         }
 
         /// <summary>
         /// Put a model with its lowest point at this position.
         /// </summary>
-        private static GameObject AddModel(GameObject parent, string model, Vector3 position, float angle, bool isSolid = true)
+        private static GameObject AddModel(GameObject parent, string model, Vector3 position, float angle, bool isSolid = true,
+            (Mesh Mesh, Material[] Materials)? painted = null)
         {
-            var (mesh, materials) = LabModelPainter.Paint(model);
+            var (mesh, materials) = painted ?? LabModelPainter.Paint(model);
             var item = LabToolBuilder.AddChild(parent, model);
             item.layer = LayerMask.NameToLayer(TableLayer);
             item.transform.localScale = Vector3.one * Scale;
@@ -343,11 +541,13 @@ namespace com.ethnicthv.chemlab.client.editor
             text.fontSizeMin = 0.8f;
             text.fontSizeMax = 2.4f;
 
+            visual.AddComponent<PouringTool>();
             var jar = visual.AddComponent<SubstanceJar>();
             Set(jar, "vessel", vessel);
             Set(jar, "content", content.GetComponent<Renderer>());
             Set(jar, "powder", LabMaterials.Get("LabPowder"));
             Set(jar, "label", text);
+            Set(jar, "cap", parts.Find(part => part != glass));
             root.AddComponent<SortingGroup>();
             foreach (var part in root.GetComponentsInChildren<Transform>(true))
                 part.gameObject.layer = LayerMask.NameToLayer(LabToolBuilder.ToolLayer);
@@ -355,17 +555,8 @@ namespace com.ethnicthv.chemlab.client.editor
 
         private static void Set(Component component, string field, object value)
         {
-            if (value is not Object[] items)
-            {
-                LabToolBuilder.Set(component, field, value);
-                return;
-            }
-
-            var serialized = new SerializedObject(component);
-            var property = serialized.FindProperty(field);
-            property.arraySize = items.Length;
-            for (var i = 0; i < items.Length; i++) property.GetArrayElementAtIndex(i).objectReferenceValue = items[i];
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            if (value is Object[] items) LabToolBuilder.SetAll(component, field, items);
+            else LabToolBuilder.Set(component, field, value);
         }
     }
 }

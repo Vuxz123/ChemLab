@@ -474,6 +474,7 @@ GameObject:
   - component: {fileID: 4279212244929936430}
   - component: {fileID: 2486510780655700981}
   - component: {fileID: 3377778290927055627}
+  - component: {fileID: 8666420476133796310}
   - component: {fileID: 3815981176440247777}
   - component: {fileID: 6285738730969742357}
   - component: {fileID: 1009282033953480661}
@@ -964,8 +965,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.BottleBehaviour
   heatConductivity: 1
   maxVolume: 1.3000001
+  emptyMass: 298
   vessel: {fileID: 2486510780655700981}
   bubbles: {fileID: 7505054886024844030}
+--- !u!114 &8666420476133796310
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5356930548067282736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf126c1e4538fe43abd05ab105812d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.tool.PouringTool
 --- !u!114 &3815981176440247777
 MonoBehaviour:
   m_ObjectHideFlags: 0

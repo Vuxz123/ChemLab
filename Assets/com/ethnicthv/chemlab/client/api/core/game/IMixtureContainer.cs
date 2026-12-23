@@ -36,16 +36,30 @@ namespace com.ethnicthv.chemlab.client.api.core.game
         /// Pour an amount of this container's content into the target, keeping what the target already holds.
         /// Nothing changes if there is not enough content, or not enough room in the target.
         /// </summary>
-        public bool TryPourInto(IMixtureContainer target, float amount)
+        /// <summary>
+        /// What comes out when it is tilted.
+        /// </summary>
+        public Mixture GetPourableMixture() => GetMixture();
+
+        public float GetPourableVolume() => GetVolume();
+
+        /// <summary>
+        /// Some of it was poured out.
+        /// </summary>
+        public void TakeVolume(float amount)
         {
-            if (target == this || IsEmpty() || amount <= 0 || amount > GetVolume()) return false;
-            if (target.GetVolume() + amount > target.GetMaxVolume()) return false;
-
-            target.AddMixture(GetMixture(), amount);
-
             var remaining = GetVolume() - amount;
             if (remaining > 0) SetVolume(remaining);
             else Clear();
+        }
+
+        public bool TryPourInto(IMixtureContainer target, float amount)
+        {
+            if (target == this || IsEmpty() || amount <= 0 || amount > GetPourableVolume()) return false;
+            if (target.GetVolume() + amount > target.GetMaxVolume()) return false;
+
+            target.AddMixture(GetPourableMixture(), amount);
+            TakeVolume(amount);
             return true;
         }
     }

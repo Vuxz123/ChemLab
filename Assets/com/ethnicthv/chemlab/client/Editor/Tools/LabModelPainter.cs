@@ -47,7 +47,11 @@ namespace com.ethnicthv.chemlab.client.editor
             { "machine_microscope", PaintMicroscope },
             { "machine_centrifuge", PaintCentrifuge },
             { "machine_electronic_scale", PaintElectronicScale },
-            { "machine_desiccator", face => face.Part.Contains("mesh") ? "LabSteel" : "LabPorcelain" },
+            { "machine_desiccator", face => face.Part.Contains("mesh") ? "LabSteel" : "LabGlass" },
+            { "heating_equipment_clay_triangle", _ => "LabPorcelain" },
+            { "clamp_ring_clamp", _ => "LabSteel" },
+            { "misc_scoopula", _ => "LabSteel" },
+            { "heating_equipment_electronic_thermometer", PaintThermometer },
             { "misc_scale", face => face.Part == "misc_scale" && face.Piece.min.y < -5 ? "LabDoorWood" : "LabBrass" },
             { "misc_wash_bottle", face => face.Part.Contains("straw") ? "LabRed" : "LabMachine" },
             { "bottle_test_tube_rack", _ => "LabWood" },
@@ -62,6 +66,19 @@ namespace com.ethnicthv.chemlab.client.editor
         /// </summary>
         public static (Mesh Mesh, Material[] Materials) Paint(string modelName)
         {
+            return Paint(modelName, modelName, _ => true, Vector3.zero);
+        }
+
+        /// <summary>
+        /// Paint only some parts of a model, so that they can move.
+        /// </summary>
+        /// <param name="modelName"> The model that has the parts </param>
+        /// <param name="meshName"> The name for the new mesh </param>
+        /// <param name="isWanted"> Which parts, by name </param>
+        /// <param name="pivot"> What the parts turn around, in centimeters </param>
+        public static (Mesh Mesh, Material[] Materials) Paint(string modelName, string meshName, Predicate<string> isWanted,
+            Vector3 pivot)
+        {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(ModelFolder + modelName + ".fbx");
             if (asset == null) throw new FileNotFoundException("There is no model with this name", modelName);
 
@@ -70,7 +87,7 @@ namespace com.ethnicthv.chemlab.client.editor
             var triangles = new SortedDictionary<string, List<int>>(StringComparer.Ordinal);
             foreach (var filter in asset.GetComponentsInChildren<MeshFilter>())
             {
-                if (filter.sharedMesh == null) continue;
+                if (filter.sharedMesh == null || !isWanted(filter.name)) continue;
                 var materials = filter.GetComponent<MeshRenderer>().sharedMaterials;
                 var toModel = filter.transform.localToWorldMatrix;
                 var partVertices = filter.sharedMesh.vertices.Select(vertex => toModel.MultiplyPoint3x4(vertex)).ToArray();
@@ -85,12 +102,13 @@ namespace com.ethnicthv.chemlab.client.editor
                         var points = corners.Skip(i).Take(3).Select(corner => partVertices[corner]).ToArray();
                         var center = (points[0] + points[1] + points[2]) / 3;
                         var name = paint(new Face(filter.name, isLight, pieces[corners[i]], center));
+                        if (name == null) continue;
                         if (!triangles.TryGetValue(name, out var list)) triangles[name] = list = new List<int>();
                         var direction = Vector3.Cross(points[1] - points[0], points[2] - points[0]);
                         for (var corner = 0; corner < 3; corner++)
                         {
                             list.Add(vertices.Count);
-                            vertices.Add(points[corner]);
+                            vertices.Add(points[corner] - pivot);
                             normals.Add(partNormals[corners[i + corner]]);
                             coordinates.Add(Project(points[corner], direction) / CentimetersPerMeter);
                         }
@@ -98,7 +116,7 @@ namespace com.ethnicthv.chemlab.client.editor
                 }
             }
 
-            var mesh = new Mesh { name = modelName, subMeshCount = triangles.Count };
+            var mesh = new Mesh { name = meshName, subMeshCount = triangles.Count };
             mesh.SetVertices(vertices);
             mesh.SetNormals(normals);
             mesh.SetUVs(0, coordinates);
@@ -107,6 +125,16 @@ namespace com.ethnicthv.chemlab.client.editor
             mesh.RecalculateBounds();
             mesh.Optimize();
             return (SaveMesh(mesh), triangles.Keys.Select(LabMaterials.Get).ToArray());
+        }
+
+        /// <summary>
+        /// Find the parts of a model by name, with the point that each turns around.
+        /// </summary>
+        public static IEnumerable<(string Name, Vector3 Pivot)> FindParts(string modelName, Predicate<string> isWanted)
+        {
+            return AssetDatabase.LoadAssetAtPath<GameObject>(ModelFolder + modelName + ".fbx").GetComponentsInChildren<MeshFilter>()
+                .Where(filter => filter.sharedMesh != null && isWanted(filter.name))
+                .Select(filter => (filter.name, filter.transform.position));
         }
 
         /// <summary>
@@ -171,8 +199,20 @@ namespace com.ethnicthv.chemlab.client.editor
         private static string PaintCentrifuge(Face face)
         {
             if (face.Part.EndsWith("lid")) return "LabAccent";
-            if (face.Part.EndsWith("chamber")) return "LabSteel";
+            //Note: the tubes of the model would always fill the rotor
+            if (face.Part.EndsWith("chamber")) return IsCentrifugeTube(face.Piece) ? null : "LabSteel";
             return face.Piece.size.x < 9 ? "LabPlastic" : "LabMachine";
+        }
+
+        private static bool IsCentrifugeTube(Bounds piece)
+        {
+            return piece.size.x < 4 && new Vector2(piece.center.x, piece.center.z).magnitude > 1;
+        }
+
+        private static string PaintThermometer(Face face)
+        {
+            if (face.Piece.max.y < -9) return "LabSteel";
+            return face.Piece.size.y < 2 ? "LabPaper" : "LabRed";
         }
 
         private static string PaintElectronicScale(Face face)

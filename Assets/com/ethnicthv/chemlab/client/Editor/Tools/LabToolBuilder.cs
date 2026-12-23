@@ -2,8 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using com.ethnicthv.chemlab.client.core.game.hand;
 using com.ethnicthv.chemlab.client.game;
+using com.ethnicthv.chemlab.client.game.device;
 using com.ethnicthv.chemlab.client.game.plugin;
+using com.ethnicthv.chemlab.client.game.tool;
 using com.ethnicthv.chemlab.client.game.util;
 using TMPro;
 using UnityEditor;
@@ -49,12 +52,26 @@ namespace com.ethnicthv.chemlab.client.editor
             ("Test Tube", "bottle_glassware_test_tube_large"),
         };
 
+        /// <summary> It is made smaller, so that it fits into the centrifuge </summary>
+        public const string CentrifugeTube = "Centrifuge Tube";
+
+        // Handles are thin, this is still easy to look at
+        private const float SmallestSide = 0.7f;
+
+        // Of glass, for a container of one liter
+        private const float GramsPerLiter = 250;
+
         [MenuItem("Tools/Chemlab/Build Lab Tools")]
         public static void BuildAll()
         {
             Directory.CreateDirectory(ToolFolder);
             LabMaterials.BuildAll();
             foreach (var (name, model) in Containers) Save(name, visual => AddContainer(visual, model));
+            Save(CentrifugeTube, visual => AddContainer(visual, "bottle_glassware_centrifuge_tube", 0.66f * Scale));
+            Save("Spoon", AddSpoon);
+            Save("Thermometer", AddThermometer);
+            Save("Test Tube Rack", AddTubeRack);
+            Save("Iron Stand", AddIronStand);
             Save("Hot Plate", AddHotPlate);
             Save("Bunsen Burner", AddBurner);
             Save("Evaporating Dish", visual => AddDish(visual, AddPaintedModel(visual, "dish_evaporating_dish")));
@@ -91,10 +108,10 @@ namespace com.ethnicthv.chemlab.client.editor
             }
         }
 
-        private static void AddContainer(GameObject visual, string modelName)
+        private static void AddContainer(GameObject visual, string modelName, float scale = Scale)
         {
             //Note: the caps of the bottles are left out, because gas leaves through the mouth
-            var model = AddModel(visual, modelName, part => !part.name.Contains("_cap"), GetGlassMaterial);
+            var model = AddModel(visual, modelName, part => !part.name.Contains("_cap"), GetGlassMaterial, scale);
             var glass = model.Find(part => part.sharedMaterial.name == "LabGlass");
             var shape = Bake(visual, glass);
 
@@ -111,6 +128,8 @@ namespace com.ethnicthv.chemlab.client.editor
             var bottle = visual.AddComponent<BottleBehaviour>();
             Set(bottle, "heatConductivity", 1f);
             Set(bottle, "maxVolume", GetCapacity(shape));
+            Set(bottle, "emptyMass", Mathf.Round(GramsPerLiter * Mathf.Pow(GetCapacity(shape), 2 / 3f)));
+            visual.AddComponent<PouringTool>();
             Set(bottle, "vessel", vessel);
             Set(bottle, "bubbles", bubbles);
 
@@ -122,21 +141,45 @@ namespace com.ethnicthv.chemlab.client.editor
 
         private static void AddHotPlate(GameObject visual)
         {
-            var body = AddPaintedModel(visual, "machine_hot_plate");
+            const string model = "machine_hot_plate";
+            var body = AddPaintedModel(visual, model, IsBody);
+            var parts = LabModelPainter.FindParts(model, name => !IsBody(name)).OrderBy(part => part.Pivot.x)
+                .Select(part => AddControl(visual, body.transform, model, part)).ToArray();
+            var (lever, cooler, warmer) = (parts[0], parts[1], parts[2]);
+            Set(warmer, "number", 1);
+            Set(cooler, "number", 2);
 
             var bounds = visual.GetComponent<BoxCollider>();
-            var position = AddChild(visual, "HeatablePos").transform;
-            position.localPosition = new Vector3(0, FindTop(visual, body), 0);
+            var plate = AddSlot(visual, "Plate", new Vector3(0, FindTop(visual, body), 0), ToolSlot.ToolKind.Container, bounds.size.z);
+            visual.AddComponent<SlotGroup>();
 
-            var text = AddText(visual, "Mode", 4);
+            var text = AddText(visual, "Temperature", 3.4f);
             text.color = Color.black;
-            text.transform.localPosition = new Vector3(-0.24f * bounds.size.x, 0.34f * bounds.size.y, bounds.center.z - bounds.size.z / 2 - 0.05f);
+            text.transform.localPosition = new Vector3(-0.2f * bounds.size.x, 0.34f * bounds.size.y, bounds.center.z - bounds.size.z / 2 - 0.05f);
 
             var heater = visual.AddComponent<HeaterBehaviour>();
             Set(heater, "heatModeText", text);
             Set(heater, "onOffIndicator", body);
             Set(heater, "onOffMaterial", Array.IndexOf(body.sharedMaterials, LabMaterials.Get("LabLight")));
-            Set(heater, "heatablePosition", position);
+            Set(heater, "plate", plate);
+            Set(heater, "lever", lever.transform);
+            SetAll(heater, "knobs", new[] { cooler.transform, warmer.transform });
+
+            bool IsBody(string name) => name == model;
+        }
+
+        private static Control AddControl(GameObject visual, Transform body, string model, (string Name, Vector3 Pivot) part)
+        {
+            const float size = 0.9f;
+            var (mesh, materials) = LabModelPainter.Paint(model, part.Name, name => name == part.Name, part.Pivot);
+            var control = AddChild(visual, part.Name);
+            control.transform.localPosition = body.localPosition + Scale * part.Pivot;
+            control.transform.localScale = Vector3.one * Scale;
+            control.AddComponent<MeshFilter>().sharedMesh = mesh;
+            AddRenderer(control, GlassOrder, materials);
+            var collider = control.AddComponent<BoxCollider>();
+            collider.size = Vector3.Max(collider.size, new Vector3(size, size, 0.3f) / Scale);
+            return control.AddComponent<Control>();
         }
 
         private static void AddBurner(GameObject visual)
@@ -145,7 +188,119 @@ namespace com.ethnicthv.chemlab.client.editor
             var flame = AddEffect(visual, "BurnGas", FlameOrder);
             PlaceFlame(flame, visual.GetComponent<BoxCollider>().size.y, 3);
             flame.SetVector4("Color", Vector4.one);
-            visual.AddComponent<IgnitorBehaviour>();
+            Set(visual.AddComponent<IgnitorBehaviour>(), "flame", flame);
+            visual.AddComponent<Control>();
+        }
+
+        // It lies on the table with the tip away from the player
+        private static void AddSpoon(GameObject visual)
+        {
+            AddPaintedModel(visual, "misc_scoopula", null, Quaternion.Euler(-90, 0, 0));
+            var bounds = GetSolidBounds(visual);
+            var heap = AddChild(visual, "Solid");
+            heap.AddComponent<MeshFilter>().sharedMesh = GetHeap();
+            AddRenderer(heap, GlassOrder + 1, LabMaterials.Get("LabPowder"));
+            heap.transform.localPosition = new Vector3(0, 0.5f * bounds.size.y, 0.36f * bounds.size.z);
+            heap.transform.localScale = new Vector3(0.24f, 0.3f, 0.4f);
+            Set(visual.AddComponent<Spoon>(), "heap", heap.GetComponent<Renderer>());
+            Widen(visual);
+        }
+
+        private static void AddThermometer(GameObject visual)
+        {
+            //Note: with the display up
+            AddPaintedModel(visual, "heating_equipment_electronic_thermometer", null,
+                Quaternion.AngleAxis(-90, Vector3.right) * Quaternion.AngleAxis(180, Vector3.up));
+            var bounds = GetSolidBounds(visual);
+            var text = AddText(visual, "Display", 1.3f);
+            text.rectTransform.sizeDelta = new Vector2(1.2f, 0.4f);
+            text.color = Color.black;
+            text.transform.localPosition = new Vector3(0, bounds.size.y + 0.02f, -0.26f * bounds.size.z);
+            text.transform.localRotation = Quaternion.Euler(90, 0, 0);
+            Set(visual.AddComponent<Thermometer>(), "display", text);
+            Widen(visual);
+        }
+
+        private static void AddTubeRack(GameObject visual)
+        {
+            //Note: measured in the model, in centimeters
+            const float bottom = -6.4f, top = 6.4f, lowest = -7.1f, hole = 4.2f, thickness = 0.7f;
+            var model = AddPaintedModel(visual, "bottle_test_tube_rack");
+            var box = visual.GetComponent<BoxCollider>();
+            var size = box.size;
+            box.size = new Vector3(size.x, Scale * thickness, size.z);
+            box.center = Vector3.up * Scale * thickness / 2;
+            var board = AddChild(visual, "Top").AddComponent<BoxCollider>();
+            board.size = box.size;
+            board.center = Vector3.up * Scale * (top - lowest + thickness / 2);
+
+            visual.AddComponent<SlotGroup>();
+            foreach (var x in new[] { -13f, -7.9f, -2.8f, 2.3f, 7.4f, 12.5f })
+                AddSlot(visual, "Hole", model.transform.localPosition + Scale * new Vector3(x, bottom, 0), ToolSlot.ToolKind.Container,
+                    Scale * hole);
+            visual.AddComponent<ToolRack>();
+        }
+
+        private static void AddIronStand(GameObject visual)
+        {
+            //Note: measured in the models, in centimeters. The middle of the plate is the origin.
+            const float plateTop = 3.3f, ringHeight = 35, ringMiddle = 1.5f, rodPlace = 14.2f, rodHeight = 61.5f;
+            var stand = AddPart(visual, "heating_equipment_iron_stand", new Vector3(0, 5.1f, 12.25f), Quaternion.identity);
+            AddPart(visual, "clamp_ring_clamp", new Vector3(-0.75f, ringHeight, 10.6f),
+                Quaternion.Euler(0, 180, 0) * Quaternion.Euler(0, 0, 90));
+            AddPart(visual, "heating_equipment_clay_triangle", new Vector3(0, ringHeight + 1.2f, ringMiddle), Quaternion.identity);
+
+            var bounds = stand.bounds;
+            var box = visual.AddComponent<BoxCollider>();
+            box.size = new Vector3(bounds.size.x, Scale * plateTop, bounds.size.z);
+            box.center = Vector3.up * Scale * plateTop / 2;
+            AddBox("Rod", new Vector3(0, rodHeight / 2, rodPlace), new Vector3(3, rodHeight, 3));
+            AddBox("Ring", new Vector3(0, ringHeight, ringMiddle), new Vector3(16, 2, 16));
+
+            visual.AddComponent<SlotGroup>();
+            var iron = visual.AddComponent<IronStand>();
+            Set(iron, "plate", AddSlot(visual, "Plate", Scale * new Vector3(0, plateTop, ringMiddle), ToolSlot.ToolKind.Burner, 3));
+            Set(iron, "ring", AddSlot(visual, "Place", Scale * new Vector3(0, ringHeight + 1.6f, ringMiddle), ToolSlot.ToolKind.Container, 3));
+            Set(visual.AddComponent<ToolRack>(), "mass", 1800f);
+
+            void AddBox(string name, Vector3 center, Vector3 size)
+            {
+                var part = AddChild(visual, name).AddComponent<BoxCollider>();
+                part.center = Scale * center;
+                part.size = Scale * size;
+            }
+        }
+
+        private static MeshRenderer AddPart(GameObject visual, string modelName, Vector3 position, Quaternion rotation)
+        {
+            var (mesh, materials) = LabModelPainter.Paint(modelName);
+            var part = AddChild(visual, modelName);
+            part.transform.localPosition = Scale * position;
+            part.transform.localRotation = rotation;
+            part.transform.localScale = Vector3.one * Scale;
+            part.AddComponent<MeshFilter>().sharedMesh = mesh;
+            return AddRenderer(part, GlassOrder, materials);
+        }
+
+        internal static ToolSlot AddSlot(GameObject parent, string name, Vector3 position, ToolSlot.ToolKind kind, float width)
+        {
+            var slot = AddChild(parent, name).AddComponent<ToolSlot>();
+            slot.transform.localPosition = position;
+            slot.Setup(kind, width);
+            return slot;
+        }
+
+        private static Bounds GetSolidBounds(GameObject visual)
+        {
+            var box = visual.GetComponent<BoxCollider>();
+            return new Bounds(box.center, box.size);
+        }
+
+        private static void Widen(GameObject visual)
+        {
+            var box = visual.GetComponent<BoxCollider>();
+            box.size = Vector3.Max(box.size, new Vector3(SmallestSide, SmallestSide / 2, 0));
+            box.center = new Vector3(box.center.x, box.size.y / 2, box.center.z);
         }
 
         private static void AddDish(GameObject visual, MeshRenderer body)
@@ -166,7 +321,7 @@ namespace com.ethnicthv.chemlab.client.editor
         /// Stand the model on the table, and put a collider around it.
         /// </summary>
         internal static List<MeshRenderer> AddModel(GameObject visual, string modelName, Predicate<Transform> isWanted,
-            Func<Material, Material> getMaterial)
+            Func<Material, Material> getMaterial, float scale = Scale)
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(LabModelPainter.ModelFolder + modelName + ".fbx");
             if (asset == null) throw new FileNotFoundException("There is no model with this name", modelName);
@@ -184,23 +339,25 @@ namespace com.ethnicthv.chemlab.client.editor
                     filter.GetComponent<MeshRenderer>().sharedMaterials.Select(getMaterial).ToArray()));
             }
 
-            StandOnTable(visual, model, parts);
+            StandOnTable(visual, model, parts, scale);
             return parts;
         }
 
-        private static MeshRenderer AddPaintedModel(GameObject visual, string modelName)
+        private static MeshRenderer AddPaintedModel(GameObject visual, string modelName, Predicate<string> isWanted = null,
+            Quaternion? rotation = null)
         {
-            var (mesh, materials) = LabModelPainter.Paint(modelName);
+            var (mesh, materials) = LabModelPainter.Paint(modelName, modelName, isWanted ?? (_ => true), Vector3.zero);
             var model = AddChild(visual, "Model");
+            model.transform.localRotation = rotation ?? Quaternion.identity;
             model.AddComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = AddRenderer(model, GlassOrder, materials);
-            StandOnTable(visual, model.transform, new List<MeshRenderer> { renderer });
+            StandOnTable(visual, model.transform, new List<MeshRenderer> { renderer }, Scale);
             return renderer;
         }
 
-        private static void StandOnTable(GameObject visual, Transform model, List<MeshRenderer> parts)
+        private static void StandOnTable(GameObject visual, Transform model, List<MeshRenderer> parts, float scale)
         {
-            model.localScale = Vector3.one * Scale;
+            model.localScale = Vector3.one * scale;
             model.localPosition = Vector3.down * GetBounds(parts).min.y;
 
             var bounds = GetBounds(parts);
@@ -317,6 +474,15 @@ namespace com.ethnicthv.chemlab.client.editor
             var property = serialized.FindProperty(field) ??
                            throw new MissingFieldException(component.GetType().Name, field);
             property.boxedValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        internal static void SetAll(Component component, string field, UnityEngine.Object[] items)
+        {
+            var serialized = new SerializedObject(component);
+            var property = serialized.FindProperty(field);
+            property.arraySize = items.Length;
+            for (var i = 0; i < items.Length; i++) property.GetArrayElementAtIndex(i).objectReferenceValue = items[i];
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
     }
