@@ -25,7 +25,6 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 _density = 1000.0F
             };
 
-            private const int White = unchecked((int)0xFFFFFFFF);
             private const float RoomTemperature = 298.15F;
 
             // Most salts are between 2000 and 4000
@@ -40,6 +39,9 @@ namespace com.ethnicthv.chemlab.engine.molecule
             private bool _hasForcedMolarHeatCapacity;
             private bool _hasForcedLatentHeat;
             private string _translationKey;
+            // Below it, the published energies are better than the few digits of a measured solubility
+            private const double SmallestMeasuredGrams = 0.01;
+
             private double? _solubility;
             private double? _solubilityProduct;
             private readonly List<(double Celsius, double Grams)> _otherSolubilities = new();
@@ -154,6 +156,15 @@ namespace com.ethnicthv.chemlab.engine.molecule
             public Builder SolubilityProduct(double solubilityProduct)
             {
                 _solubilityProduct = solubilityProduct;
+                return this;
+            }
+
+            /// <param name="solubility"> How much of a gas a liter of water holds at 25 degrees, in moles </param>
+            /// <param name="enthalpy"> See <see cref="Molecule.GasDissolutionEnthalpy"/> </param>
+            public Builder GasSolubility(double solubility, double enthalpy)
+            {
+                _molecule._gasSolubility = solubility;
+                _molecule.GasDissolutionEnthalpy = enthalpy;
                 return this;
             }
 
@@ -294,7 +305,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
                 if (_molecule._color == 0)
                 {
-                    _molecule._color = 553648127;
+                    _molecule._color = IonColors.Find(_molecule) ?? 553648127;
                 }
                 
                 _molecule._novel = _novel;
@@ -330,7 +341,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 Solid();
                 _molecule._ions = FindIons(_molecule._formula);
                 SetupSolubility();
-                if (_molecule._color == 0) Color(White);
+                if (_molecule._color == 0) Color(IonColors.FindForSalt(_molecule));
                 if (!_hasForcedDensity) Density(SaltDensity);
                 //Note: it would melt and decompose first
                 if (!_hasForcedBoilingPoint) BoilingPointInKelvins(float.MaxValue);
@@ -339,29 +350,54 @@ namespace com.ethnicthv.chemlab.engine.molecule
             private void SetupSolubility()
             {
                 var ions = _molecule._ions;
-                _molecule._solubilityProduct = _solubilityProduct
-                                               ?? (_solubility.HasValue
-                                                   ? GetGramsProduct(_solubility.Value)
-                                                   : ReactionEnergy.Find(new[] { (_molecule, 1) }, ions)
-                                                       ?.GetEquilibriumConstant(ReactionEnergy.StandardTemperature))
-                                               ?? _molecule.GetIonProduct(EstimateSolubility());
-                if (_solubility.HasValue && _otherSolubilities.Count > 0)
+                var code = _molecule._formula.Serialize();
+                var published = ReactionEnergy.Find(new[] { (_molecule, 1) }, ions)
+                    ?.GetEquilibriumConstant(ReactionEnergy.StandardTemperature);
+                if (_solubilityProduct.HasValue || _solubility.HasValue)
                 {
-                    _molecule._solubilityPoints = _otherSolubilities
-                        .Select(point => (Temperature: point.Celsius + 273.15, Logarithm: Math.Log(GetGramsProduct(point.Grams))))
-                        .Append((Temperature: ReactionEnergy.StandardTemperature, Logarithm: Math.Log(_molecule._solubilityProduct)))
-                        .OrderBy(point => point.Temperature).ToArray();
+                    _molecule._solubilityProduct = _solubilityProduct ?? GetGramsProduct(_solubility.Value);
+                    if (_solubility.HasValue && _otherSolubilities.Count > 0)
+                    {
+                        _molecule._solubilityPoints = GetPoints(_otherSolubilities)
+                            .Append((ReactionEnergy.StandardTemperature, Math.Log(_molecule._solubilityProduct)))
+                            .OrderBy(point => point.Item1).ToArray();
+                    }
+                }
+                else if (MeasuredSolubilities.Find(code) is { } measured &&
+                         (published == null || measured[0].Grams > SmallestMeasuredGrams))
+                {
+                    var points = GetPoints(measured).ToArray();
+                    if (points.Length > 1) _molecule._solubilityPoints = points;
+                    _molecule._solubilityProduct = Math.Exp(points.Length > 1
+                        ? _molecule.FindLogarithm(ReactionEnergy.StandardTemperature)
+                        : points[0].Logarithm);
+                }
+                else
+                {
+                    _molecule._solubilityProduct = published ?? _molecule.GetIonProduct(EstimateSolubility());
                 }
 
                 //Note: a measured solubility is better than the published energy, which can be the one of another crystal
-                var enthalpy = FormationEnergies.Find(_molecule._formula.Serialize()).Enthalpy;
-                if (!enthalpy.HasValue || ions.Any(entry => entry.Ion._formationEnergy == null)) return;
+                var enthalpy = FormationEnergies.Find(code).Enthalpy;
+                if (!enthalpy.HasValue || ions.Any(entry => entry.Ion._formationEnergy == null))
+                {
+                    _molecule.DissolutionEnthalpy = SaltEntropies.FindDissolutionEntropy(ions) * ReactionEnergy.StandardTemperature -
+                        ReactionEnergy.GasConstant * ReactionEnergy.StandardTemperature * Math.Log(_molecule._solubilityProduct) ?? 0;
+                    return;
+                }
+
                 var gibbs = ions.Sum(entry => entry.Count * entry.Ion._formationEnergy.Value.Gibbs) +
                             ReactionEnergy.GasConstant * ReactionEnergy.StandardTemperature *
                             Math.Log(_molecule._solubilityProduct);
                 _molecule._formationEnergy = new FormationEnergy(enthalpy.Value, gibbs);
                 _molecule.DissolutionEnthalpy =
                     ions.Sum(entry => entry.Count * entry.Ion._formationEnergy.Value.Enthalpy) - enthalpy.Value;
+            }
+
+            private IEnumerable<(double Temperature, double Logarithm)> GetPoints(
+                IEnumerable<(double Celsius, double Grams)> solubilities)
+            {
+                return solubilities.Select(point => (point.Celsius + 273.15, Math.Log(GetGramsProduct(point.Grams))));
             }
 
             private double GetGramsProduct(double grams)

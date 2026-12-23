@@ -42,6 +42,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         /// <summary>
         /// The heat that a mole of this salt takes when it dissolves, in kJ. Negative if it gives heat, 0 if it is not known.
+        /// Without published energies, it is estimated from the solubility, see <see cref="SaltEntropies"/>.
         /// </summary>
         public double DissolutionEnthalpy { get; private set; }
 
@@ -57,10 +58,12 @@ namespace com.ethnicthv.chemlab.engine.molecule
         }
 
         /// <summary>
-        /// On the straight line between the two nearest points, as the logarithm changes evenly with 1/temperature.
+        /// On the straight line between the two nearest points, as the logarithm changes evenly with 1/temperature. Beyond
+        /// the first and the last one, it does not change.
         /// </summary>
         private double FindLogarithm(double temperature)
         {
+            temperature = Math.Clamp(temperature, _solubilityPoints[0].Temperature, _solubilityPoints[^1].Temperature);
             var next = 1;
             while (next < _solubilityPoints.Length - 1 && _solubilityPoints[next].Temperature < temperature) next++;
 

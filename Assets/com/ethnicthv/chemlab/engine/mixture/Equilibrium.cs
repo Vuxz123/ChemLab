@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using com.ethnicthv.chemlab.engine.molecule;
 
 namespace com.ethnicthv.chemlab.engine.mixture
@@ -11,26 +12,31 @@ namespace com.ethnicthv.chemlab.engine.mixture
     {
         private const int BisectionSteps = 60;
 
-        // [H+][OH-] in water
-        private const double WaterProduct = 1E-14;
-
         public readonly (Molecule Molecule, int Count)[] Reactants;
         public readonly (Molecule Molecule, int Count)[] Products;
 
-        /// <summary> In kJ for a mole of the reaction, negative if it gives heat </summary>
+        /// <summary>
+        /// In kJ for a mole of the reaction, negative if it gives heat. The gases that dissolve in water are counted as if
+        /// they stayed there.
+        /// </summary>
         public readonly double Enthalpy;
 
         private readonly Func<double, double> _getConstant;
 
         /// <param name="getConstant"> The equilibrium constant at a temperature in kelvins </param>
-        /// <param name="enthalpy"> See <see cref="Enthalpy"/> </param>
+        /// <param name="enthalpy"> In kJ for a mole of the reaction, with the energy of gases that leave the water </param>
         public Equilibrium((Molecule, int)[] reactants, (Molecule, int)[] products, Func<double, double> getConstant,
             double enthalpy)
         {
             Reactants = reactants;
             Products = products;
             _getConstant = getConstant;
-            Enthalpy = enthalpy;
+            Enthalpy = enthalpy + GetDissolutionEnthalpy(products) - GetDissolutionEnthalpy(reactants);
+        }
+
+        private static double GetDissolutionEnthalpy((Molecule Molecule, int Count)[] side)
+        {
+            return side.Sum(entry => entry.Count * entry.Molecule.GasDissolutionEnthalpy);
         }
 
         /// <summary>
@@ -105,13 +111,21 @@ namespace com.ethnicthv.chemlab.engine.mixture
             foreach (var (molecule, count) in side)
             {
                 //Note: there is always enough of them, or they leave as bubbles, so their amount makes no difference
-                if (molecule.IsSolid() || molecule == Molecules.Water || IsGas(molecule, mixture)) continue;
+                var isGas = IsGas(molecule, mixture);
+                if (molecule.IsSolid() || molecule == Molecules.Water || (isGas && !molecule.IsSolubleGas)) continue;
 
                 var concentration = GetConcentration(mixture, molecule, waterVolume, count * moles);
+                //Note: compared to the gas above the water, as the energies are the ones of a gas
+                if (isGas) concentration = GetGasPart(concentration, molecule.GetGasSolubility(mixture.GetTemperature()));
                 for (var n = 0; n < count; n++) product *= concentration;
             }
 
             return product;
+        }
+
+        private static double GetGasPart(double concentration, double solubility)
+        {
+            return concentration >= solubility ? 1 : concentration / solubility;
         }
 
         public static bool IsGas(Molecule molecule, Mixture mixture)
@@ -126,8 +140,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
             //Note: an acid takes the hydroxide away, so a hydroxide dissolves in it
             var free = concentration - mixture.GetMoles(Molecules.Proton) / waterVolume;
-            var root = Math.Sqrt(free * free + 4 * WaterProduct);
-            return free > 0 ? (free + root) / 2 : 2 * WaterProduct / (root - free);
+            var root = Math.Sqrt(free * free + 4 * Mixture.WaterProduct);
+            return free > 0 ? (free + root) / 2 : 2 * Mixture.WaterProduct / (root - free);
         }
     }
 }

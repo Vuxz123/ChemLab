@@ -104,10 +104,5 @@ namespace com.ethnicthv.chemlab.engine.formula
         {
             return atom.FormalCharge != 0 || !HasImplicitHydrogens(atom);
         }
-
-        public static Bond.BondType TrailingBondType(string symbol)
-        {
-            return BondSerialize.Deserialize(symbol[^1]);
-        }
     }
 }

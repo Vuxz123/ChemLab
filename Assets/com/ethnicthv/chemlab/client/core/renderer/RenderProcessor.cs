@@ -157,6 +157,8 @@ namespace com.ethnicthv.chemlab.client.core.renderer
         {
             var models = part.ToDictionary(model => model.GetAtom());
             var done = new HashSet<Atom>();
+            var aromaticRings = formula.GetRings()
+                .Where(ring => ring.IsAromatic && models.ContainsKey(ring.Atoms[0])).ToList();
             foreach (var model in part)
             {
                 foreach (var bond in formula.GetAtomBonds(model.GetAtom()))
@@ -169,6 +171,19 @@ namespace com.ethnicthv.chemlab.client.core.renderer
                     var rotation = Quaternion.FromToRotation(Vector3.up, dirVec);
                     var length = dirVec.magnitude;
                     _bondLines.Add((model.Position, destModel.Position));
+
+                    var ring = aromaticRings.Find(aromatic => aromatic.Atoms.Contains(model.GetAtom()) &&
+                                                              aromatic.Atoms.Contains(destModel.GetAtom()));
+                    if (ring != null)
+                    {
+                        //Note: the dashed line is inside the ring
+                        var center = ring.Atoms.Aggregate(Vector3.zero, (sum, atom) => sum + models[atom].Position) /
+                                     ring.Atoms.Count;
+                        var inside = Vector3.ProjectOnPlane(center - model.Position, dirVec);
+                        rotation = Quaternion.LookRotation(Vector3.Cross(inside, dirVec), dirVec);
+                        _sharedBonds.Add(new SharedBondModel(model.Position, rotation, length));
+                        continue;
+                    }
 
                     if (sharedBonds.Contains(bond))
                     {

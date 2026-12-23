@@ -1,0 +1,105 @@
+using System;
+using com.ethnicthv.chemlab.engine.mixture;
+using com.ethnicthv.chemlab.engine.molecule;
+using NUnit.Framework;
+
+namespace com.ethnicthv.chemlab.engine.tests
+{
+    public class AcidTests
+    {
+        private static double InWater(Bottle bottle, Molecule molecule)
+        {
+            return bottle.Mixture.GetMoles(molecule) * Molecules.Water.GetPureConcentration() / bottle.Mixture.GetMoles(Molecules.Water);
+        }
+
+        [Test]
+        public void AceticAcid_HasTheRightAcidity()
+        {
+            var bottle = new Bottle((Molecules.AceticAcid, 1)).Wait(1);
+            Assert.AreEqual(2.38, -Math.Log10(InWater(bottle, Molecules.Proton)), 0.03);
+        }
+
+        [Test]
+        public void Buffer_HasTheAcidityOfItsAcid()
+        {
+            var bottle = new Bottle((Molecules.AceticAcid, 0.5f), (Molecules.Acetate, 0.5f), (Molecules.SodiumIon, 0.5f)).Wait(1);
+            Assert.AreEqual(4.76, -Math.Log10(InWater(bottle, Molecules.Proton)), 0.03);
+        }
+
+        [Test]
+        public void Acetate_MakesTheWaterBasic()
+        {
+            var bottle = new Bottle((Molecules.Acetate, 1), (Molecules.SodiumIon, 1)).Wait(1);
+            Assert.AreEqual(4.62, -Math.Log10(InWater(bottle, Molecules.Hydroxide)), 0.05);
+        }
+
+        [Test]
+        public void SaltOfAStrongAcid_StaysNeutral()
+        {
+            var bottle = new Bottle((Molecules.SodiumChloride, 1), (Molecules.PotassiumNitrate, 1)).Wait(20);
+            Assert.IsFalse(bottle.Mixture.ContainMolecule(Molecules.Hydroxide));
+            Assert.IsFalse(bottle.Mixture.ContainMolecule(Molecules.Proton));
+        }
+
+        [Test]
+        public void WeakAcid_IsNeutralizedAtOnce()
+        {
+            var bottle = new Bottle((Molecules.AceticAcid, 1), (Molecules.SodiumIon, 0.7f), (Molecules.Hydroxide, 0.7f)).Wait(1);
+            Assert.AreEqual(0.7f, bottle.Moles(Molecules.Acetate), 0.002f);
+            Assert.Less(bottle.Moles(Molecules.Hydroxide), 0.001f);
+        }
+
+        [Test]
+        public void Ammonium_WithABase_GivesAmmonia()
+        {
+            var bottle = new Bottle((Molecules.Ammonium, 0.5f), (Molecules.Chloride, 0.5f), (Molecules.SodiumIon, 1), (Molecules.Hydroxide, 1)).Wait(5);
+            Assert.AreEqual(0.5f, bottle.Moles(Molecules.Ammonia), 0.005f);
+        }
+
+        [Test]
+        public void Acids_ComeToRest()
+        {
+            foreach (var acid in new[] { Molecules.HydrochloricAcid, Molecules.NitricAcid, Molecules.SulfuricAcid, Molecules.AceticAcid })
+            {
+                var bottle = new Bottle((acid, 2)).Wait(5);
+                Assert.IsTrue(bottle.Mixture.IsAtEquilibrium(), acid.GetFullID());
+                Assert.AreEqual(0, bottle.TotalCharge(), 0.001f);
+            }
+        }
+
+        [Test]
+        public void SulfuricAcid_HeatsTheWater()
+        {
+            var bottle = new Bottle((Molecules.SulfuricAcid, 1)) { KeepsHeat = true };
+            Assert.AreEqual(298.15 + 18, bottle.Wait(5).Mixture.GetTemperature(), 3);
+        }
+
+        [Test]
+        public void PureAcid_KeepsItsMolecules()
+        {
+            var bottle = new Bottle(0, new[] { (Molecules.SulfuricAcid, 18f) }).Wait(5);
+            Assert.AreEqual(18, bottle.Moles(Molecules.SulfuricAcid));
+
+            var withLittleWater = new Bottle(1, new[] { (Molecules.SulfuricAcid, 17f) }).Wait(5);
+            Assert.Greater(withLittleWater.Moles(Molecules.SulfuricAcid), 15.5f);
+        }
+
+        [Test]
+        public void AcidThatDriesOut_IsWholeAgain()
+        {
+            var bottle = new Bottle(5, new[] { (Molecules.SulfuricAcid, 2f) }).Wait(5);
+            bottle.Temperature = 390;
+            bottle.Mixture.DisturbEquilibrium();
+            bottle.Wait(20);
+            Assert.AreEqual(2, bottle.Moles(Molecules.SulfuricAcid), 0.01f);
+            Assert.IsFalse(bottle.Mixture.ContainMolecule(Molecules.Proton));
+        }
+
+        [Test]
+        public void Vinegar_DissolvesMarbleInAFewMinutes()
+        {
+            var bottle = new Bottle(50, new[] { (Molecules.AceticAcid, 1f), (Molecules.CalciumCarbonate, 0.05f) }).Wait(600);
+            Assert.AreEqual(0.05f, bottle.All(Molecules.CarbonDioxide), 0.003f);
+        }
+    }
+}

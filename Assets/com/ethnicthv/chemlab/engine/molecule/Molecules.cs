@@ -75,19 +75,28 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public static readonly Molecule SulfurDioxide = Builder().ID("sulfur_dioxide")
             .Structure(Formula.Deserialize("linear:O=S=O"))
-            .BoilingPoint(-10f).Density(1435f).MolarHeatCapacity(39.9f)
+            .BoilingPoint(-10f).Density(1435f).MolarHeatCapacity(39.9f).GasSolubility(1.4, -26.2)
             .Tag(MoleculeTag.AcutelyToxic).Tag(MoleculeTag.AcidRain).Tag(MoleculeTag.Smelly)
             .Build();
 
         public static readonly Molecule CarbonDioxide = Builder().ID("carbon_dioxide")
             .Structure(Formula.Deserialize("linear:O=C=O"))
-            .BoilingPoint(-78.5f).Density(1101f).MolarHeatCapacity(37.1f)
+            .BoilingPoint(-78.5f).Density(1101f).MolarHeatCapacity(37.1f).GasSolubility(0.034, -19.75)
             .Build();
 
         public static readonly Molecule HydrochloricAcid = Builder().ID("hydrochloric_acid")
             .Structure(Formula.Deserialize("linear:ClH")).BoilingPoint(-85.05f)
             .Density(1490f).SpecificHeatCapacity(798.1f)
             .Tag(MoleculeTag.AcutelyToxic).Tag(MoleculeTag.OzoneDepleter)
+            .Build();
+
+        public static readonly Molecule Hydrogensulfite = Builder().ID("hydrogensulfite")
+            .Structure(Formula.Deserialize("linear:OS(=O)O^-1"))
+            .Tag(MoleculeTag.AcidRain)
+            .Build();
+
+        public static readonly Molecule Sulfite = Builder().ID("sulfite")
+            .Structure(Formula.Deserialize("linear:O^-1S(=O)O^-1"))
             .Build();
 
         public static readonly Molecule Hydrogensulfate = Builder().ID("hydrogensulfate")
@@ -117,6 +126,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .BoilingPoint(-33.34f)
             .Density(900f) // Ammonium hydroxide has a density of ~0.9gcm^-3
             .MolarHeatCapacity(80f)
+            .GasSolubility(28, -34)
             .Tag(MoleculeTag.Refrigerant)
             .Tag(MoleculeTag.Smelly)
             .Build();
@@ -244,6 +254,9 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule Carbonate = Builder().ID("carbonate")
             .Structure(Formula.Deserialize("linear:O^-1C(=O)O^-1")).Build();
 
+        public static readonly Molecule Hydrogencarbonate = Builder().ID("hydrogencarbonate")
+            .Structure(Formula.Deserialize("linear:OC(=O)O^-1")).Build();
+
         // Metals
 
         public static readonly Molecule Magnesium = Builder().ID("magnesium")
@@ -325,6 +338,10 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule MagnesiumHydroxide = Builder().ID("magnesium_hydroxide")
             .Structure(Formula.Deserialize("linear:Mg^2.O^-1.O^-1")).Density(2345f)
             .SolubilityProduct(5.6E-12).Build();
+
+        public static readonly Molecule CalciumHydroxide = Builder().ID("calcium_hydroxide")
+            .Structure(Formula.Deserialize("linear:Ca^2.O^-1.O^-1")).Density(2211f)
+            .Solubility(0.167).SolubilityAt((0, 0.189), (40, 0.141), (60, 0.121), (80, 0.086), (100, 0.068)).Build();
 
         public static readonly Molecule CopperHydroxide = Builder().ID("copper_II_hydroxide")
             .Structure(Formula.Deserialize("linear:Cu^2.O^-1.O^-1")).Density(3368f)

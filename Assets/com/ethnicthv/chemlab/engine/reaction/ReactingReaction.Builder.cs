@@ -177,7 +177,8 @@ namespace com.ethnicthv.chemlab.engine.reaction
                 return this;
             }
 
-            public ReactingReaction Acid(Molecule acid, Molecule conjugateBase, float pKa)
+            /// <param name="enthalpy"> In kJ to lose the proton, null to take it from the published energies </param>
+            public ReactingReaction Acid(Molecule acid, Molecule conjugateBase, float pKa, float? enthalpy = null)
             {
                 if (conjugateBase.GetCharge() + 1 != acid.GetCharge())
                 {
@@ -185,33 +186,30 @@ namespace com.ethnicthv.chemlab.engine.reaction
                             conjugateBase.GetFullID());
                 }
 
+                var pair = AcidPair.Register(acid, conjugateBase, pKa, enthalpy);
+                var heat = (float)pair.Enthalpy;
+
+                //Note: these are only for the list of reactions, see AcidPair
                 var id = acid.GetFullID();
-                var dissociationReaction = AddReactant(acid).ID(id + ".dissociation")
-                    .AddCatalyst(Molecules.Water, 1).AddProduct(Molecules.Proton)
-                    .AddProduct(conjugateBase).ActivationEnergy(2.477721F)
-                    .PreexponentialFactor(0.5F * (float)Math.Pow(10.0D, -pKa)).Build();
+                AddReactant(acid).ID(id + ".dissociation").AddProduct(Molecules.Proton).AddProduct(conjugateBase);
+                if (pair.Water > 0) AddReactant(Molecules.Water, pair.Water);
+                else AddCatalyst(Molecules.Water, 1);
+                var dissociationReaction = Instant().EnthalpyChange(heat).Build();
 
-                var neutralizationReaction = new ReactionBuilder(_results);
-                neutralizationReaction.ID(id + ".neutralization").AddReactant(acid)
-                    .AddReactant(Molecules.Hydroxide).AddProduct(conjugateBase)
-                    .AddProduct(Molecules.Water).ActivationEnergy(2.477721F)
-                    .PreexponentialFactor(0.5F * (float)Math.Pow(10.0D, -pKa)).Build();
-
-                var associationReaction = new ReactionBuilder(_results);
-                associationReaction.ID(id + ".association").AddReactant(conjugateBase)
-                    .AddReactant(Molecules.Proton).AddProduct(acid).ActivationEnergy(2.477721F)
-                    .PreexponentialFactor(GetAssociationFactor(acid, pKa)).Build();
+                var association = new ReactionBuilder(_results).ID(id + ".association").AddReactant(conjugateBase)
+                    .AddReactant(Molecules.Proton).AddProduct(acid);
+                if (pair.Water > 0) association.AddProduct(Molecules.Water, pair.Water);
+                association.Instant().EnthalpyChange(-heat).Build();
                 return dissociationReaction;
             }
 
             /// <summary>
-            /// A strong acid breaks up again in the same tick, so there is always a tick of association left. That is more
-            /// than the acid really has, and one that is a gas would leave the water with it.
+            /// The reaction is done by the equilibrium of the acids, not by its rate.
             /// </summary>
-            private static float GetAssociationFactor(Molecule acid, float pKa)
+            public ReactionBuilder Instant()
             {
-                var isGas = acid.GetBoilingPoint() < 298.15F;
-                return isGas && pKa < 0.0F ? (float)Math.Pow(10.0D, pKa) : 1.0F;
+                _reaction.IsInstant = true;
+                return this;
             }
 
             public ReactionBuilder Reversible()

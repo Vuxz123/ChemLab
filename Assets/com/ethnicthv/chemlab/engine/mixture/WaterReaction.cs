@@ -14,9 +14,6 @@ namespace com.ethnicthv.chemlab.engine.mixture
         //Note: only the surface of a solid reacts
         private const double SolidOrder = 2 / 3.0;
 
-        // How much a mole of the inhibitor in a liter slows the reaction down
-        private const double InhibitorStrength = 50;
-
         public readonly Equilibrium Equilibrium;
 
         // Moles for a liter and a second at 25 degrees, with a mole of everything
@@ -26,19 +23,19 @@ namespace com.ethnicthv.chemlab.engine.mixture
         private readonly double _activationEnergy;
         private readonly (Molecule Molecule, double Order)[] _orders;
         private readonly (Molecule Molecule, double Order)[] _ordersBack;
-        private readonly Molecule _inhibitor;
+        private readonly Func<Mixture, double> _getSlowing;
 
         /// <param name="getOrder"> The order of a fluid, null if it is 1 for all of them </param>
-        /// <param name="inhibitor"> A Molecule that slows the reaction down, null if there is none </param>
+        /// <param name="getSlowing"> How many times slower other Molecules make the reaction, null if they do not </param>
         public WaterReaction(Equilibrium equilibrium, double rate, double activationEnergy,
-            Func<Molecule, double> getOrder = null, Molecule inhibitor = null)
+            Func<Molecule, double> getOrder = null, Func<Mixture, double> getSlowing = null)
         {
             Equilibrium = equilibrium;
             _rate = rate;
             _activationEnergy = activationEnergy;
             _orders = FindOrders(equilibrium.Reactants);
             _ordersBack = FindOrders(equilibrium.Products);
-            _inhibitor = inhibitor;
+            _getSlowing = getSlowing;
 
             (Molecule, double)[] FindOrders((Molecule Molecule, int)[] side)
             {
@@ -56,10 +53,11 @@ namespace com.ethnicthv.chemlab.engine.mixture
                                          (1 / ReactionEnergy.StandardTemperature - 1 / mixture.GetTemperature()));
             foreach (var (molecule, order) in goesBack ? _ordersBack : _orders)
             {
-                if (!Equilibrium.IsGas(molecule, mixture)) speed *= Math.Pow(mixture.GetMoles(molecule), order);
+                if (molecule.IsSolubleGas || !Equilibrium.IsGas(molecule, mixture))
+                    speed *= Math.Pow(mixture.GetMoles(molecule), order);
             }
 
-            return _inhibitor == null ? speed : speed / (1 + InhibitorStrength * mixture.GetMoles(_inhibitor));
+            return _getSlowing == null ? speed : speed / _getSlowing(mixture);
         }
     }
 }

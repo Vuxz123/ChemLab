@@ -10,7 +10,8 @@ namespace com.ethnicthv.chemlab.engine.tests
         {
             var bottle = new Bottle((Molecules.CalciumCarbonate, 0.5f), (Molecules.Proton, 2), (Molecules.Chloride, 2)).Wait(200);
 
-            Assert.AreEqual(0.5f, bottle.Gas(Molecules.CarbonDioxide), 0.005f);
+            Assert.AreEqual(0.5f, bottle.All(Molecules.CarbonDioxide), 0.005f);
+            Assert.Greater(bottle.Gas(Molecules.CarbonDioxide), 0.45f);
             Assert.AreEqual(0.5f, bottle.Moles(Molecules.CalciumIon), 0.005f);
             Assert.AreEqual(1, bottle.Moles(Molecules.Proton), 0.01f);
             Assert.AreEqual(0, bottle.TotalCharge(), 0.005f);
@@ -21,14 +22,14 @@ namespace com.ethnicthv.chemlab.engine.tests
         {
             var bottle = new Bottle((Molecules.CalciumCarbonate, 0.5f), (Molecules.Proton, 0.4f), (Molecules.Chloride, 0.4f)).Wait(900);
             Assert.AreEqual(0.3f, bottle.Moles(Molecules.CalciumCarbonate), 0.005f);
-            Assert.AreEqual(0.2f, bottle.Gas(Molecules.CarbonDioxide), 0.005f);
+            Assert.AreEqual(0.2f, bottle.All(Molecules.CarbonDioxide), 0.005f);
         }
 
         [Test]
         public void SodiumCarbonate_ReactsMuchFasterThanMarble()
         {
             float After(Molecule salt) => new Bottle((salt, 0.3f), (Molecules.Proton, 1), (Molecules.Chloride, 1)).Wait(2)
-                .Gas(Molecules.CarbonDioxide);
+                .All(Molecules.CarbonDioxide);
 
             Assert.AreEqual(0.3f, After(Molecules.SodiumCarbonate), 0.01f);
             Assert.Greater(After(Molecules.CalciumCarbonate), 0.01f);
@@ -43,11 +44,30 @@ namespace com.ethnicthv.chemlab.engine.tests
         }
 
         [Test]
+        public void HalfOfTheAcid_MakesBakingSoda()
+        {
+            var bottle = new Bottle((Molecules.SodiumIon, 1), (Molecules.Carbonate, 0.5f), (Molecules.Proton, 0.5f), (Molecules.Chloride, 0.5f)).Wait(60);
+
+            Assert.AreEqual(0.5f, bottle.Moles(Molecules.Hydrogencarbonate), 0.02f);
+            Assert.Less(bottle.Gas(Molecules.CarbonDioxide), 0.01f);
+
+            bottle.Add(Molecules.AceticAcid, 1);
+            bottle.Wait(20);
+            Assert.AreEqual(0.5f, bottle.All(Molecules.CarbonDioxide), 0.01f);
+        }
+
+        [Test]
+        public void Hydrogencarbonate_IsNotAnOrganicAcid()
+        {
+            Assert.IsEmpty(Molecules.Hydrogencarbonate.GetGroups());
+        }
+
+        [Test]
         public void UnknownCarbonate_ReactsToo()
         {
             var salt = Bottle.Read("linear:Mg^2.O^-1C(=O)O^-1");
             var bottle = new Bottle((salt, 0.2f), (Molecules.Proton, 1), (Molecules.Chloride, 1)).Wait(200);
-            Assert.AreEqual(0.2f, bottle.Gas(Molecules.CarbonDioxide), 0.003f);
+            Assert.AreEqual(0.2f, bottle.All(Molecules.CarbonDioxide), 0.003f);
         }
 
         [Test]

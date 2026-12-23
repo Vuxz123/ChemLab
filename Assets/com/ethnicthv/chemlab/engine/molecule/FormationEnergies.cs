@@ -11,7 +11,9 @@ namespace com.ethnicthv.chemlab.engine.molecule
     /// Ions are from the CODATA key values, with the Gibbs energy calculated from their entropy. The ones that are not
     /// there (Ba, Sr, Fe, Ni, Co, Mn and sulfide), the gases and the
     /// pure acids are from appendix G of OpenStax Chemistry 2e. Solids are from there or
-    /// from the tables of Wikipedia. Do not take calcium carbonate from OpenStax: its value is wrong by 48 kJ.
+    /// from the tables of Wikipedia. Do not take calcium carbonate from OpenStax: its value is wrong by 48 kJ, nor sodium
+    /// nitrate from Wikipedia: it is wrong by 43 kJ. The sulfites are the usual values, and they agree with the acidity of
+    /// sulfur dioxide.
     /// </para>
     /// </summary>
     public static class FormationEnergies
@@ -30,6 +32,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 // Gases, and acids that did not lose a proton yet
                 ("N*=O", 90.25, 87.60), ("O=N*=O", 33.20, 51.30), ("O=S=O", -296.81, -300.1),
                 ("O=C=O", -393.51, -394.36), ("HON^1(=O)O^-1", -174.1, -80.7), ("OS(=O)(=O)O", -813.99, -690.00),
+                ("ClH", -92.31, -95.30), ("HBr", -36.3, -53.43), ("N", -45.9, -16.5),
 
                 // Positive ions
                 ("H^1", 0, 0), ("Li^1", -278.47, -292.92), ("Na^1", -240.34, -261.95), ("K^1", -252.14, -282.51),
@@ -45,11 +48,12 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 ("Br^-1", -121.41, -103.85), ("I^-1", -56.78, -51.72), ("S^-2", 41.8, 83.7),
                 (Sulfate, -909.34, -744.00), ("OS(=O)(=O)O^-1", -886.90, -755.32), (Nitrate, -206.85, -110.79),
                 (Carbonate, -675.23, -527.90), ("OC(=O)O^-1", -689.93, -586.85),
+                ("O^-1S(=O)O^-1", -635.5, -486.5), ("OS(=O)O^-1", -626.2, -527.7),
 
                 // Salts. When the solubility is known, only the enthalpy is used
                 ("Na^1.Cl^-1", -411.12, -384.1), ("K^1.Cl^-1", -436.68, -408.5), ("K^1.Br^-1", -392.2, -380.7),
                 ("Na^1." + Hydroxide, -425.93, -379.4), ("Na^1.Na^1." + Carbonate, -1130.77, -1044.4),
-                ("Na^1." + Nitrate, -424.8, -367.06), ("K^1." + Nitrate, -494.5, null),
+                ("Na^1." + Nitrate, -467.85, -367.06), ("K^1." + Nitrate, -494.5, null),
                 ("Ag^1." + Nitrate, -124.4, -33.4), ("N^1." + Nitrate, -365.56, null), ("N^1.Cl^-1", -314.43, null),
                 ("Cu^2." + Sulfate, -771.4, -662.2), ("Zn^2." + Sulfate, -982.8, -871.5),
                 ("Mg^2." + Sulfate, -1278.2, -1170.6), ("Ca^2.Cl^-1.Cl^-1", -795.8, -748.8),
@@ -64,7 +68,14 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 ("Fe^2." + Hydroxide + "." + Hydroxide, -569.0, -486.5),
                 ("Fe^3." + Hydroxide + "." + Hydroxide + "." + Hydroxide, -823.0, -696.5),
                 ("Cu^2.S^-2", -53.1, -53.6), ("Zn^2.S^-2", -206.0, -201.3), ("Fe^2.S^-2", -100.0, -100.4),
-                ("Pb^2.S^-2", -100.4, -98.7), ("Ag^1.Ag^1.S^-2", -32.6, -40.7)
+                ("Pb^2.S^-2", -100.4, -98.7), ("Ag^1.Ag^1.S^-2", -32.6, -40.7),
+                ("Mg^2.Cl^-1.Cl^-1", -641.8, null), ("Zn^2.Cl^-1.Cl^-1", -415.1, null),
+                ("Cu^2.Cl^-1.Cl^-1", -217.99, null), ("Fe^2.Cl^-1.Cl^-1", -341.79, null),
+                ("Cd^2.Cl^-1.Cl^-1", -391.5, null), ("Pb^2.Cl^-1.Cl^-1", -359.4, -314.1),
+                ("Al^3.Cl^-1.Cl^-1.Cl^-1", -704.2, null), ("Cu^2." + Nitrate + "." + Nitrate, -302.9, null),
+                ("Pb^2." + Nitrate + "." + Nitrate, -451.9, null), ("Fe^2." + Sulfate, -929, null),
+                ("Pb^2." + Sulfate, -919.97, null), ("K^1.K^1." + Carbonate, -1150, null),
+                ("Na^1.OC(=O)O^-1", -950.8, null)
             }.ToDictionary(entry => Formula.Deserialize("linear:" + entry.Code).Serialize(),
                 entry => (entry.Enthalpy, entry.Gibbs));
 

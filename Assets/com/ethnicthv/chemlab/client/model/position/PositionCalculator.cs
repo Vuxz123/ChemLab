@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using com.ethnicthv.chemlab.client.model.position.topology;
+using com.ethnicthv.chemlab.engine.api;
 using com.ethnicthv.chemlab.engine.api.atom;
 using com.ethnicthv.chemlab.engine.api.molecule.formula;
 using UnityEngine;
@@ -56,7 +57,7 @@ namespace com.ethnicthv.chemlab.client.model.position
 
             var best = Quaternion.identity;
             var bestDistance = -1f;
-            foreach (var angle in Twists)
+            foreach (var angle in FindDoubleBondTwists(previous, placed, axis) ?? Twists)
             {
                 var twist = Quaternion.AngleAxis(angle, axis);
                 var distance = offsets.Select(offset => previous.Position + twist * offset)
@@ -69,6 +70,40 @@ namespace com.ethnicthv.chemlab.client.model.position
             }
 
             return best;
+        }
+
+        /// <summary>
+        /// Around a double bond, everything is in one plane. When its sides are known, there is only one way to turn it.
+        /// </summary>
+        /// <returns> null if it can turn </returns>
+        private float[] FindDoubleBondTwists(GenericAtomModel previous, IReadOnlyDictionary<Atom, Vector3> placed,
+            Vector3 axis)
+        {
+            var (first, second) = (previous.ParentAtom.GetAtom(), previous.GetAtom());
+            var bonds = _formula.GetAtomBonds(second);
+            if (bonds.First(bond => bond.GetDestinationAtom() == first).GetBondType() != Bond.BondType.Double ||
+                bonds.Count > 3 || _formula.GetAtomBonds(first).Count > 3) return null;
+
+            var sides = _formula.FindSides(first, second);
+            var firstEnd = sides?.FirstEnd ?? FindEnd(first, second);
+            var secondEnd = sides?.SecondEnd ?? FindEnd(second, first);
+            if (firstEnd == null || secondEnd == null || !placed.TryGetValue(firstEnd, out var firstPosition)) return null;
+
+            var firstSide = Vector3.ProjectOnPlane(firstPosition - previous.ParentAtom.Position, axis);
+            var secondSide = Vector3.ProjectOnPlane(GetOffset(secondEnd, previous), axis);
+            //Note: with only two bonds in a line, there is no side
+            if (firstSide.sqrMagnitude < 0.01f || secondSide.sqrMagnitude < 0.01f) return null;
+
+            var toSameSide = Vector3.SignedAngle(secondSide, firstSide, axis);
+            if (sides.HasValue) return new[] { sides.Value.IsSameSide ? toSameSide : toSameSide + 180 };
+            return Mathf.Abs(toSameSide) < 90
+                ? new[] { toSameSide, toSameSide + 180 }
+                : new[] { toSameSide + 180, toSameSide };
+        }
+
+        private Atom FindEnd(Atom atom, Atom other)
+        {
+            return _formula.GetAtomBonds(atom).Select(bond => bond.GetDestinationAtom()).FirstOrDefault(end => end != other);
         }
 
         private Vector3 GetOffset(Atom atom, GenericAtomModel previous)

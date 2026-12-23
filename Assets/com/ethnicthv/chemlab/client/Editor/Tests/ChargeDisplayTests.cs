@@ -34,12 +34,12 @@ namespace com.ethnicthv.chemlab.client.tests
         [TestCase("linear:O=O^1O^-1", 2, 0, 0, TestName = "Ozone")]
         [TestCase("linear:CC(=O)O^-1", 2, 4, 0, TestName = "Acetate")]
         [TestCase("linear:CC~(~O^-0.5)O^-0.5", 2, 4, 0, TestName = "Acetate written with shared bonds")]
-        [TestCase("benzene:N^1(=O)O^-1", 2, 9, 3, TestName = "Nitrobenzene")]
+        [TestCase("benzene:N^1(=O)O^-1", 8, 6, 0, TestName = "Nitrobenzene")]
         [TestCase("linear:OS(=O)(=O)O", 0, 4, 2, TestName = "Sulfuric acid, already equal")]
         [TestCase("linear:CC(=O)OH", 0, 6, 1, TestName = "Acetic acid, really different")]
         [TestCase("linear:O=C=O", 0, 0, 2, TestName = "Carbon dioxide")]
         [TestCase("linear:ClC(Cl)(Cl)Cl", 0, 4, 0, TestName = "Tetrachloromethane")]
-        [TestCase("benzene:", 0, 9, 3, TestName = "Benzene")]
+        [TestCase("benzene:", 6, 6, 0, TestName = "Benzene")]
         public void EqualBonds_AreDrawnTheSame(string code, int shared, int single, int twofold)
         {
             var processor = Layout(code);
@@ -55,7 +55,7 @@ namespace com.ethnicthv.chemlab.client.tests
             Assert.AreEqual(4, Layout((Formula)Molecules.Sulfate.GetFormula()).SharedBonds.Count);
             Assert.AreEqual(3, Layout((Formula)Molecules.Hydrogensulfate.GetFormula()).SharedBonds.Count);
             Assert.AreEqual(3, Layout((Formula)Molecules.Nitrate.GetFormula()).SharedBonds.Count);
-            Assert.AreEqual(2, Layout((Formula)Molecules.Benzoate.GetFormula()).SharedBonds.Count);
+            Assert.AreEqual(2 + 6, Layout((Formula)Molecules.Benzoate.GetFormula()).SharedBonds.Count);
         }
 
         // Charges of bonded atoms are added up, on the atom in the middle
@@ -153,6 +153,25 @@ namespace com.ethnicthv.chemlab.client.tests
             var place = GetPlace(code, Quaternion.Euler(pitch, yaw, 0), out _);
             Assert.Greater(place.x, 0.3f);
             Assert.Greater(place.y, 0.3f);
+        }
+
+        [Test]
+        public void Label_DoesNotJumpWhileTheMoleculeTurns()
+        {
+            using var labels = new ChargeLabelRenderer();
+            labels.Build(Layout("linear:O^-1P(=O)(O^-1)O^-1"));
+            var changes = 0;
+            Vector2? last = null;
+            for (var yaw = 0f; yaw < 360; yaw += 2)
+            {
+                var camera = Quaternion.Euler(20, yaw, 0);
+                var matrix = labels.GetMatrix(0, camera * new Vector3(0, 0, -1000), camera, 1 / 60f);
+                Vector2 place = Quaternion.Inverse(camera) * (Vector3)matrix.GetColumn(3);
+                if (last.HasValue && Vector2.Distance(place, last.Value) > 0.35f) changes++;
+                last = place;
+            }
+
+            Assert.AreEqual(0, changes);
         }
 
         [TestCase("linear:N^1", 0, 0)]

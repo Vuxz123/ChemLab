@@ -40,7 +40,7 @@ namespace com.ethnicthv.chemlab.client.ui.compound
             
             //Note: update molecule displayed
             _molecule2Display = molecule;
-            compoundName.text = Translator.Instance.Translate(_molecule2Display.GetTranslationKey(false));
+            compoundName.text = MoleculeNames.Get(Translator.Instance, _molecule2Display);
             RenderProgram.Instance.RegisterRenderEntity(_molecule2Display.GetFormula(), Vector3.zero);
             
             if (_centerRenderedMoleculeCoroutine != null)

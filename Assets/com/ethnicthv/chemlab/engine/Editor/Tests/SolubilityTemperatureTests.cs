@@ -65,9 +65,9 @@ namespace com.ethnicthv.chemlab.engine.tests
         }
 
         [Test]
-        public void SaltWithoutData_DoesNotChange()
+        public void SolubleSaltWithoutMeasurements_DoesNotChange()
         {
-            var salt = Bottle.Read("linear:Ni^2.O^-1N^1(=O)O^-1.O^-1N^1(=O)O^-1");
+            var salt = Bottle.Read("linear:Cs^1.OC(=O)O^-1");
             Assert.AreEqual(salt.GetSolubility(), salt.GetSolubility(350), 1E-9);
         }
 

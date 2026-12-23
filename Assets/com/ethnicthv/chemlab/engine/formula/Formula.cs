@@ -61,6 +61,7 @@ namespace com.ethnicthv.chemlab.engine.formula
             formula._startAtom = _startAtom;
             formula._currentAtom = _currentAtom;
             formula._optimumFrownsCode = null;
+            formula._sides.AddRange(_sides);
 
             return formula;
         }
@@ -120,6 +121,7 @@ namespace com.ethnicthv.chemlab.engine.formula
             Bond.BondType bondType = Bond.BondType.Single)
         {
             AddGroupToStructure(_structure, _currentAtom, group, bondType);
+            _sides.AddRange(group._sides);
             OnBondsChanged();
             if (!isSideGroup)
             {
@@ -333,6 +335,7 @@ namespace com.ethnicthv.chemlab.engine.formula
             }
 
             FormulaHelper.AddBondToStructure(root, groupRoot, result._structure, Bond.BondType.Single);
+            result._sides.AddRange(group._sides);
             result.OnBondsChanged();
             return result;
         }
@@ -360,12 +363,17 @@ namespace com.ethnicthv.chemlab.engine.formula
         public List<Formula> SplitParts()
         {
             return GetParts().Select(part =>
-                new Formula(part.ToDictionary(atom => atom, atom => _structure[atom]), part[0])).ToList();
+            {
+                var formula = new Formula(part.ToDictionary(atom => atom, atom => _structure[atom]), part[0]);
+                formula._sides.AddRange(_sides);
+                return formula;
+            }).ToList();
         }
 
         private void AddPart(Formula part)
         {
             foreach (var (atom, bonds) in part._structure) _structure.Add(atom, bonds);
+            _sides.AddRange(part._sides);
             OnBondsChanged();
         }
 

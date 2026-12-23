@@ -36,7 +36,7 @@ namespace com.ethnicthv.chemlab.client.ui.menu.allcompound
         {
             _molecule = molecule;
             
-            nameText.text = Translator.Instance.Translate(_molecule.GetTranslationKey(false));
+            nameText.text = MoleculeNames.Get(Translator.Instance, _molecule);
         }
 
         private void OnClick(bool value)

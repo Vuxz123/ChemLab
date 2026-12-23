@@ -1,0 +1,156 @@
+using System;
+using com.ethnicthv.chemlab.engine.molecule;
+
+namespace com.ethnicthv.chemlab.engine.mixture
+{
+    public partial class Mixture
+    {
+        private const double AcidityPrecision = 1E-11;
+        private const double LowestAcidity = 1E-20;
+        private const double HighestAcidity = 1E12;
+
+        // [H+][OH-] in water
+        internal const double WaterProduct = 1E-14;
+
+        // In kJ for a mole of water that becomes a proton and a hydroxide
+        private const double WaterEnthalpy = 55.8;
+
+        // Of a family in much water. Less than that would only be one more thing to calculate
+        private const double SmallestAcidPart = 1E-5;
+        private const double SmallestDryAcidPart = 1E-9;
+
+        // Of a family. A gas that is only a small part of it stays in the water
+        private const double DissolvedGasPart = 0.02;
+
+        // Smaller changes, compared to all of the acids, are only rounding errors
+        private const double SmallestAcidChange = 5E-7;
+
+        //Note: how many moles there are of each family. One for each thread, as Mixtures are simulated in parallel
+        [ThreadStatic] private static double[] _familyMoles;
+
+        /// <summary>
+        /// Give the protons to the bases that hold them best. That is done at once, as it takes much less than a tick.
+        /// </summary>
+        private void RunAcids()
+        {
+            var families = _check.Acids;
+            var (proton, hydroxide) = ((double)GetMoles(Molecules.Proton), (double)GetMoles(Molecules.Hydroxide));
+            if (families.Count == 0 && (proton <= 0 || hydroxide <= 0)) return;
+
+            var protons = proton - hydroxide;
+            var all = Math.Abs(protons);
+            var hasIons = proton > 0 || hydroxide > 0;
+            if (_familyMoles == null || _familyMoles.Length < families.Count) _familyMoles = new double[families.Count + 8];
+            for (var f = 0; f < families.Count; f++)
+            {
+                var family = families[f];
+                _familyMoles[f] = 0;
+                for (var i = 0; i < family.Members.Length; i++)
+                {
+                    var moles = GetMoles(family.Members[i]);
+                    _familyMoles[f] += moles;
+                    protons += i * (double)moles;
+                    hasIons |= moles > 0 && family.Members[i].IsIon();
+                }
+
+                all += _familyMoles[f];
+            }
+
+            //Note: without water, a molecule keeps its proton
+            var water = GetWaterVolume() * Molecules.Water.GetPureConcentration();
+            if (all <= 0 || (water <= 0 && !hasIons)) return;
+
+            var acidity = FindAcidity(protons, water);
+            var free = protons;
+            var hasChanged = false;
+            //Note: with little water, there is no place for the protons of the smallest parts
+            var smallestPart = water > all ? SmallestAcidPart : SmallestDryAcidPart;
+            //Note: once it is dry, the rest has to become ions again before they crystallize
+            var smallestChange = water > 0 ? SmallestAcidChange * all : 0;
+            for (var f = 0; f < families.Count; f++)
+            {
+                var family = families[f];
+                for (var i = 0; i < family.Members.Length; i++)
+                {
+                    var moles = _familyMoles[f] * family.GetPart(i, acidity, smallestPart);
+                    free -= i * moles;
+                    hasChanged |= Math.Abs(moles - GetMoles(family.Members[i])) > smallestChange;
+                }
+            }
+
+            if (Math.Abs(free) < SmallestAcidChange * all) free = 0;
+            hasChanged |= Math.Abs(free - (proton - hydroxide)) > smallestChange || (proton > 0 && hydroxide > 0);
+
+            if (hasChanged) ChangeAcids(acidity, smallestPart, free, hydroxide);
+            KeepDissolvedGas();
+        }
+
+        private void ChangeAcids(double acidity, double smallestPart, double free, double hydroxide)
+        {
+            var newHydroxide = Math.Max(0, -free);
+            var water = hydroxide - newHydroxide;
+            var enthalpy = -WaterEnthalpy * water;
+            for (var f = 0; f < _check.Acids.Count; f++)
+            {
+                var family = _check.Acids[f];
+                for (var i = 0; i < family.Members.Length; i++)
+                {
+                    var added = _familyMoles[f] * family.GetPart(i, acidity, smallestPart) - GetMoles(family.Members[i]);
+                    SetFluid(family.Members[i], added);
+                    water += added * family.GetWater(i);
+                    enthalpy += added * family.GetEnthalpy(i);
+                }
+            }
+
+            SetFluid(Molecules.Proton, Math.Max(0, free) - GetMoles(Molecules.Proton));
+            SetFluid(Molecules.Hydroxide, newHydroxide - hydroxide);
+            SetFluid(Molecules.Water, water);
+            Heat((float)(-enthalpy * 1000.0));
+
+            void SetFluid(Molecule molecule, double added)
+            {
+                if (added != 0) AddMoles(molecule, (float)added, out _);
+            }
+        }
+
+        /// <summary>
+        /// Find where all of the protons have a place. In much water, the acidity is the concentration of the free ones.
+        /// </summary>
+        private double FindAcidity(double protons, double water)
+        {
+            var (low, high) = (LowestAcidity, HighestAcidity);
+            while (high > low * (1 + AcidityPrecision))
+            {
+                var middle = Math.Sqrt(low * high);
+                if (CountProtons(middle, water) > protons) high = middle;
+                else low = middle;
+            }
+
+            return Math.Sqrt(low * high);
+        }
+
+        private double CountProtons(double acidity, double water)
+        {
+            var pureWater = (double)Molecules.Water.GetPureConcentration();
+            //Note: each free proton needs a molecule of water, so a concentrated acid keeps the most of them
+            var protons = water * acidity / (pureWater + acidity) - water / pureWater * WaterProduct / acidity;
+            for (var f = 0; f < _check.Acids.Count; f++) protons += _familyMoles[f] * _check.Acids[f].GetProtons(acidity);
+            return protons;
+        }
+
+        private void KeepDissolvedGas()
+        {
+            for (var f = 0; f < _check.Acids.Count; f++)
+            {
+                var most = _familyMoles[f] * DissolvedGasPart;
+                foreach (var member in _check.Acids[f].Members)
+                {
+                    //Note: these are done with all of the other gases
+                    if (member.IsSolubleGas || member.GetBoilingPoint() >= _temperature) continue;
+                    var moles = GetMoles(member);
+                    if (moles > 0 && moles < most) _states[member] = 0.0F;
+                }
+            }
+        }
+    }
+}

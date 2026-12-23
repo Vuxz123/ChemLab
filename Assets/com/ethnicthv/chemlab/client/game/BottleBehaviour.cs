@@ -39,15 +39,20 @@ namespace com.ethnicthv.chemlab.client.game
         private readonly BottleGas _gas = new();
         private LiquidDisplay _liquidDisplay;
         private BubbleDisplay _bubbleDisplay;
+        private GasTube _tube;
+        private GasTubeDisplay _gasTubeDisplay;
+        private BottleBehaviour _gasReceiver;
 
         public List<IInteractablePlugin> Plugins { get; } = new();
 
         private IPluggable _pluggable => this;
+        private GasTube _gasTube => _tube ??= new GasTube(ReceiveGas);
 
         private void Awake()
         {
             _liquidDisplay = new LiquidDisplay(fillerPrefab, fillersParent);
             _bubbleDisplay = new BubbleDisplay(bubbles);
+            _gasTubeDisplay = new GasTubeDisplay(transform);
 
             ((IPluggable) this).TryAddAllPlugins(gameObject);
         }
@@ -57,6 +62,7 @@ namespace com.ethnicthv.chemlab.client.game
             InstrumentManager.AddInstrument(gameObject, this);
             InteractableManager.RegisterInteractable(gameObject, this);
             ChemicalTickerHandler.AddTicker(this);
+            _gasTube.Open();
         }
 
         private void OnDisable()
@@ -64,6 +70,8 @@ namespace com.ethnicthv.chemlab.client.game
             InstrumentManager.RemoveInstrument(gameObject);
             InteractableManager.UnregisterInteractable(gameObject);
             ChemicalTickerHandler.RemoveTicker(this);
+            _gasTube.Close();
+            _gasTubeDisplay.Hide();
         }
 
         private void Start()
@@ -73,6 +81,14 @@ namespace com.ethnicthv.chemlab.client.game
 
         private void UpdateBubble()
         {
+            var ledGas = _gasTube.Deliver();
+            if (ledGas != null && !IsEmpty())
+            {
+                ledGas.UpdateColor();
+                _bubbleDisplay.Show(ledGas.GetColor());
+                return;
+            }
+
             if (!_gas.HasGas || IsEmpty())
             {
                 _bubbleDisplay.Hide();
@@ -81,6 +97,39 @@ namespace com.ethnicthv.chemlab.client.game
 
             _bubbleDisplay.Show(_gas.Mixture.GetColor());
             _gas.Escape();
+        }
+
+        //Note: the bottles can be dragged while they are connected
+        private void LateUpdate()
+        {
+            if (_gasTube.IsConnected) _gasTubeDisplay.Show(FindPicture(this), FindPicture(_gasReceiver));
+            else _gasTubeDisplay.Hide();
+        }
+
+        private static SpriteRenderer FindPicture(BottleBehaviour bottle)
+        {
+            return bottle.GetMainTransform().GetComponentInChildren<SpriteRenderer>();
+        }
+
+        private void LeadGasTo(BottleBehaviour other)
+        {
+            _gasReceiver = other;
+            _gasTube.LeadTo(other._gasTube);
+        }
+
+        /// <summary>
+        /// The gas bubbles through the liquid. What does not dissolve is released with the next tick.
+        /// </summary>
+        private void ReceiveGas(Mixture gas, float gasVolume)
+        {
+            //Note: steam becomes water, so there must be some room left
+            if (IsEmpty() || _volume >= maxVolume)
+            {
+                _gas.Add(gas, gasVolume);
+                return;
+            }
+
+            _contents.AddGas(gas, gasVolume, _volume);
         }
 
         private void UpdateLiquid()
@@ -128,6 +177,8 @@ namespace com.ethnicthv.chemlab.client.game
                 options.Add(("Detach from heater", () => HeatingUtil.DetachHeater(this, heater)));
             }
             
+            if (_gasTube.IsConnected) options.Add(("Remove gas tube", _gasTube.Detach));
+
             _pluggable.ForEachPlugin(plugin =>
             {
                 plugin.OnGetOptions(ref options);
@@ -187,6 +238,8 @@ namespace com.ethnicthv.chemlab.client.game
                 case IMixtureContainer mixtureContainer:
                     options.Add(("Pour All", () => PourAll(this, mixtureContainer)));
                     options.Add(("Pour", () => Pour(this, mixtureContainer)));
+                    if (mixtureContainer is BottleBehaviour bottle && _gasTube.CanLeadTo(bottle._gasTube))
+                        options.Add(("Lead gas into", () => LeadGasTo(bottle)));
                     break;
             }
             
@@ -285,7 +338,8 @@ namespace com.ethnicthv.chemlab.client.game
                 {
                     // Note: remove Gas from the mixture
                     var gas = _contents.ReleaseGas(ref _volume, out var gasVolume);
-                    _gas.Collect(gas, gasVolume);
+                    if (_gasTube.IsConnected) _gasTube.Put(gas, gasVolume);
+                    else _gas.Collect(gas, gasVolume);
                 }
             }
 

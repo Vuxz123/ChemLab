@@ -17,21 +17,34 @@ namespace com.ethnicthv.chemlab.engine.mixture
         // There is nearly nothing left of the reactants, so it never goes back
         private const double CompleteConstant = 1E10;
 
+        // How much slower a metal gives hydrogen, for a mole of something in a liter that takes it away
+        private const double HydrogenInhibition = 50;
+
+        // The layer of oxide that a concentrated acid makes on some metals. It is there with about this many moles of the
+        // acid that kept its proton in a liter, and a hot acid dissolves it
+        private const double PassiveConcentration = 5;
+        private const double PassiveOrder = 6;
+        private const double PassiveSlowing = 1E4;
+        private const double PassiveEnergy = 200;
+
         // Larger ones make no difference, but are too large to calculate with
         private const double LargestConstant = 1E200;
 
-        public static IEnumerable<WaterReaction> FindAll(ICollection<Molecule> fluids, ICollection<Molecule> solids)
+        /// <param name="dissolutions"> See <see cref="SaltEquilibria.FindDissolutions"/> </param>
+        public static IEnumerable<WaterReaction> FindAll(List<Equilibrium> dissolutions, ICollection<Molecule> fluids,
+            ICollection<Molecule> solids)
         {
             //Note: a Molecule that is not registered can be there as another object
             var novel = fluids.Concat(solids).Where(molecule => molecule.IsNovel())
                 .GroupBy(molecule => molecule.GetFullID()).ToDictionary(same => same.Key, same => same.First());
             var couples = RedoxCouple.All.Where(couple => Has(couple.Oxidized) || Has(couple.Reduced)).ToList();
 
-            return from taker in couples
+            var reactions = from taker in couples
                 from giver in couples
                 where taker.Potential > giver.Potential && CanReact(taker, giver)
                 where CanGo(taker, giver) || CanGoBack(taker, giver)
                 select Create(taker, giver, FindSame);
+            return reactions.Concat(SaltRedoxReactions.FindAll(dissolutions, solids, CanReact, FindSame));
 
             Molecule FindSame(Molecule molecule)
             {
@@ -81,8 +94,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 SlowestRate * Math.Pow(10, taker.Potential - giver.Potential) * taker.Speed * giver.Speed,
                 Math.Max(taker.ActivationEnergy, giver.ActivationEnergy),
                 molecule => molecule == taker.Oxidized ? taker.Order : molecule == giver.Oxidized ? giver.Order : 1,
-                //Note: a nitrate takes the hydrogen before it can leave the metal
-                taker == RedoxCouple.Hydrogen ? Molecules.Nitrate : null);
+                GetSlowing(taker, giver));
 
             (Molecule, int)[] Replace(List<(Molecule Molecule, int Count)> side)
             {
@@ -90,7 +102,31 @@ namespace com.ethnicthv.chemlab.engine.mixture
             }
         }
 
-        private static double GetConstant(ReactionEnergy energy, double temperature)
+        private static Func<Mixture, double> GetSlowing(RedoxCouple taker, RedoxCouple giver)
+        {
+            var givesHydrogen = taker == RedoxCouple.Hydrogen;
+            if (giver.IsPassiveMetal)
+                return mixture => (givesHydrogen ? GetHydrogenSlowing(mixture) : 1) * GetPassiveSlowing(mixture);
+            return givesHydrogen ? GetHydrogenSlowing : null;
+        }
+
+        //Note: a nitrate or sulfuric acid takes the hydrogen before it can leave the metal
+        private static double GetHydrogenSlowing(Mixture mixture)
+        {
+            return 1 + HydrogenInhibition * (mixture.GetMoles(Molecules.Nitrate) + mixture.GetMoles(Molecules.NitricAcid) +
+                                             mixture.GetMoles(Molecules.SulfuricAcid));
+        }
+
+        private static double GetPassiveSlowing(Mixture mixture)
+        {
+            var acid = mixture.GetMoles(Molecules.NitricAcid) + mixture.GetMoles(Molecules.SulfuricAcid);
+            if (acid <= 0) return 1;
+            return 1 + PassiveSlowing * Math.Pow(acid / PassiveConcentration, PassiveOrder) *
+                Math.Exp(PassiveEnergy / ReactionEnergy.GasConstant *
+                         (1 / mixture.GetTemperature() - 1 / ReactionEnergy.StandardTemperature));
+        }
+
+        public static double GetConstant(ReactionEnergy energy, double temperature)
         {
             return Math.Min(energy.GetEquilibriumConstant(temperature), LargestConstant);
         }

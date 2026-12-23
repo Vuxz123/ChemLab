@@ -20,6 +20,9 @@ namespace com.ethnicthv.chemlab.engine.reaction
         // Metals below it take the oxygen of water instead of the place of another metal
         private const double WaterMetalPotential = -2.5;
 
+        // Compared to a metal without a layer of oxide, which an acid has to dissolve first
+        private const double OxideLayerSpeed = 0.02;
+
         public static readonly RedoxCouple Hydrogen = Balance(Molecules.Proton, Molecules.Hydrogen);
 
         /// <summary> Water that becomes hydrogen, without an acid </summary>
@@ -32,7 +35,7 @@ namespace com.ethnicthv.chemlab.engine.reaction
             Balance(Molecules.Nitrate, Molecules.NitricOxide, 0.01),
             //Note: only the molecules that did not lose their proton give this gas, and there are many of them only in a
             //concentrated acid. The two gases are the same at about 6 moles for a liter
-            Balance(Molecules.NitricAcid, Molecules.NitrogenDioxide, 0.25, 2),
+            Balance(Molecules.NitricAcid, Molecules.NitrogenDioxide, 0.024, 2),
             //Note: the same for this one, which is very slow when it is cold
             new RedoxCouple(Molecules.SulfuricAcid, Molecules.SulfurDioxide, 2, new[] { (Molecules.SulfuricAcid, 2) },
                 new[] { (Molecules.SulfurDioxide, 1), (Molecules.Sulfate, 1), (Molecules.Water, 2) }, 1E-6, 1, 80)
@@ -83,6 +86,10 @@ namespace com.ethnicthv.chemlab.engine.reaction
         /// <summary> A metal that reacts with water before anything that is dissolved in it </summary>
         public bool IsWaterMetal => Reduced.IsSolid() && Potential < WaterMetalPotential;
 
+        /// <summary> A metal that a cold concentrated acid covers with a layer of oxide </summary>
+        public bool IsPassiveMetal => Reduced.IsSolid() && Reduced.GetAtoms()[0].GetElement() is
+            Element.Iron or Element.Aluminum or Element.Chromium or Element.Nickel or Element.Cobalt;
+
         /// <summary>
         /// Add water, protons and electrons until both sides have the same atoms and charge.
         /// </summary>
@@ -124,7 +131,7 @@ namespace com.ethnicthv.chemlab.engine.reaction
 
                     previous ??= Read(Formula.Deserialize("linear:" + property.Symbol));
                     var ion = Read(formula);
-                    yield return Balance(ion, previous);
+                    yield return Balance(ion, previous, element == Element.Aluminum ? OxideLayerSpeed : 1);
                     previous = ion;
                 }
             }

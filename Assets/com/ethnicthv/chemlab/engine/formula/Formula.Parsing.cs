@@ -50,7 +50,7 @@ namespace com.ethnicthv.chemlab.engine.formula
             var structure = FormulaHelper.StripHydrogens(part);
             //Note: hydrogen gas has nothing else to write
             return CanonicalSerializer.Serialize(structure.Count > 0 ? structure : part,
-                GetRings().Where(ring => part.ContainsKey(ring.Atoms[0])).ToList());
+                GetRings().Where(ring => part.ContainsKey(ring.Atoms[0])).ToList(), GetSideLetters());
         }
 
         private static bool IsBenzene(Ring ring)
@@ -107,7 +107,7 @@ namespace com.ethnicthv.chemlab.engine.formula
                 foreach (var bond in branch[atom]) atoms.Push(bond.GetDestinationAtom());
             }
 
-            return CanonicalSerializer.Serialize(FormulaHelper.StripHydrogens(branch), Array.Empty<Ring>(), root);
+            return CanonicalSerializer.Serialize(FormulaHelper.StripHydrogens(branch), Array.Empty<Ring>(), GetSideLetters(), root);
         }
 
         private const string PartSeparator = ".";
@@ -115,7 +115,7 @@ namespace com.ethnicthv.chemlab.engine.formula
         // A dot can also be in a charge, but there is always a digit after it
         private static readonly Regex PartSeparatorPattern = new("\\.(?!\\d)");
 
-        private static Formula ReadParts(string code)
+        private static Formula ReadParts(string code, RingClosures allClosures)
         {
             Formula formula = null;
             foreach (var partCode in PartSeparatorPattern.Split(code))
@@ -123,6 +123,7 @@ namespace com.ethnicthv.chemlab.engine.formula
                 var ringClosures = new RingClosures();
                 var part = CreateGroupFromString(SplitSymbols(partCode), ringClosures);
                 ringClosures.AddBondsTo(part);
+                allClosures.Sides.AddRange(ringClosures.Sides);
                 if (formula == null)
                 {
                     formula = part;
@@ -167,7 +168,7 @@ namespace com.ethnicthv.chemlab.engine.formula
                 var ringClosures = new RingClosures();
                 if (topology == "linear")
                 {
-                    formula = ReadParts(formulaString);
+                    formula = ReadParts(formulaString, ringClosures);
                 }
                 else
                 {
@@ -201,6 +202,7 @@ namespace com.ethnicthv.chemlab.engine.formula
 
                 ringClosures.AddBondsTo(formula);
                 if (addHydrogens) formula.AddAllHydrogens();
+                formula.SetSides(ringClosures.Sides);
 
                 return formula;
             }
@@ -211,9 +213,9 @@ namespace com.ethnicthv.chemlab.engine.formula
         }
 
         // An element, its ring numbers with their bonds, a star for a single electron, its charge and the bond to the next
-        // atom, as "C1=2^-1=" or "N*="
+        // atom, as "C1=2^-1=" or "N*=". A letter after a double bond tells its side, see FindSides
         private static readonly Regex SymbolPattern =
-            new(@"^(?<element>\p{L}+)(?<ring>[=#~]?\d)*(?<single>\*)?(\^(?<charge>[-+.\d]+))?[=#~]?$");
+            new(@"^(?<element>\p{L}+)(?<ring>[=#~]?\d)*(?<single>\*)?(\^(?<charge>[-+.\d]+))?([=#~]|=(?<side>[ez]))?$");
 
         private static Formula CreateGroupFromString(IReadOnlyList<string> symbols, RingClosures ringClosures)
         {
@@ -221,6 +223,8 @@ namespace com.ethnicthv.chemlab.engine.formula
             var hasFormulaBeenInstantiated = false;
             
             var nextAtomBond = Bond.BondType.Single;
+            Atom lastAtom = null;
+            char? nextAtomSide = null;
 
             var i = 0;
             while (i < symbols.Count)
@@ -231,8 +235,9 @@ namespace com.ethnicthv.chemlab.engine.formula
                         "Chain bond type symbols must preceed side groups; for example chloroethene must be 'linear:C=(Cl)C' and not 'linear:C(Cl)=C'.");
                 }
 
-                Dictionary<Formula, Bond.BondType> groupsToAdd = new();
+                Dictionary<Formula, (Bond.BondType Bond, char? Side)> groupsToAdd = new();
                 var thisAtomBond = nextAtomBond;
+                var thisAtomSide = nextAtomSide;
                 string symbol;
                 
                 if (!symbols[i].Contains("("))
@@ -241,7 +246,7 @@ namespace com.ethnicthv.chemlab.engine.formula
                 }
                 else
                 {
-                    var groupBond = FormulaHelper.TrailingBondType(symbols[i]);
+                    var groupBond = ReadTrailingBond(symbols[i]);
                     
                     symbol = symbols[i][..symbols[i].IndexOf('(')];
                     
@@ -270,7 +275,7 @@ namespace com.ethnicthv.chemlab.engine.formula
                             subSymbols.Add(symbols[i][..j]);
                             groupsToAdd.Add(CreateGroupFromString(subSymbols, ringClosures), groupBond);
                             subSymbols = new List<string>();
-                            groupBond = FormulaHelper.TrailingBondType(symbols[i]);
+                            groupBond = ReadTrailingBond(symbols[i]);
                             added = true;
                         }
 
@@ -284,7 +289,7 @@ namespace com.ethnicthv.chemlab.engine.formula
                 var match = SymbolPattern.Match(symbol);
                 if (!match.Success) throw new Exception("Cannot read '" + symbol + "'");
 
-                nextAtomBond = BondSerialize.Deserialize(symbol[^1]);
+                (nextAtomBond, nextAtomSide) = ReadTrailingBond(symbol);
 
                 var element = ElementProperty.GetElementProperty(match.Groups["element"].Value).GetElement();
                 var charge = match.Groups["charge"].Success
@@ -315,6 +320,7 @@ namespace com.ethnicthv.chemlab.engine.formula
                 if (hasFormulaBeenInstantiated)
                 { //if this is not the first Atom
                     formula.AddGroup(new Formula(atom), false, thisAtomBond);
+                    if (thisAtomSide.HasValue) ringClosures.Sides.Add((lastAtom, atom, thisAtomSide.Value));
                 }
                 else
                 {
@@ -322,15 +328,25 @@ namespace com.ethnicthv.chemlab.engine.formula
                     hasFormulaBeenInstantiated = true;
                 }
 
-                foreach (var group in groupsToAdd.Keys)
+                foreach (var (group, (bond, side)) in groupsToAdd)
                 {
-                    formula.AddGroup(group, true, groupsToAdd[group]);
+                    formula.AddGroup(group, true, bond);
+                    if (side.HasValue) ringClosures.Sides.Add((atom, group._startAtom, side.Value));
                 }
+
+                lastAtom = atom;
 
                 i++;
             }
 
             return formula;
+        }
+
+        /// <returns> The bond at the end of a symbol, and its letter if it has one </returns>
+        private static (Bond.BondType Bond, char? Side) ReadTrailingBond(string symbol)
+        {
+            var hasSide = symbol.Length > 1 && symbol[^2] == '=' && symbol[^1] is SameSide or OtherSide;
+            return hasSide ? (Bond.BondType.Double, symbol[^1]) : (BondSerialize.Deserialize(symbol[^1]), null);
         }
     }
 }

@@ -1,0 +1,146 @@
+using System.Collections.Generic;
+using System.Linq;
+using com.ethnicthv.chemlab.client.api.core;
+using com.ethnicthv.chemlab.engine.api;
+using com.ethnicthv.chemlab.engine.api.element;
+using com.ethnicthv.chemlab.engine.api.molecule;
+using com.ethnicthv.chemlab.engine.molecule;
+
+namespace com.ethnicthv.chemlab.client.core.game
+{
+    /// <summary>
+    /// The names of the molecules. A salt, ion or metal that is not registered gets a name from its parts, as
+    /// "Copper(II) Nitrate".
+    /// </summary>
+    public static class MoleculeNames
+    {
+        private const string KeyPrefix = "chemical.";
+        private const string IonSuffix = " Ion";
+
+        private static readonly Dictionary<string, string> Names = new()
+        {
+            { "water", "Water" }, { "proton", "Hydrogen Ion" }, { "hydroxide", "Hydroxide" }, { "hydrogen", "Hydrogen" },
+            { "bromine", "Bromine" }, { "ammonia", "Ammonia" },
+
+            // Oxides
+            { "nitric_oxide", "Nitric Oxide" }, { "nitrogen_dioxide", "Nitrogen Dioxide" },
+            { "sulfur_dioxide", "Sulfur Dioxide" }, { "carbon_dioxide", "Carbon Dioxide" },
+
+            // Acids
+            { "sulfuric_acid", "Sulfuric Acid" }, { "oleum", "Oleum" }, { "hydrochloric_acid", "Hydrochloric Acid" },
+            { "hydrobromic_acid", "Hydrobromic Acid" }, { "nitric_acid", "Nitric Acid" }, { "acetic_acid", "Acetic Acid" },
+            { "benzoic_acid", "Benzoic Acid" }, { "benzenesulfonic_acid", "Benzenesulfonic Acid" },
+
+            // Organic
+            { "benzene", "Benzene" }, { "toluene", "Toluene" }, { "phenol", "Phenol" }, { "aniline", "Aniline" },
+            { "nitrobenzene", "Nitrobenzene" }, { "bromobenzene", "Bromobenzene" },
+
+            // Positive ions
+            { "sodium_ion", "Sodium Ion" }, { "potassium_ion", "Potassium Ion" }, { "magnesium_ion", "Magnesium Ion" },
+            { "calcium_ion", "Calcium Ion" }, { "barium_ion", "Barium Ion" }, { "silver_ion", "Silver Ion" },
+            { "zinc_ion", "Zinc Ion" }, { "copper_II_ion", "Copper(II) Ion" }, { "iron_II_ion", "Iron(II) Ion" },
+            { "iron_III_ion", "Iron(III) Ion" }, { "ammonium", "Ammonium Ion" }, { "anilinium", "Anilinium Ion" },
+
+            // Negative ions
+            { "chloride", "Chloride" }, { "bromide", "Bromide" }, { "sulfate", "Sulfate" },
+            { "hydrogensulfate", "Hydrogen Sulfate" }, { "nitrate", "Nitrate" }, { "carbonate", "Carbonate" },
+            { "hydrogencarbonate", "Hydrogen Carbonate" }, { "sulfite", "Sulfite" },
+            { "hydrogensulfite", "Hydrogen Sulfite" },
+            { "acetate", "Acetate" }, { "benzoate", "Benzoate" }, { "phenolate", "Phenolate" },
+
+            // Metals
+            { "sodium", "Sodium" }, { "magnesium", "Magnesium" }, { "zinc", "Zinc" }, { "iron", "Iron" },
+            { "copper", "Copper" }, { "silver", "Silver" },
+
+            // Salts
+            { "sodium_chloride", "Sodium Chloride" }, { "potassium_chloride", "Potassium Chloride" },
+            { "potassium_nitrate", "Potassium Nitrate" }, { "sodium_hydroxide", "Sodium Hydroxide" },
+            { "sodium_carbonate", "Sodium Carbonate" }, { "copper_II_sulfate", "Copper(II) Sulfate" },
+            { "zinc_sulfate", "Zinc Sulfate" }, { "silver_nitrate", "Silver Nitrate" },
+            { "calcium_chloride", "Calcium Chloride" }, { "barium_chloride", "Barium Chloride" },
+            { "iron_III_chloride", "Iron(III) Chloride" }, { "iron_III_bromide", "Iron(III) Bromide" },
+            { "silver_chloride", "Silver Chloride" }, { "silver_bromide", "Silver Bromide" },
+            { "barium_sulfate", "Barium Sulfate" }, { "calcium_carbonate", "Calcium Carbonate" },
+            { "calcium_hydroxide", "Calcium Hydroxide" },
+            { "magnesium_hydroxide", "Magnesium Hydroxide" }, { "copper_II_hydroxide", "Copper(II) Hydroxide" },
+            { "iron_III_hydroxide", "Iron(III) Hydroxide" }
+        };
+
+        // Of single atoms with a negative charge
+        private static readonly Dictionary<Element, string> NegativeIons = new()
+        {
+            { Element.Fluorine, "Fluoride" }, { Element.Chlorine, "Chloride" }, { Element.Bromine, "Bromide" },
+            { Element.Iodine, "Iodide" }, { Element.Oxygen, "Oxide" }, { Element.Sulfur, "Sulfide" },
+            { Element.Nitrogen, "Nitride" }
+        };
+
+        // Metals that always have the same charge, so that it is not written
+        private static readonly HashSet<Element> SingleChargeMetals = new()
+        {
+            Element.Lithium, Element.Sodium, Element.Potassium, Element.Rubidium, Element.Cesium, Element.Beryllium,
+            Element.Magnesium, Element.Calcium, Element.Strontium, Element.Barium, Element.Aluminum, Element.Zinc,
+            Element.Cadmium, Element.Silver
+        };
+
+        private static readonly string[] RomanNumbers = { "", "I", "II", "III", "IV", "V", "VI", "VII", "VIII" };
+
+        private static readonly string[] Prefixes =
+            { "", "Mono", "Di", "Tri", "Tetra", "Penta", "Hexa", "Hepta", "Octa", "Nona", "Deca" };
+
+        /// <summary>
+        /// Add the names that the translator does not have yet.
+        /// </summary>
+        public static void AddTo(ITranslator translator)
+        {
+            foreach (var (id, name) in Names)
+            {
+                if (!translator.HasTranslation(KeyPrefix + id)) translator.AddTranslation(KeyPrefix + id, name);
+            }
+        }
+
+        public static string Get(ITranslator translator, IMolecule molecule)
+        {
+            var key = molecule.GetTranslationKey(false);
+            if (translator.HasTranslation(key)) return translator.Translate(key);
+
+            var name = molecule is Molecule substance ? FindName(translator, substance) : null;
+            return name ?? molecule.GetSerlializedMolecularFormula(true, true);
+        }
+
+        private static string FindName(ITranslator translator, Molecule molecule)
+        {
+            if (molecule.IsSalt) return FindSaltName(translator, molecule);
+
+            var atoms = molecule.GetAtoms();
+            if (atoms.Count != 1) return null;
+
+            var element = atoms[0].GetElement();
+            var charge = molecule.GetCharge();
+            if (charge < 0) return NegativeIons.GetValueOrDefault(element);
+
+            var metal = atoms[0].GetProperty();
+            if (metal.Group != ElementGroup.Metals) return null;
+            if (charge == 0) return metal.Name;
+            var number = SingleChargeMetals.Contains(element) || charge >= RomanNumbers.Length ? "" : "(" + RomanNumbers[charge] + ")";
+            return metal.Name + number + IonSuffix;
+        }
+
+        private static string FindSaltName(ITranslator translator, Molecule salt)
+        {
+            var names = new List<string>();
+            foreach (var (part, count) in salt.Ions.OrderBy(entry => entry.Ion.GetCharge() > 0 ? 0 : entry.Ion.IsIon() ? 1 : 2))
+            {
+                if (part == Molecules.Water)
+                {
+                    names.Add((count < Prefixes.Length ? Prefixes[count] : "") + (count < Prefixes.Length ? "hydrate" : "Hydrate"));
+                    continue;
+                }
+
+                var name = Get(translator, part);
+                names.Add(name.EndsWith(IonSuffix) ? name[..^IonSuffix.Length] : name);
+            }
+
+            return string.Join(" ", names);
+        }
+    }
+}

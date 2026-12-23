@@ -15,8 +15,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
         private const float TicksPerSecond = 20;
         public static readonly float ImpurityThreshold = 0.1F;
 
-        // A liter with a few grams of a fine solid is already hard to look through
-        private const float CloudyGrams = 5.0F;
+        // A liter with a gram or two of a fine solid is already hard to look through, as milky lime water
+        private const float CloudyGrams = 1.5F;
         private const float MaxCloudiness = 0.95F;
 
         // Compared to the same moles of a liquid

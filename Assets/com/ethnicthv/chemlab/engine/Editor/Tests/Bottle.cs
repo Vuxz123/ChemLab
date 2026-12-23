@@ -29,6 +29,12 @@ namespace com.ethnicthv.chemlab.engine.tests
             foreach (var (molecule, moles) in content) Mixture.AddMoles(molecule, moles, out _);
         }
 
+        public void Add(Molecule molecule, float moles)
+        {
+            Mixture.AddMoles(molecule, moles / _volume, out _);
+            Mixture.DisturbEquilibrium();
+        }
+
         public Bottle Wait(float seconds)
         {
             for (var i = 0; i < seconds * 20; i++)
@@ -50,6 +56,9 @@ namespace com.ethnicthv.chemlab.engine.tests
 
         /// <summary> The moles that left the bottle </summary>
         public float Gas(Molecule molecule) => _gas.GetValueOrDefault(molecule);
+
+        /// <summary> The moles in the bottle and the ones that left it </summary>
+        public float All(Molecule molecule) => Moles(molecule) + Gas(molecule);
 
         public float TotalCharge() => Mixture.GetMolecules().Sum(molecule => molecule.GetCharge() * Moles(molecule));
 

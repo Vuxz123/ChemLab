@@ -54,8 +54,11 @@ namespace com.ethnicthv.chemlab.engine.mixture
                     var concentration = mixture.GetMoles(molecule);
                     moleculesAndMoles[molecule] = moleculesAndMoles.GetValueOrDefault(molecule, 0)
                                                   + concentration * amount;
-                    totalEnergy += molecule.GetLatentHeat() * concentration *
-                                   mixture._states.GetValueOrDefault(molecule, 0) * amount;
+                    //Note: a dissolved gas does not need to boil again
+                    var gasPart = molecule.IsSolubleGas && Equilibrium.IsGas(molecule, mixture)
+                        ? 1
+                        : mixture._states.GetValueOrDefault(molecule, 0);
+                    totalEnergy += molecule.GetLatentHeat() * concentration * gasPart * amount;
                     totalEnergy += molecule.GetMolarHeatCapacity() * concentration * mixture._temperature * amount;
                 }
 
@@ -101,6 +104,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             resultMixture.Heat(totalEnergy / totalAmount);
 
             resultMixture.CheckMixture();
+            resultMixture.SetGasStates();
             resultMixture.UpdateColor();
             resultMixture.UpdateNextBoilingPoints();
             return (resultMixture, totalAmount);

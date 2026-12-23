@@ -16,6 +16,9 @@ namespace com.ethnicthv.chemlab.engine.api.molecule.formula
         public IReadOnlyList<Atom> GetAtoms();
         public IReadOnlyList<Bond> GetBonds();
         public IReadOnlyList<Bond> GetAtomBonds(Atom atom);
+
+        /// <returns> null if it has no sides, or if they are not known </returns>
+        public DoubleBondSides? FindSides(Atom first, Atom second);
         public string Serialize();
     }
 }

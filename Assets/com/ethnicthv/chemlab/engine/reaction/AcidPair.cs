@@ -1,0 +1,52 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using com.ethnicthv.chemlab.engine.api.element;
+using com.ethnicthv.chemlab.engine.molecule;
+
+namespace com.ethnicthv.chemlab.engine.reaction
+{
+    /// <summary>
+    /// An acid and what is left of it without a proton. They change into each other as fast as they meet water, so only
+    /// the equilibrium matters.
+    /// </summary>
+    public sealed class AcidPair
+    {
+        private static readonly List<AcidPair> Pairs = new();
+
+        public static IReadOnlyList<AcidPair> All => Pairs;
+
+        public readonly Molecule Acid;
+        public readonly Molecule Base;
+
+        /// <summary> The concentration of protons at which there is as much of the acid as of the base </summary>
+        public readonly double Constant;
+
+        /// <summary> In kJ for a mole of the acid that loses its proton </summary>
+        public readonly double Enthalpy;
+
+        /// <summary> The molecules of water that the acid takes to lose its proton, as carbon dioxide does </summary>
+        public readonly int Water;
+
+        private AcidPair(Molecule acid, Molecule conjugateBase, double pKa, double? enthalpy)
+        {
+            Acid = acid;
+            Base = conjugateBase;
+            Constant = Math.Pow(10, -pKa);
+            Water = conjugateBase.GetMolecularFormula().GetValueOrDefault(Element.Oxygen) -
+                    acid.GetMolecularFormula().GetValueOrDefault(Element.Oxygen);
+            Enthalpy = enthalpy ?? ReactionEnergy.Find(new[] { (acid, 1), (Molecules.Water, Water) },
+                           new[] { (conjugateBase, 1), (Molecules.Proton, 1) })?.Enthalpy
+                       //Note: the published energies are the ones of the gas, but here it is in the water
+                       + conjugateBase.GasDissolutionEnthalpy - acid.GasDissolutionEnthalpy ??
+                       throw new ArgumentException("The heat of " + acid.GetFullID() + " is not known");
+        }
+
+        internal static AcidPair Register(Molecule acid, Molecule conjugateBase, double pKa, double? enthalpy)
+        {
+            var pair = new AcidPair(acid, conjugateBase, pKa, enthalpy);
+            Pairs.Add(pair);
+            return pair;
+        }
+    }
+}

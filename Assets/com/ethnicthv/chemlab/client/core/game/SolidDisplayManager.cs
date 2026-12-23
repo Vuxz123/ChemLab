@@ -1,6 +1,7 @@
 ﻿using _VuTH.Common;
 using System.Collections.Generic;
 using com.ethnicthv.chemlab.client.api.core;
+using com.ethnicthv.chemlab.engine.molecule;
 using UnityEngine;
 
 namespace com.ethnicthv.chemlab.client.core.game
@@ -28,9 +29,11 @@ namespace com.ethnicthv.chemlab.client.core.game
             }
         }
         
-        public SolidDisplay GetSolidDisplay(string key)
+        public (Sprite Sprite, Color Color) GetSolidDisplay(Molecule solid)
         {
-            return _solidDisplayMap.TryGetValue(key, out var value) ? value : defaultSolidDisplay;
+            return _solidDisplayMap.TryGetValue(solid.GetFullID(), out var display)
+                ? (display.sprite, display.color)
+                : (defaultSolidDisplay.sprite, defaultSolidDisplay.color * SolidColors.Get(solid));
         }
     }
 }

@@ -4,6 +4,7 @@
     "references": [
         "Chemlab.Client",
         "Chemlab.Engine",
+        "Unity.Serialization",
         "Unity.TextMeshPro",
         "UnityEngine.UI",
         "UnityEngine.TestRunner",

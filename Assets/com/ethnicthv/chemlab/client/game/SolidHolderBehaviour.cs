@@ -18,8 +18,6 @@ namespace com.ethnicthv.chemlab.client.game
         
         private float _mass;
         
-        private SolidDisplay _solidDisplay;
-
 
         public List<IInteractablePlugin> Plugins { get; } = new();
 
@@ -186,10 +184,7 @@ namespace com.ethnicthv.chemlab.client.game
                 return;
             }
             
-            _solidDisplay = SolidDisplayManager.Instance.GetSolidDisplay(_solidMolecule.GetFullID());
-
-            solidRenderer.sprite = _solidDisplay.sprite;
-            solidRenderer.color = _solidDisplay.color;
+            (solidRenderer.sprite, solidRenderer.color) = SolidDisplayManager.Instance.GetSolidDisplay(_solidMolecule);
             this.Log("Updated solid display");
         }
         

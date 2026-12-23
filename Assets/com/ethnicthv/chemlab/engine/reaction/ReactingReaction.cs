@@ -44,6 +44,9 @@ namespace com.ethnicthv.chemlab.engine.reaction
         private float _standardHalfCellPotential;
         private int _electrons;
 
+        /// <summary> Between an acid and a base, see <see cref="AcidPair"/> </summary>
+        public bool IsInstant { get; private set; }
+
         private ReactingReaction _reverseReaction;
         private string _id;
 

@@ -33,17 +33,36 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void Tick_ReactionWithTwoDissolvedReactants_RunsOnce()
         {
+            //Note: not registered, so that no other test has this reaction
+            var (first, second, product) = (Bottle.Read("linear:CCCC"), Bottle.Read("linear:CCCCC"), Bottle.Read("linear:CCCCCC"));
+            var reaction = ReactingReaction.CreateBuilder().ID("test_two_reactants").AddReactant(first, 1, 1)
+                .AddReactant(second, 1, 1).AddProduct(product).ActivationEnergy(2.477721F).PreexponentialFactor(500F).Build();
             var (mixture, _) = Mixture.Mix(new Dictionary<Mixture, float>
             {
-                { MixtureOf(Molecules.Proton, 0.04f), 1f },
-                { MixtureOf(Molecules.Hydroxide, 0.04f), 1f }
+                { MixtureOf(first, 0.04f), 1f },
+                { MixtureOf(second, 0.04f), 1f }
             });
-            var consumedPerTick = StaticReactions.AcidBaseNeutralization.GetRateConstant(RoomTemperature)
-                                  * 0.02f * 0.02f / TicksPerSecond;
+            var consumedPerTick = reaction.GetRateConstant(RoomTemperature) * 0.02f * 0.02f / TicksPerSecond;
 
             mixture.Tick(out _);
 
-            Assert.AreEqual(0.02f - consumedPerTick, mixture.GetMoles(Molecules.Proton), consumedPerTick * 0.05f);
+            Assert.AreEqual(0.02f - consumedPerTick, mixture.GetMoles(first), consumedPerTick * 0.05f);
+        }
+
+        [Test]
+        public void Tick_AcidAndBase_NeutralizeAtOnce()
+        {
+            var (mixture, _) = Mixture.Mix(new Dictionary<Mixture, float>
+            {
+                { MixtureOf(Molecules.Proton, 0.04f), 1f },
+                { MixtureOf(Molecules.Hydroxide, 0.02f), 1f }
+            });
+
+            mixture.Tick(out _);
+
+            Assert.AreEqual(0.01f, mixture.GetMoles(Molecules.Proton), 0.00001f);
+            Assert.AreEqual(0.01f, mixture.GetMoles(Molecules.Water), 0.00001f);
+            Assert.IsFalse(mixture.ContainMolecule(Molecules.Hydroxide));
         }
 
         [Test]

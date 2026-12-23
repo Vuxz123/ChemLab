@@ -1,11 +1,10 @@
-﻿using System;
-using com.ethnicthv.chemlab.client.core.game;
+﻿using com.ethnicthv.chemlab.engine.molecule;
 using UnityEngine;
 
 namespace com.ethnicthv.chemlab.client.api.core
 {
     public interface ISolidDisplayManager
     {
-        public SolidDisplay GetSolidDisplay(string key);
+        (Sprite Sprite, Color Color) GetSolidDisplay(Molecule solid);
     }
 }

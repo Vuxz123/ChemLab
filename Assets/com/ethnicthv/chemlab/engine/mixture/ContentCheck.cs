@@ -21,6 +21,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         public readonly List<Equilibrium> SaltExchanges;
         public readonly List<WaterReaction> WaterReactions;
+        public readonly List<AcidFamily> Acids;
 
         private readonly Molecule[] _fluids;
         private readonly Molecule[] _solids;
@@ -33,8 +34,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
             Reactions = reactions;
             Salts = SaltEquilibria.FindDissolutions(fluids.Keys, solids.Keys);
             SaltExchanges = SaltEquilibria.FindExchanges(Salts);
-            WaterReactions = RedoxReactions.FindAll(fluids.Keys, solids.Keys)
+            WaterReactions = RedoxReactions.FindAll(Salts, fluids.Keys, solids.Keys)
                 .Concat(AcidGasReactions.FindAll(Salts, fluids.Keys, solids.Keys)).ToList();
+            Acids = AcidFamily.FindAll(fluids.Keys);
             _fluids = GetKeys(fluids);
             _solids = GetKeys(solids);
             _version = ReactionProgram.Version;

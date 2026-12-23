@@ -131,6 +131,31 @@ namespace com.ethnicthv.chemlab.client.model
         
         public static IReadOnlyDictionary<Element, float> Radius => _rawRadius;
 
+        // How large an ion of 1 angstrom is drawn
+        private const float IonScale = 0.6f;
+
+        // In angstroms, of the ions that are a single atom
+        private static readonly Dictionary<(Element, int), float> IonRadius = new()
+        {
+            {(Element.Lithium, 1), 0.76f}, {(Element.Sodium, 1), 1.02f}, {(Element.Potassium, 1), 1.38f},
+            {(Element.Rubidium, 1), 1.52f}, {(Element.Cesium, 1), 1.67f}, {(Element.Silver, 1), 1.15f},
+            {(Element.Magnesium, 2), 0.72f}, {(Element.Calcium, 2), 1.00f}, {(Element.Strontium, 2), 1.18f},
+            {(Element.Barium, 2), 1.35f}, {(Element.Manganese, 2), 0.83f}, {(Element.Iron, 2), 0.78f},
+            {(Element.Cobalt, 2), 0.75f}, {(Element.Nickel, 2), 0.69f}, {(Element.Copper, 2), 0.73f},
+            {(Element.Zinc, 2), 0.74f}, {(Element.Cadmium, 2), 0.95f}, {(Element.Tin, 2), 1.18f},
+            {(Element.Lead, 2), 1.19f}, {(Element.Mercury, 2), 1.02f}, {(Element.Aluminum, 3), 0.54f},
+            {(Element.Chromium, 3), 0.62f}, {(Element.Iron, 3), 0.65f}, {(Element.Fluorine, -1), 1.33f},
+            {(Element.Chlorine, -1), 1.81f}, {(Element.Bromine, -1), 1.96f}, {(Element.Iodine, -1), 2.20f},
+            {(Element.Oxygen, -2), 1.40f}, {(Element.Sulfur, -2), 1.84f}
+        };
+
+        /// <returns> The size that the atom is drawn with, null if it is not known </returns>
+        public static float? Find(Atom atom)
+        {
+            if (IonRadius.TryGetValue((atom.GetElement(), (int)atom.FormalCharge), out var ion)) return ion * IonScale;
+            return Radius.TryGetValue(atom.GetElement(), out var radius) ? radius : null;
+        }
+
         public static float GetBondLength(Atom first, Atom second)
         {
             return Radius[first.GetElement()] + Radius[second.GetElement()] + 1;

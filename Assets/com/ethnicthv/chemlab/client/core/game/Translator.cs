@@ -34,6 +34,8 @@ namespace com.ethnicthv.chemlab.client.core.game
             {
                 _translationMap[translation.key] = translation.value;
             }
+
+            MoleculeNames.AddTo(this);
         }
         
         public string Translate(string key)

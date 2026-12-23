@@ -34,7 +34,7 @@ namespace com.ethnicthv.chemlab.client.ui.contents
             _molecule = molecule;
             gameObject.SetActive(true);
             gameObject.transform.SetAsLastSibling();
-            moleculeNameText.text = (molecule.IsSolid() ? "(S) " : "") + Translator.Instance.Translate(molecule.GetTranslationKey(false));
+            moleculeNameText.text = (molecule.IsSolid() ? "(S) " : "") + MoleculeNames.Get(Translator.Instance, molecule);
             molesText.text = moles.ToString(CultureInfo.InvariantCulture);
         }
 

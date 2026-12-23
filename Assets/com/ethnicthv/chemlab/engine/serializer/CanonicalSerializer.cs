@@ -15,18 +15,24 @@ namespace com.ethnicthv.chemlab.engine.serializer
     /// </summary>
     public class CanonicalSerializer
     {
+        // Other than the values of BondType. A double bond can have a letter, see Formula.FindSides
         private const int SharedBond = 0;
+        private const int FirstBondWithLetter = 5;
+        private const string Letters = "ez";
 
         private readonly List<Atom> _atoms;
         private readonly bool[] _inRing;
         private readonly bool[] _hasSharedDoubleBond;
         private readonly List<(int Atom, int BondType)>[] _neighbors;
+        private readonly IReadOnlyDictionary<(Atom, Atom), char> _letters;
         private readonly Atom _start;
         private string _bestCode;
 
-        private CanonicalSerializer(Dictionary<Atom, List<Bond>> structure, IReadOnlyList<Ring> rings, Atom start)
+        private CanonicalSerializer(Dictionary<Atom, List<Bond>> structure, IReadOnlyList<Ring> rings,
+            IReadOnlyDictionary<(Atom, Atom), char> letters, Atom start)
         {
             _start = start;
+            _letters = letters;
             _atoms = structure.Keys.ToList();
             var indices = new Dictionary<Atom, int>();
             foreach (var atom in _atoms) indices.Add(atom, indices.Count);
@@ -47,18 +53,27 @@ namespace com.ethnicthv.chemlab.engine.serializer
             _hasSharedDoubleBond = _atoms.Select(atom => structure[atom].Any(bond =>
                 bond.GetBondType() == Bond.BondType.Double &&
                 sharedBonds.Contains((atom, bond.GetDestinationAtom())))).ToArray();
-            _neighbors = _atoms.Select(atom => structure[atom].Select(bond => (indices[bond.GetDestinationAtom()],
-                    sharedBonds.Contains((atom, bond.GetDestinationAtom())) ? SharedBond : (int)bond.GetBondType()))
-                .ToList()).ToArray();
+            _neighbors = _atoms.Select(atom => structure[atom].Select(bond =>
+                (indices[bond.GetDestinationAtom()], GetBondKind(atom, bond))).ToList()).ToArray();
+
+            int GetBondKind(Atom atom, Bond bond)
+            {
+                var ends = (atom, bond.GetDestinationAtom());
+                if (sharedBonds.Contains(ends)) return SharedBond;
+                return letters.TryGetValue(ends, out var letter)
+                    ? FirstBondWithLetter + Letters.IndexOf(letter)
+                    : (int)bond.GetBondType();
+            }
         }
 
         /// <param name="structure"> The atoms and bonds to write </param>
         /// <param name="rings"> The rings of the structure </param>
+        /// <param name="letters"> What to write after some of the double bonds </param>
         /// <param name="start"> The first atom of the code, null to choose it </param>
         public static string Serialize(Dictionary<Atom, List<Bond>> structure, IReadOnlyList<Ring> rings,
-            Atom start = null)
+            IReadOnlyDictionary<(Atom, Atom), char> letters, Atom start = null)
         {
-            var serializer = new CanonicalSerializer(structure, rings, start);
+            var serializer = new CanonicalSerializer(structure, rings, letters, start);
             serializer.Search(serializer.Refine(serializer.GetFirstRanks()));
             return serializer._bestCode;
         }
@@ -146,7 +161,7 @@ namespace com.ethnicthv.chemlab.engine.serializer
                     new Bond(_atoms[i], _atoms[neighbor.Atom], GetBondType(i, neighbor, partners))).ToList());
             }
 
-            return RingSerializer.Serialize(structure);
+            return RingSerializer.Serialize(structure, _letters);
         }
 
         /// <summary>
@@ -160,6 +175,7 @@ namespace com.ethnicthv.chemlab.engine.serializer
         private static Bond.BondType GetBondType(int atom, (int Atom, int BondType) neighbor,
             Dictionary<int, int> partners)
         {
+            if (neighbor.BondType >= FirstBondWithLetter) return Bond.BondType.Double;
             if (neighbor.BondType != SharedBond) return (Bond.BondType)neighbor.BondType;
             return partners.TryGetValue(atom, out var partner) && partner == neighbor.Atom
                 ? Bond.BondType.Double

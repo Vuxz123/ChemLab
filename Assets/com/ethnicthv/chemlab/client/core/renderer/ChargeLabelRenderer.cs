@@ -18,10 +18,17 @@ namespace com.ethnicthv.chemlab.client.core.renderer
         private static readonly float[] Angles = { 45, 135, -45, -135, 90, 0, 180, -90 };
         private static readonly float[] Distances = { TextRadius + 0.05f, TextRadius + 0.45f };
 
+        // A label stays at its place while it has this much space, so that it does not go back and forth
+        private const float SpaceToStay = 0.3f;
+
+        // How much of the way to a new place is left after a second is e^-Speed
+        private const float Speed = 8;
+
         private static readonly int DepthTest = Shader.PropertyToID("unity_GUIZTestMode");
 
         private readonly Dictionary<string, Mesh> _meshes = new();
         private readonly List<(Vector3 Position, float Radius, Mesh Mesh)> _labels = new();
+        private readonly List<LabelPlace> _places = new();
         private readonly List<(Vector3 Position, float Radius)> _atoms = new();
         private readonly List<(Vector3 Start, Vector3 End)> _bonds = new();
         private Material _material;
@@ -29,6 +36,7 @@ namespace com.ethnicthv.chemlab.client.core.renderer
         public void Build(RenderProcessor processor)
         {
             _labels.Clear();
+            _places.Clear();
             _atoms.Clear();
             _bonds.Clear();
             if (processor.ChargeLabels.Count == 0) return;
@@ -48,6 +56,7 @@ namespace com.ethnicthv.chemlab.client.core.renderer
                 }
 
                 _labels.Add((label.Atom.Position, label.Atom.Radius, mesh));
+                _places.Add(new LabelPlace());
             }
 
             if (_material != null) return;
@@ -61,15 +70,35 @@ namespace com.ethnicthv.chemlab.client.core.renderer
         {
             for (var i = 0; i < _labels.Count; i++)
             {
-                cmd.DrawMesh(_labels[i].Mesh, GetMatrix(i, cameraPosition, cameraRotation), _material, 0, 0);
+                cmd.DrawMesh(_labels[i].Mesh, GetMatrix(i, cameraPosition, cameraRotation, Time.unscaledDeltaTime), _material, 0, 0);
             }
         }
 
-        public Matrix4x4 GetMatrix(int label, Vector3 cameraPosition, Quaternion cameraRotation)
+        /// <param name="label"> The index of the label </param>
+        /// <param name="cameraPosition"> Where it is seen from </param>
+        /// <param name="cameraRotation"> The label has the same one </param>
+        /// <param name="seconds"> Since the last time. A new label is at its place at once </param>
+        public Matrix4x4 GetMatrix(int label, Vector3 cameraPosition, Quaternion cameraRotation, float seconds = 0)
         {
             var (position, radius, _) = _labels[label];
+            var place = _places[label];
             var view = new View(cameraPosition, cameraRotation, position);
+            if (!place.IsKnown)
+            {
+                place.Target = place.Current = FindPlace(radius, view);
+                place.IsKnown = true;
+            }
+            else
+            {
+                if (GetSpace(place.Target, view) < SpaceToStay) place.Target = FindPlace(radius, view);
+                place.Current = Vector2.Lerp(place.Target, place.Current, Mathf.Exp(-Speed * seconds));
+            }
 
+            return Matrix4x4.TRS(position + cameraRotation * place.Current, cameraRotation, Vector3.one);
+        }
+
+        private Vector2 FindPlace(float radius, View view)
+        {
             Vector2 best = default;
             var bestSpace = float.NegativeInfinity;
             foreach (var distance in Distances)
@@ -83,13 +112,11 @@ namespace com.ethnicthv.chemlab.client.core.renderer
 
                     best = offset;
                     bestSpace = space;
-                    if (space >= TextRadius) break;
+                    if (space >= TextRadius) return best;
                 }
-
-                if (bestSpace >= TextRadius) break;
             }
 
-            return Matrix4x4.TRS(position + cameraRotation * best, cameraRotation, Vector3.one);
+            return best;
         }
 
         /// <summary>
@@ -112,6 +139,13 @@ namespace com.ethnicthv.chemlab.client.core.renderer
             }
 
             return space;
+        }
+
+        private class LabelPlace
+        {
+            public bool IsKnown;
+            public Vector2 Current;
+            public Vector2 Target;
         }
 
         public void Dispose()

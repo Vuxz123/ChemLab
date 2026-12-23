@@ -17,15 +17,20 @@ namespace com.ethnicthv.chemlab.engine.serializer
         private readonly Dictionary<Atom, List<Bond>> _nextBonds = new();
         private readonly Dictionary<Atom, List<Bond>> _closingBonds = new();
         private readonly Dictionary<(Atom, Atom), int> _openNumbers = new();
+        private readonly IReadOnlyDictionary<(Atom, Atom), char> _letters;
 
-        private RingSerializer(Dictionary<Atom, List<Bond>> structure)
+        private RingSerializer(Dictionary<Atom, List<Bond>> structure, IReadOnlyDictionary<(Atom, Atom), char> letters)
         {
             _structure = structure;
+            _letters = letters;
         }
 
-        public static string Serialize(Dictionary<Atom, List<Bond>> structure)
+        /// <param name="structure"> The atoms and bonds to write, in this order </param>
+        /// <param name="letters"> What to write after some of the double bonds </param>
+        public static string Serialize(Dictionary<Atom, List<Bond>> structure,
+            IReadOnlyDictionary<(Atom, Atom), char> letters)
         {
-            var serializer = new RingSerializer(structure);
+            var serializer = new RingSerializer(structure, letters);
             var start = structure.Keys.First();
             serializer.SplitBonds(start, null);
             return serializer.Write(start);
@@ -64,14 +69,20 @@ namespace com.ethnicthv.chemlab.engine.serializer
             if (nextBonds.Count == 0) return text;
 
             var chain = nextBonds[^1];
-            text += BondSerialize.Serialize(chain.GetBondType());
+            text += WriteBond(chain);
             for (var i = 0; i < nextBonds.Count - 1; i++)
             {
-                text += "(" + BondSerialize.Serialize(nextBonds[i].GetBondType()) +
+                text += "(" + WriteBond(nextBonds[i]) +
                         Write(nextBonds[i].GetDestinationAtom()) + ")";
             }
 
             return text + Write(chain.GetDestinationAtom());
+        }
+
+        private string WriteBond(Bond bond)
+        {
+            var text = BondSerialize.Serialize(bond.GetBondType());
+            return _letters.TryGetValue((bond.GetSourceAtom(), bond.GetDestinationAtom()), out var letter) ? text + letter : text;
         }
 
         private static string WriteCharge(Atom atom)

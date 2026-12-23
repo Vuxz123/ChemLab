@@ -51,7 +51,7 @@ namespace com.ethnicthv.chemlab.client.ui.menu.allcompound
             
             _centerRenderedMoleculeCoroutine = StartCoroutine(CenterRenderedMoleculeCoroutine());
 
-            nameText.text = Translator.Instance.Translate(_displayedMolecule.GetTranslationKey(false));
+            nameText.text = MoleculeNames.Get(Translator.Instance, _displayedMolecule);
             chargeText.text = _displayedMolecule.GetSerializedCharge(false);
             
             formulaText.text = _displayedMolecule.GetFrownsCode();

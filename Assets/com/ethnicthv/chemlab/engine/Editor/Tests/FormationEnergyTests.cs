@@ -116,7 +116,6 @@ namespace com.ethnicthv.chemlab.engine.tests
         // Not registered, so only the published energies tell how much dissolves
         [TestCase("Ag^1.I^-1", -16.1)]
         [TestCase("Cu^2.S^-2", -36)]
-        [TestCase("Ca^2.O^-1S(=O)(=O)O^-1", -4.3)]
         public void UnknownSalt_WithPublishedEnergy_UsesIt(string code, double logarithm)
         {
             Assert.AreEqual(logarithm, Math.Log10(Read("linear:" + code).SolubilityProduct), 0.6);

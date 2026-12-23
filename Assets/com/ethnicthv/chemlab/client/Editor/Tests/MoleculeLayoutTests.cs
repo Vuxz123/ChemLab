@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using com.ethnicthv.chemlab.client.core.renderer;
 using com.ethnicthv.chemlab.client.model;
+using com.ethnicthv.chemlab.engine.api;
 using com.ethnicthv.chemlab.engine.api.atom;
 using com.ethnicthv.chemlab.engine.api.element;
 using com.ethnicthv.chemlab.engine.formula;
@@ -190,6 +191,66 @@ namespace com.ethnicthv.chemlab.client.tests
             return processor.Atoms.SelectMany(entry => entry.Value).ToDictionary(atom => atom.GetAtom(), atom => atom.Position);
         }
 
+        [TestCase("linear:CC=zCC", true)]
+        [TestCase("linear:CC=eCC", false)]
+        [TestCase("linear:CCC=zCCC", true)]
+        [TestCase("linear:CCC=eCCC", false)]
+        [TestCase("linear:ClC=zCCl", true)]
+        [TestCase("linear:ClC=eCCl", false)]
+        [TestCase("linear:CC(C)C=zCC(C)C", true)]
+        [TestCase("linear:C1=CC=C(C=C1)C=eCC2=CC=CC=C2", false)]
+        [TestCase("linear:C1=CC=C(C=C1)C=zCC2=CC=CC=C2", true)]
+        public void Ends_AreOnTheirSideOfTheDoubleBond(string code, bool isSameSide)
+        {
+            var formula = Formula.Deserialize(code);
+            var positions = Positions(formula);
+            var (first, second) = formula.GetAtoms().SelectMany(formula.GetAtomBonds)
+                .Where(bond => bond.GetBondType() == Bond.BondType.Double &&
+                               !formula.GetRings().Any(ring => ring.Atoms.Contains(bond.GetSourceAtom())))
+                .Select(bond => (bond.GetSourceAtom(), bond.GetDestinationAtom())).First();
+            var axis = positions[second] - positions[first];
+
+            Vector3 GetSide(Atom atom, Atom other) => Vector3.ProjectOnPlane(positions[formula.GetAtomBonds(atom)
+                .Select(bond => bond.GetDestinationAtom())
+                .First(end => end != other && end.GetElement() != Element.Hydrogen)] - positions[atom], axis);
+
+            Assert.AreEqual(isSameSide ? 0 : 180, Vector3.Angle(GetSide(first, second), GetSide(second, first)), 1f);
+        }
+
+        [TestCase("benzene:", 6)]
+        [TestCase(Naphthalene, 11)]
+        [TestCase("linear:N1C=CC=C1", 5)]
+        public void AromaticBonds_AreAllTheSame(string code, int count)
+        {
+            var processor = Layout(code);
+            Assert.AreEqual(count, processor.SharedBonds.Count);
+            Assert.IsEmpty(processor.DoubleBonds);
+        }
+
+        [Test]
+        public void DashedLine_IsInsideTheRing()
+        {
+            var processor = Layout("benzene:");
+            var carbons = processor.Atoms[Element.Carbon].Select(atom => atom.Position).ToList();
+            var center = carbons.Aggregate(Vector3.zero, (sum, position) => sum + position) / 6;
+            var middles = GetSharedParts(processor)
+                .ToLookup(part => part.lossyScale.y > 1, part => part.MultiplyPoint(Vector3.up / 2));
+
+            Assert.AreEqual(6, middles[true].Count());
+            Assert.AreEqual(middles[true].Min(DistanceToCenter), middles[true].Max(DistanceToCenter), 0.001f);
+            Assert.Less(middles[false].Min(DistanceToCenter), middles[true].Min(DistanceToCenter) - 0.1f);
+            foreach (var middle in middles.SelectMany(part => part)) Assert.AreEqual(center.z, middle.z, 0.001f);
+
+            float DistanceToCenter(Vector3 point) => Vector3.Distance(point, center);
+        }
+
+        private static IEnumerable<Matrix4x4> GetSharedParts(RenderProcessor processor)
+        {
+            var matrices = new MoleculeMatrices();
+            matrices.BuildBonds(processor, 0.1f);
+            return matrices.SharedBonds;
+        }
+
         [Test]
         public void Benzene_IsAFlatRegularHexagon()
         {
@@ -197,10 +258,11 @@ namespace com.ethnicthv.chemlab.client.tests
 
             var carbons = processor.Atoms[Element.Carbon].Select(atom => atom.Position).ToList();
             var center = carbons.Aggregate(Vector3.zero, (sum, position) => sum + position) / 6;
-            var bondLengths = processor.DoubleBonds.Select(bond => bond.GetModelMatrix().lossyScale.y).ToList();
+            var bondLengths = GetSharedParts(processor).Where(part => part.lossyScale.y > 1)
+                .Select(part => part.lossyScale.y).ToList();
 
-            Assert.AreEqual(3, bondLengths.Count);
-            Assert.AreEqual(3 + 6, processor.SingleBonds.Count);
+            Assert.AreEqual(6, bondLengths.Count);
+            Assert.AreEqual(6, processor.SingleBonds.Count);
             foreach (var carbon in carbons)
             {
                 Assert.AreEqual(carbons[0].z, carbon.z, 0.001f);

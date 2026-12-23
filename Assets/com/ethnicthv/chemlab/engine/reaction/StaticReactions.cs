@@ -15,9 +15,7 @@ namespace com.ethnicthv.chemlab.engine.reaction
                 .AddReactant(Molecules.Hydroxide, 1, 1)
                 .AddReactant(Molecules.Proton, 1, 1)
                 .AddProduct(Molecules.Water)
-                //Note: as fast as they meet, there is never much of both
-                .ActivationEnergy(2.477721F)
-                .PreexponentialFactor(500F)
+                .Instant()
                 .EnthalpyChange(-55.8F)
                 .Build();
             
@@ -30,9 +28,10 @@ namespace com.ethnicthv.chemlab.engine.reaction
                 .AddProduct(Molecules.Hydrogen)
                 .PreexponentialFactor(1.0F)
                 .ActivationEnergy(1f)
+                .EnthalpyChange(-369f)
                 .Build();
             
-            ReactingReaction.CreateBuilder().Acid(Molecules.AceticAcid, Molecules.Acetate, 4.76f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.AceticAcid, Molecules.Acetate, 4.76f, -0.4f);
             ReactingReaction.CreateBuilder().Acid(Molecules.Ammonium, Molecules.Ammonia, 9.25f);
             ReactingReaction.CreateBuilder().Acid(Molecules.HydrochloricAcid, Molecules.Chloride, -6.3f);
             // ReactingReaction.CreateBuilder().Acid(Molecules.HYDROFLUORIC_ACID, Molecules.FLUORIDE, 3.17f);
@@ -40,12 +39,16 @@ namespace com.ethnicthv.chemlab.engine.reaction
             // ReactingReaction.CreateBuilder().Acid(Molecules.HYDROGEN_IODIDE, Molecules.IODIDE, -9.3f);
             ReactingReaction.CreateBuilder().Acid(Molecules.Hydrogensulfate, Molecules.Sulfate, 1.99f);
             // ReactingReaction.CreateBuilder().Acid(Molecules.HYPOCHLOROUS_ACID, Molecules.HYPOCHLORITE, 7.53f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.CarbonDioxide, Molecules.Hydrogencarbonate, 6.35f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.Hydrogencarbonate, Molecules.Carbonate, 10.33f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.SulfurDioxide, Molecules.Hydrogensulfite, 1.85f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.Hydrogensulfite, Molecules.Sulfite, 7.2f);
             ReactingReaction.CreateBuilder().Acid(Molecules.NitricAcid, Molecules.Nitrate, -1.3f);
             ReactingReaction.CreateBuilder().Acid(Molecules.SulfuricAcid, Molecules.Hydrogensulfate, -2.18f);
             ReactingReaction.CreateBuilder().Acid(Molecules.HydrobromicAcid, Molecules.Bromide, -9f);
-            ReactingReaction.CreateBuilder().Acid(Molecules.Phenol, Molecules.Phenolate, 9.95f);
-            ReactingReaction.CreateBuilder().Acid(Molecules.BenzoicAcid, Molecules.Benzoate, 4.2f);
-            ReactingReaction.CreateBuilder().Acid(Molecules.Anilinium, Molecules.Aniline, 4.6f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.Phenol, Molecules.Phenolate, 9.95f, 23.6f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.BenzoicAcid, Molecules.Benzoate, 4.2f, 0.4f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.Anilinium, Molecules.Aniline, 4.6f, 30.9f);
 
             AromaticReactions.Register();
         }

@@ -136,7 +136,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             foreach (var reaction in _mixtureComposition.Keys.SelectMany(possibleReactant =>
                          possibleReactant.GetReactantReactions()).Distinct())
             {
-                newPossibleReactions.Push(reaction);
+                if (!reaction.IsInstant) newPossibleReactions.Push(reaction);
             }
 
             foreach (var possibleReaction in newPossibleReactions.GetList())
@@ -209,8 +209,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
                     molesOfReaction); // Increment the amount of this Reaction which has occured, add all products and remove all reactants
             }
 
+            RunAcids();
             RunWaterReactions();
             RunSalts();
+            DissolveGases();
 
             // Check now if we have actually reached equilibrium or if that was a false assumption at the start
             foreach (var (molecule, oldMoles) in _oldContents)
