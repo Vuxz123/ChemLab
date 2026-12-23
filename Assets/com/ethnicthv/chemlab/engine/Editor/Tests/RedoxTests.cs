@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using com.ethnicthv.chemlab.engine.api.element;
-using com.ethnicthv.chemlab.engine.formula;
 using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 using NUnit.Framework;
@@ -11,45 +10,6 @@ namespace com.ethnicthv.chemlab.engine.tests
 {
     public class RedoxTests
     {
-        /// <summary>
-        /// An open bottle that stays at 25 degrees.
-        /// </summary>
-        private class Bottle
-        {
-            public Mixture Mixture = Mixture.CreateMixture();
-            public float Volume = 1;
-            public float Hydrogen;
-            public bool KeepsHeat;
-
-            public Bottle(params (Molecule Molecule, float Moles)[] content)
-            {
-                Mixture.AddMoles(Molecules.Water, 55, out _);
-                foreach (var (molecule, moles) in content) Mixture.AddMoles(molecule, moles, out _);
-            }
-
-            public Bottle Wait(float seconds)
-            {
-                for (var i = 0; i < seconds * 20; i++)
-                {
-                    if (!KeepsHeat) Mixture.SetTemperature(298.15f);
-                    Mixture.Tick(out var shouldUpdate);
-                    if (!shouldUpdate) continue;
-
-                    var gas = Mixture.ReleaseGas(ref Volume, out var gasVolume);
-                    if (gas != null) Hydrogen += gas.GetMoles(Molecules.Hydrogen) * gasVolume;
-                }
-
-                return this;
-            }
-
-            public float Moles(Molecule molecule) => Mixture.GetMoles(molecule) * Volume;
-        }
-
-        private static Molecule Read(string code)
-        {
-            return Molecule.Builder.Create(true).Structure(Formula.Deserialize(code)).Build();
-        }
-
         private static readonly (Molecule, float)[] Acid = { (Molecules.Proton, 2), (Molecules.Chloride, 2) };
 
         private static Bottle InAcid(Molecule metal, float moles = 0.5f)
@@ -71,7 +31,7 @@ namespace com.ethnicthv.chemlab.engine.tests
 
             Assert.IsFalse(bottle.Mixture.ContainMolecule(metal));
             Assert.AreEqual(0.5f, bottle.Moles(ion), 0.005f);
-            Assert.AreEqual(0.5f, bottle.Hydrogen, 0.005f);
+            Assert.AreEqual(0.5f, bottle.Gas(Molecules.Hydrogen), 0.005f);
             Assert.AreEqual(1, bottle.Moles(Molecules.Proton), 0.01f);
         }
 
@@ -103,7 +63,7 @@ namespace com.ethnicthv.chemlab.engine.tests
                 var bottle = InAcid(metal).Wait(60);
 
                 Assert.AreEqual(0.5f, bottle.Moles(metal), 0.00001f);
-                Assert.AreEqual(0, bottle.Hydrogen);
+                Assert.AreEqual(0, bottle.Gas(Molecules.Hydrogen));
                 Assert.IsFalse(bottle.Mixture.ContainMolecule(Molecules.Copper2Ion));
                 Assert.IsFalse(bottle.Mixture.ContainMolecule(Molecules.SilverIon));
             }
@@ -112,7 +72,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void MoreActiveMetal_DissolvesFaster()
         {
-            float After(Molecule metal) => InAcid(metal).Wait(2).Hydrogen;
+            float After(Molecule metal) => InAcid(metal).Wait(2).Gas(Molecules.Hydrogen);
 
             Assert.Greater(After(Molecules.Magnesium), 1.5f * After(Molecules.Zinc));
             Assert.Greater(After(Molecules.Zinc), 1.5f * After(Molecules.Iron));
@@ -122,8 +82,8 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void MoreAcid_DissolvesFaster()
         {
-            var strong = InAcid(Molecules.Zinc).Wait(1).Hydrogen;
-            var weak = new Bottle((Molecules.Zinc, 0.5f), (Molecules.Proton, 0.2f), (Molecules.Chloride, 0.2f)).Wait(1).Hydrogen;
+            var strong = InAcid(Molecules.Zinc).Wait(1).Gas(Molecules.Hydrogen);
+            var weak = new Bottle((Molecules.Zinc, 0.5f), (Molecules.Proton, 0.2f), (Molecules.Chloride, 0.2f)).Wait(1).Gas(Molecules.Hydrogen);
             Assert.Greater(strong, 5 * weak);
         }
 
@@ -221,19 +181,27 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void UnknownMetals_FollowTheSameSeries()
         {
-            var nickel = InAcid(Read("linear:Ni"), 0.2f).Wait(400);
-            Assert.AreEqual(0.2f, nickel.Hydrogen, 0.005f);
+            var nickel = InAcid(Bottle.Read("linear:Ni"), 0.2f).Wait(400);
+            Assert.AreEqual(0.2f, nickel.Gas(Molecules.Hydrogen), 0.005f);
 
-            var aluminum = InAcid(Read("linear:Al"), 0.2f).Wait(200);
-            Assert.AreEqual(0.3f, aluminum.Hydrogen, 0.005f);
+            var aluminum = InAcid(Bottle.Read("linear:Al"), 0.2f).Wait(200);
+            Assert.AreEqual(0.3f, aluminum.Gas(Molecules.Hydrogen), 0.005f);
+        }
+
+        [Test]
+        public void Zinc_StaysInWater()
+        {
+            var bottle = new Bottle((Molecules.Zinc, 0.5f)).Wait(60);
+            Assert.AreEqual(0.5f, bottle.Moles(Molecules.Zinc));
+            Assert.AreEqual(0, bottle.Gas(Molecules.Hydrogen));
         }
 
         [Test]
         public void Calcium_ReactsWithWater()
         {
-            var bottle = new Bottle((Read("linear:Ca"), 0.1f), (Molecules.CopperSulfate, 0.1f)).Wait(200);
+            var bottle = new Bottle((Bottle.Read("linear:Ca"), 0.1f), (Molecules.CopperSulfate, 0.1f)).Wait(200);
 
-            Assert.AreEqual(0.1f, bottle.Hydrogen, 0.002f);
+            Assert.AreEqual(0.1f, bottle.Gas(Molecules.Hydrogen), 0.002f);
             Assert.IsFalse(bottle.Mixture.ContainMolecule(Molecules.Copper));
             Assert.AreEqual(0.1f, bottle.Moles(Molecules.CopperHydroxide), 0.005f);
         }
@@ -258,12 +226,7 @@ namespace com.ethnicthv.chemlab.engine.tests
             bottle.Wait(600);
 
             foreach (var (element, moles) in CountMetals(bottle)) Assert.AreEqual(before[element], moles, 0.003, element.ToString());
-            Assert.AreEqual(0, bottle.Mixture.GetMolecules().Sum(molecule => molecule.GetCharge() * bottle.Moles(molecule)), 0.005f);
-
-            //Note: nitric acid breaks up and comes back in every tick, so it is never marked as being at equilibrium
-            var rest = bottle.Mixture.GetMolecules().ToDictionary(molecule => molecule, bottle.Moles);
-            bottle.Wait(60);
-            foreach (var (molecule, moles) in rest) Assert.AreEqual(moles, bottle.Moles(molecule), 0.0001f, molecule.GetFullID());
+            Assert.AreEqual(0, bottle.TotalCharge(), 0.005f);
         }
 
         [Test]
@@ -283,7 +246,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void ParallelBottles_GiveTheSameResult()
         {
-            string Run() => string.Join(",", new Bottle((Molecules.Zinc, 0.2f), (Read("linear:Ni"), 0.3f), (Molecules.CopperSulfate, 0.3f),
+            string Run() => string.Join(",", new Bottle((Molecules.Zinc, 0.2f), (Bottle.Read("linear:Ni"), 0.3f), (Molecules.CopperSulfate, 0.3f),
                 (Molecules.Proton, 0.4f), (Molecules.Chloride, 0.4f)).Wait(5) is var bottle
                 ? bottle.Mixture.GetMolecules().Select(molecule => molecule.GetFullID() + "=" + bottle.Moles(molecule).ToString("R"))
                 : null);

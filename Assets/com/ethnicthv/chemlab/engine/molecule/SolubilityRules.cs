@@ -10,6 +10,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
     internal static class SolubilityRules
     {
         // In moles for a liter of water
+        private const double Nitrate = 7;
         private const double VerySoluble = 5;
         private const double Soluble = 2;
         private const double SlightlySoluble = 0.02;
@@ -26,6 +27,10 @@ namespace com.ethnicthv.chemlab.engine.molecule
             var isHalide = atoms.Count == 1 &&
                            atoms.Keys.First() is Element.Chlorine or Element.Bromine or Element.Iodine;
             if (isHalide) return metal is Element.Silver or Element.Lead or Element.Mercury ? Insoluble : VerySoluble;
+
+            var isNitrate = atoms.Count == 2 && atoms.ContainsKey(Element.Nitrogen) &&
+                            atoms.GetValueOrDefault(Element.Oxygen) == 3;
+            if (isNitrate) return metal is Element.Barium or Element.Lead ? Soluble : Nitrate;
 
             var isHydroxide = atoms.Count == 2 && negative.GetAtoms().Count == 2 && atoms.ContainsKey(Element.Oxygen) &&
                               atoms.ContainsKey(Element.Hydrogen);
@@ -47,7 +52,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 };
             }
 
-            //Note: nitrate, acetate and other large ions with one charge dissolve, carbonate and phosphate do not
+            //Note: acetate and other large ions with one charge dissolve, carbonate and phosphate do not
             return negative.GetCharge() == -1 && atoms.Count > 1 ? Soluble : Insoluble;
         }
     }

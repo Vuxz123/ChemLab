@@ -26,8 +26,17 @@ namespace com.ethnicthv.chemlab.engine.reaction
         public static readonly RedoxCouple Water = new(Molecules.Water, Molecules.Hydrogen, 2,
             new[] { (Molecules.Water, 2) }, new[] { (Molecules.Hydrogen, 1), (Molecules.Hydroxide, 2) });
 
-        public static readonly IReadOnlyList<RedoxCouple> All = new[] { Hydrogen, Water, Balance(Molecules.Bromine, Molecules.Bromide) }
-            .Concat(FindMetals()).ToList();
+        public static readonly IReadOnlyList<RedoxCouple> All = new[]
+        {
+            Hydrogen, Water, Balance(Molecules.Bromine, Molecules.Bromide),
+            Balance(Molecules.Nitrate, Molecules.NitricOxide, 0.01),
+            //Note: only the molecules that did not lose their proton give this gas, and there are many of them only in a
+            //concentrated acid. The two gases are the same at about 6 moles for a liter
+            Balance(Molecules.NitricAcid, Molecules.NitrogenDioxide, 0.25, 2),
+            //Note: the same for this one, which is very slow when it is cold
+            new RedoxCouple(Molecules.SulfuricAcid, Molecules.SulfurDioxide, 2, new[] { (Molecules.SulfuricAcid, 2) },
+                new[] { (Molecules.SulfurDioxide, 1), (Molecules.Sulfate, 1), (Molecules.Water, 2) }, 1E-6, 1, 80)
+        }.Concat(FindMetals()).ToList();
 
         /// <summary> The one that takes the electrons </summary>
         public readonly Molecule Oxidized;
@@ -38,23 +47,38 @@ namespace com.ethnicthv.chemlab.engine.reaction
         /// <summary> In volts, compared to the one of hydrogen. The higher one of two couples takes the electrons </summary>
         public readonly double Potential;
 
+        /// <summary> Chosen, compared to the reaction of a metal with a simple ion </summary>
+        public readonly double Speed;
+
+        /// <summary> How much the speed depends on the concentration of the oxidized one </summary>
+        public readonly double Order;
+
+        /// <summary> In kJ for a mole </summary>
+        public readonly double ActivationEnergy;
+
         // Everything on each side of the half-reaction, except the electrons
         private readonly (Molecule Molecule, int Count)[] _oxidizedSide;
         private readonly (Molecule Molecule, int Count)[] _reducedSide;
 
         private RedoxCouple(Molecule oxidized, Molecule reduced, int electrons, (Molecule, int)[] oxidizedSide,
-            (Molecule, int)[] reducedSide)
+            (Molecule, int)[] reducedSide, double speed = 1, double order = 1, double activationEnergy = 40)
         {
             Oxidized = oxidized;
             Reduced = reduced;
             Electrons = electrons;
             _oxidizedSide = oxidizedSide;
             _reducedSide = reducedSide;
+            Speed = speed;
+            Order = order;
+            ActivationEnergy = activationEnergy;
 
             var energy = ReactionEnergy.Find(oxidizedSide, reducedSide) ??
                          throw new ArgumentException("The energy of " + oxidized.GetFullID() + " is not known");
             Potential = -energy.Gibbs / (electrons * Faraday);
         }
+
+        /// <summary> The reduced one leaves the water </summary>
+        public bool GivesGas => Reduced.GetBoilingPoint() < ReactionEnergy.StandardTemperature;
 
         /// <summary> A metal that reacts with water before anything that is dissolved in it </summary>
         public bool IsWaterMetal => Reduced.IsSolid() && Potential < WaterMetalPotential;
@@ -62,7 +86,7 @@ namespace com.ethnicthv.chemlab.engine.reaction
         /// <summary>
         /// Add water, protons and electrons until both sides have the same atoms and charge.
         /// </summary>
-        private static RedoxCouple Balance(Molecule oxidized, Molecule reduced)
+        private static RedoxCouple Balance(Molecule oxidized, Molecule reduced, double speed = 1, double order = 1)
         {
             var (atoms, reducedAtoms) = (oxidized.GetMolecularFormula(), reduced.GetMolecularFormula());
             var main = atoms.Keys.Where(element => element is not (Element.Oxygen or Element.Hydrogen))
@@ -78,7 +102,7 @@ namespace com.ethnicthv.chemlab.engine.reaction
 
             return new RedoxCouple(oxidized, reduced, electrons,
                 new[] { (oxidized, count), (Molecules.Proton, protons) }.Where(entry => entry.Item2 > 0).ToArray(),
-                new[] { (reduced, reducedCount), (Molecules.Water, water) }.Where(entry => entry.Item2 > 0).ToArray());
+                new[] { (reduced, reducedCount), (Molecules.Water, water) }.Where(entry => entry.Item2 > 0).ToArray(), speed, order);
         }
 
         /// <summary>

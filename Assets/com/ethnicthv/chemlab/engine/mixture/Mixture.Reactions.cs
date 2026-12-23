@@ -209,7 +209,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                     molesOfReaction); // Increment the amount of this Reaction which has occured, add all products and remove all reactants
             }
 
-            RunRedox();
+            RunWaterReactions();
             RunSalts();
 
             // Check now if we have actually reached equilibrium or if that was a false assumption at the start

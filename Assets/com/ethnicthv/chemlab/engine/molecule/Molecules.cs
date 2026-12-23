@@ -60,6 +60,30 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .BurnColor(new Color(0.4f, 0.6f, 1.0f), 0.3f)
             .Build();
 
+        public static readonly Molecule NitricOxide = Builder().ID("nitric_oxide")
+            .Structure(Formula.Deserialize("linear:N*=O"))
+            .BoilingPoint(-151.8f).UnsolvableGas().Density(1269f).MolarHeatCapacity(29.8f)
+            .Tag(MoleculeTag.AcutelyToxic)
+            .Build();
+
+        public static readonly Molecule NitrogenDioxide = Builder().ID("nitrogen_dioxide")
+            .Structure(Formula.Deserialize("linear:O=N*=O"))
+            .BoilingPoint(21.2f).Density(1449f).MolarHeatCapacity(37.2f)
+            .Color(unchecked((int)0xC0A0461E)).GasColor(new Color(0.63f, 0.27f, 0.12f))
+            .Tag(MoleculeTag.AcutelyToxic).Tag(MoleculeTag.AcidRain)
+            .Build();
+
+        public static readonly Molecule SulfurDioxide = Builder().ID("sulfur_dioxide")
+            .Structure(Formula.Deserialize("linear:O=S=O"))
+            .BoilingPoint(-10f).Density(1435f).MolarHeatCapacity(39.9f)
+            .Tag(MoleculeTag.AcutelyToxic).Tag(MoleculeTag.AcidRain).Tag(MoleculeTag.Smelly)
+            .Build();
+
+        public static readonly Molecule CarbonDioxide = Builder().ID("carbon_dioxide")
+            .Structure(Formula.Deserialize("linear:O=C=O"))
+            .BoilingPoint(-78.5f).Density(1101f).MolarHeatCapacity(37.1f)
+            .Build();
+
         public static readonly Molecule HydrochloricAcid = Builder().ID("hydrochloric_acid")
             .Structure(Formula.Deserialize("linear:ClH")).BoilingPoint(-85.05f)
             .Density(1490f).SpecificHeatCapacity(798.1f)

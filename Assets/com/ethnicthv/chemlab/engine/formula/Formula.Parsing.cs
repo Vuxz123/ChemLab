@@ -210,9 +210,10 @@ namespace com.ethnicthv.chemlab.engine.formula
             }
         }
 
-        // An element, its ring numbers with their bonds, its charge and the bond to the next atom, as "C1=2^-1="
+        // An element, its ring numbers with their bonds, a star for a single electron, its charge and the bond to the next
+        // atom, as "C1=2^-1=" or "N*="
         private static readonly Regex SymbolPattern =
-            new(@"^(?<element>\p{L}+)(?<ring>[=#~]?\d)*(\^(?<charge>[-+.\d]+))?[=#~]?$");
+            new(@"^(?<element>\p{L}+)(?<ring>[=#~]?\d)*(?<single>\*)?(\^(?<charge>[-+.\d]+))?[=#~]?$");
 
         private static Formula CreateGroupFromString(IReadOnlyList<string> symbols, RingClosures ringClosures)
         {
@@ -299,7 +300,7 @@ namespace com.ethnicthv.chemlab.engine.formula
                     ringNumbers.RemoveAt(0);
                 }
 
-                var atom = new Atom(element, charge)
+                var atom = new Atom(element, charge, match.Groups["single"].Success)
                 {
                     RGroupNumber = rGroupNumber
                 };

@@ -9,7 +9,8 @@ namespace com.ethnicthv.chemlab.engine.molecule
     /// register are here too, as a player can make them.
     /// <para>
     /// Ions are from the CODATA key values, with the Gibbs energy calculated from their entropy. The ones that are not
-    /// there (Ba, Sr, Fe, Ni, Co, Mn and sulfide) are from appendix G of OpenStax Chemistry 2e. Solids are from there or
+    /// there (Ba, Sr, Fe, Ni, Co, Mn and sulfide), the gases and the
+    /// pure acids are from appendix G of OpenStax Chemistry 2e. Solids are from there or
     /// from the tables of Wikipedia. Do not take calcium carbonate from OpenStax: its value is wrong by 48 kJ.
     /// </para>
     /// </summary>
@@ -25,6 +26,10 @@ namespace com.ethnicthv.chemlab.engine.molecule
             {
                 // Elements that are not metals, and water
                 ("HH", 0, 0), ("BrBr", 0, 0), ("HOH", -285.83, -237.14),
+
+                // Gases, and acids that did not lose a proton yet
+                ("N*=O", 90.25, 87.60), ("O=N*=O", 33.20, 51.30), ("O=S=O", -296.81, -300.1),
+                ("O=C=O", -393.51, -394.36), ("HON^1(=O)O^-1", -174.1, -80.7), ("OS(=O)(=O)O", -813.99, -690.00),
 
                 // Positive ions
                 ("H^1", 0, 0), ("Li^1", -278.47, -292.92), ("Na^1", -240.34, -261.95), ("K^1", -252.14, -282.51),

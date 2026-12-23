@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using com.ethnicthv.chemlab.engine.api.molecule.group;
 using com.ethnicthv.chemlab.engine.api.reaction;
 using com.ethnicthv.chemlab.engine.molecule;
@@ -19,7 +20,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         public readonly List<Equilibrium> Salts;
 
         public readonly List<Equilibrium> SaltExchanges;
-        public readonly List<RedoxReaction> Redox;
+        public readonly List<WaterReaction> WaterReactions;
 
         private readonly Molecule[] _fluids;
         private readonly Molecule[] _solids;
@@ -32,7 +33,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
             Reactions = reactions;
             Salts = SaltEquilibria.FindDissolutions(fluids.Keys, solids.Keys);
             SaltExchanges = SaltEquilibria.FindExchanges(Salts);
-            Redox = RedoxReaction.FindAll(fluids.Keys, solids.Keys);
+            WaterReactions = RedoxReactions.FindAll(fluids.Keys, solids.Keys)
+                .Concat(AcidGasReactions.FindAll(Salts, fluids.Keys, solids.Keys)).ToList();
             _fluids = GetKeys(fluids);
             _solids = GetKeys(solids);
             _version = ReactionProgram.Version;

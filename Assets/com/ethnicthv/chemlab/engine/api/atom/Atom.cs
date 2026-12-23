@@ -10,10 +10,14 @@ namespace com.ethnicthv.chemlab.engine.api.atom
         public int RGroupNumber;
         public readonly float FormalCharge;
 
-        public Atom(Element element, float formalCharge = 0.0f)
+        /// <summary> One of its electrons is alone, as in NO. It takes the place of a bond </summary>
+        public readonly bool HasSingleElectron;
+
+        public Atom(Element element, float formalCharge = 0.0f, bool hasSingleElectron = false)
         {
             _element = element;
             FormalCharge = formalCharge;
+            HasSingleElectron = hasSingleElectron;
         }
         
         public ElementProperty GetProperty()

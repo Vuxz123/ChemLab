@@ -15,6 +15,7 @@ namespace com.ethnicthv.chemlab.client.model.position.topology
     public class AtomShape
     {
         private const float BentByOnePair = 120f;
+        private const float BentByOneElectron = 134f;
         private const float BentByTwoPairs = 104.5f;
 
         // The free electron pairs take the last places, except with 7 places where they are above and below
@@ -66,7 +67,7 @@ namespace com.ethnicthv.chemlab.client.model.position.topology
                     return inDirection;
                 //Note: two bonds always fit in a plane, so these molecules stay as flat as possible
                 case 2:
-                    var angle = freePairs switch { 0 => 180f, 1 => BentByOnePair, _ => BentByTwoPairs };
+                    var angle = freePairs switch { 0 => _atom.HasSingleElectron ? BentByOneElectron : 180f, 1 => BentByOnePair, _ => BentByTwoPairs };
                     return GetFlatDirection(inDirection, angle, index);
                 case 3 when places == 3:
                     return GetFlatDirection(inDirection, 120f, index);
