@@ -16,13 +16,21 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         public readonly (Molecule Molecule, int Count)[] Reactants;
         public readonly (Molecule Molecule, int Count)[] Products;
-        private readonly double _constant;
 
-        public Equilibrium((Molecule, int)[] reactants, (Molecule, int)[] products, double constant)
+        /// <summary> In kJ for a mole of the reaction, negative if it gives heat </summary>
+        public readonly double Enthalpy;
+
+        private readonly Func<double, double> _getConstant;
+
+        /// <param name="getConstant"> The equilibrium constant at a temperature in kelvins </param>
+        /// <param name="enthalpy"> See <see cref="Enthalpy"/> </param>
+        public Equilibrium((Molecule, int)[] reactants, (Molecule, int)[] products, Func<double, double> getConstant,
+            double enthalpy)
         {
             Reactants = reactants;
             Products = products;
-            _constant = constant;
+            _getConstant = getConstant;
+            Enthalpy = enthalpy;
         }
 
         /// <summary>
@@ -58,16 +66,17 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// <param name="waterVolume"> in liters for a liter of the Mixture, more than 0 </param>
         public double FindMoles(Mixture mixture, double waterVolume)
         {
-            var isTooFar = IsTooFar(mixture, waterVolume, 0);
+            var constant = _getConstant(mixture.GetTemperature());
+            var isTooFar = IsTooFar(mixture, waterVolume, 0, constant);
             var possible = isTooFar ? 0 : GetPossibleMoles(mixture);
-            if (!isTooFar && (possible <= 0 || !IsTooFar(mixture, waterVolume, possible))) return possible;
+            if (!isTooFar && (possible <= 0 || !IsTooFar(mixture, waterVolume, possible, constant))) return possible;
 
             var low = isTooFar ? -GetPossibleMolesBack(mixture) : 0;
             var high = possible;
             for (var i = 0; i < BisectionSteps; i++)
             {
                 var middle = (low + high) / 2;
-                if (IsTooFar(mixture, waterVolume, middle)) high = middle;
+                if (IsTooFar(mixture, waterVolume, middle, constant)) high = middle;
                 else low = middle;
             }
 
@@ -75,12 +84,18 @@ namespace com.ethnicthv.chemlab.engine.mixture
         }
 
         /// <summary>
-        /// Whether there is too much of the products after some more moles of the reaction.
+        /// Whether there is too much of the products.
         /// </summary>
-        public bool IsTooFar(Mixture mixture, double waterVolume, double moles)
+        public bool IsTooFar(Mixture mixture, double waterVolume)
+        {
+            return IsTooFar(mixture, waterVolume, 0, _getConstant(mixture.GetTemperature()));
+        }
+
+        //Note: after some more moles of the reaction
+        private bool IsTooFar(Mixture mixture, double waterVolume, double moles, double constant)
         {
             return GetProduct(mixture, waterVolume, Products, moles) >
-                   _constant * GetProduct(mixture, waterVolume, Reactants, -moles);
+                   constant * GetProduct(mixture, waterVolume, Reactants, -moles);
         }
 
         private static double GetProduct(Mixture mixture, double waterVolume, (Molecule Molecule, int Count)[] side,

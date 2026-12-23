@@ -174,8 +174,8 @@ namespace com.ethnicthv.chemlab.engine.tests
             var before = bottle.Mixture.GetTemperature();
             bottle.Wait(200);
 
-            //Note: 0.2 moles with 218 kJ for each, and about 4.2 kJ for each degree
-            Assert.AreEqual(218 * 0.2f / 4.2f, bottle.Mixture.GetTemperature() - before, 1f);
+            //Note: 0.2 moles with 218 kJ for each and 73 kJ to dissolve the salt, and about 4.2 kJ for each degree
+            Assert.AreEqual((218 + 73) * 0.2f / 4.2f, bottle.Mixture.GetTemperature() - before, 1f);
         }
 
         [Test]

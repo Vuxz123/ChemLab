@@ -258,51 +258,51 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule Silver = Builder().ID("silver")
             .Structure(Formula.Deserialize("linear:Ag")).Build();
 
-        // Salts that dissolve, in grams for 100 ml of water at 25 degrees
+        // Salts that dissolve, in grams for 100 ml of water, without the water of the crystals
 
         public static readonly Molecule SodiumChloride = Builder().ID("sodium_chloride")
             .Structure(Formula.Deserialize("linear:Na^1.Cl^-1")).Density(2165f)
-            .Solubility(35.9).Build();
+            .Solubility(35.9).SolubilityAt((0, 35.65), (60, 37.04), (100, 38.99)).Build();
 
         public static readonly Molecule PotassiumChloride = Builder().ID("potassium_chloride")
             .Structure(Formula.Deserialize("linear:K^1.Cl^-1")).Density(1984f)
-            .Solubility(35.5).Build();
+            .Solubility(35.5).SolubilityAt((0, 28), (60, 45.8), (100, 56.3)).Build();
 
         public static readonly Molecule PotassiumNitrate = Builder().ID("potassium_nitrate")
             .Structure(Formula.Deserialize("linear:K^1.O^-1N^1(=O)O^-1")).Density(2109f)
-            .Solubility(38.3).Build();
+            .Solubility(38.3).SolubilityAt((0, 13.3), (40, 63.9), (60, 110), (100, 246)).Build();
 
         public static readonly Molecule SodiumHydroxide = Builder().ID("sodium_hydroxide")
             .Structure(Formula.Deserialize("linear:Na^1.O^-1")).Density(2130f)
-            .Solubility(100).Build();
+            .Solubility(100).SolubilityAt((10, 98), (60, 174)).Build();
 
         public static readonly Molecule SodiumCarbonate = Builder().ID("sodium_carbonate")
             .Structure(Formula.Deserialize("linear:Na^1.Na^1.O^-1C(=O)O^-1")).Density(2540f)
-            .Solubility(30.7).Build();
+            .Solubility(30.7).SolubilityAt((0, 7), (40, 49), (100, 45.5)).Build();
 
         public static readonly Molecule CopperSulfate = Builder().ID("copper_II_sulfate")
             .Structure(Formula.Deserialize("linear:Cu^2.O^-1S(=O)(=O)O^-1")).Density(3600f)
-            .Solubility(22).Color(unchecked((int)0xFFC8DCE8)).Build();
+            .Solubility(22).SolubilityAt((0, 14.8), (60, 39.5), (100, 72.9)).Color(unchecked((int)0xFFC8DCE8)).Build();
 
         public static readonly Molecule ZincSulfate = Builder().ID("zinc_sulfate")
             .Structure(Formula.Deserialize("linear:Zn^2.O^-1S(=O)(=O)O^-1")).Density(3540f)
-            .Solubility(57.7).Build();
+            .Solubility(57.7).SolubilityAt((0, 41.6), (60, 75.4), (100, 60.5)).Build();
 
         public static readonly Molecule SilverNitrate = Builder().ID("silver_nitrate")
             .Structure(Formula.Deserialize("linear:Ag^1.O^-1N^1(=O)O^-1")).Density(4350f)
-            .Solubility(256).Build();
+            .Solubility(256).SolubilityAt((0, 122), (60, 440), (100, 733)).Build();
 
         public static readonly Molecule CalciumChloride = Builder().ID("calcium_chloride")
             .Structure(Formula.Deserialize("linear:Ca^2.Cl^-1.Cl^-1")).Density(2150f)
-            .Solubility(81.1).Build();
+            .Solubility(81.1).SolubilityAt((0, 59.5), (60, 137), (100, 159)).Build();
 
         public static readonly Molecule BariumChloride = Builder().ID("barium_chloride")
             .Structure(Formula.Deserialize("linear:Ba^2.Cl^-1.Cl^-1")).Density(3856f)
-            .Solubility(37).Build();
+            .Solubility(37).SolubilityAt((0, 31.2), (60, 46.2), (100, 59.4)).Build();
 
         public static readonly Molecule IronTrichloride = Builder().ID("iron_III_chloride")
             .Structure(Formula.Deserialize("linear:Fe^3.Cl^-1.Cl^-1.Cl^-1")).Density(2900f)
-            .Solubility(91.2).Color(unchecked((int)0xFF5A4A1E)).Build();
+            .Solubility(91.2).SolubilityAt((0, 74.4), (30, 107)).Color(unchecked((int)0xFF5A4A1E)).Build();
 
         // Salts that nearly do not dissolve
 

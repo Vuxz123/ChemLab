@@ -18,6 +18,7 @@ namespace com.ethnicthv.chemlab.engine.reaction
                 //Note: as fast as they meet, there is never much of both
                 .ActivationEnergy(2.477721F)
                 .PreexponentialFactor(500F)
+                .EnthalpyChange(-55.8F)
                 .Build();
             
             SodiumDissolution = ReactingReaction.CreateBuilder()

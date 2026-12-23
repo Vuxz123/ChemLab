@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using com.ethnicthv.chemlab.engine.api;
 using com.ethnicthv.chemlab.engine.api.atom;
@@ -41,6 +42,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
             private string _translationKey;
             private double? _solubility;
             private double? _solubilityProduct;
+            private readonly List<(double Celsius, double Grams)> _otherSolubilities = new();
 
             private bool _novel;
 
@@ -130,10 +132,19 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 }
             }
 
-            /// <param name="solubility"> How much of a salt dissolves in water, in grams for 100 ml </param>
+            /// <param name="solubility"> How much of a salt dissolves in water at 25 degrees, in grams for 100 ml </param>
             public Builder Solubility(double solubility)
             {
                 _solubility = solubility;
+                return this;
+            }
+
+            /// <summary>
+            /// The same as <see cref="Solubility"/> at other temperatures. Between them, it is estimated.
+            /// </summary>
+            public Builder SolubilityAt(params (double Celsius, double Grams)[] solubilities)
+            {
+                _otherSolubilities.AddRange(solubilities);
                 return this;
             }
 
@@ -330,10 +341,17 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 var ions = _molecule._ions;
                 _molecule._solubilityProduct = _solubilityProduct
                                                ?? (_solubility.HasValue
-                                                   ? _molecule.GetIonProduct(_solubility.Value * 10 / _molecule._mass)
+                                                   ? GetGramsProduct(_solubility.Value)
                                                    : ReactionEnergy.Find(new[] { (_molecule, 1) }, ions)
                                                        ?.GetEquilibriumConstant(ReactionEnergy.StandardTemperature))
                                                ?? _molecule.GetIonProduct(EstimateSolubility());
+                if (_solubility.HasValue && _otherSolubilities.Count > 0)
+                {
+                    _molecule._solubilityPoints = _otherSolubilities
+                        .Select(point => (Temperature: point.Celsius + 273.15, Logarithm: Math.Log(GetGramsProduct(point.Grams))))
+                        .Append((Temperature: ReactionEnergy.StandardTemperature, Logarithm: Math.Log(_molecule._solubilityProduct)))
+                        .OrderBy(point => point.Temperature).ToArray();
+                }
 
                 //Note: a measured solubility is better than the published energy, which can be the one of another crystal
                 var enthalpy = FormationEnergies.Find(_molecule._formula.Serialize()).Enthalpy;
@@ -342,6 +360,13 @@ namespace com.ethnicthv.chemlab.engine.molecule
                             ReactionEnergy.GasConstant * ReactionEnergy.StandardTemperature *
                             Math.Log(_molecule._solubilityProduct);
                 _molecule._formationEnergy = new FormationEnergy(enthalpy.Value, gibbs);
+                _molecule.DissolutionEnthalpy =
+                    ions.Sum(entry => entry.Count * entry.Ion._formationEnergy.Value.Enthalpy) - enthalpy.Value;
+            }
+
+            private double GetGramsProduct(double grams)
+            {
+                return _molecule.GetIonProduct(grams * 10 / _molecule._mass);
             }
 
             private double EstimateSolubility()

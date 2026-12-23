@@ -4,6 +4,7 @@ using System.Linq;
 using com.ethnicthv.chemlab.engine.api.atom;
 using com.ethnicthv.chemlab.engine.api.element;
 using com.ethnicthv.chemlab.engine.formula;
+using com.ethnicthv.chemlab.engine.reaction;
 
 namespace com.ethnicthv.chemlab.engine.molecule
 {
@@ -17,6 +18,17 @@ namespace com.ethnicthv.chemlab.engine.molecule
         private List<(Molecule Ion, int Count)> _ions;
         private double _solubilityProduct;
 
+        // Measured at other temperatures, with the natural logarithm of the product. From cold to hot, null if not known
+        private (double Temperature, double Logarithm)[] _solubilityPoints;
+
+        // Below it, a solution is so thin that the heat of dissolving tells how the solubility changes. The crystals of
+        // other salts can hold water, and then it would even tell the opposite
+        private const double MaxThinSolubility = 0.1;
+
+        // Of liquid water, in kelvins
+        private const double MinWaterTemperature = 250;
+        private const double MaxWaterTemperature = 400;
+
         /// <summary>
         /// What is left of a salt in water, with how many there are of each. Null if it is not a salt.
         /// </summary>
@@ -24,16 +36,56 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         /// <summary>
         /// The product of the concentrations of the ions in water full of this salt, each in moles for a liter of water and
-        /// as many times as it is in the salt.
+        /// as many times as it is in the salt. This one is at 25 degrees.
         /// </summary>
         public double SolubilityProduct => _solubilityProduct;
 
         /// <summary>
-        /// How much of this salt dissolves in pure water, in moles for a liter.
+        /// The heat that a mole of this salt takes when it dissolves, in kJ. Negative if it gives heat, 0 if it is not known.
+        /// </summary>
+        public double DissolutionEnthalpy { get; private set; }
+
+        /// <param name="temperature"> in kelvins </param>
+        public double GetSolubilityProduct(double temperature)
+        {
+            temperature = Math.Clamp(temperature, MinWaterTemperature, MaxWaterTemperature);
+            if (_solubilityPoints != null) return Math.Exp(FindLogarithm(temperature));
+            if (DissolutionEnthalpy == 0 || GetSolubility() > MaxThinSolubility) return _solubilityProduct;
+
+            return _solubilityProduct * Math.Exp(DissolutionEnthalpy / ReactionEnergy.GasConstant *
+                                                 (1 / ReactionEnergy.StandardTemperature - 1 / temperature));
+        }
+
+        /// <summary>
+        /// On the straight line between the two nearest points, as the logarithm changes evenly with 1/temperature.
+        /// </summary>
+        private double FindLogarithm(double temperature)
+        {
+            var next = 1;
+            while (next < _solubilityPoints.Length - 1 && _solubilityPoints[next].Temperature < temperature) next++;
+
+            var (cold, hot) = (_solubilityPoints[next - 1], _solubilityPoints[next]);
+            var part = (1 / cold.Temperature - 1 / temperature) / (1 / cold.Temperature - 1 / hot.Temperature);
+            return cold.Logarithm + part * (hot.Logarithm - cold.Logarithm);
+        }
+
+        /// <summary>
+        /// How much of this salt dissolves in pure water at 25 degrees, in moles for a liter.
         /// </summary>
         public double GetSolubility()
         {
-            var product = _solubilityProduct / GetIonProduct(1);
+            return GetSolubilityOf(_solubilityProduct);
+        }
+
+        /// <param name="temperature"> in kelvins </param>
+        public double GetSolubility(double temperature)
+        {
+            return GetSolubilityOf(GetSolubilityProduct(temperature));
+        }
+
+        private double GetSolubilityOf(double solubilityProduct)
+        {
+            var product = solubilityProduct / GetIonProduct(1);
             return Math.Pow(product, 1.0 / _ions.Where(entry => entry.Ion.IsIon()).Sum(entry => entry.Count));
         }
 

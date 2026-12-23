@@ -14,6 +14,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
         // In moles for a liter, what is left of a solid dissolves at once
         private const double SmallestSolid = 0.00001;
 
+        // The same, compared to what is already dissolved. In a strong solution, less than that would not be noticed
+        private const double SmallestSolidPart = 0.00002;
+
         // The ions that are left without water, compared to the solid. They come from rounding errors too
         private const double SmallestRest = 0.0001;
 
@@ -34,16 +37,18 @@ namespace com.ethnicthv.chemlab.engine.mixture
             foreach (var salt in _check.Salts)
             {
                 var moles = salt.FindMoles(this, waterVolume);
-                if (Math.Abs(moles) <= SmallestChange * salt.GetPossibleMolesBack(this)) continue;
+                var dissolved = salt.GetPossibleMolesBack(this);
+                if (Math.Abs(moles) <= SmallestChange * dissolved) continue;
 
-                var isLastPart = moles > 0 && moles >= salt.GetPossibleMoles(this) && moles < SmallestSolid;
+                var isLastPart = moles > 0 && moles >= salt.GetPossibleMoles(this) &&
+                                 moles < Math.Max(SmallestSolid, SmallestSolidPart * dissolved);
                 React(salt, isLastPart ? moles : moles * SaltSpeed);
             }
 
             foreach (var exchange in _check.SaltExchanges)
             {
                 //Note: the way back is another exchange
-                if (exchange.IsTooFar(this, waterVolume, 0)) continue;
+                if (exchange.IsTooFar(this, waterVolume)) continue;
 
                 var moles = exchange.FindMoles(this, waterVolume);
                 var (solid, count) = exchange.Reactants[0];
@@ -65,6 +70,12 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         private void React(Equilibrium equilibrium, double moles)
         {
+            Change(equilibrium, moles);
+            Heat((float)(-equilibrium.Enthalpy * 1000.0 * moles));
+        }
+
+        private void Change(Equilibrium equilibrium, double moles)
+        {
             foreach (var (molecule, count) in equilibrium.Reactants) AddMoles(molecule, (float)(-moles * count), out _);
             foreach (var (molecule, count) in equilibrium.Products) AddMoles(molecule, (float)(moles * count), out _);
         }
@@ -77,7 +88,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
             foreach (var salt in _check.Salts)
             {
                 var moles = salt.GetPossibleMolesBack(this);
-                if (moles > 0) React(salt, -moles);
+                //Note: without the heat, as it was a part of what the last water needed to boil
+                if (moles > 0) Change(salt, -moles);
             }
 
             foreach (var salt in _check.Salts)

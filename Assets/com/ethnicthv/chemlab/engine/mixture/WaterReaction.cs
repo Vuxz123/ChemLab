@@ -19,9 +19,6 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         public readonly Equilibrium Equilibrium;
 
-        /// <summary> In kJ for a mole of the reaction, negative if it gives heat </summary>
-        public readonly double Enthalpy;
-
         // Moles for a liter and a second at 25 degrees, with a mole of everything
         private readonly double _rate;
 
@@ -33,11 +30,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         /// <param name="getOrder"> The order of a fluid, null if it is 1 for all of them </param>
         /// <param name="inhibitor"> A Molecule that slows the reaction down, null if there is none </param>
-        public WaterReaction(Equilibrium equilibrium, double enthalpy, double rate, double activationEnergy,
+        public WaterReaction(Equilibrium equilibrium, double rate, double activationEnergy,
             Func<Molecule, double> getOrder = null, Molecule inhibitor = null)
         {
             Equilibrium = equilibrium;
-            Enthalpy = enthalpy;
             _rate = rate;
             _activationEnergy = activationEnergy;
             _orders = FindOrders(equilibrium.Reactants);

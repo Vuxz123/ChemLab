@@ -53,7 +53,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             {
                 if (!Has(taker.Reduced) || !Has(giver.Oxidized) || taker.GivesGas) return false;
                 var (reactants, products) = taker.Join(giver);
-                return GetConstant(ReactionEnergy.Find(reactants, products).Value) < CompleteConstant;
+                return GetConstant(ReactionEnergy.Find(reactants, products).Value, ReactionEnergy.StandardTemperature) < CompleteConstant;
             }
         }
 
@@ -74,9 +74,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var (reactants, products) = taker.Join(giver);
             //Note: all the couples have a known energy
             var energy = ReactionEnergy.Find(reactants, products).Value;
-            var equilibrium = new Equilibrium(Replace(reactants), Replace(products), GetConstant(energy));
+            var equilibrium = new Equilibrium(Replace(reactants), Replace(products),
+                temperature => GetConstant(energy, temperature), energy.Enthalpy);
 
-            return new WaterReaction(equilibrium, energy.Enthalpy,
+            return new WaterReaction(equilibrium,
                 SlowestRate * Math.Pow(10, taker.Potential - giver.Potential) * taker.Speed * giver.Speed,
                 Math.Max(taker.ActivationEnergy, giver.ActivationEnergy),
                 molecule => molecule == taker.Oxidized ? taker.Order : molecule == giver.Oxidized ? giver.Order : 1,
@@ -89,9 +90,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
             }
         }
 
-        private static double GetConstant(ReactionEnergy energy)
+        private static double GetConstant(ReactionEnergy energy, double temperature)
         {
-            return Math.Min(energy.GetEquilibriumConstant(ReactionEnergy.StandardTemperature), LargestConstant);
+            return Math.Min(energy.GetEquilibriumConstant(temperature), LargestConstant);
         }
     }
 }

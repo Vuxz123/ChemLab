@@ -37,7 +37,6 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 }
 
                 React(equilibrium, moles);
-                Heat((float)(-reaction.Enthalpy * 1000.0 * moles));
             }
         }
     }

@@ -32,7 +32,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
             return salts.OrderBy(salt => salt.GetSolubility()).Select(salt => new Equilibrium(new[] { (salt, 1) },
                 salt.Ions.Select(entry => (FindSame(entry.Ion, fluids), entry.Count)).ToArray(),
-                salt.SolubilityProduct)).ToList();
+                salt.GetSolubilityProduct, salt.DissolutionEnthalpy)).ToList();
         }
 
         //Note: a Molecule that is not registered can be there as another object
@@ -70,7 +70,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
             return new Equilibrium(new[] { (salt, times), (entering.Molecule, entering.Count * otherTimes) },
                 new[] { (leaving.Molecule, leaving.Count * times), (otherSalt, otherTimes) },
-                Math.Pow(salt.SolubilityProduct, times) / Math.Pow(otherSalt.SolubilityProduct, otherTimes));
+                temperature => Math.Pow(salt.GetSolubilityProduct(temperature), times) /
+                               Math.Pow(otherSalt.GetSolubilityProduct(temperature), otherTimes),
+                times * old.Enthalpy - otherTimes * other.Enthalpy);
         }
 
         private static (int Count, (Molecule Molecule, int Count) Other) Split(Equilibrium salt, Molecule shared)

@@ -33,10 +33,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 //Note: all of these have a known energy
                 var energy = ReactionEnergy.Find(new[] { (ion, 1), (Molecules.Proton, protons) },
                     new[] { (gas, 1), (Molecules.Water, protons / 2) }).Value;
-                var constant = energy.GetEquilibriumConstant(ReactionEnergy.StandardTemperature);
 
                 if (fluids.Contains(ion))
-                    yield return Create(new[] { (ion, 1) }, Array.Empty<(Molecule, int)>(), 1, constant, DissolvedRate);
+                    yield return Create(new[] { (ion, 1) }, Array.Empty<(Molecule, int)>(), 1, energy.GetEquilibriumConstant,
+                        energy.Enthalpy, DissolvedRate);
 
                 foreach (var salt in dissolutions)
                 {
@@ -45,15 +45,18 @@ namespace com.ethnicthv.chemlab.engine.mixture
                     if (count == 0 || !solids.Contains(solid)) continue;
 
                     yield return Create(salt.Reactants, salt.Products.Where(part => part.Molecule != ion), count,
-                        solid.SolubilityProduct * Math.Pow(constant, count), SolidRate);
+                        temperature => solid.GetSolubilityProduct(temperature) *
+                                       Math.Pow(energy.GetEquilibriumConstant(temperature), count),
+                        salt.Enthalpy + count * energy.Enthalpy, SolidRate);
                 }
 
                 WaterReaction Create(IEnumerable<(Molecule, int)> source, IEnumerable<(Molecule, int)> rest, int count,
-                    double equilibriumConstant, double rate)
+                    Func<double, double> getConstant, double enthalpy, double rate)
                 {
                     var equilibrium = new Equilibrium(source.Append((Molecules.Proton, count * protons)).ToArray(),
-                        rest.Append((gas, count)).Append((Molecules.Water, count * protons / 2)).ToArray(), equilibriumConstant);
-                    return new WaterReaction(equilibrium, count * energy.Enthalpy, rate, ActivationEnergy);
+                        rest.Append((gas, count)).Append((Molecules.Water, count * protons / 2)).ToArray(), getConstant,
+                        enthalpy);
+                    return new WaterReaction(equilibrium, rate, ActivationEnergy);
                 }
             }
         }
