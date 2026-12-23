@@ -21,8 +21,7 @@ namespace com.ethnicthv.chemlab.client.game
         // The thermal conductance (in watts per kelvin) of the area of this Vat.
         [SerializeField] private float heatConductivity = 1000f;
         [SerializeField] private float maxVolume = 1f;
-        [SerializeField] private GameObject fillerPrefab;
-        [SerializeField] private Transform fillersParent;
+        [SerializeField] private Vessel vessel;
         [SerializeField] private VisualEffect bubbles;
 
         private float _heatPower;
@@ -37,7 +36,6 @@ namespace com.ethnicthv.chemlab.client.game
         private Color _liquidColor;
 
         private readonly BottleGas _gas = new();
-        private LiquidDisplay _liquidDisplay;
         private BubbleDisplay _bubbleDisplay;
         private GasTube _tube;
         private GasTubeDisplay _gasTubeDisplay;
@@ -50,7 +48,6 @@ namespace com.ethnicthv.chemlab.client.game
 
         private void Awake()
         {
-            _liquidDisplay = new LiquidDisplay(fillerPrefab, fillersParent);
             _bubbleDisplay = new BubbleDisplay(bubbles);
             _gasTubeDisplay = new GasTubeDisplay(transform);
 
@@ -85,7 +82,9 @@ namespace com.ethnicthv.chemlab.client.game
             if (ledGas != null && !IsEmpty())
             {
                 ledGas.UpdateColor();
-                _bubbleDisplay.Show(ledGas.GetColor());
+                _bubbleDisplay.Show(ledGas.GetColor(), vessel.GetBubbleRoom(_liquidFill));
+                //Note: what was above the liquid before the tube was put on still leaves
+                if (_gas.HasGas) _gas.Escape();
                 return;
             }
 
@@ -95,20 +94,15 @@ namespace com.ethnicthv.chemlab.client.game
                 return;
             }
 
-            _bubbleDisplay.Show(_gas.Mixture.GetColor());
+            _bubbleDisplay.Show(_gas.Mixture.GetColor(), vessel.GetBubbleRoom(_liquidFill));
             _gas.Escape();
         }
 
         //Note: the bottles can be dragged while they are connected
         private void LateUpdate()
         {
-            if (_gasTube.IsConnected) _gasTubeDisplay.Show(FindPicture(this), FindPicture(_gasReceiver));
+            if (_gasTube.IsConnected) _gasTubeDisplay.Show(vessel, _gasReceiver.vessel);
             else _gasTubeDisplay.Hide();
-        }
-
-        private static SpriteRenderer FindPicture(BottleBehaviour bottle)
-        {
-            return bottle.GetMainTransform().GetComponentInChildren<SpriteRenderer>();
         }
 
         private void LeadGasTo(BottleBehaviour other)
@@ -134,8 +128,8 @@ namespace com.ethnicthv.chemlab.client.game
 
         private void UpdateLiquid()
         {
-            if (_liquidFill <= 0) _liquidDisplay.Hide();
-            else _liquidDisplay.Show(_liquidFill, _liquidColor);
+            if (_liquidFill <= 0) vessel.HideLiquid();
+            else vessel.ShowLiquid(_liquidFill, _liquidColor);
         }
 
         public void SetHeatPower(float heatPower, float maxTemperature = float.PositiveInfinity)

@@ -12,7 +12,9 @@ namespace com.ethnicthv.chemlab.client.game
     public class HeaterBehaviour : MonoBehaviour, IInstrument, IHeater, IInteractable, IPluggable
     {
         [SerializeField] private TextMeshPro heatModeText;
-        [SerializeField] private SpriteRenderer onOffIndicator;
+        [SerializeField] private Renderer onOffIndicator;
+        [Tooltip("Which material of the renderer is the light")]
+        [SerializeField] private int onOffMaterial;
         [SerializeField] private Transform heatablePosition;
         [Tooltip("In Celsius degrees")]
         [SerializeField] private float heatMaxTemperature = 500f;
@@ -174,7 +176,7 @@ namespace com.ethnicthv.chemlab.client.game
         {
             _isOn = isOn;
             UpdateHeatable();
-            onOffIndicator.color = _isOn ? Color.green : Color.red;
+            onOffIndicator.materials[onOffMaterial].color = _isOn ? Color.green : Color.red;
         }
 
         private void ToggleOnOff()

@@ -3,6 +3,7 @@
     "rootNamespace": "",
     "references": [
         "Chemlab.Client",
+        "Chemlab.Client.Editor",
         "Chemlab.Engine",
         "Unity.Serialization",
         "Unity.TextMeshPro",

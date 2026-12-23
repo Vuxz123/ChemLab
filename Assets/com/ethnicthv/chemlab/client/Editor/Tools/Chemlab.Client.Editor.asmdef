@@ -1,0 +1,21 @@
+{
+    "name": "Chemlab.Client.Editor",
+    "rootNamespace": "",
+    "references": [
+        "Chemlab.Client",
+        "Chemlab.Engine",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -8,7 +8,6 @@ namespace com.ethnicthv.chemlab.client.api.core
     public class SolidDisplay
     {
         public string key;
-        public Sprite sprite;
         public Color color;
     }
 }

@@ -11,7 +11,7 @@ namespace com.ethnicthv.chemlab.client.game
 {
     public class SolidHolderBehaviour : MonoBehaviour, IInstrument, ISolidContainer, IInteractable, IPluggable
     {
-        [SerializeField] private SpriteRenderer solidRenderer;
+        [SerializeField] private Renderer solidRenderer;
 
         private Molecule _solidMolecule;
         private float _solidMoles;
@@ -178,13 +178,10 @@ namespace com.ethnicthv.chemlab.client.game
         
         private void UpdateSolidDisplay()
         {
-            if (_solidMolecule == null)
-            {
-                solidRenderer.sprite = null;
-                return;
-            }
-            
-            (solidRenderer.sprite, solidRenderer.color) = SolidDisplayManager.Instance.GetSolidDisplay(_solidMolecule);
+            solidRenderer.enabled = _solidMolecule != null;
+            if (_solidMolecule == null) return;
+
+            solidRenderer.material.color = SolidDisplayManager.Instance.GetSolidColor(_solidMolecule);
             this.Log("Updated solid display");
         }
         

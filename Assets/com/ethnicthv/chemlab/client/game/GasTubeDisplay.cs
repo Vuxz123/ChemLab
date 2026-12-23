@@ -3,15 +3,13 @@ using UnityEngine;
 namespace com.ethnicthv.chemlab.client.game
 {
     /// <summary>
-    /// Draws the tube between two bottles, as an arc over both of them.
+    /// Draws the tube between two vessels: an arc from mouth to mouth, then down into the liquid.
     /// </summary>
     public class GasTubeDisplay
     {
-        private const int Points = 24;
-        private const float Width = 0.05f;
-        private const int SortingOrderAbove = 1;
-
-        private static readonly Color Glass = new(0.75f, 0.85f, 0.9f, 0.9f);
+        private const int ArcPoints = 24;
+        private const float Width = 0.09f;
+        private const float SmallestHeight = 0.6f;
 
         private readonly Transform _owner;
         private LineRenderer _line;
@@ -26,46 +24,47 @@ namespace com.ethnicthv.chemlab.client.game
             if (_line != null) _line.enabled = false;
         }
 
-        /// <param name="from"> The bottle that gives the gas </param>
-        /// <param name="to"> The bottle that gets it </param>
-        public void Show(SpriteRenderer from, SpriteRenderer to)
+        /// <param name="from"> The vessel that gives the gas </param>
+        /// <param name="to"> The vessel that gets it </param>
+        public void Show(Vessel from, Vessel to)
         {
-            if (_line == null) _line = Create(from);
+            if (_line == null) _line = Create(from.TubeMaterial);
             _line.enabled = true;
-
-            var start = GetTop(from.bounds);
-            var end = GetTop(to.bounds);
-            var height = Vector3.up * (0.3f * from.bounds.size.y + 0.15f * Vector3.Distance(start, end));
-            //Note: the end is in the liquid
-            end = Vector3.Lerp(end, to.bounds.center, 0.9f);
-            for (var i = 0; i < Points; i++)
-            {
-                var part = i / (Points - 1f);
-                var left = 1 - part;
-                _line.SetPosition(i, left * left * left * start + 3 * left * left * part * (start + 2 * height) +
-                                     3 * left * part * part * (GetTop(to.bounds) + 2 * height) + part * part * part * end);
-            }
+            _line.SetPositions(FindPath(from.Mouth, to.Mouth, to.Depth));
         }
 
-        private static Vector3 GetTop(Bounds bounds)
+        /// <param name="start"> The mouth of the vessel that gives the gas </param>
+        /// <param name="mouth"> The mouth of the vessel that gets it </param>
+        /// <param name="end"> The end of the tube in that vessel </param>
+        public static Vector3[] FindPath(Vector3 start, Vector3 mouth, Vector3 end)
         {
-            return new Vector3(bounds.center.x, bounds.max.y, bounds.center.z);
+            var path = new Vector3[ArcPoints + 1];
+            //Note: both ends of the arc are vertical, so the tube does not cut through the glass
+            var top = Mathf.Max(start.y, mouth.y) + SmallestHeight + 0.2f * Vector3.Distance(start, mouth);
+            var startTop = new Vector3(start.x, top, start.z);
+            var mouthTop = new Vector3(mouth.x, top, mouth.z);
+            for (var i = 0; i < ArcPoints; i++)
+            {
+                var part = i / (ArcPoints - 1f);
+                var left = 1 - part;
+                path[i] = left * left * left * start + 3 * left * left * part * startTop +
+                          3 * left * part * part * mouthTop + part * part * part * mouth;
+            }
+
+            path[ArcPoints] = end;
+            return path;
         }
 
-        private LineRenderer Create(SpriteRenderer bottle)
+        private LineRenderer Create(Material material)
         {
             var line = new GameObject("Gas Tube").AddComponent<LineRenderer>();
             line.transform.SetParent(_owner, false);
-            //Note: the material of the sprites is always in the build
-            line.sharedMaterial = bottle.sharedMaterial;
-            line.sortingLayerID = bottle.sortingLayerID;
-            line.sortingOrder = bottle.sortingOrder + SortingOrderAbove;
+            line.sharedMaterial = material;
             line.useWorldSpace = true;
-            line.positionCount = Points;
+            line.positionCount = ArcPoints + 1;
             line.numCornerVertices = 4;
             line.numCapVertices = 4;
-            line.widthMultiplier = Width * bottle.bounds.size.y;
-            line.startColor = line.endColor = Glass;
+            line.widthMultiplier = Width;
             return line;
         }
     }

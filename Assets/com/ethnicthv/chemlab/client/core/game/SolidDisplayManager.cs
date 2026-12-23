@@ -29,11 +29,11 @@ namespace com.ethnicthv.chemlab.client.core.game
             }
         }
         
-        public (Sprite Sprite, Color Color) GetSolidDisplay(Molecule solid)
+        public Color GetSolidColor(Molecule solid)
         {
             return _solidDisplayMap.TryGetValue(solid.GetFullID(), out var display)
-                ? (display.sprite, display.color)
-                : (defaultSolidDisplay.sprite, defaultSolidDisplay.color * SolidColors.Get(solid));
+                ? display.color
+                : defaultSolidDisplay.color * SolidColors.Get(solid);
         }
     }
 }
