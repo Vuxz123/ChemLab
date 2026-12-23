@@ -54,17 +54,27 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 return mixture;
             }
 
-            var otherIon = molecule.GetCharge() < 0 ? Molecules.SodiumIon : Molecules.Chloride;
+            //Note: ions cannot be alone, so this is a solution of one of their salts
+            var otherIon = FindOtherIon(molecule);
             var chargeMagnitude = Math.Abs(molecule.GetCharge());
             mixture.AddMoles(molecule, 1.0F, out _);
             mixture.AddMoles(otherIon, chargeMagnitude, out _);
 
-#pragma warning disable CS0612 // Type or member is obsolete
-            mixture.RecalculateVolume(1000);
-#pragma warning restore CS0612 // Type or member is obsolete
+            var ionVolume = 1.0F / molecule.GetPureConcentration() + chargeMagnitude / otherIon.GetPureConcentration();
+            mixture.AddMoles(Molecules.Water,
+                Math.Max(0.1F, 1.0F - ionVolume) * Molecules.Water.GetPureConcentration(), out _);
 
             mixture.CheckMixture();
             return mixture;
+        }
+
+        private static Molecule FindOtherIon(Molecule ion)
+        {
+            if (ion.GetCharge() < 0) return Molecules.SodiumIon;
+            if (ion == Molecules.Proton) return Molecules.Chloride;
+
+            var chloride = SaltCatalog.Get(ion, Molecules.Chloride);
+            return chloride != null && chloride.GetSolubility() < 1 ? Molecules.Nitrate : Molecules.Chloride;
         }
 
         private Mixture()

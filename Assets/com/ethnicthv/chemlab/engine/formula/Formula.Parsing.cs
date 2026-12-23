@@ -131,8 +131,7 @@ namespace com.ethnicthv.chemlab.engine.formula
 
                 if (part._structure.Count == 0 || formula._structure.Count == 0)
                     throw new FormulaDeserializationException("There is nothing before or after a dot in '" + code + "'");
-                foreach (var (atom, bonds) in part._structure) formula._structure.Add(atom, bonds);
-                formula.OnBondsChanged();
+                formula.AddPart(part);
             }
 
             return formula;

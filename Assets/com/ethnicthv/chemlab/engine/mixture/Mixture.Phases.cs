@@ -269,38 +269,5 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 if (gas != null) gas._reactionResults[result] = _reactionResults[result];
             }
         }
-
-        [Obsolete]
-        public float RecalculateVolume(float initialVolume)
-        {
-            if (_mixtureComposition.Count == 0)
-            {
-                return 0;
-            }
-
-            var initialVolumeInLiters = initialVolume / 1.0f;
-            var newVolumeInLiters = 0.0f;
-            Dictionary<Molecule, float> molesOfMolecules = new();
-
-            foreach (var (molecule, value) in _mixtureComposition)
-            {
-                var molesOfMolecule = value * initialVolumeInLiters;
-                molesOfMolecules[molecule] = molesOfMolecule;
-                newVolumeInLiters += molesOfMolecule / molecule.GetPureConcentration();
-            }
-
-            foreach (var entry in molesOfMolecules)
-            {
-                _mixtureComposition[entry.Key] = entry.Value / newVolumeInLiters;
-            }
-
-            Dictionary<ReactionResult, float> resultsCopy = new(_reactionResults);
-            foreach (var entry in resultsCopy)
-            {
-                _reactionResults[entry.Key] = entry.Value * initialVolumeInLiters / newVolumeInLiters;
-            }
-
-            return newVolumeInLiters * 1.0F;
-        }
     }
 }

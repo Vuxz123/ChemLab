@@ -15,6 +15,11 @@ namespace com.ethnicthv.chemlab.engine.mixture
         public readonly Dictionary<MoleculeGroup, List<Molecule>> Groups;
         public readonly List<IReactingReaction> Reactions;
 
+        /// <summary> The salts that are there or that the ions could make, the least soluble first </summary>
+        public readonly List<SaltBalance> Salts;
+
+        public readonly List<SaltExchange> SaltExchanges;
+
         private readonly Molecule[] _fluids;
         private readonly Molecule[] _solids;
         private readonly int _version;
@@ -24,6 +29,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
         {
             Groups = groups;
             Reactions = reactions;
+            Salts = SaltBalance.FindAll(fluids.Keys, solids.Keys);
+            SaltExchanges = SaltExchange.FindAll(Salts);
             _fluids = GetKeys(fluids);
             _solids = GetKeys(solids);
             _version = ReactionProgram.Version;

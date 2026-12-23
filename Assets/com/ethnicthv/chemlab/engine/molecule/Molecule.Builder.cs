@@ -8,6 +8,7 @@ using com.ethnicthv.chemlab.engine.api.molecule;
 using com.ethnicthv.chemlab.engine.api.molecule.group;
 using com.ethnicthv.chemlab.engine.molecule.group;
 using com.ethnicthv.chemlab.engine.molecule.group.functional;
+using com.ethnicthv.chemlab.engine.reaction;
 using UnityEngine;
 using Formula = com.ethnicthv.chemlab.engine.formula.Formula;
 
@@ -23,6 +24,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 _density = 1000.0F
             };
 
+            private const int White = unchecked((int)0xFFFFFFFF);
             private const float RoomTemperature = 298.15F;
 
             // Most salts are between 2000 and 4000
@@ -37,6 +39,8 @@ namespace com.ethnicthv.chemlab.engine.molecule
             private bool _hasForcedMolarHeatCapacity;
             private bool _hasForcedLatentHeat;
             private string _translationKey;
+            private double? _solubility;
+            private double? _solubilityProduct;
 
             private bool _novel;
 
@@ -124,6 +128,22 @@ namespace com.ethnicthv.chemlab.engine.molecule
                     _hasForcedLatentHeat = true;
                     return this;
                 }
+            }
+
+            /// <param name="solubility"> How much of a salt dissolves in water, in grams for 100 ml </param>
+            public Builder Solubility(double solubility)
+            {
+                _solubility = solubility;
+                return this;
+            }
+
+            /// <summary>
+            /// The better known value for salts that nearly do not dissolve, see <see cref="Molecule.SolubilityProduct"/>.
+            /// </summary>
+            public Builder SolubilityProduct(double solubilityProduct)
+            {
+                _solubilityProduct = solubilityProduct;
+                return this;
             }
 
             public Builder TranslationKey(String translationKey)
@@ -273,6 +293,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
                     }
 
                     MoleculeRegistry[_molecule.GetFullID()] = _molecule;
+                    if (_molecule.IsSalt) ReactionProgram.OnRegistryChanged();
                 }
 
                 return _molecule;
@@ -288,9 +309,27 @@ namespace com.ethnicthv.chemlab.engine.molecule
                     throw E("Parts that are not bonded must be ions.");
 
                 Solid();
+                _molecule._ions = FindIons(_molecule._formula);
+                SetupSolubility();
+                if (_molecule._color == 0) Color(White);
                 if (!_hasForcedDensity) Density(SaltDensity);
                 //Note: it would melt and decompose first
                 if (!_hasForcedBoilingPoint) BoilingPointInKelvins(float.MaxValue);
+            }
+
+            private void SetupSolubility()
+            {
+                if (_solubilityProduct.HasValue)
+                {
+                    _molecule._solubilityProduct = _solubilityProduct.Value;
+                    return;
+                }
+
+                //Note: with more than two kinds of ions, the least soluble pair decides
+                var solubility = _solubility * 10 / _molecule._mass ?? _molecule._ions.Where(entry => entry.Item1.GetCharge() > 0)
+                    .Min(positive => _molecule._ions.Where(entry => entry.Item1.GetCharge() < 0)
+                        .Min(negative => SolubilityRules.Estimate(positive.Item1, negative.Item1)));
+                _molecule._solubilityProduct = _molecule.GetIonProduct(solubility);
             }
 
             private bool IsMetal()

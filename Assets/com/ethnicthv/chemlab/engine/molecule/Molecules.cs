@@ -47,7 +47,8 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .Structure(Formula.Deserialize("linear:Cu")).Solid().Build();
 
         public static readonly Molecule Copper2Ion = Builder().ID("copper_II_ion")
-            .Structure(Formula.Deserialize("linear:Cu^2")).Density(900.0F).Build();
+            .Structure(Formula.Deserialize("linear:Cu^2")).Density(900.0F)
+            .Color(unchecked((int)0x803898E0)).Build();
 
         public static readonly Molecule Hydrogen = Builder().ID("hydrogen")
             .Structure(Formula.Deserialize("linear:HH"))
@@ -187,5 +188,126 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .Structure(Formula.Deserialize("benzene:S(=O)(=O)OH"))
             .Density(1320f)
             .Build();
+
+        // Ions of salts
+
+        public static readonly Molecule PotassiumIon = Builder().ID("potassium_ion")
+            .Structure(Formula.Deserialize("linear:K^1")).Density(900.0F).Build();
+
+        public static readonly Molecule MagnesiumIon = Builder().ID("magnesium_ion")
+            .Structure(Formula.Deserialize("linear:Mg^2")).Density(900.0F).Build();
+
+        public static readonly Molecule CalciumIon = Builder().ID("calcium_ion")
+            .Structure(Formula.Deserialize("linear:Ca^2")).Density(900.0F).Build();
+
+        public static readonly Molecule BariumIon = Builder().ID("barium_ion")
+            .Structure(Formula.Deserialize("linear:Ba^2")).Density(900.0F).Build();
+
+        public static readonly Molecule SilverIon = Builder().ID("silver_ion")
+            .Structure(Formula.Deserialize("linear:Ag^1")).Density(900.0F).Build();
+
+        public static readonly Molecule ZincIon = Builder().ID("zinc_ion")
+            .Structure(Formula.Deserialize("linear:Zn^2")).Density(900.0F).Build();
+
+        public static readonly Molecule Iron2Ion = Builder().ID("iron_II_ion")
+            .Structure(Formula.Deserialize("linear:Fe^2")).Density(900.0F)
+            .Color(unchecked((int)0x60B8E0B0)).Build();
+
+        public static readonly Molecule Iron3Ion = Builder().ID("iron_III_ion")
+            .Structure(Formula.Deserialize("linear:Fe^3")).Density(900.0F)
+            .Color(unchecked((int)0xA0D08A28)).Build();
+
+        public static readonly Molecule Carbonate = Builder().ID("carbonate")
+            .Structure(Formula.Deserialize("linear:O^-1C(=O)O^-1")).Build();
+
+        // Metals
+
+        public static readonly Molecule Magnesium = Builder().ID("magnesium")
+            .Structure(Formula.Deserialize("linear:Mg")).Build();
+
+        public static readonly Molecule Zinc = Builder().ID("zinc")
+            .Structure(Formula.Deserialize("linear:Zn")).Build();
+
+        public static readonly Molecule Iron = Builder().ID("iron")
+            .Structure(Formula.Deserialize("linear:Fe")).Build();
+
+        public static readonly Molecule Silver = Builder().ID("silver")
+            .Structure(Formula.Deserialize("linear:Ag")).Build();
+
+        // Salts that dissolve, in grams for 100 ml of water at 25 degrees
+
+        public static readonly Molecule SodiumChloride = Builder().ID("sodium_chloride")
+            .Structure(Formula.Deserialize("linear:Na^1.Cl^-1")).Density(2165f)
+            .Solubility(35.9).Build();
+
+        public static readonly Molecule PotassiumChloride = Builder().ID("potassium_chloride")
+            .Structure(Formula.Deserialize("linear:K^1.Cl^-1")).Density(1984f)
+            .Solubility(35.5).Build();
+
+        public static readonly Molecule PotassiumNitrate = Builder().ID("potassium_nitrate")
+            .Structure(Formula.Deserialize("linear:K^1.O^-1N^1(=O)O^-1")).Density(2109f)
+            .Solubility(38.3).Build();
+
+        public static readonly Molecule SodiumHydroxide = Builder().ID("sodium_hydroxide")
+            .Structure(Formula.Deserialize("linear:Na^1.O^-1")).Density(2130f)
+            .Solubility(100).Build();
+
+        public static readonly Molecule SodiumCarbonate = Builder().ID("sodium_carbonate")
+            .Structure(Formula.Deserialize("linear:Na^1.Na^1.O^-1C(=O)O^-1")).Density(2540f)
+            .Solubility(30.7).Build();
+
+        public static readonly Molecule CopperSulfate = Builder().ID("copper_II_sulfate")
+            .Structure(Formula.Deserialize("linear:Cu^2.O^-1S(=O)(=O)O^-1")).Density(3600f)
+            .Solubility(22).Color(unchecked((int)0xFFC8DCE8)).Build();
+
+        public static readonly Molecule ZincSulfate = Builder().ID("zinc_sulfate")
+            .Structure(Formula.Deserialize("linear:Zn^2.O^-1S(=O)(=O)O^-1")).Density(3540f)
+            .Solubility(57.7).Build();
+
+        public static readonly Molecule SilverNitrate = Builder().ID("silver_nitrate")
+            .Structure(Formula.Deserialize("linear:Ag^1.O^-1N^1(=O)O^-1")).Density(4350f)
+            .Solubility(256).Build();
+
+        public static readonly Molecule CalciumChloride = Builder().ID("calcium_chloride")
+            .Structure(Formula.Deserialize("linear:Ca^2.Cl^-1.Cl^-1")).Density(2150f)
+            .Solubility(81.1).Build();
+
+        public static readonly Molecule BariumChloride = Builder().ID("barium_chloride")
+            .Structure(Formula.Deserialize("linear:Ba^2.Cl^-1.Cl^-1")).Density(3856f)
+            .Solubility(37).Build();
+
+        public static readonly Molecule IronTrichloride = Builder().ID("iron_III_chloride")
+            .Structure(Formula.Deserialize("linear:Fe^3.Cl^-1.Cl^-1.Cl^-1")).Density(2900f)
+            .Solubility(91.2).Color(unchecked((int)0xFF5A4A1E)).Build();
+
+        // Salts that nearly do not dissolve
+
+        public static readonly Molecule SilverChloride = Builder().ID("silver_chloride")
+            .Structure(Formula.Deserialize("linear:Ag^1.Cl^-1")).Density(5560f)
+            .SolubilityProduct(1.8E-10).Build();
+
+        public static readonly Molecule SilverBromide = Builder().ID("silver_bromide")
+            .Structure(Formula.Deserialize("linear:Ag^1.Br^-1")).Density(6473f)
+            .SolubilityProduct(5.4E-13).Color(unchecked((int)0xFFF0ECC0)).Build();
+
+        public static readonly Molecule BariumSulfate = Builder().ID("barium_sulfate")
+            .Structure(Formula.Deserialize("linear:Ba^2.O^-1S(=O)(=O)O^-1")).Density(4490f)
+            .SolubilityProduct(1.1E-10).Build();
+
+        public static readonly Molecule CalciumCarbonate = Builder().ID("calcium_carbonate")
+            .Structure(Formula.Deserialize("linear:Ca^2.O^-1C(=O)O^-1")).Density(2711f)
+            .SolubilityProduct(3.4E-9).Build();
+
+        public static readonly Molecule MagnesiumHydroxide = Builder().ID("magnesium_hydroxide")
+            .Structure(Formula.Deserialize("linear:Mg^2.O^-1.O^-1")).Density(2345f)
+            .SolubilityProduct(5.6E-12).Build();
+
+        public static readonly Molecule CopperHydroxide = Builder().ID("copper_II_hydroxide")
+            .Structure(Formula.Deserialize("linear:Cu^2.O^-1.O^-1")).Density(3368f)
+            .SolubilityProduct(2.2E-20).Color(unchecked((int)0xFF58A8D8)).Build();
+
+        public static readonly Molecule IronTrihydroxide = Builder().ID("iron_III_hydroxide")
+            .Structure(Formula.Deserialize("linear:Fe^3.O^-1.O^-1.O^-1")).Density(4250f)
+            .SolubilityProduct(2.8E-39).Color(unchecked((int)0xFFA0501E)).Build();
     }
 }

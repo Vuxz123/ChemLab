@@ -337,6 +337,38 @@ namespace com.ethnicthv.chemlab.engine.formula
             return result;
         }
 
+        /// <summary>
+        /// A formula with several parts that are not bonded, made of copies of these formulas.
+        /// </summary>
+        public static Formula CreateSeparate(IEnumerable<Formula> parts)
+        {
+            Formula formula = null;
+            foreach (var part in parts)
+            {
+                //Note: read again to have other atoms, as the same part can be there several times
+                var copy = Deserialize(part.Serialize());
+                if (formula == null) formula = copy;
+                else formula.AddPart(copy);
+            }
+
+            return formula;
+        }
+
+        /// <summary>
+        /// Each part as its own formula.
+        /// </summary>
+        public List<Formula> SplitParts()
+        {
+            return GetParts().Select(part =>
+                new Formula(part.ToDictionary(atom => atom, atom => _structure[atom]), part[0])).ToList();
+        }
+
+        private void AddPart(Formula part)
+        {
+            foreach (var (atom, bonds) in part._structure) _structure.Add(atom, bonds);
+            OnBondsChanged();
+        }
+
         public static Formula JoinFormulae(Formula formula1, Formula formula2, Bond.BondType bondType) {
             formula2._startAtom = formula2._currentAtom;
             formula1.AddGroup(formula2, true, bondType);
