@@ -48,6 +48,15 @@ namespace com.ethnicthv.chemlab.engine.formula
             return connections;
         }
 
+        /// <summary>
+        /// Whether the hydrogens of an atom can be left out of a code. Those of metals are always written.
+        /// </summary>
+        public static bool HasImplicitHydrogens(Atom atom)
+        {
+            if (atom.GetElement() == Element.Hydrogen) return atom.FormalCharge == 0;
+            return atom.GetProperty().Group != ElementGroup.Metals;
+        }
+
         public static double GetTotalConnections(Atom atom, IReadOnlyList<Bond> bonds)
         {
             return atom.GetMaxConnectivity() - GetAvailableConnections(atom, bonds);
@@ -76,9 +85,9 @@ namespace com.ethnicthv.chemlab.engine.formula
                 var bondsToInclude = new List<Bond>();
                 var includeAtom = !atom.IsNeutralHydrogen();
                 foreach (var bond in value) {
-                    if (atom.FormalCharge != 0 || bond.GetDestinationAtom().FormalCharge != 0 || !bond.GetDestinationAtom().IsNeutralHydrogen()) {
+                    if (WritesHydrogens(atom) || WritesHydrogens(bond.GetDestinationAtom()) || !bond.GetDestinationAtom().IsNeutralHydrogen()) {
                         bondsToInclude.Add(bond);
-                        if (bond.GetDestinationAtom().FormalCharge != 0) includeAtom = true; // If we're a hydrogen bonded to a charged Atom, include
+                        if (WritesHydrogens(bond.GetDestinationAtom())) includeAtom = true;
                     }
                 }
 
@@ -88,6 +97,11 @@ namespace com.ethnicthv.chemlab.engine.formula
                 }
             }
             return newStructure;
+        }
+
+        private static bool WritesHydrogens(Atom atom)
+        {
+            return atom.FormalCharge != 0 || !HasImplicitHydrogens(atom);
         }
 
         public static Bond.BondType TrailingBondType(string symbol)

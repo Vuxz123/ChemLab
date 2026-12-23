@@ -180,8 +180,18 @@ namespace com.ethnicthv.chemlab.engine.formula
             return this;
         }
 
+        /// <param name="atom"> The atom to add hydrogens to </param>
+        /// <param name="totalBonds"> Its bonds, with one less for each positive charge and one more for each negative one </param>
         private static double GetValencyToFill(Atom atom, double totalBonds)
         {
+            if (!FormulaHelper.HasImplicitHydrogens(atom)) return totalBonds;
+
+            //Note: the valence of 0 of oxygen is only for the oxide ion, which already has two negative charges
+            if (atom.GetElement() == Element.Oxygen && totalBonds <= 0.0D) return 2.0D;
+
+            //Note: boron has an empty place, so a negative charge gives it one more bond instead of one less
+            if (atom.GetElement() == Element.Boron) return 3.0D - 2.0D * atom.FormalCharge;
+
             //Note: the valence of 2 of carbon is only for carbon monoxide, hydrogens always complete it to 4.
             //A carbocation keeps the lower valence, as it has only three bonds.
             if (atom.GetElement() == Element.Carbon && atom.FormalCharge <= 0.0F) return 4.0D;

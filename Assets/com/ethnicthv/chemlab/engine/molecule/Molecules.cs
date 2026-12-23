@@ -19,11 +19,10 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .Build();
 
         public static readonly Molecule Proton = Builder().ID("proton")
-            .Structure(Formula.CreateNewFormula(new Atom(Element.Hydrogen, 1))).Build();
+            .Structure(Formula.Deserialize("linear:H^1")).Build();
 
         public static readonly Molecule Hydroxide = Builder().ID("hydroxide")
-            .Structure(Formula.CreateNewFormula(new Atom(Element.Hydrogen))
-                .AddAtom(new Atom(Element.Oxygen, -1))).Density(900.0F).Build();
+            .Structure(Formula.Deserialize("linear:HO^-1")).Density(900.0F).Build();
 
         public static readonly Molecule Oleum = Builder().ID("oleum")
             .Structure(Formula.Deserialize("linear:HOS(=O)(=O)OS(=O)(=O)OH"))
@@ -36,19 +35,19 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .Build();
 
         public static readonly Molecule Sodium = Builder().ID("sodium")
-            .Structure(Formula.CreateNewFormula(new Atom(Element.Sodium))).Solid().Build();
+            .Structure(Formula.Deserialize("linear:Na")).Solid().Build();
 
         public static readonly Molecule SodiumIon = Builder().ID("sodium_ion")
-            .Structure(Formula.CreateNewFormula(new Atom(Element.Sodium, 1))).Density(900.0F).Build();
+            .Structure(Formula.Deserialize("linear:Na^1")).Density(900.0F).Build();
 
         public static readonly Molecule Chloride = Builder().ID("chloride")
-            .Structure(Formula.CreateNewFormula(new Atom(Element.Chlorine, -1))).Build();
+            .Structure(Formula.Deserialize("linear:Cl^-1")).Build();
 
         public static readonly Molecule Copper = Builder().ID("copper")
-            .Structure(Formula.CreateNewFormula(new Atom(Element.Copper))).Solid().Build();
+            .Structure(Formula.Deserialize("linear:Cu")).Solid().Build();
 
         public static readonly Molecule Copper2Ion = Builder().ID("copper_II_ion")
-            .Structure(Formula.CreateNewFormula(new Atom(Element.Copper, 2))).Density(900.0F).Build();
+            .Structure(Formula.Deserialize("linear:Cu^2")).Density(900.0F).Build();
 
         public static readonly Molecule Hydrogen = Builder().ID("hydrogen")
             .Structure(Formula.Deserialize("linear:HH"))
@@ -84,11 +83,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public static readonly Molecule Ammonium = Builder()
             .ID("ammonium")
-            .Structure(Formula.CreateNewFormula(new Atom(Element.Nitrogen, 1))
-                .AddAtom(new Atom(Element.Hydrogen), move: false)
-                .AddAtom(new Atom(Element.Hydrogen), move: false)
-                .AddAtom(new Atom(Element.Hydrogen), move: false)
-                .AddAtom(new Atom(Element.Hydrogen), move: false))
+            .Structure(Formula.Deserialize("linear:N^1"))
             .Build();
         
         public static readonly Molecule Ammonia = Builder()
@@ -134,14 +129,11 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .Build();
 
         public static readonly Molecule Bromide = Builder().ID("bromide")
-            .Structure(Formula.CreateNewFormula(new Atom(Element.Bromine, -1))).Build();
+            .Structure(Formula.Deserialize("linear:Br^-1")).Build();
 
         // Always dissolved here, as it is only used as a catalyst
         public static readonly Molecule IronTribromide = Builder().ID("iron_III_bromide")
-            .Structure(Formula.CreateNewFormula(new Atom(Element.Iron))
-                .AddAtom(new Atom(Element.Bromine), move: false)
-                .AddAtom(new Atom(Element.Bromine), move: false)
-                .AddAtom(new Atom(Element.Bromine), move: false))
+            .Structure(Formula.Deserialize("linear:BrFe(Br)Br"))
             .BoilingPoint(600f).Density(4500f)
             .Color(unchecked((int)0xC0782814))
             .Build();

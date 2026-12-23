@@ -17,7 +17,6 @@ namespace com.ethnicthv.chemlab.client.model.position
 
         private static readonly float[] Twists = { 0, 180, 60, -60, 120, -120, 90, -90 };
 
-        private readonly DefaultLinear _linear = new();
         private readonly IFormula _formula;
         private readonly Dictionary<Atom, Quaternion> _twists = new();
 
@@ -79,36 +78,8 @@ namespace com.ethnicthv.chemlab.client.model.position
                 ? Vector3.right
                 : (previous.Position - previous.ParentAtom.Position).normalized;
 
-            var neighbors = _formula.GetAtomBonds(previous.GetAtom()).Select(bond => bond.GetDestinationAtom()).ToList();
-            var direction = GetDirection(inDirection, neighbors.Count,
-                FreeElectronPairs.Count(_formula, previous.GetAtom()), GetBranchIndex(atom, parentAtom, neighbors));
+            var direction = new AtomShape(_formula, previous.GetAtom()).GetDirection(inDirection, parentAtom, atom);
             return direction * ElementAtomRadius.GetBondLength(previous.GetAtom(), atom);
-        }
-
-        private Vector3 GetDirection(Vector3 inDirection, int neighborCount, int freePairs, int branchIndex)
-        {
-            //Note: two bonds always fit in a plane, so these molecules stay as flat as possible
-            if (neighborCount == 2 && freePairs > 0)
-                return _linear.GetBentPosition(inDirection, freePairs == 1 ? 120f : 104.5f, branchIndex);
-
-            //Note: a free pair takes the place of a branch
-            var placeCount = neighborCount == 3 ? Mathf.Min(4, neighborCount + freePairs) : neighborCount;
-            return _linear.GetNextPriorityPosition(inDirection, placeCount, branchIndex);
-        }
-
-        /// <summary>
-        /// The index 0 points back to the parent, so the parent always takes it.
-        /// </summary>
-        private static int GetBranchIndex(Atom atom, Atom parentAtom, List<Atom> neighbors)
-        {
-            var index = parentAtom == null ? 0 : 1;
-            foreach (var neighbor in neighbors)
-            {
-                if (neighbor == atom) return index;
-                if (neighbor != parentAtom) index++;
-            }
-
-            throw new System.Exception("Branch index not found");
         }
     }
 }

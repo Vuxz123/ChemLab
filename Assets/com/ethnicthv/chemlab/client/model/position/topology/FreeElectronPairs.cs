@@ -12,10 +12,13 @@ namespace com.ethnicthv.chemlab.client.model.position.topology
     /// </summary>
     public static class FreeElectronPairs
     {
+        private static readonly Element[] NobleGases =
+            { Element.Neon, Element.Argon, Element.Krypton, Element.Xenon, Element.Radon, Element.Oganesson };
+
         public static int Count(IFormula formula, Atom atom)
         {
             var bonds = formula.GetAtomBonds(atom);
-            var electrons = GetOuterElectrons(atom.GetElement()) - atom.FormalCharge - bonds.Sum(GetOrder);
+            var electrons = CountOuterElectrons(atom.GetElement()) - atom.FormalCharge - bonds.Sum(GetOrder);
             var pairs = Mathf.Max(0, Mathf.FloorToInt(electrons / 2));
 
             //Note: a nitrogen next to a double bond or an aromatic ring shares its pair with it, and becomes flat
@@ -24,20 +27,26 @@ namespace com.ethnicthv.chemlab.client.model.position.topology
             return isShared ? 0 : pairs;
         }
 
-        private static float GetOrder(Bond bond)
+        public static float GetOrder(Bond bond)
         {
             return bond.GetBondType() == Bond.BondType.Aromatic ? 1.5f : (float)bond.GetBondType();
         }
 
-        private static int GetOuterElectrons(Element element)
+        /// <summary>
+        /// Whether it is in the right part of the periodic table, from the group of boron to the noble gases.
+        /// </summary>
+        public static bool IsInMainGroup(Element element)
         {
-            return element switch
-            {
-                Element.Nitrogen or Element.Phosphorus or Element.Arsenic => 5,
-                Element.Oxygen or Element.Sulfur or Element.Selenium => 6,
-                Element.Chlorine or Element.Bromine or Element.Iodine => 7,
-                _ => 0
-            };
+            return CountOuterElectrons(element) > 0;
+        }
+
+        private static int CountOuterElectrons(Element element)
+        {
+            if (element < Element.Boron) return 0;
+
+            var nobleGas = NobleGases.First(gas => gas >= element);
+            var missing = nobleGas - element;
+            return missing <= 5 ? 8 - missing : 0;
         }
     }
 }
