@@ -239,6 +239,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
                     Hypothetical();
                 }
 
+                SetupEnergy();
                 if (_molecule.IsSalt)
                 {
                     SetupSalt(charge);
@@ -299,6 +300,13 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 return _molecule;
             }
 
+            private void SetupEnergy()
+            {
+                var (enthalpy, gibbs) = IsMetal() ? (0, 0) : FormationEnergies.Find(_molecule._formula.Serialize());
+                if (enthalpy.HasValue && gibbs.HasValue)
+                    _molecule._formationEnergy = new FormationEnergy(enthalpy.Value, gibbs.Value);
+            }
+
             /// <summary>
             /// A salt has no groups, as its ions only react after they are dissolved.
             /// </summary>
@@ -319,17 +327,30 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
             private void SetupSolubility()
             {
-                if (_solubilityProduct.HasValue)
-                {
-                    _molecule._solubilityProduct = _solubilityProduct.Value;
-                    return;
-                }
+                var ions = _molecule._ions;
+                _molecule._solubilityProduct = _solubilityProduct
+                                               ?? (_solubility.HasValue
+                                                   ? _molecule.GetIonProduct(_solubility.Value * 10 / _molecule._mass)
+                                                   : ReactionEnergy.Find(new[] { (_molecule, 1) }, ions)
+                                                       ?.GetEquilibriumConstant(ReactionEnergy.StandardTemperature))
+                                               ?? _molecule.GetIonProduct(EstimateSolubility());
 
+                //Note: a measured solubility is better than the published energy, which can be the one of another crystal
+                var enthalpy = FormationEnergies.Find(_molecule._formula.Serialize()).Enthalpy;
+                if (!enthalpy.HasValue || ions.Any(entry => entry.Ion._formationEnergy == null)) return;
+                var gibbs = ions.Sum(entry => entry.Count * entry.Ion._formationEnergy.Value.Gibbs) +
+                            ReactionEnergy.GasConstant * ReactionEnergy.StandardTemperature *
+                            Math.Log(_molecule._solubilityProduct);
+                _molecule._formationEnergy = new FormationEnergy(enthalpy.Value, gibbs);
+            }
+
+            private double EstimateSolubility()
+            {
                 //Note: with more than two kinds of ions, the least soluble pair decides
-                var solubility = _solubility * 10 / _molecule._mass ?? _molecule._ions.Where(entry => entry.Item1.GetCharge() > 0)
-                    .Min(positive => _molecule._ions.Where(entry => entry.Item1.GetCharge() < 0)
-                        .Min(negative => SolubilityRules.Estimate(positive.Item1, negative.Item1)));
-                _molecule._solubilityProduct = _molecule.GetIonProduct(solubility);
+                var ions = _molecule._ions;
+                return ions.Where(positive => positive.Ion.GetCharge() > 0)
+                    .Min(positive => ions.Where(negative => negative.Ion.GetCharge() < 0)
+                        .Min(negative => SolubilityRules.Estimate(positive.Ion, negative.Ion)));
             }
 
             private bool IsMetal()

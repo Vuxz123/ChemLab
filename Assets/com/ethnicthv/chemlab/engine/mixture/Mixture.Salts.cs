@@ -8,7 +8,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         // The part of the way to the equilibrium that is done in a tick
         private const double SaltSpeed = 0.1;
 
-        // Smaller changes, compared to the dissolved ions, are only rounding errors
+        // Smaller changes, compared to what is there, are only rounding errors
         private const double SaltPrecision = 0.000001;
 
         // In moles for a liter, what is left of a solid dissolves at once
@@ -22,50 +22,51 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// </summary>
         private void RunSalts()
         {
-            var salts = _check.Salts;
-            if (salts.Count == 0) return;
+            if (_check.Salts.Count == 0) return;
 
-            var water = GetMoles(Molecules.Water);
-            var waterVolume = water <= 0.0F
-                ? 0.0
-                : water * (1.0 - _states[Molecules.Water]) / Molecules.Water.GetPureConcentration();
+            var waterVolume = GetWaterVolume();
             if (waterVolume <= 0.0)
             {
                 CrystallizeAll();
                 return;
             }
 
-            foreach (var salt in salts)
+            foreach (var salt in _check.Salts)
             {
-                var moles = salt.FindMolesToDissolve(this, waterVolume);
-                if (Math.Abs(moles) <= SaltPrecision * salt.GetPossibleMoles(this)) continue;
+                var moles = salt.FindMoles(this, waterVolume);
+                if (Math.Abs(moles) <= SaltPrecision * salt.GetPossibleMolesBack(this)) continue;
 
-                var isLastPart = moles > 0 && moles >= GetMoles(salt.Salt) && moles < SmallestSolid;
-                Dissolve(salt, isLastPart ? moles : moles * SaltSpeed);
+                var isLastPart = moles > 0 && moles >= salt.GetPossibleMoles(this) && moles < SmallestSolid;
+                React(salt, isLastPart ? moles : moles * SaltSpeed);
             }
 
             foreach (var exchange in _check.SaltExchanges)
             {
-                var moles = exchange.FindMolesToChange(this, waterVolume);
-                if (moles <= SaltPrecision * GetMoles(exchange.From.Salt)) continue;
+                //Note: the way back is another exchange
+                if (exchange.IsTooFar(this, waterVolume, 0)) continue;
 
-                if (moles >= SmallestSolid) moles *= SaltSpeed;
-                var (from, to) = (exchange.From, exchange.To);
-                AddMoles(from.Salt, (float)-moles, out _);
-                AddMoles(from.Parts[exchange.Leaving], (float)(moles * from.Counts[exchange.Leaving]), out _);
-                AddMoles(to.Parts[exchange.Entering],
-                    (float)(-moles * exchange.Ratio * to.Counts[exchange.Entering]), out _);
-                AddMoles(to.Salt, (float)(moles * exchange.Ratio), out _);
+                var moles = exchange.FindMoles(this, waterVolume);
+                var (solid, count) = exchange.Reactants[0];
+                if (moles * count <= SaltPrecision * GetMoles(solid)) continue;
+
+                React(exchange, moles * count < SmallestSolid ? moles : moles * SaltSpeed);
             }
         }
 
-        private void Dissolve(SaltBalance salt, double moles)
+        /// <summary>
+        /// The liquid water in a liter of this Mixture, in liters.
+        /// </summary>
+        private double GetWaterVolume()
         {
-            AddMoles(salt.Salt, (float)-moles, out _);
-            for (var i = 0; i < salt.Parts.Length; i++)
-            {
-                AddMoles(salt.Parts[i], (float)(moles * salt.Counts[i]), out _);
-            }
+            var water = GetMoles(Molecules.Water);
+            if (water <= 0.0F) return 0.0;
+            return water * (1.0 - _states[Molecules.Water]) / Molecules.Water.GetPureConcentration();
+        }
+
+        private void React(Equilibrium equilibrium, double moles)
+        {
+            foreach (var (molecule, count) in equilibrium.Reactants) AddMoles(molecule, (float)(-moles * count), out _);
+            foreach (var (molecule, count) in equilibrium.Products) AddMoles(molecule, (float)(moles * count), out _);
         }
 
         /// <summary>
@@ -75,14 +76,14 @@ namespace com.ethnicthv.chemlab.engine.mixture
         {
             foreach (var salt in _check.Salts)
             {
-                var moles = salt.GetPossibleMoles(this);
-                if (moles > 0) Dissolve(salt, -moles);
+                var moles = salt.GetPossibleMolesBack(this);
+                if (moles > 0) React(salt, -moles);
             }
 
             foreach (var salt in _check.Salts)
             {
-                var smallest = GetMoles(salt.Salt) * SmallestRest;
-                foreach (var part in salt.Parts)
+                var smallest = GetMoles(salt.Reactants[0].Molecule) * SmallestRest;
+                foreach (var (part, _) in salt.Products)
                 {
                     var rest = GetMoles(part);
                     if (rest > 0 && rest < smallest && part.IsIon()) AddMoles(part, -rest, out _);

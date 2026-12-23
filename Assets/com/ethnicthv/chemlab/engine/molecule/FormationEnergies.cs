@@ -1,0 +1,71 @@
+using System.Collections.Generic;
+using System.Linq;
+using com.ethnicthv.chemlab.engine.formula;
+
+namespace com.ethnicthv.chemlab.engine.molecule
+{
+    /// <summary>
+    /// Published energies of inorganic substances, see <see cref="FormationEnergy"/>. The ones that the game does not
+    /// register are here too, as a player can make them.
+    /// <para>
+    /// Ions are from the CODATA key values, with the Gibbs energy calculated from their entropy. The ones that are not
+    /// there (Ba, Sr, Fe, Ni, Co, Mn and sulfide) are from appendix G of OpenStax Chemistry 2e. Solids are from there or
+    /// from the tables of Wikipedia. Do not take calcium carbonate from OpenStax: its value is wrong by 48 kJ.
+    /// </para>
+    /// </summary>
+    public static class FormationEnergies
+    {
+        private const string Sulfate = "O^-1S(=O)(=O)O^-1";
+        private const string Carbonate = "O^-1C(=O)O^-1";
+        private const string Nitrate = "O^-1N^1(=O)O^-1";
+        private const string Hydroxide = "HO^-1";
+
+        private static readonly Dictionary<string, (double? Enthalpy, double? Gibbs)> Energies =
+            new (string Code, double? Enthalpy, double? Gibbs)[]
+            {
+                // Elements that are not metals, and water
+                ("HH", 0, 0), ("BrBr", 0, 0), ("HOH", -285.83, -237.14),
+
+                // Positive ions
+                ("H^1", 0, 0), ("Li^1", -278.47, -292.92), ("Na^1", -240.34, -261.95), ("K^1", -252.14, -282.51),
+                ("Rb^1", -251.12, -284.01), ("Cs^1", -258.00, -291.46), ("Ag^1", 105.79, 77.10),
+                ("N^1", -133.26, -79.40), ("Mg^2", -467.00, -455.38), ("Ca^2", -543.00, -552.81),
+                ("Sr^2", -545.8, -557.3), ("Ba^2", -537.6, -560.8), ("Mn^2", -220.8, -228.1), ("Fe^2", -89.1, -78.90),
+                ("Co^2", -67.4, -51.5), ("Ni^2", -64.0, -46.4), ("Cu^2", 64.90, 65.04), ("Zn^2", -153.39, -147.20),
+                ("Cd^2", -75.92, -77.73), ("Sn^2", -8.90, -27.62), ("Pb^2", 0.92, -24.24), ("Hg^2", 170.21, 164.67),
+                ("Al^3", -538.40, -491.51), ("Fe^3", -48.5, -4.7),
+
+                // Negative ions
+                (Hydroxide, -230.01, -157.22), ("F^-1", -335.35, -281.52), ("Cl^-1", -167.08, -131.22),
+                ("Br^-1", -121.41, -103.85), ("I^-1", -56.78, -51.72), ("S^-2", 41.8, 83.7),
+                (Sulfate, -909.34, -744.00), ("OS(=O)(=O)O^-1", -886.90, -755.32), (Nitrate, -206.85, -110.79),
+                (Carbonate, -675.23, -527.90), ("OC(=O)O^-1", -689.93, -586.85),
+
+                // Salts. When the solubility is known, only the enthalpy is used
+                ("Na^1.Cl^-1", -411.12, -384.1), ("K^1.Cl^-1", -436.68, -408.5), ("K^1.Br^-1", -392.2, -380.7),
+                ("Na^1." + Hydroxide, -425.93, -379.4), ("Na^1.Na^1." + Carbonate, -1130.77, -1044.4),
+                ("Na^1." + Nitrate, -424.8, -367.06), ("K^1." + Nitrate, -494.5, null),
+                ("Cu^2." + Sulfate, -771.4, -662.2), ("Zn^2." + Sulfate, -982.8, -871.5),
+                ("Mg^2." + Sulfate, -1278.2, -1170.6), ("Ca^2.Cl^-1.Cl^-1", -795.8, -748.8),
+                ("Ba^2.Cl^-1.Cl^-1", -855.0, -806.7), ("Fe^3.Cl^-1.Cl^-1.Cl^-1", -399.49, -334.00),
+                ("Ag^1.Cl^-1", -127.01, -109.8), ("Ag^1.Br^-1", -99.5, -96.90), ("Ag^1.I^-1", -62.4, -66.19),
+                ("Ba^2." + Sulfate, -1473.2, -1362.3), ("Ca^2." + Sulfate, -1434.5, -1322.0),
+                ("Ca^2." + Carbonate, -1206.9, -1129.1), ("Ba^2." + Carbonate, -1216, -1134.4),
+                ("Mg^2." + Carbonate, -1095.8, -1012.1), ("Zn^2." + Carbonate, -812.78, -731.57),
+                ("Mg^2." + Hydroxide + "." + Hydroxide, -924.54, -833.7),
+                ("Ca^2." + Hydroxide + "." + Hydroxide, -985.2, -897.5),
+                ("Fe^2." + Hydroxide + "." + Hydroxide, -569.0, -486.5),
+                ("Fe^3." + Hydroxide + "." + Hydroxide + "." + Hydroxide, -823.0, -696.5),
+                ("Cu^2.S^-2", -53.1, -53.6), ("Zn^2.S^-2", -206.0, -201.3), ("Fe^2.S^-2", -100.0, -100.4),
+                ("Pb^2.S^-2", -100.4, -98.7), ("Ag^1.Ag^1.S^-2", -32.6, -40.7)
+            }.ToDictionary(entry => Formula.Deserialize("linear:" + entry.Code).Serialize(),
+                entry => (entry.Enthalpy, entry.Gibbs));
+
+        /// <param name="code"> The code of a formula as <see cref="Formula.Serialize"/> writes it </param>
+        /// <returns> The published values, null for the ones that are not known </returns>
+        public static (double? Enthalpy, double? Gibbs) Find(string code)
+        {
+            return Energies.GetValueOrDefault(code);
+        }
+    }
+}

@@ -73,6 +73,14 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         private bool _novel;
 
+        private FormationEnergy? _formationEnergy;
+
+        /// <returns> null if it is not known </returns>
+        public FormationEnergy? GetFormationEnergy()
+        {
+            return _formationEnergy;
+        }
+
         public void Serialize(in JsonSerializationContext<Molecule> context, Molecule value)
         {
             context.Writer.WriteBeginObject();
