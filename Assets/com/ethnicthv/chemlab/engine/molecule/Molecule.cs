@@ -307,6 +307,8 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public string GetSerlializedMolecularFormula(bool subscript, bool charge = false)
         {
+            if (IsSalt) return WriteSaltFormula(subscript);
+
             var formulaMap = GetMolecularFormula();
             List<Element> elements = new(formulaMap.Keys);
             elements.Sort((e1, e2) => e1.CompareTo(e2));

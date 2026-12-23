@@ -196,7 +196,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             if (!composition2Mutate.ContainsKey(molecule))
             {
                 Util.AddMolecule(molecule, moles, _temperature,
-                    GetContent(), _states,
+                    composition2Mutate, _states,
                     _novelMolecules,
                     out _);
                 OnMoleculesChanged();

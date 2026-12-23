@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using com.ethnicthv.chemlab.client.model;
 using com.ethnicthv.chemlab.client.model.bond;
 using com.ethnicthv.chemlab.client.model.position;
@@ -14,6 +15,9 @@ namespace com.ethnicthv.chemlab.client.core.renderer
 {
     public class RenderProcessor
     {
+        // Between the closest atoms of two parts, longer than a bond
+        private const float PartDistance = 4;
+
         private readonly LinkedList<(IFormula, Vector3)> _storageFormulas = new();
 
         private readonly Dictionary<Element, List<GenericAtomModel>> _atoms = new();
@@ -98,80 +102,32 @@ namespace com.ethnicthv.chemlab.client.core.renderer
             foreach (var temp in _storageFormulas)
             {
                 var (formula, offset) = temp;
-                var atomsQueue = new Queue<(Atom, GenericAtomModel)>();
-                var atomsVisited = new HashSet<Atom>();
-                
                 var atomModelDict = new Dictionary<Atom, GenericAtomModel>();
-                
-                //Note: a ring has a fixed place, so the other atoms are placed around it
-                var startAtom = formula.GetRings().Count > 0 ? formula.GetRings()[0].Atoms[0] : formula.GetStartAtom();
-                atomsQueue.Enqueue((startAtom, null));
                 var ringLayout = new RingLayout(formula);
                 var calculator = new PositionCalculator(formula);
-                var placed = new Dictionary<Atom, Vector3>();
-                
+
                 var lowest = Vector3.positiveInfinity;
                 var highest = Vector3.negativeInfinity;
 
                 #region Atom position calculation
 
-                while (atomsQueue.TryDequeue(out var value))
+                foreach (var part in formula.GetParts())
                 {
-                    var (atom, prevAtomModel) = value;
-                    
-                    //Note: Check for visited atoms
-                    if (atomsVisited.Contains(atom))
+                    var models = PlacePart(formula, part, offset, ringLayout, calculator);
+
+                    //Note: parts are not bonded, so each one is next to the one before
+                    var shift = atomModelDict.Count == 0
+                        ? Vector3.zero
+                        : Vector3.right * (highest.x + PartDistance - models.Min(model => model.Position.x));
+                    foreach (var model in models)
                     {
-                        continue;
+                        model.Position += shift;
+                        atomModelDict.Add(model.GetAtom(), model);
+                        lowest = Vector3.Min(lowest, model.Position);
+                        highest = Vector3.Max(highest, model.Position);
                     }
-
-                    atomsVisited.Add(atom);
-
-                    //Note: Main logic
-                    var atomModel = new GenericAtomModel(atom)
-                    {
-                        ParentAtom = prevAtomModel
-                    };
-
-                    if (!_atoms.ContainsKey(atom.GetElement()))
-                    {
-                        _atoms[atom.GetElement()] = new List<GenericAtomModel>();
-                    }
-
-                    _atoms[atom.GetElement()].Add(atomModel);
-
-                    foreach (var bond in formula.GetAtomBonds(atom))
-                    {
-                        //Note: if destination atom is visited, skip
-                        if (atomsVisited.Contains(bond.GetDestinationAtom())) continue;
-                        
-                        atomsQueue.Enqueue((bond.GetDestinationAtom(), atomModel));
-                    }
-                    
-                    atomModelDict[atom] = atomModel;
-                    
-                    //Note: the first atom has no direction, and the ones around a ring are placed with it
-                    if (prevAtomModel == null)
-                    {
-                        atomModel.Position = offset;
-                    }
-                    else if (!placed.TryGetValue(atom, out atomModel.Position))
-                    {
-                        atomModel.Position = calculator.GetPosition(atom, prevAtomModel, placed);
-                    }
-
-                    placed[atom] = atomModel.Position;
-                    if (ringLayout.NeedsPlace(atom)) ringLayout.Place(atom, prevAtomModel, placed);
-                    
-                    if (atomModel.Position.x < lowest.x) lowest.x = atomModel.Position.x;
-                    if (atomModel.Position.y < lowest.y) lowest.y = atomModel.Position.y;
-                    if (atomModel.Position.z < lowest.z) lowest.z = atomModel.Position.z;
-                    
-                    if (atomModel.Position.x > highest.x) highest.x = atomModel.Position.x;
-                    if (atomModel.Position.y > highest.y) highest.y = atomModel.Position.y;
-                    if (atomModel.Position.z > highest.z) highest.z = atomModel.Position.z;
                 }
-                
+
                 _bounds.Add((lowest, highest));
 
                 #endregion
@@ -241,6 +197,61 @@ namespace com.ethnicthv.chemlab.client.core.renderer
                 //Note: atom count
                 _atomCount += atomModelDict.Count;
             }
+        }
+
+        private List<GenericAtomModel> PlacePart(IFormula formula, IReadOnlyList<Atom> part, Vector3 position,
+            RingLayout ringLayout, PositionCalculator calculator)
+        {
+            var models = new List<GenericAtomModel>();
+            var placed = new Dictionary<Atom, Vector3>();
+            var atomsVisited = new HashSet<Atom>();
+            var atomsQueue = new Queue<(Atom, GenericAtomModel)>();
+
+            //Note: a ring has a fixed place, so the other atoms are placed around it
+            var startAtom = formula.GetRings().Select(ring => ring.Atoms[0]).FirstOrDefault(part.Contains) ??
+                            (part.Contains(formula.GetStartAtom()) ? formula.GetStartAtom() : part[0]);
+            atomsQueue.Enqueue((startAtom, null));
+
+            while (atomsQueue.TryDequeue(out var value))
+            {
+                var (atom, prevAtomModel) = value;
+                if (!atomsVisited.Add(atom)) continue;
+
+                var atomModel = new GenericAtomModel(atom)
+                {
+                    ParentAtom = prevAtomModel
+                };
+                models.Add(atomModel);
+
+                if (!_atoms.ContainsKey(atom.GetElement()))
+                {
+                    _atoms[atom.GetElement()] = new List<GenericAtomModel>();
+                }
+
+                _atoms[atom.GetElement()].Add(atomModel);
+
+                foreach (var bond in formula.GetAtomBonds(atom))
+                {
+                    if (atomsVisited.Contains(bond.GetDestinationAtom())) continue;
+
+                    atomsQueue.Enqueue((bond.GetDestinationAtom(), atomModel));
+                }
+
+                //Note: the first atom has no direction, and the ones around a ring are placed with it
+                if (prevAtomModel == null)
+                {
+                    atomModel.Position = position;
+                }
+                else if (!placed.TryGetValue(atom, out atomModel.Position))
+                {
+                    atomModel.Position = calculator.GetPosition(atom, prevAtomModel, placed);
+                }
+
+                placed[atom] = atomModel.Position;
+                if (ringLayout.NeedsPlace(atom)) ringLayout.Place(atom, prevAtomModel, placed);
+            }
+
+            return models;
         }
 
         public int GetAtomCount()

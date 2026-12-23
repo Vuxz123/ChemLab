@@ -30,12 +30,27 @@ namespace com.ethnicthv.chemlab.engine.formula
 
         private string SerializeStructure()
         {
+            if (GetParts().Count > 1)
+            {
+                return "linear:" + string.Join(PartSeparator, GetParts()
+                    .Select(part => (Charge: part.Sum(atom => atom.FormalCharge), Code: SerializePart(part)))
+                    .OrderByDescending(part => part.Charge).ThenBy(part => part.Code, StringComparer.Ordinal)
+                    .Select(part => part.Code));
+            }
+
             if (GetRings().Count == 1 && IsBenzene(GetRings()[0]))
                 return FormulaTopologies.Benzene + ":" + SerializeRingBranches(GetRings()[0].Atoms);
 
-            var structure = FormulaHelper.StripHydrogens(_structure);
+            return "linear:" + SerializePart(GetAtoms());
+        }
+
+        private string SerializePart(IReadOnlyList<Atom> atoms)
+        {
+            var part = atoms.ToDictionary(atom => atom, atom => _structure[atom]);
+            var structure = FormulaHelper.StripHydrogens(part);
             //Note: hydrogen gas has nothing else to write
-            return "linear:" + CanonicalSerializer.Serialize(structure.Count > 0 ? structure : _structure, GetRings());
+            return CanonicalSerializer.Serialize(structure.Count > 0 ? structure : part,
+                GetRings().Where(ring => part.ContainsKey(ring.Atoms[0])).ToList());
         }
 
         private static bool IsBenzene(Ring ring)
@@ -95,6 +110,34 @@ namespace com.ethnicthv.chemlab.engine.formula
             return CanonicalSerializer.Serialize(FormulaHelper.StripHydrogens(branch), Array.Empty<Ring>(), root);
         }
 
+        private const string PartSeparator = ".";
+
+        // A dot can also be in a charge, but there is always a digit after it
+        private static readonly Regex PartSeparatorPattern = new("\\.(?!\\d)");
+
+        private static Formula ReadParts(string code)
+        {
+            Formula formula = null;
+            foreach (var partCode in PartSeparatorPattern.Split(code))
+            {
+                var ringClosures = new RingClosures();
+                var part = CreateGroupFromString(SplitSymbols(partCode), ringClosures);
+                ringClosures.AddBondsTo(part);
+                if (formula == null)
+                {
+                    formula = part;
+                    continue;
+                }
+
+                if (part._structure.Count == 0 || formula._structure.Count == 0)
+                    throw new FormulaDeserializationException("There is nothing before or after a dot in '" + code + "'");
+                foreach (var (atom, bonds) in part._structure) formula._structure.Add(atom, bonds);
+                formula.OnBondsChanged();
+            }
+
+            return formula;
+        }
+
         private static List<string> SplitSymbols(string code)
         {
             return Regex.Split(code.Trim(), "(?=\\p{Lu})").Where(symbol => symbol.Length > 0).ToList();
@@ -102,6 +145,7 @@ namespace com.ethnicthv.chemlab.engine.formula
 
         /// <summary>
         /// Read a formula. In a "linear:" one, atoms with the same number are bonded: "linear:C1CCCCC1" is cyclohexane.
+        /// The ions of a salt are separated by dots: "linear:Na^1.Cl^-1".
         /// </summary>
         public static Formula Deserialize(string FROWNSstring)
         {
@@ -124,7 +168,7 @@ namespace com.ethnicthv.chemlab.engine.formula
                 var ringClosures = new RingClosures();
                 if (topology == "linear")
                 {
-                    formula = CreateGroupFromString(SplitSymbols(formulaString), ringClosures);
+                    formula = ReadParts(formulaString);
                 }
                 else
                 {

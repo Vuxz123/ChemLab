@@ -20,6 +20,7 @@ namespace com.ethnicthv.chemlab.engine.formula
 
         // <-- found in the structure when needed, null after a change of the bonds -->
         private IReadOnlyList<Ring> _rings;
+        private IReadOnlyList<IReadOnlyList<Atom>> _parts;
         // <-- end -->
 
         public bool IsAromatic => GetRings().Any(ring => ring.IsAromatic);
@@ -56,6 +57,7 @@ namespace com.ethnicthv.chemlab.engine.formula
             };
 
             formula._rings = _rings;
+            formula._parts = _parts;
             formula._startAtom = _startAtom;
             formula._currentAtom = _currentAtom;
             formula._optimumFrownsCode = null;
@@ -177,6 +179,7 @@ namespace com.ethnicthv.chemlab.engine.formula
             }
 
             _structure = newStructure;
+            OnBondsChanged();
             return this;
         }
 
@@ -224,6 +227,11 @@ namespace com.ethnicthv.chemlab.engine.formula
         public IReadOnlyList<Ring> GetRings()
         {
             return _rings ??= RingFinder.Find(_structure);
+        }
+
+        public IReadOnlyList<IReadOnlyList<Atom>> GetParts()
+        {
+            return _parts ??= PartFinder.Find(_structure);
         }
 
         public Atom GetStartAtom()
@@ -277,6 +285,7 @@ namespace com.ethnicthv.chemlab.engine.formula
         private void OnBondsChanged()
         {
             _rings = null;
+            _parts = null;
             _optimumFrownsCode = null;
         }
 

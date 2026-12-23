@@ -23,6 +23,14 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 _density = 1000.0F
             };
 
+            private const float RoomTemperature = 298.15F;
+
+            // Most salts are between 2000 and 4000
+            private const float SaltDensity = 2500.0F;
+
+            // Nearly the same for a mole of any metal
+            private const float MetalHeatCapacity = 25.0F;
+
             private bool _hasForcedDensity;
             private bool _hasForcedBoilingPoint;
             private bool _hasForcedDipoleMoment;
@@ -211,8 +219,16 @@ namespace com.ethnicthv.chemlab.engine.molecule
                     Hypothetical();
                 }
 
-                //Note: the boiling point estimate depends on the groups
-                _molecule._groups = FunctionalGroupFinder.Find(_molecule._formula);
+                if (_molecule.IsSalt)
+                {
+                    SetupSalt(charge);
+                }
+                else
+                {
+                    //Note: the boiling point estimate depends on the groups
+                    _molecule._groups = FunctionalGroupFinder.Find(_molecule._formula);
+                    if (IsMetal()) SetupMetal();
+                }
 
                 if (!_hasForcedDensity && _molecule._charge != 0)
                 {
@@ -260,6 +276,38 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 }
 
                 return _molecule;
+            }
+
+            /// <summary>
+            /// A salt has no groups, as its ions only react after they are dissolved.
+            /// </summary>
+            private void SetupSalt(float charge)
+            {
+                if (Math.Abs(charge) > 0.01F) throw E("The charges of the ions of a salt must add up to 0.");
+                if (_molecule.GetAtoms().All(atom => atom.FormalCharge == 0))
+                    throw E("Parts that are not bonded must be ions.");
+
+                Solid();
+                if (!_hasForcedDensity) Density(SaltDensity);
+                //Note: it would melt and decompose first
+                if (!_hasForcedBoilingPoint) BoilingPointInKelvins(float.MaxValue);
+            }
+
+            private bool IsMetal()
+            {
+                var atoms = _molecule.GetAtoms();
+                return atoms.Count == 1 && atoms[0].FormalCharge == 0 &&
+                       atoms[0].GetProperty().Group == ElementGroup.Metals;
+            }
+
+            private void SetupMetal()
+            {
+                var element = _molecule.GetAtoms()[0].GetProperty();
+                //Note: some values of the heaviest elements are not known, they are 0
+                if (element.MeltingPoint is 0.0F or > RoomTemperature) Solid();
+                if (!_hasForcedDensity && element.Density > 0.0F) Density(element.Density * 1000.0F);
+                if (!_hasForcedBoilingPoint && element.BoilingPoint > 0.0F) BoilingPointInKelvins(element.BoilingPoint);
+                if (!_hasForcedMolarHeatCapacity) MolarHeatCapacity(MetalHeatCapacity);
             }
 
             private float CalculateMass()
