@@ -20,6 +20,9 @@ namespace com.ethnicthv.chemlab.client.core.renderer
         private readonly List<SingleBondModel> _1Bonds = new();
         private readonly List<DoubleBondModel> _2Bonds = new();
         private readonly List<TripleBondModel> _3Bonds = new();
+        private readonly List<SharedBondModel> _sharedBonds = new();
+        private readonly List<(Vector3, Vector3)> _bondLines = new();
+        private readonly List<ChargeLabel> _chargeLabels = new();
         
         private readonly List<(Vector3, Vector3)> _bounds = new();
         
@@ -29,6 +32,12 @@ namespace com.ethnicthv.chemlab.client.core.renderer
         public IReadOnlyList<SingleBondModel> SingleBonds => _1Bonds;
         public IReadOnlyList<DoubleBondModel> DoubleBonds => _2Bonds;
         public IReadOnlyList<TripleBondModel> TripleBonds => _3Bonds;
+
+        /// <summary> Bonds between a single and a double one, because the double bond could be at any of them </summary>
+        public IReadOnlyList<SharedBondModel> SharedBonds => _sharedBonds;
+        /// <summary> The two ends of every bond </summary>
+        public IReadOnlyList<(Vector3, Vector3)> BondLines => _bondLines;
+        public IReadOnlyList<ChargeLabel> ChargeLabels => _chargeLabels;
 
         public void AddFormula(IFormula formula, Vector3 offset)
         {
@@ -64,6 +73,9 @@ namespace com.ethnicthv.chemlab.client.core.renderer
             _1Bonds.Clear();
             _2Bonds.Clear();
             _3Bonds.Clear();
+            _sharedBonds.Clear();
+            _bondLines.Clear();
+            _chargeLabels.Clear();
             _bounds.Clear();
         }
         
@@ -178,6 +190,9 @@ namespace com.ethnicthv.chemlab.client.core.renderer
 
                 var structure = formula.CloneStructure();
 
+                var sharedBonds = new SharedBonds(formula);
+                _chargeLabels.AddRange(ChargeLabel.Find(formula, sharedBonds, atomModelDict));
+
                 //Note: Generate bonds
                 foreach( var (atom, model) in atomModelDict)
                 {
@@ -191,25 +206,33 @@ namespace com.ethnicthv.chemlab.client.core.renderer
                         var dirVec = destModel.Position - model.Position;
                         var rotation = Quaternion.FromToRotation(Vector3.up, dirVec);
                         var length = dirVec.magnitude;
+                        _bondLines.Add((model.Position, destModel.Position));
                         
-                        switch (bond.GetBondType())
+                        if (sharedBonds.Contains(bond))
                         {
-                            case Bond.BondType.Single:
-                                _1Bonds.Add(new SingleBondModel(model.Position, rotation, length));
-                                break;
-                            case Bond.BondType.Double:
-                                _2Bonds.Add(new DoubleBondModel(model.Position, rotation, length));
-                                break;
-                            case Bond.BondType.Triple:
-                                _3Bonds.Add(new TripleBondModel(model.Position, rotation, length));
-                                break;
-                            case Bond.BondType.Aromatic:
-                                _2Bonds.Add(new DoubleBondModel(model.Position, rotation, length));
-                                break;
-                            default:
-                                throw new ArgumentOutOfRangeException();
+                            _sharedBonds.Add(new SharedBondModel(model.Position, rotation, length));
                         }
-                        
+                        else
+                        {
+                            switch (bond.GetBondType())
+                            {
+                                case Bond.BondType.Single:
+                                    _1Bonds.Add(new SingleBondModel(model.Position, rotation, length));
+                                    break;
+                                case Bond.BondType.Double:
+                                    _2Bonds.Add(new DoubleBondModel(model.Position, rotation, length));
+                                    break;
+                                case Bond.BondType.Triple:
+                                    _3Bonds.Add(new TripleBondModel(model.Position, rotation, length));
+                                    break;
+                                case Bond.BondType.Aromatic:
+                                    _2Bonds.Add(new DoubleBondModel(model.Position, rotation, length));
+                                    break;
+                                default:
+                                    throw new ArgumentOutOfRangeException();
+                            }
+                        }
+
                         //Note: remove reverse bond from destination atom
                         structure[bond.GetDestinationAtom()].RemoveAll(b => b.GetDestinationAtom() == atom);
                     }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using com.ethnicthv.chemlab.client.model;
 using com.ethnicthv.chemlab.client.model.bond;
 using Unity.Collections;
@@ -20,6 +21,7 @@ namespace com.ethnicthv.chemlab.client.core.renderer
         public Matrix4x4[] SingleBonds { get; private set; } = Array.Empty<Matrix4x4>();
         public Matrix4x4[] DoubleBonds { get; private set; } = Array.Empty<Matrix4x4>();
         public Matrix4x4[] TripleBonds { get; private set; } = Array.Empty<Matrix4x4>();
+        public Matrix4x4[] SharedBonds { get; private set; } = Array.Empty<Matrix4x4>();
 
         public void BuildAtoms(IReadOnlyList<GenericAtomModel> atoms)
         {
@@ -42,6 +44,8 @@ namespace com.ethnicthv.chemlab.client.core.renderer
             SingleBonds = Build(processor.SingleBonds, bond => bond.GetTransform(bondRadius));
             DoubleBonds = Build(processor.DoubleBonds, bond => bond.GetTransform(bondRadius));
             TripleBonds = Build(processor.TripleBonds, bond => bond.GetTransform(bondRadius));
+            SharedBonds = Build(processor.SharedBonds.SelectMany(bond => bond.GetTransforms(bondRadius)).ToList(),
+                part => part);
         }
 
         private static Matrix4x4[] Build<T>(IReadOnlyList<T> models, Func<T, ModelTransform> getTransform)

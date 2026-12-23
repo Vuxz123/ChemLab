@@ -97,12 +97,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .Build();
         
         public static readonly Molecule Sulfate = Builder().ID("sulfate")
-            .Structure(Formula.CreateNewFormula(new Atom(Element.Sulfur, 2))
-                .AddAtom(new Atom(Element.Oxygen, -1), move: false)
-                .AddAtom(new Atom(Element.Oxygen, -1), move: false)
-                .AddAtom(new Atom(Element.Oxygen, -1), move: false)
-                .AddAtom(new Atom(Element.Oxygen, -1), move: false)
-            ).Tag(MoleculeTag.AcidRain)
+            .Structure(Formula.Deserialize("linear:O^-1S(=O)(=O)O^-1")).Tag(MoleculeTag.AcidRain)
             .Build();
 
         public static readonly Molecule NitricAcid = Builder().ID("nitric_acid")

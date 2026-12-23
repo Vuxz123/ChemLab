@@ -18,6 +18,7 @@ namespace com.ethnicthv.chemlab.client.model
         private readonly Vector3 _size;
         
         public GenericAtomModel ParentAtom { get; set; }
+        public float Radius => _size.x;
         
         public GenericAtomModel(Vector3 position, Quaternion rotation, Atom atom, float radius)
         {

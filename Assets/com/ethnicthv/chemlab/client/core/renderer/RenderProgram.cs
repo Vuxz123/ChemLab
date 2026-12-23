@@ -31,6 +31,7 @@ namespace com.ethnicthv.chemlab.client.core.renderer
         // <-- end of program properties -->
 
         private readonly MoleculeMatrices _matrices = new();
+        private readonly ChargeLabelRenderer _chargeLabels = new();
 
         // <-- state -->
         private bool _isDirty;
@@ -64,6 +65,7 @@ namespace com.ethnicthv.chemlab.client.core.renderer
             
             _atomRenderData.Dispose();
             _atomRenderDataBuffer?.Dispose();
+            _chargeLabels.Dispose();
         }
         
         public bool HasAnyRenderEntity()
@@ -108,6 +110,8 @@ namespace com.ethnicthv.chemlab.client.core.renderer
         public Matrix4x4[] SingleBondMatrices => _matrices.SingleBonds;
         public Matrix4x4[] DoubleBondMatrices => _matrices.DoubleBonds;
         public Matrix4x4[] TripleBondMatrices => _matrices.TripleBonds;
+        public Matrix4x4[] SharedBondMatrices => _matrices.SharedBonds;
+        public ChargeLabelRenderer ChargeLabels => _chargeLabels;
         public GraphicsBuffer AtomDataBuffer => _atomRenderDataBuffer;
 
         public void SetBondRadius(float bondRadius)
@@ -130,6 +134,7 @@ namespace com.ethnicthv.chemlab.client.core.renderer
             _atomRenderDataBuffer = _atomRenderData.Length != 0 ? new GraphicsBuffer(GraphicsBuffer.Target.Constant, _atomRenderData.Length, Marshal.SizeOf<AtomRenderData>()) : null;
             BuildAtoms();
             _matrices.InvalidateBonds();
+            _chargeLabels.Build(_renderProcessor);
             _isDirty = false;
         }
 

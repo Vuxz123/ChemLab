@@ -49,6 +49,10 @@ namespace com.ethnicthv.chemlab.client.core.renderer.pass
             public Matrix4x4[] SingleBondMatrices;
             public Matrix4x4[] DoubleBondMatrices;
             public Matrix4x4[] TripleBondMatrices;
+            public Matrix4x4[] SharedBondMatrices;
+            public ChargeLabelRenderer ChargeLabels;
+            public Vector3 CameraPosition;
+            public Quaternion CameraRotation;
             public Mesh AtomMesh;
             public Mesh OneBondMesh;
             public Mesh TwoBondMesh;
@@ -89,6 +93,11 @@ namespace com.ethnicthv.chemlab.client.core.renderer.pass
                 passData.SingleBondMatrices = RenderProgram.RP.SingleBondMatrices;
                 passData.DoubleBondMatrices = RenderProgram.RP.DoubleBondMatrices;
                 passData.TripleBondMatrices = RenderProgram.RP.TripleBondMatrices;
+                passData.SharedBondMatrices = RenderProgram.RP.SharedBondMatrices;
+                passData.ChargeLabels = RenderProgram.RP.ChargeLabels;
+                var camera = frameData.Get<UniversalCameraData>().camera.transform;
+                passData.CameraPosition = camera.position;
+                passData.CameraRotation = camera.rotation;
 
                 builder.AllowPassCulling(false);
 
@@ -134,6 +143,9 @@ namespace com.ethnicthv.chemlab.client.core.renderer.pass
             cmd.DrawMeshInstanced(data.OneBondMesh, 0, data.SingleBondMaterial, 0, data.SingleBondMatrices);
             cmd.DrawMeshInstanced(data.TwoBondMesh, 0, data.DoubleBondMaterial, 0, data.DoubleBondMatrices);
             cmd.DrawMeshInstanced(data.ThreeBondMesh, 0, data.TripleBondMaterial, 0, data.TripleBondMatrices);
+            cmd.DrawMeshInstanced(data.OneBondMesh, 0, data.DoubleBondMaterial, 0, data.SharedBondMatrices);
+
+            data.ChargeLabels.Draw(cmd, data.CameraPosition, data.CameraRotation);
         }
     }
 }
