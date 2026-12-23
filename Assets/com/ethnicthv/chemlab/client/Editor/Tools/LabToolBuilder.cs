@@ -24,16 +24,14 @@ namespace com.ethnicthv.chemlab.client.editor
         // The models are in centimeters.
         public const float Scale = 0.15f;
 
-        private const string ModelFolder = "Assets/Plugins/Lab/";
-        private const string MaterialFolder = "Assets/com/ethnicthv/assets/material/";
         private const string MeshFolder = "Assets/com/ethnicthv/assets/mesh/";
         private const string EffectFolder = "Assets/com/ethnicthv/assets/vfx/";
-        private const string ToolLayer = "Draggable";
+        internal const string ToolLayer = "Draggable";
         private const float CubicCentimetersPerLiter = 1000;
 
-        private const int LiquidOrder = 1;
+        internal const int LiquidOrder = 1;
         private const int BubbleOrder = 2;
-        private const int GlassOrder = 3;
+        internal const int GlassOrder = 3;
         private const int FlameOrder = 4;
         private const int TextOrder = 5;
 
@@ -55,18 +53,19 @@ namespace com.ethnicthv.chemlab.client.editor
         public static void BuildAll()
         {
             Directory.CreateDirectory(ToolFolder);
+            LabMaterials.BuildAll();
             foreach (var (name, model) in Containers) Save(name, visual => AddContainer(visual, model));
             Save("Hot Plate", AddHotPlate);
             Save("Bunsen Burner", AddBurner);
-            Save("Evaporating Dish", visual => AddDish(visual, "dish_evaporating_dish", "LabSolid"));
-            Save("Watch Glass", visual => AddDish(visual, "dish_watch_glass", "LabGlass"));
+            Save("Evaporating Dish", visual => AddDish(visual, AddPaintedModel(visual, "dish_evaporating_dish")));
+            Save("Watch Glass", visual => AddDish(visual,
+                AddModel(visual, "dish_watch_glass", _ => true, _ => LabMaterials.Get("LabGlass"))[0]));
             AssetDatabase.SaveAssets();
         }
 
         private static void Save(string name, Action<GameObject> addParts)
         {
-            var root = new GameObject(name);
-            try
+            SavePrefab(ToolFolder + name + ".prefab", name, root =>
             {
                 //Note: draw the transparent parts of a tool together, so that they do not mix with the tool behind it
                 root.AddComponent<SortingGroup>();
@@ -75,7 +74,16 @@ namespace com.ethnicthv.chemlab.client.editor
                 Set(visual.AddComponent<StorablePlugin>(), "storageTexKey", name);
                 foreach (var part in root.GetComponentsInChildren<Transform>(true))
                     part.gameObject.layer = LayerMask.NameToLayer(ToolLayer);
-                PrefabUtility.SaveAsPrefabAsset(root, ToolFolder + name + ".prefab");
+            });
+        }
+
+        internal static void SavePrefab(string path, string name, Action<GameObject> addParts)
+        {
+            var root = new GameObject(name);
+            try
+            {
+                addParts(root);
+                PrefabUtility.SaveAsPrefabAsset(root, path);
             }
             finally
             {
@@ -91,10 +99,10 @@ namespace com.ethnicthv.chemlab.client.editor
             var shape = Bake(visual, glass);
 
             var liquid = AddChild(visual, "Liquid").AddComponent<MeshFilter>();
-            AddRenderer(liquid.gameObject, LiquidOrder, GetMaterial("LabLiquid"));
+            AddRenderer(liquid.gameObject, LiquidOrder, LabMaterials.Get("LabLiquid"));
             liquid.gameObject.SetActive(false);
             var vessel = visual.AddComponent<Vessel>();
-            vessel.Setup(shape, liquid, GetMaterial("GasTube"));
+            vessel.Setup(shape, liquid, LabMaterials.Get("GasTube"));
 
             var bubbles = AddEffect(visual, "Bubble", BubbleOrder);
             var fire = AddEffect(visual, "BurnGas", FlameOrder);
@@ -114,41 +122,38 @@ namespace com.ethnicthv.chemlab.client.editor
 
         private static void AddHotPlate(GameObject visual)
         {
-            var model = AddModel(visual, "machine_hot_plate", _ => true, _ => GetMaterial("LabSolid"));
-            var body = model[0];
-            body.sharedMaterials = new[] { GetMaterial("LabSolid"), GetMaterial("LabLight") };
+            var body = AddPaintedModel(visual, "machine_hot_plate");
 
             var bounds = visual.GetComponent<BoxCollider>();
             var position = AddChild(visual, "HeatablePos").transform;
             position.localPosition = new Vector3(0, FindTop(visual, body), 0);
 
             var text = AddText(visual, "Mode", 4);
-            text.color = Color.white;
-            text.transform.localPosition = new Vector3(-0.24f * bounds.size.x, 0.27f * bounds.size.y, bounds.center.z - bounds.size.z / 2 - 0.05f);
+            text.color = Color.black;
+            text.transform.localPosition = new Vector3(-0.24f * bounds.size.x, 0.34f * bounds.size.y, bounds.center.z - bounds.size.z / 2 - 0.05f);
 
             var heater = visual.AddComponent<HeaterBehaviour>();
             Set(heater, "heatModeText", text);
             Set(heater, "onOffIndicator", body);
-            Set(heater, "onOffMaterial", 1);
+            Set(heater, "onOffMaterial", Array.IndexOf(body.sharedMaterials, LabMaterials.Get("LabLight")));
             Set(heater, "heatablePosition", position);
         }
 
         private static void AddBurner(GameObject visual)
         {
-            AddModel(visual, "heating_equipment_bunsen_burner_003", _ => true, _ => GetMaterial("LabMetal"));
+            AddPaintedModel(visual, "heating_equipment_bunsen_burner_003");
             var flame = AddEffect(visual, "BurnGas", FlameOrder);
             PlaceFlame(flame, visual.GetComponent<BoxCollider>().size.y, 3);
             flame.SetVector4("Color", Vector4.one);
             visual.AddComponent<IgnitorBehaviour>();
         }
 
-        private static void AddDish(GameObject visual, string modelName, string material)
+        private static void AddDish(GameObject visual, MeshRenderer body)
         {
-            var body = AddModel(visual, modelName, _ => true, _ => GetMaterial(material))[0];
             var shape = Bake(visual, body);
             var heap = AddChild(visual, "Solid");
             heap.AddComponent<MeshFilter>().sharedMesh = GetHeap();
-            AddRenderer(heap, LiquidOrder, GetMaterial("LabPowder"));
+            AddRenderer(heap, LiquidOrder, LabMaterials.Get("LabPowder"));
             var radius = 0.75f * shape.GetSmallestRadius(shape.Top);
             heap.transform.localPosition = Vector3.up * (shape.Bottom + 0.35f * (shape.Top - shape.Bottom));
             heap.transform.localScale = new Vector3(radius, 0.8f * radius, radius);
@@ -160,10 +165,10 @@ namespace com.ethnicthv.chemlab.client.editor
         /// <summary>
         /// Stand the model on the table, and put a collider around it.
         /// </summary>
-        private static List<MeshRenderer> AddModel(GameObject visual, string modelName, Predicate<Transform> isWanted,
+        internal static List<MeshRenderer> AddModel(GameObject visual, string modelName, Predicate<Transform> isWanted,
             Func<Material, Material> getMaterial)
         {
-            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(ModelFolder + modelName + ".fbx");
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(LabModelPainter.ModelFolder + modelName + ".fbx");
             if (asset == null) throw new FileNotFoundException("There is no model with this name", modelName);
 
             var model = AddChild(visual, "Model").transform;
@@ -179,6 +184,22 @@ namespace com.ethnicthv.chemlab.client.editor
                     filter.GetComponent<MeshRenderer>().sharedMaterials.Select(getMaterial).ToArray()));
             }
 
+            StandOnTable(visual, model, parts);
+            return parts;
+        }
+
+        private static MeshRenderer AddPaintedModel(GameObject visual, string modelName)
+        {
+            var (mesh, materials) = LabModelPainter.Paint(modelName);
+            var model = AddChild(visual, "Model");
+            model.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = AddRenderer(model, GlassOrder, materials);
+            StandOnTable(visual, model.transform, new List<MeshRenderer> { renderer });
+            return renderer;
+        }
+
+        private static void StandOnTable(GameObject visual, Transform model, List<MeshRenderer> parts)
+        {
             model.localScale = Vector3.one * Scale;
             model.localPosition = Vector3.down * GetBounds(parts).min.y;
 
@@ -186,7 +207,6 @@ namespace com.ethnicthv.chemlab.client.editor
             var collider = visual.AddComponent<BoxCollider>();
             collider.center = bounds.center;
             collider.size = bounds.size;
-            return parts;
         }
 
         private static Bounds GetBounds(List<MeshRenderer> parts)
@@ -196,7 +216,7 @@ namespace com.ethnicthv.chemlab.client.editor
             return bounds;
         }
 
-        private static VesselShape Bake(GameObject visual, MeshRenderer glass)
+        internal static VesselShape Bake(GameObject visual, MeshRenderer glass)
         {
             var (vertices, triangles) = ReadMesh(visual, glass);
             return VesselBaker.Bake(vertices, triangles);
@@ -249,7 +269,7 @@ namespace com.ethnicthv.chemlab.client.editor
             Set(visual.AddComponent<NamePlugin>(), "nameText", text);
         }
 
-        private static TextMeshPro AddText(GameObject visual, string name, float size)
+        internal static TextMeshPro AddText(GameObject visual, string name, float size)
         {
             var text = AddChild(visual, name).AddComponent<TextMeshPro>();
             text.rectTransform.sizeDelta = new Vector2(10, 1);
@@ -259,7 +279,7 @@ namespace com.ethnicthv.chemlab.client.editor
             return text;
         }
 
-        private static MeshRenderer AddRenderer(GameObject part, int order, params Material[] materials)
+        internal static MeshRenderer AddRenderer(GameObject part, int order, params Material[] materials)
         {
             var renderer = part.AddComponent<MeshRenderer>();
             renderer.sharedMaterials = materials;
@@ -271,13 +291,7 @@ namespace com.ethnicthv.chemlab.client.editor
 
         private static Material GetGlassMaterial(Material original)
         {
-            return GetMaterial(original.name.Contains("25%") ? "LabGlass" : "LabSolid");
-        }
-
-        private static Material GetMaterial(string name)
-        {
-            var material = AssetDatabase.LoadAssetAtPath<Material>(MaterialFolder + name + ".mat");
-            return material != null ? material : throw new FileNotFoundException("There is no material with this name", name);
+            return LabMaterials.Get(original.name.Contains("25%") ? "LabGlass" : "LabSolid");
         }
 
         private static Mesh GetHeap()
@@ -290,14 +304,14 @@ namespace com.ethnicthv.chemlab.client.editor
             return mesh;
         }
 
-        private static GameObject AddChild(GameObject parent, string name)
+        internal static GameObject AddChild(GameObject parent, string name)
         {
             var child = new GameObject(name);
             child.transform.SetParent(parent.transform, false);
             return child;
         }
 
-        private static void Set(Component component, string field, object value)
+        internal static void Set(Component component, string field, object value)
         {
             var serialized = new SerializedObject(component);
             var property = serialized.FindProperty(field) ??

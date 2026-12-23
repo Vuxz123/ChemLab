@@ -13,10 +13,7 @@ namespace com.ethnicthv.chemlab.client.ui
         public void OnBeginDrag(PointerEventData eventData)
         {
             var position = mainPanel.position;
-            var mousePosition = Input.mousePosition;
-            mousePosition.z = 10.0f; //distance of the plane from the camera
-            mousePosition = Camera.main.ScreenToWorldPoint(mousePosition);
-            _pointerOffset = mousePosition - position;
+            _pointerOffset = PointerPosition.OnCanvas(this, Input.mousePosition) - position;
             
             //Note: set mainPanel as LastSibling
             mainPanel.transform.SetAsLastSibling();
@@ -25,10 +22,7 @@ namespace com.ethnicthv.chemlab.client.ui
         public void OnDrag(PointerEventData eventData)
         {
             if (mainPanel == null) return;
-            var mousePosition = Input.mousePosition;
-            mousePosition.z = 10.0f; //distance of the plane from the camera
-            mousePosition = Camera.main.ScreenToWorldPoint(mousePosition);
-            mainPanel.position = mousePosition - _pointerOffset;
+            mainPanel.position = PointerPosition.OnCanvas(this, Input.mousePosition) - _pointerOffset;
         }
     }
 }

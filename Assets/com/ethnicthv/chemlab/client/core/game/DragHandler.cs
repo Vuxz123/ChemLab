@@ -7,10 +7,14 @@ using UnityEngine.EventSystems;
 namespace com.ethnicthv.chemlab.client.core.game
 {
     /// <summary>
-    /// Moves an instrument over the table with the pointer, until it is dropped or the pointer enters the UI.
+    /// Moves an instrument over the tables and shelves with the pointer, until it is dropped or the pointer enters the
+    /// UI. Between them it is carried in front of the player.
     /// </summary>
     public class DragHandler
     {
+        // From the eyes to what is carried
+        private const float CarryDistance = 14;
+
         private readonly MonoBehaviour _coroutineRunner;
         private readonly LayerMask _draggableLayer;
         private readonly LayerMask _tableLayer;
@@ -22,6 +26,7 @@ namespace com.ethnicthv.chemlab.client.core.game
         private IInteractable _interactable;
         private GameObject _gameObject;
         private int _originalLayer;
+        private Vector3 _lastPlace;
 
         public DragHandler(MonoBehaviour coroutineRunner, LayerMask draggableLayer, LayerMask tableLayer,
             float dragVelocity, Action<IInteractable, GameObject> onDroppedOnto)
@@ -47,6 +52,8 @@ namespace com.ethnicthv.chemlab.client.core.game
 
             _interactable = interactable;
             _gameObject = target;
+            _lastPlace = interactable.GetMainTransform().position;
+            _velocity = Vector3.zero;
             _coroutine = _coroutineRunner.StartCoroutine(FollowPointer());
         }
 
@@ -54,6 +61,7 @@ namespace com.ethnicthv.chemlab.client.core.game
         {
             if (_interactable == null) return;
             if (_coroutine != null) _coroutineRunner.StopCoroutine(_coroutine);
+            PutDown();
 
             GameObject other = null;
             if (PointerRaycast.TryHit(out var hit, _draggableLayer))
@@ -66,6 +74,12 @@ namespace com.ethnicthv.chemlab.client.core.game
             Release();
         }
 
+        //Note: it could still be on its way, or be carried between two tables
+        private void PutDown()
+        {
+            _interactable.GetMainTransform().position = _lastPlace;
+        }
+
         private void Release()
         {
             _gameObject.layer = _originalLayer;
@@ -74,7 +88,7 @@ namespace com.ethnicthv.chemlab.client.core.game
             _coroutine = null;
         }
 
-        private static bool IsAttached(GameObject target)
+        public static bool IsAttached(GameObject target)
         {
             if (!InstrumentManager.TryGetInstrument(target, out var instrument)) return false;
             return instrument is IHeater heater && heater.IsAttachedToHeatable(out _)
@@ -86,15 +100,24 @@ namespace com.ethnicthv.chemlab.client.core.game
             while (!EventSystem.current.IsPointerOverGameObject(PointerInputModule.kMouseLeftId))
             {
                 var target = _interactable.GetMainTransform();
-                var newPosition = PointerRaycast.TryHit(out var hit, _tableLayer) ? hit.point : target.position;
+                var isOverSurface = PointerRaycast.TryHit(out var hit, Physics.DefaultRaycastLayers & ~_draggableLayer)
+                                    && DropSurface.IsSurface(hit, _tableLayer);
+                if (isOverSurface) _lastPlace = hit.point;
 
-                target.position = Vector3.SmoothDamp(target.position, newPosition,
+                target.position = Vector3.SmoothDamp(target.position, isOverSurface ? hit.point : GetCarryPosition(hit),
                     ref _velocity, 1 / _dragVelocity);
                 yield return null;
             }
 
             //Note: the pointer is over the UI, stop here without dropping onto anything
+            PutDown();
             Release();
+        }
+
+        private static Vector3 GetCarryPosition(RaycastHit wall)
+        {
+            var distance = wall.collider == null ? CarryDistance : Mathf.Min(CarryDistance, 0.8f * wall.distance);
+            return PointerRaycast.GetRay().GetPoint(distance);
         }
     }
 }

@@ -54,10 +54,7 @@ namespace com.ethnicthv.chemlab.client.ui.options
             _options = options;
             UpdateOptionsList();
             var rectTransform = (RectTransform)transform;
-            // Note: transform mouse space to canva space (canva is in camera space)
-            var screenPoint = (Vector3) position;
-            screenPoint.z = 10.0f; //distance of the plane from the camera
-            rectTransform.position = Camera.main.ScreenToWorldPoint(screenPoint);
+            rectTransform.position = PointerPosition.OnCanvas(this, position);
         }
 
         private void UpdateOptionsList()

@@ -9,8 +9,11 @@ namespace com.ethnicthv.chemlab.client.ui.utility
         public INamingPanelController NamingPanelController => namingPanelController;
         public IAddMoleculePanelController AddMoleculePanelController => addMoleculePanelController;
         
+        public SubstancePanelController SubstancePanelController => substancePanelController;
+        
         [SerializeField] private PouringPanelController pouringPanelController;
         [SerializeField] private NamingPanelController namingPanelController;
         [SerializeField] private AddMoleculePanelController addMoleculePanelController;
+        [SerializeField] private SubstancePanelController substancePanelController;
     }
 }

@@ -129,6 +129,15 @@ namespace com.ethnicthv.assets.input
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": true
+                },
+                {
+                    ""name"": ""Walk"",
+                    ""type"": ""Value"",
+                    ""id"": ""a3b43ab2-daa0-431f-b3fa-0af4b3004126"",
+                    ""expectedControlType"": ""Vector2"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true
                 }
             ],
             ""bindings"": [
@@ -175,6 +184,116 @@ namespace com.ethnicthv.assets.input
                     ""action"": ""MouseMove"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""WASD"",
+                    ""id"": ""9a8dae8b-04dd-4b96-b1fe-c2f1b7761bcf"",
+                    ""path"": ""2DVector"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Walk"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""up"",
+                    ""id"": ""58c306a6-99ca-4962-ab3c-caedd71558b5"",
+                    ""path"": ""<Keyboard>/w"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Walk"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""down"",
+                    ""id"": ""60dc87ba-4608-4449-a93d-40fe9584026a"",
+                    ""path"": ""<Keyboard>/s"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Walk"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""left"",
+                    ""id"": ""ead41bde-51ef-49a6-b178-c6d142473ca2"",
+                    ""path"": ""<Keyboard>/a"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Walk"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""right"",
+                    ""id"": ""f5790b32-dd2c-4b6e-ac02-5cafe9e45930"",
+                    ""path"": ""<Keyboard>/d"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Walk"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""Arrows"",
+                    ""id"": ""b6636e73-0efd-48c8-aed0-c518186c5ae2"",
+                    ""path"": ""2DVector"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Walk"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""up"",
+                    ""id"": ""6bb39175-e6ae-4694-a0ba-a670276aa5d1"",
+                    ""path"": ""<Keyboard>/upArrow"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Walk"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""down"",
+                    ""id"": ""720f7fc4-fc2a-4113-9c78-d7d4a097a43f"",
+                    ""path"": ""<Keyboard>/downArrow"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Walk"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""left"",
+                    ""id"": ""2884eace-e2c7-449c-9a0d-642cdfa71aaf"",
+                    ""path"": ""<Keyboard>/leftArrow"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Walk"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""right"",
+                    ""id"": ""62f2be74-479a-486c-9f3a-8e72a8da8472"",
+                    ""path"": ""<Keyboard>/rightArrow"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Walk"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
                 }
             ]
         }
@@ -187,6 +306,7 @@ namespace com.ethnicthv.assets.input
             m_GameEnvironment_Hold = m_GameEnvironment.FindAction("Hold", throwIfNotFound: true);
             m_GameEnvironment_Options = m_GameEnvironment.FindAction("Options", throwIfNotFound: true);
             m_GameEnvironment_MouseMove = m_GameEnvironment.FindAction("MouseMove", throwIfNotFound: true);
+            m_GameEnvironment_Walk = m_GameEnvironment.FindAction("Walk", throwIfNotFound: true);
         }
 
         ~@GameInteract()
@@ -271,6 +391,7 @@ namespace com.ethnicthv.assets.input
         private readonly InputAction m_GameEnvironment_Hold;
         private readonly InputAction m_GameEnvironment_Options;
         private readonly InputAction m_GameEnvironment_MouseMove;
+        private readonly InputAction m_GameEnvironment_Walk;
         /// <summary>
         /// Provides access to input actions defined in input action map "GameEnvironment".
         /// </summary>
@@ -298,6 +419,10 @@ namespace com.ethnicthv.assets.input
             /// Provides access to the underlying input action "GameEnvironment/MouseMove".
             /// </summary>
             public InputAction @MouseMove => m_Wrapper.m_GameEnvironment_MouseMove;
+            /// <summary>
+            /// Provides access to the underlying input action "GameEnvironment/Walk".
+            /// </summary>
+            public InputAction @Walk => m_Wrapper.m_GameEnvironment_Walk;
             /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
@@ -336,6 +461,9 @@ namespace com.ethnicthv.assets.input
                 @MouseMove.started += instance.OnMouseMove;
                 @MouseMove.performed += instance.OnMouseMove;
                 @MouseMove.canceled += instance.OnMouseMove;
+                @Walk.started += instance.OnWalk;
+                @Walk.performed += instance.OnWalk;
+                @Walk.canceled += instance.OnWalk;
             }
 
             /// <summary>
@@ -359,6 +487,9 @@ namespace com.ethnicthv.assets.input
                 @MouseMove.started -= instance.OnMouseMove;
                 @MouseMove.performed -= instance.OnMouseMove;
                 @MouseMove.canceled -= instance.OnMouseMove;
+                @Walk.started -= instance.OnWalk;
+                @Walk.performed -= instance.OnWalk;
+                @Walk.canceled -= instance.OnWalk;
             }
 
             /// <summary>
@@ -427,6 +558,13 @@ namespace com.ethnicthv.assets.input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnMouseMove(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Walk" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnWalk(InputAction.CallbackContext context);
         }
     }
 }

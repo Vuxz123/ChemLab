@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using _VuTH.Common.Log;
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game;
+using com.ethnicthv.chemlab.client.game.room;
 using UnityEngine;
 
 namespace com.ethnicthv.chemlab.client.game.plugin
@@ -12,9 +14,12 @@ namespace com.ethnicthv.chemlab.client.game.plugin
         
         public void OnGetOptions(ref List<(string name, Action onClick)> options)
         {
+            //Note: a tool on a heater must be taken off first
+            if (DragHandler.IsAttached(gameObject)) return;
             options.Add(("Store", () =>
             {
-                StorageManager.Instance.Store(this);
+                if (!Shelf.TryStore(GetMainTransform(), GetComponent<BoxCollider>()))
+                    this.LogWarning("There is no room left in the cabinets");
             }));
         }
 

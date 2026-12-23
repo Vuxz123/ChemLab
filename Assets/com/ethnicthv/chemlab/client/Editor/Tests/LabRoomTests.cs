@@ -1,0 +1,120 @@
+using System.Collections.Generic;
+using System.Linq;
+using com.ethnicthv.chemlab.client.core.game;
+using com.ethnicthv.chemlab.client.editor;
+using com.ethnicthv.chemlab.client.game.room;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace com.ethnicthv.chemlab.client.tests
+{
+    public class LabRoomTests
+    {
+        private const string ScenePath = "Assets/Scenes/MainScene 1.unity";
+        private Scene _scene;
+        private GameObject[] _roots;
+
+        [OneTimeSetUp]
+        public void OpenScene()
+        {
+            _scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+            _roots = _scene.GetRootGameObjects();
+            Physics.SyncTransforms();
+        }
+
+        [OneTimeTearDown]
+        public void CloseScene()
+        {
+            EditorSceneManager.CloseScene(_scene, true);
+        }
+
+        private List<T> Find<T>() where T : Component
+        {
+            return _roots.SelectMany(root => root.GetComponentsInChildren<T>(true)).ToList();
+        }
+
+        [Test]
+        public void Everything_HasAColoredMaterial()
+        {
+            var renderers = Find<MeshRenderer>().Where(renderer => renderer.GetComponent<MeshFilter>()?.sharedMesh != null).ToList();
+            Assert.Greater(renderers.Count, 50);
+            foreach (var material in renderers.SelectMany(renderer => renderer.sharedMaterials).Distinct())
+            {
+                Assert.IsNotNull(material);
+                Assert.That(material.name, Is.Not.EqualTo("Lit").And.Not.EqualTo("Solid").And.Not.EqualTo("Solid - 25%"));
+            }
+        }
+
+        [Test]
+        public void Textures_Repeat()
+        {
+            var textures = Find<MeshRenderer>().SelectMany(renderer => renderer.sharedMaterials)
+                .Where(material => material.HasProperty("_BaseMap")).Select(material => material.mainTexture)
+                .Where(texture => texture != null).Distinct().ToList();
+            Assert.GreaterOrEqual(textures.Count, 3);
+            foreach (var texture in textures) Assert.AreEqual(TextureWrapMode.Repeat, texture.wrapMode, texture.name);
+        }
+
+        [TestCase("Hot Plate", 4)]
+        [TestCase("Bunsen Burner", 2)]
+        public void Tool_IsMadeOfDifferentMaterials(string name, int count)
+        {
+            var tool = AssetDatabase.LoadAssetAtPath<GameObject>(LabToolBuilder.ToolFolder + name + ".prefab");
+            var materials = tool.GetComponentsInChildren<MeshRenderer>().SelectMany(renderer => renderer.sharedMaterials)
+                .Distinct().ToList();
+            Assert.GreaterOrEqual(materials.Count, count);
+        }
+
+        [Test]
+        public void EveryShelf_HasASurfaceUnderItAndRoomAbove()
+        {
+            var shelves = Find<Shelf>();
+            Assert.GreaterOrEqual(shelves.Count(shelf => shelf.IsStorage), 6);
+            Assert.AreEqual(1, shelves.Count(shelf => !shelf.IsStorage && shelf.name == "Bench"));
+            foreach (var shelf in shelves)
+            foreach (var side in new[] { -0.45f, 0, 0.45f })
+            {
+                var start = shelf.transform.TransformPoint(new Vector3(side * shelf.Size.x, 0.5f, 0));
+                Assert.IsTrue(Physics.Raycast(start, Vector3.down, out var hit, 0.7f, LayerMask.GetMask("Table")), shelf.name);
+                Assert.AreEqual(shelf.transform.position.y, hit.point.y, 0.1f, shelf.name);
+                Assert.IsTrue(DropSurface.IsSurface(hit, LayerMask.GetMask("Table")));
+                Assert.IsFalse(Physics.Raycast(start, Vector3.up, shelf.Size.y - 0.6f, LayerMask.GetMask("Table")), shelf.name);
+            }
+        }
+
+        [Test]
+        public void Tools_StandOnASurface()
+        {
+            foreach (var tool in Find<BoxCollider>().Where(box => box.gameObject.layer == LayerMask.NameToLayer("Draggable")))
+            {
+                var start = tool.transform.parent.position + Vector3.up * 0.5f;
+                Assert.IsTrue(Physics.Raycast(start, Vector3.down, out var hit, 0.7f, LayerMask.GetMask("Table")), tool.transform.parent.name);
+                Assert.AreEqual(tool.transform.parent.position.y, hit.point.y, 0.1f);
+            }
+        }
+
+        [Test]
+        public void SubstanceCabinets_HaveASpotForEveryCommonJar()
+        {
+            var store = Find<SubstanceStore>().Single();
+            Assert.GreaterOrEqual(store.SpotCount, SubstanceCatalog.CommonCount);
+            Assert.GreaterOrEqual(Find<SubstanceCabinet>().Count, 1);
+        }
+
+        [Test]
+        public void Player_StartsInTheRoomAndCannotLeaveIt()
+        {
+            var body = Find<PlayerController>().Single().GetComponent<CharacterController>();
+            var middle = body.transform.TransformPoint(body.center);
+            var solid = LayerMask.GetMask("Default", "Table");
+            var others = Physics.OverlapSphere(middle, body.radius, solid).Where(other => other != body);
+            Assert.IsEmpty(others.Select(other => other.name));
+            Assert.IsTrue(Physics.Raycast(middle, Vector3.down, body.height, solid), "no floor");
+            for (var angle = 0; angle < 360; angle += 15)
+                Assert.IsTrue(Physics.Raycast(middle, Quaternion.Euler(0, angle, 0) * Vector3.forward, 200, solid), "open side at " + angle);
+        }
+    }
+}

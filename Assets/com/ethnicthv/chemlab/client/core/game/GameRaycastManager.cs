@@ -25,6 +25,7 @@ namespace com.ethnicthv.chemlab.client.core.game
 
         private GameInteract _gameInteract;
         private DragHandler _dragHandler;
+        private readonly PointerPress _rightPress = new();
 
         private bool _isLeftPointerOverGameObject;
         private bool _isRightPointerOverGameObject;
@@ -45,10 +46,11 @@ namespace com.ethnicthv.chemlab.client.core.game
             _gameInteract = new GameInteract();
 
             _gameInteract.GameEnvironment.Interact.performed += _ => OnLeftClick();
-            _gameInteract.GameEnvironment.Options.performed += _ => OnRightClick();
+            _gameInteract.GameEnvironment.Options.performed += _ => _rightPress.Begin();
+            _gameInteract.GameEnvironment.Options.canceled += _ => OnRightRelease();
             _gameInteract.GameEnvironment.Hold.performed += _ => OnDragStart();
             _gameInteract.GameEnvironment.Hold.canceled += _ => _dragHandler.End();
-            _gameInteract.GameEnvironment.MouseMove.performed += _ => OnMouseMove();
+            _gameInteract.GameEnvironment.MouseMove.performed += context => OnMouseMove(context.ReadValue<Vector2>());
 
             _gameInteract.Enable();
         }
@@ -113,8 +115,9 @@ namespace com.ethnicthv.chemlab.client.core.game
             hover.setupFunction?.Invoke(panel);
         }
 
-        private void OnMouseMove()
+        private void OnMouseMove(Vector2 delta)
         {
+            _rightPress.Move(delta);
             UIManager.Instance.CloseHoverPanel();
         }
 
@@ -133,6 +136,12 @@ namespace com.ethnicthv.chemlab.client.core.game
             }
 
             RecordDebugHit(hit.point);
+        }
+
+        private void OnRightRelease()
+        {
+            //Note: with the button held, the player looks around
+            if (_rightPress.End()) OnRightClick();
         }
 
         private void OnRightClick()

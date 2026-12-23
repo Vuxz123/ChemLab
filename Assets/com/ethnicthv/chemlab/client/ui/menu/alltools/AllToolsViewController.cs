@@ -1,4 +1,5 @@
 ﻿using System;
+using com.ethnicthv.chemlab.client.game.room;
 using System.Collections.Generic;
 using System.Linq;
 using com.ethnicthv.chemlab.client.api.core.game;
@@ -16,6 +17,8 @@ namespace com.ethnicthv.chemlab.client.ui.menu.alltools
         [SerializeField] private TextMeshProUGUI nameText;
         [SerializeField] private TMP_InputField nameInput;
         [SerializeField] private Transform toolContainer;
+        [Tooltip("Where new tools are put")]
+        [SerializeField] private Shelf bench;
 
         private void OnDisable()
         {
@@ -32,6 +35,7 @@ namespace com.ethnicthv.chemlab.client.ui.menu.alltools
         public void CreateTool()
         {
             var tool = Instantiate(_prefab, toolContainer);
+            bench.TryPlace(tool.transform, tool.GetComponentInChildren<BoxCollider>());
             var n = nameInput.text;
             var interactablePlugin = tool.transform.GetChild(0).GetComponents<IHasName>();
             if (interactablePlugin.Length > 0)
