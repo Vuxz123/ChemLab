@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using com.ethnicthv.chemlab.client.model;
 using com.ethnicthv.chemlab.client.model.bond;
+using com.ethnicthv.chemlab.client.model.crystal;
 using com.ethnicthv.chemlab.client.model.position;
 using com.ethnicthv.chemlab.client.model.position.topology.rings;
 using com.ethnicthv.chemlab.engine.api;
@@ -15,9 +16,6 @@ namespace com.ethnicthv.chemlab.client.core.renderer
 {
     public class RenderProcessor
     {
-        // Between the closest atoms of two parts, longer than a bond
-        private const float PartDistance = 4;
-
         private readonly LinkedList<(IFormula, Vector3)> _storageFormulas = new();
 
         private readonly Dictionary<Element, List<GenericAtomModel>> _atoms = new();
@@ -102,7 +100,6 @@ namespace com.ethnicthv.chemlab.client.core.renderer
             foreach (var temp in _storageFormulas)
             {
                 var (formula, offset) = temp;
-                var atomModelDict = new Dictionary<Atom, GenericAtomModel>();
                 var ringLayout = new RingLayout(formula);
                 var calculator = new PositionCalculator(formula);
 
@@ -111,21 +108,22 @@ namespace com.ethnicthv.chemlab.client.core.renderer
 
                 #region Atom position calculation
 
-                foreach (var part in formula.GetParts())
-                {
-                    var models = PlacePart(formula, part, offset, ringLayout, calculator);
+                var parts = formula.GetParts()
+                    .Select(part => PlacePart(formula, part, offset, ringLayout, calculator)).ToList();
+                if (CrystalBlock.IsFor(formula)) parts = CrystalBlock.Create(parts, offset);
 
-                    //Note: parts are not bonded, so each one is next to the one before
-                    var shift = atomModelDict.Count == 0
-                        ? Vector3.zero
-                        : Vector3.right * (highest.x + PartDistance - models.Min(model => model.Position.x));
-                    foreach (var model in models)
+                foreach (var model in parts.SelectMany(part => part))
+                {
+                    if (!_atoms.TryGetValue(model.GetAtom().GetElement(), out var sameElement))
                     {
-                        model.Position += shift;
-                        atomModelDict.Add(model.GetAtom(), model);
-                        lowest = Vector3.Min(lowest, model.Position);
-                        highest = Vector3.Max(highest, model.Position);
+                        sameElement = new List<GenericAtomModel>();
+                        _atoms.Add(model.GetAtom().GetElement(), sameElement);
                     }
+
+                    sameElement.Add(model);
+                    _atomCount++;
+                    lowest = Vector3.Min(lowest, model.Position);
+                    highest = Vector3.Max(highest, model.Position);
                 }
 
                 _bounds.Add((lowest, highest));
@@ -144,58 +142,58 @@ namespace com.ethnicthv.chemlab.client.core.renderer
 
                 #endregion
 
-                var structure = formula.CloneStructure();
-
                 var sharedBonds = new SharedBonds(formula);
-                _chargeLabels.AddRange(ChargeLabel.Find(formula, sharedBonds, atomModelDict));
 
-                //Note: Generate bonds
-                foreach( var (atom, model) in atomModelDict)
+                //Note: a crystal has many copies of an ion, but shows the charge only at the first one
+                var labeled = parts.SelectMany(part => part).GroupBy(model => model.GetAtom())
+                    .ToDictionary(copies => copies.Key, copies => copies.First());
+                _chargeLabels.AddRange(ChargeLabel.Find(formula, sharedBonds, labeled));
+
+                foreach (var part in parts) AddBonds(formula, part, sharedBonds);
+            }
+        }
+
+        private void AddBonds(IFormula formula, List<GenericAtomModel> part, SharedBonds sharedBonds)
+        {
+            var models = part.ToDictionary(model => model.GetAtom());
+            var done = new HashSet<Atom>();
+            foreach (var model in part)
+            {
+                foreach (var bond in formula.GetAtomBonds(model.GetAtom()))
                 {
-                    foreach (var bond in structure[atom])
-                    {
-                        if (!atomModelDict.ContainsKey(bond.GetDestinationAtom())) 
-                            throw new Exception("Missing atom model: " + bond.GetDestinationAtom());
-                        
-                        var destModel = atomModelDict[bond.GetDestinationAtom()];
-                
-                        var dirVec = destModel.Position - model.Position;
-                        var rotation = Quaternion.FromToRotation(Vector3.up, dirVec);
-                        var length = dirVec.magnitude;
-                        _bondLines.Add((model.Position, destModel.Position));
-                        
-                        if (sharedBonds.Contains(bond))
-                        {
-                            _sharedBonds.Add(new SharedBondModel(model.Position, rotation, length));
-                        }
-                        else
-                        {
-                            switch (bond.GetBondType())
-                            {
-                                case Bond.BondType.Single:
-                                    _1Bonds.Add(new SingleBondModel(model.Position, rotation, length));
-                                    break;
-                                case Bond.BondType.Double:
-                                    _2Bonds.Add(new DoubleBondModel(model.Position, rotation, length));
-                                    break;
-                                case Bond.BondType.Triple:
-                                    _3Bonds.Add(new TripleBondModel(model.Position, rotation, length));
-                                    break;
-                                case Bond.BondType.Aromatic:
-                                    _2Bonds.Add(new DoubleBondModel(model.Position, rotation, length));
-                                    break;
-                                default:
-                                    throw new ArgumentOutOfRangeException();
-                            }
-                        }
+                    //Note: the other atom has the same bond
+                    if (done.Contains(bond.GetDestinationAtom())) continue;
 
-                        //Note: remove reverse bond from destination atom
-                        structure[bond.GetDestinationAtom()].RemoveAll(b => b.GetDestinationAtom() == atom);
+                    var destModel = models[bond.GetDestinationAtom()];
+                    var dirVec = destModel.Position - model.Position;
+                    var rotation = Quaternion.FromToRotation(Vector3.up, dirVec);
+                    var length = dirVec.magnitude;
+                    _bondLines.Add((model.Position, destModel.Position));
+
+                    if (sharedBonds.Contains(bond))
+                    {
+                        _sharedBonds.Add(new SharedBondModel(model.Position, rotation, length));
+                        continue;
+                    }
+
+                    switch (bond.GetBondType())
+                    {
+                        case Bond.BondType.Single:
+                            _1Bonds.Add(new SingleBondModel(model.Position, rotation, length));
+                            break;
+                        case Bond.BondType.Double:
+                        case Bond.BondType.Aromatic:
+                            _2Bonds.Add(new DoubleBondModel(model.Position, rotation, length));
+                            break;
+                        case Bond.BondType.Triple:
+                            _3Bonds.Add(new TripleBondModel(model.Position, rotation, length));
+                            break;
+                        default:
+                            throw new ArgumentOutOfRangeException();
                     }
                 }
-                
-                //Note: atom count
-                _atomCount += atomModelDict.Count;
+
+                done.Add(model.GetAtom());
             }
         }
 
@@ -222,13 +220,6 @@ namespace com.ethnicthv.chemlab.client.core.renderer
                     ParentAtom = prevAtomModel
                 };
                 models.Add(atomModel);
-
-                if (!_atoms.ContainsKey(atom.GetElement()))
-                {
-                    _atoms[atom.GetElement()] = new List<GenericAtomModel>();
-                }
-
-                _atoms[atom.GetElement()].Add(atomModel);
 
                 foreach (var bond in formula.GetAtomBonds(atom))
                 {

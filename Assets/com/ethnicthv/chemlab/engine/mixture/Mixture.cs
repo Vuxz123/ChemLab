@@ -15,6 +15,13 @@ namespace com.ethnicthv.chemlab.engine.mixture
         private const float TicksPerSecond = 20;
         public static readonly float ImpurityThreshold = 0.1F;
 
+        // A liter with a few grams of a fine solid is already hard to look through
+        private const float CloudyGrams = 5.0F;
+        private const float MaxCloudiness = 0.95F;
+
+        // Compared to the same moles of a liquid
+        private const float IonColorStrength = 100.0F;
+
         //Note: float is used to represent the number of moles of the element in mol in the mixture
         private readonly Dictionary<Molecule, float> _mixtureComposition = new();
         private readonly Dictionary<Molecule, float> _states = new();
@@ -261,16 +268,38 @@ namespace com.ethnicthv.chemlab.engine.mixture
         }
 
         /// <summary>
-        /// The color without the gas, the same as the one of the liquid given by <see cref="SeparatePhases"/>.
+        /// The color without the gas, the same as the one of the liquid given by <see cref="SeparatePhases"/>. Salts that are
+        /// not dissolved make it cloudy.
         /// </summary>
         public Color GetLiquidColor()
         {
             foreach (var (molecule, moles) in _mixtureComposition)
             {
-                if (moles * (1.0F - _states[molecule]) > 0.0F) return MixColors(_mixtureComposition, _states);
+                if (moles * (1.0F - _states[molecule]) > 0.0F) return AddSalts(MixColors(_mixtureComposition, _states));
             }
 
             return MixColors(_solidMolecules, null);
+        }
+
+        private Color AddSalts(Color liquid)
+        {
+            var grams = 0.0F;
+            var salts = Color.clear;
+            foreach (var (solid, moles) in _solidMolecules)
+            {
+                //Note: metals stay in one piece
+                if (!solid.IsSalt) continue;
+
+                var solidGrams = moles * solid.GetMass();
+                grams += solidGrams;
+                salts += ColorUtil.GetColor(solid.GetColor()) * solidGrams;
+            }
+
+            if (grams <= 0.0F) return liquid;
+
+            salts /= grams;
+            salts.a = 1.0F;
+            return Color.Lerp(liquid, salts, MaxCloudiness * (1.0F - Mathf.Exp(-grams / CloudyGrams)));
         }
 
         private static Color MixColors(Dictionary<Molecule, float> content, Dictionary<Molecule, float> states)
@@ -288,6 +317,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
                 var color = ColorUtil.GetColor(molecule.GetColor());
                 var colorContribution = liquidMoles * color.a;
+                //Note: a little of a colored ion is enough to color a lot of water
+                if (molecule.IsIon() && (color.r < 1.0F || color.g < 1.0F || color.b < 1.0F))
+                    colorContribution *= IonColorStrength;
                 totalColorContribution += colorContribution;
                 totalRed += color.r * colorContribution;
                 totalGreen += color.g * colorContribution;

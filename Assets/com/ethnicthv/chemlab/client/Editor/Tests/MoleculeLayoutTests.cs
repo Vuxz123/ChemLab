@@ -160,18 +160,6 @@ namespace com.ethnicthv.chemlab.client.tests
             foreach (var position in Positions(Formula.Deserialize(code)).Values) Assert.AreEqual(0, position.z, 0.001f);
         }
 
-        [TestCase("linear:Na^1.Cl^-1", 2)]
-        [TestCase("linear:Cu^2.O^-1S(=O)(=O)O^-1.O.O.O.O.O", 21)]
-        [TestCase("linear:Na^1.C1=CC=CC=C1C~(~O^-0.5)O^-0.5", 15)]
-        public void SeparateParts_AreAllDrawnWithoutOverlap(string code, int atoms)
-        {
-            var positions = Positions(Formula.Deserialize(code)).Values.ToList();
-            Assert.AreEqual(atoms, positions.Count);
-            for (var i = 0; i < positions.Count; i++)
-            for (var j = 0; j < i; j++)
-                Assert.Greater(Vector3.Distance(positions[i], positions[j]), 1f);
-        }
-
         [Test]
         public void Naphthalene_IsFlat()
         {

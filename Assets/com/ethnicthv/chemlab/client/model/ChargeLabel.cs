@@ -30,7 +30,7 @@ namespace com.ethnicthv.chemlab.client.model
             IReadOnlyDictionary<Atom, GenericAtomModel> models)
         {
             var found = new HashSet<Atom>();
-            foreach (var start in formula.GetAtoms().Where(atom => atom.FormalCharge != 0))
+            foreach (var start in formula.GetAtoms().Where(atom => atom.FormalCharge != 0 && models.ContainsKey(atom)))
             {
                 if (!found.Add(start)) continue;
 

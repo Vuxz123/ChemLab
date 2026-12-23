@@ -278,6 +278,47 @@ namespace com.ethnicthv.chemlab.engine.tests
                 .GroupBy(entry => entry.Element).ToDictionary(same => same.Key, same => same.Sum(entry => entry.Moles));
         }
 
+        [Test]
+        public void LiquidColor_WithAPrecipitate_IsCloudy()
+        {
+            var clear = Mix((Molecules.Water, Water), (Molecules.Copper2Ion, 0.1f), (Molecules.Sulfate, 0.1f));
+            var little = Mix((Molecules.Water, Water), (Molecules.Copper2Ion, 0.1f), (Molecules.Sulfate, 0.1f),
+                (Molecules.BariumSulfate, 0.002f));
+            var much = Mix((Molecules.Water, Water), (Molecules.Copper2Ion, 0.1f), (Molecules.Sulfate, 0.1f),
+                (Molecules.BariumSulfate, 0.2f));
+
+            Assert.Greater(little.GetLiquidColor().a, clear.GetLiquidColor().a + 0.02f);
+            Assert.Greater(much.GetLiquidColor().a, little.GetLiquidColor().a + 0.2f);
+            Assert.Greater(much.GetLiquidColor().r, clear.GetLiquidColor().r);
+            Assert.Greater(much.GetLiquidColor().r, 0.8f);
+        }
+
+        [Test]
+        public void LiquidColor_WithColoredIons_IsNotHiddenByTheWater()
+        {
+            var blue = Mix((Molecules.Water, Water), (Molecules.Copper2Ion, 0.3f), (Molecules.Sulfate, 0.3f)).GetLiquidColor();
+            var pale = Mix((Molecules.Water, Water), (Molecules.Copper2Ion, 0.02f), (Molecules.Sulfate, 0.02f)).GetLiquidColor();
+            var salt = Mix((Molecules.Water, Water), (Molecules.SodiumIon, 1), (Molecules.Chloride, 1)).GetLiquidColor();
+
+            Assert.Greater(blue.b, blue.r + 0.3f);
+            Assert.That(pale.b - pale.r, Is.InRange(0.03f, 0.2f));
+            Assert.AreEqual(1, salt.r, 0.001f);
+        }
+
+        [Test]
+        public void LiquidColor_WithColoredPrecipitate_HasItsColor()
+        {
+            var color = Mix((Molecules.Water, Water), (Molecules.IronTrihydroxide, 0.2f)).GetLiquidColor();
+            Assert.Greater(color.r, color.b + 0.3f);
+        }
+
+        [Test]
+        public void LiquidColor_WithAPieceOfMetal_StaysClear()
+        {
+            var clear = Mix((Molecules.Water, Water)).GetLiquidColor();
+            Assert.AreEqual(clear, Mix((Molecules.Water, Water), (Molecules.Copper, 1)).GetLiquidColor());
+        }
+
         private static string Describe(Mixture mixture)
         {
             return string.Join(",", mixture.GetMolecules().Select(molecule =>
