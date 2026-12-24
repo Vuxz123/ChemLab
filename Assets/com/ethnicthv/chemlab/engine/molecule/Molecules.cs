@@ -46,6 +46,10 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule Copper = Builder().ID("copper")
             .Structure(Formula.Deserialize("linear:Cu")).Solid().Build();
 
+        // Only in its solids, as there is nearly none of it in water
+        public static readonly Molecule Copper1Ion = Builder().ID("copper_I_ion")
+            .Structure(Formula.Deserialize("linear:Cu^1")).Density(900.0F).Build();
+
         public static readonly Molecule Copper2Ion = Builder().ID("copper_II_ion")
             .Structure(Formula.Deserialize("linear:Cu^2")).Density(900.0F)
             .Color(unchecked((int)0x803898E0)).Build();
@@ -184,6 +188,48 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule Bromide = Builder().ID("bromide")
             .Structure(Formula.Deserialize("linear:Br^-1")).Build();
 
+        //Note: it is never a crystal here, what does not dissolve is a dark liquid
+        public static readonly Molecule Iodine = Builder().ID("iodine")
+            .Structure(Formula.Deserialize("linear:II"))
+            .BoilingPoint(184.3f).Density(4930f).MolarHeatCapacity(54.4f)
+            .Color(unchecked((int)0xE08A3A10)).GasColor(new Color(0.55f, 0.2f, 0.65f))
+            .Tag(MoleculeTag.AcutelyToxic)
+            .Build();
+
+        public static readonly Molecule Iodide = Builder().ID("iodide")
+            .Structure(Formula.Deserialize("linear:I^-1")).Build();
+
+        // Iodine that iodide holds in the water
+        public static readonly Molecule Triiodide = Builder().ID("triiodide")
+            .Structure(Formula.Deserialize("linear:II^-1I")).Color(unchecked((int)0xE0903008)).Build();
+
+        public static readonly Molecule Iodate = Builder().ID("iodate")
+            .Structure(Formula.Deserialize("linear:O=I(=O)O^-1")).Build();
+
+        public static readonly Molecule Bromate = Builder().ID("bromate")
+            .Structure(Formula.Deserialize("linear:O=Br(=O)O^-1")).Build();
+
+        public static readonly Molecule Permanganate = Builder().ID("permanganate")
+            .Structure(Formula.Deserialize("linear:O=Mn(=O)(=O)O^-1")).Color(unchecked((int)0xFF8A0A82)).Build();
+
+        public static readonly Molecule Chromate = Builder().ID("chromate")
+            .Structure(Formula.Deserialize("linear:O^-1Cr(=O)(=O)O^-1")).Color(unchecked((int)0xE0F0D800)).Build();
+
+        public static readonly Molecule Dichromate = Builder().ID("dichromate")
+            .Structure(Formula.Deserialize("linear:O^-1Cr(=O)(=O)OCr(=O)(=O)O^-1")).Color(unchecked((int)0xF0F07000)).Build();
+
+        public static readonly Molecule ManganeseIon = Builder().ID("manganese_II_ion")
+            .Structure(Formula.Deserialize("linear:Mn^2")).Density(900.0F).Build();
+
+        public static readonly Molecule ChromiumIon = Builder().ID("chromium_III_ion")
+            .Structure(Formula.Deserialize("linear:Cr^3")).Density(900.0F).Build();
+
+        public static readonly Molecule Thiosulfate = Builder().ID("thiosulfate")
+            .Structure(Formula.Deserialize("linear:O^-1S(=S)(=O)O^-1")).Build();
+
+        public static readonly Molecule Tetrathionate = Builder().ID("tetrathionate")
+            .Structure(Formula.Deserialize("linear:O^-1S(=O)(=O)SSS(=O)(=O)O^-1")).Build();
+
         // Always dissolved here, as it is only used as a catalyst
         public static readonly Molecule IronTribromide = Builder().ID("iron_III_bromide")
             .Structure(Formula.Deserialize("linear:BrFe(Br)Br"))
@@ -214,6 +260,82 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .BoilingPoint(77.1f).Density(902f).MolarHeatCapacity(170f).LatentHeat(31900f)
             .Tag(MoleculeTag.Solvent).Tag(MoleculeTag.Smelly)
             .Build();
+
+        public static readonly Molecule Methanol = Builder().ID("methanol")
+            .Structure(Formula.Deserialize("linear:CO"))
+            .BoilingPoint(64.7f).Density(792f).MolarHeatCapacity(81.1f).LatentHeat(35200f).Tag(MoleculeTag.Solvent).Build();
+
+        public static readonly Molecule Isopropanol = Builder().ID("isopropanol")
+            .Structure(Formula.Deserialize("linear:CC(O)C"))
+            .BoilingPoint(82.6f).Density(786f).MolarHeatCapacity(161f).LatentHeat(39900f).Tag(MoleculeTag.Solvent).Build();
+
+        public static readonly Molecule TertButanol = Builder().ID("tert_butanol")
+            .Structure(Formula.Deserialize("linear:CC(C)(C)O"))
+            .BoilingPoint(82.4f).Density(775f).MolarHeatCapacity(215f).LatentHeat(39100f).Build();
+
+        public static readonly Molecule Glycerol = Builder().ID("glycerol")
+            .Structure(Formula.Deserialize("linear:OCC(O)CO"))
+            .BoilingPoint(290f).Density(1261f).MolarHeatCapacity(219f).Build();
+
+        public static readonly Molecule Acetaldehyde = Builder().ID("acetaldehyde")
+            .Structure(Formula.Deserialize("linear:CC=O"))
+            .BoilingPoint(20.2f).Density(784f).MolarHeatCapacity(89f).LatentHeat(25800f).Tag(MoleculeTag.Smelly).Build();
+
+        public static readonly Molecule Propanal = Builder().ID("propanal")
+            .Structure(Formula.Deserialize("linear:CCC=O"))
+            .BoilingPoint(48f).Density(806f).MolarHeatCapacity(137f).LatentHeat(28300f).Tag(MoleculeTag.Smelly).Build();
+
+        public static readonly Molecule Acetone = Builder().ID("acetone")
+            .Structure(Formula.Deserialize("linear:CC(=O)C"))
+            .BoilingPoint(56.1f).Density(785f).MolarHeatCapacity(126f).LatentHeat(29100f).Tag(MoleculeTag.Solvent).Build();
+
+        public static readonly Molecule Hexane = Builder().ID("hexane")
+            .Structure(Formula.Deserialize("linear:CCCCCC"))
+            .BoilingPoint(68.7f).Density(655f).MolarHeatCapacity(195f).LatentHeat(28900f).Tag(MoleculeTag.Solvent).Build();
+
+        public static readonly Molecule Cyclohexene = Builder().ID("cyclohexene")
+            .Structure(Formula.Deserialize("linear:C1=CCCCC1"))
+            .BoilingPoint(83f).Density(811f).MolarHeatCapacity(148f).LatentHeat(30500f).Tag(MoleculeTag.Smelly).Build();
+
+        public static readonly Molecule Ethylene = Builder().ID("ethylene")
+            .Structure(Formula.Deserialize("linear:C=C"))
+            .BoilingPoint(-103.7f).Density(568f).Build();
+
+        public static readonly Molecule Acetylene = Builder().ID("acetylene")
+            .Structure(Formula.Deserialize("linear:C#C"))
+            .BoilingPoint(-84.7f).Density(613f).Build();
+
+        public static readonly Molecule Bromoethane = Builder().ID("bromoethane")
+            .Structure(Formula.Deserialize("linear:CCBr"))
+            .BoilingPoint(38.4f).Density(1460f).MolarHeatCapacity(101f).LatentHeat(27000f).Build();
+
+        public static readonly Molecule TertButylChloride = Builder().ID("tert_butyl_chloride")
+            .Structure(Formula.Deserialize("linear:CC(C)(C)Cl"))
+            .BoilingPoint(51f).Density(840f).MolarHeatCapacity(173f).LatentHeat(27600f).Build();
+
+        public static readonly Molecule AceticAnhydride = Builder().ID("acetic_anhydride")
+            .Structure(Formula.Deserialize("linear:CC(=O)OC(=O)C"))
+            .BoilingPoint(139.8f).Density(1082f).MolarHeatCapacity(168f).Tag(MoleculeTag.Smelly).Build();
+
+        public static readonly Molecule AcetylChloride = Builder().ID("acetyl_chloride")
+            .Structure(Formula.Deserialize("linear:CC(=O)Cl"))
+            .BoilingPoint(51f).Density(1104f).MolarHeatCapacity(117f).LatentHeat(28700f).Tag(MoleculeTag.Smelly).Build();
+
+        public static readonly Molecule Acetamide = Builder().ID("acetamide")
+            .Structure(Formula.Deserialize("linear:CC(=O)N"))
+            .BoilingPoint(221.2f).Density(1159f).MolarHeatCapacity(91.3f).Build();
+
+        public static readonly Molecule SalicylicAcid = Builder().ID("salicylic_acid")
+            .Structure(Formula.Deserialize("benzene:C(=O)OH,OH"))
+            .BoilingPoint(336f).Density(1443f).MolarHeatCapacity(160f).Build();
+
+        public static readonly Molecule Aspirin = Builder().ID("aspirin")
+            .Structure(Formula.Deserialize("benzene:C(=O)OH,OC(=O)C"))
+            .BoilingPoint(330f).Density(1400f).Build();
+
+        public static readonly Molecule Tributyrin = Builder().ID("tributyrin")
+            .Structure(Formula.Deserialize("linear:CCCC(=O)OCC(OC(=O)CCC)COC(=O)CCC"))
+            .BoilingPoint(305f).Density(1032f).MolarHeatCapacity(580f).Build();
 
         public static readonly Molecule Phenol = Builder().ID("phenol")
             .Structure(Formula.Deserialize("benzene:OH"))
@@ -439,7 +561,26 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule SodiumHypochlorite = Builder().ID("sodium_hypochlorite")
             .Structure(Formula.Deserialize("linear:Na^1.ClO^-1")).Solubility(29.3).Build();
 
+        public static readonly Molecule PotassiumIodide = Builder().ID("potassium_iodide")
+            .Structure(Formula.Deserialize("linear:K^1.I^-1")).Density(3120f).Build();
+
+        public static readonly Molecule PotassiumPermanganate = Builder().ID("potassium_permanganate")
+            .Structure(Formula.Deserialize("linear:K^1.O=Mn(=O)(=O)O^-1")).Density(2703f)
+            .Solubility(7.6).SolubilityAt((0, 2.83), (40, 12.6), (60, 22.1)).Color(unchecked((int)0xFF3A1038)).Build();
+
+        public static readonly Molecule PotassiumDichromate = Builder().ID("potassium_dichromate")
+            .Structure(Formula.Deserialize("linear:K^1.K^1.O^-1Cr(=O)(=O)OCr(=O)(=O)O^-1")).Density(2676f)
+            .Solubility(15).SolubilityAt((0, 4.7), (40, 26.3), (60, 45.6)).Color(unchecked((int)0xFFE85A10)).Build();
+
+        public static readonly Molecule SodiumThiosulfate = Builder().ID("sodium_thiosulfate")
+            .Structure(Formula.Deserialize("linear:Na^1.Na^1.O^-1S(=S)(=O)O^-1")).Density(1667f)
+            .Solubility(76).SolubilityAt((0, 50.2), (40, 104)).Build();
+
         // Salts that nearly do not dissolve
+
+        public static readonly Molecule CopperIodide = Builder().ID("copper_I_iodide")
+            .Structure(Formula.Deserialize("linear:Cu^1.I^-1")).Density(5670f)
+            .SolubilityProduct(1.3E-12).Color(unchecked((int)0xFFF2EAE0)).Build();
 
         public static readonly Molecule SilverChloride = Builder().ID("silver_chloride")
             .Structure(Formula.Deserialize("linear:Ag^1.Cl^-1")).Density(5560f)

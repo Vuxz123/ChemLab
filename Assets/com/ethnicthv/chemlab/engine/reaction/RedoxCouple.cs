@@ -29,7 +29,10 @@ namespace com.ethnicthv.chemlab.engine.reaction
         public static readonly IReadOnlyList<RedoxCouple> All = new[]
         {
             Hydrogen, Water, Balance(Molecules.Bromine, Molecules.Bromide), Balance(Molecules.Chlorine, Molecules.Chloride, 300),
-            Balance(Molecules.HypochlorousAcid, Molecules.Chloride, 30),
+            Balance(Molecules.HypochlorousAcid, Molecules.Chloride, 30), Balance(Molecules.Iodine, Molecules.Iodide),
+            Balance(Molecules.Tetrathionate, Molecules.Thiosulfate),
+            //Note: slow with most ions, the fast ones are in RedoxReactions
+            Balance(Molecules.Permanganate, Molecules.ManganeseIon, 0.001), Balance(Molecules.Dichromate, Molecules.ChromiumIon, 0.001),
             Balance(Molecules.Nitrate, Molecules.NitricOxide, 0.01),
             //Note: only the molecules that did not lose their proton give this gas, and there are many of them only in a
             //concentrated acid. The two gases are the same at about 6 moles for a liter
@@ -142,6 +145,8 @@ namespace com.ethnicthv.chemlab.engine.reaction
                 {
                     var formula = Formula.Deserialize("linear:" + property.Symbol + "^" + charge);
                     if (!FormationEnergies.Find(formula.Serialize()).Gibbs.HasValue) continue;
+                    //Note: in water, this ion becomes copper and the other ion at once, so it is left out
+                    if (element == Element.Copper && charge == 1) continue;
 
                     previous ??= Read(Formula.Deserialize("linear:" + property.Symbol));
                     var ion = Read(formula);

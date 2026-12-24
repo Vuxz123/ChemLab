@@ -72,6 +72,7 @@ namespace com.ethnicthv.chemlab.client.tests
         [TestCase("linear:N^1CC(=O)O^-1", "Carbon –, Nitrogen +", TestName = "Glycine has two separate charges")]
         [TestCase("linear:N^1Cu^-2(N^1)(N^1)N^1", "Copper 2+")]
         [TestCase("linear:N#CFe^-4(C#N)(C#N)(C#N)(C#N)C#N", "Iron 4–")]
+        [TestCase("linear:O^-1Cr(=O)(=O)OCr(=O)(=O)O^-1", "Chromium –, Chromium –", TestName = "Dichromate has a charge at each end")]
         [TestCase("benzene:N^1(=O)O^-1", "", TestName = "Nitrobenzene is neutral")]
         [TestCase("linear:C^-1#O^1", "", TestName = "Carbon monoxide is neutral")]
         [TestCase("linear:HOH", "")]

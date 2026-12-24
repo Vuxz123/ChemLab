@@ -83,7 +83,8 @@ namespace com.ethnicthv.chemlab.engine.electric
         {
             if (couple.IsWaterMetal) return false;
             return couple.Reduced.IsSolid() || (couple.Oxidized.GetCharge() > 0 && couple.Reduced.GetCharge() > 0) ||
-                   couple.Oxidized == Molecules.Chlorine || couple.Oxidized == Molecules.Bromine;
+                   couple.Oxidized == Molecules.Chlorine || couple.Oxidized == Molecules.Bromine ||
+                   couple.Oxidized == Molecules.Iodine;
         }
 
         /// <summary> Whether it makes bubbles of hydrogen or oxygen </summary>

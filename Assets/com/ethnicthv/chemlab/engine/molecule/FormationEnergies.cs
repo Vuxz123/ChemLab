@@ -36,6 +36,15 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
                 ("O=O", 0, 0),
 
+                // Read from the tables of the NBS, technical notes 270-3 and 270-4. Iodine is the one in water, as it is never a
+                // crystal here. These are not from there, and were not compared to a source: bromate, the chromium ion, and the
+                // Gibbs energy of thiosulfate and tetrathionate
+                ("II", 22.6, 16.40), ("II^-1I", -51.5, -51.4), ("O=I(=O)O^-1", -221.3, -128.0), ("O=Br(=O)O^-1", -67.07, 18.60),
+                ("O=Mn(=O)(=O)O^-1", -541.4, -447.2), ("O^-1Cr(=O)(=O)O^-1", -881.15, -727.85),
+                ("O^-1Cr(=O)(=O)OCr(=O)(=O)O^-1", -1490.3, -1301.2), ("Cr^3", -256.0, -215.5),
+                ("O^-1S(=S)(=O)O^-1", -652.3, -522.5), ("O^-1S(=O)(=O)SSS(=O)(=O)O^-1", -1224.2, -1040.4),
+                ("Cu^1", 71.67, 50.00), ("Cu^1.I^-1", -67.8, -69.5),
+
                 // Positive ions
                 ("H^1", 0, 0), ("Li^1", -278.47, -292.92), ("Na^1", -240.34, -261.95), ("K^1", -252.14, -282.51),
                 ("Rb^1", -251.12, -284.01), ("Cs^1", -258.00, -291.46), ("Ag^1", 105.79, 77.10),

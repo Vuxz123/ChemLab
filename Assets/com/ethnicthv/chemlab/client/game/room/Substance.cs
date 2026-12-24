@@ -38,6 +38,12 @@ namespace com.ethnicthv.chemlab.client.game.room
             (Molecules.SodiumIon, 1.42f), (Molecules.Hypochlorite, 0.7f), (Molecules.Chloride, 0.7f), (Molecules.Hydroxide, 0.02f)
         };
 
+        // Iodine nearly does not dissolve in water, so it is sold with potassium iodide that holds it
+        private static readonly (Molecule, float)[] IodineSolution =
+        {
+            (Molecules.Iodine, 0.05f), (Molecules.PotassiumIon, 0.15f), (Molecules.Iodide, 0.15f)
+        };
+
         public Substance(string name, Molecule molecule)
         {
             Name = name;
@@ -46,6 +52,11 @@ namespace com.ethnicthv.chemlab.client.game.room
             {
                 Name = $"Bleach ({name})";
                 _dissolved = Bleach;
+            }
+            else if (molecule == Molecules.Iodine)
+            {
+                Name = $"{name} Solution";
+                _dissolved = IodineSolution;
             }
 
             Formula = molecule.GetSerlializedMolecularFormula(false);

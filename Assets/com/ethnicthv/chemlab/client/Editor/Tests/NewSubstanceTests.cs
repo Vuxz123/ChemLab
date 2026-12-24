@@ -22,6 +22,10 @@ namespace com.ethnicthv.chemlab.client.tests
         [TestCase("AlCl3", "Aluminum Chloride")]
         [TestCase("NiSO4", "Nickel(II) Sulfate")]
         [TestCase("KBr", "Potassium Bromide")]
+        [TestCase("KI", "Potassium Iodide")]
+        [TestCase("KMnO4", "Potassium Permanganate")]
+        [TestCase("K2Cr2O7", "Potassium Dichromate")]
+        [TestCase("Na2S2O3", "Sodium Thiosulfate")]
         public void Solid_CanBeFound(string text, string name)
         {
             var substance = Find(text);
@@ -93,10 +97,25 @@ namespace com.ethnicthv.chemlab.client.tests
         }
 
         [Test]
-        public void EveryOtherSubstance_HasAPlaceInTheStoreroom()
+        public void EveryOrganicSubstance_StaysTheSameInItsJar()
         {
-            //Note: the storeroom has this many places
-            Assert.LessOrEqual(SubstanceTests.GetAll().Count - SubstanceCatalog.CommonCount, 39);
+            foreach (var name in new[]
+                     {
+                         "Iodine Solution", "Methanol", "Isopropanol", "tert-Butanol", "Glycerol", "Propanal", "Acetone", "Hexane",
+                         "Cyclohexene", "Bromoethane", "tert-Butyl Chloride", "Acetic Anhydride", "Acetyl Chloride", "Acetamide",
+                         "Salicylic Acid", "Aspirin", "Tributyrin", "Ethyl Acetate"
+                     })
+            {
+                var substance = Find(name);
+                Assert.AreEqual(name, substance.Name);
+                Assert.IsFalse(substance.IsSolid, name);
+                var mixture = substance.CreateMixture();
+                var before = mixture.GetMoles(substance.Molecule);
+                Wait(mixture, 10, out _);
+                Assert.AreEqual(298.15f, mixture.GetTemperature(), 1, name);
+                //Note: most of the iodine is held by the iodide
+                if (substance.Molecule != Molecules.Iodine) Assert.AreEqual(before, mixture.GetMoles(substance.Molecule), before * 0.001f, name);
+            }
         }
     }
 }

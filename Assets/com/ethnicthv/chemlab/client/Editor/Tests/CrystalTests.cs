@@ -137,9 +137,10 @@ namespace com.ethnicthv.chemlab.client.tests
         [TestCaseSource(nameof(GetSalts))]
         public void Salt_ShowsTheChargeOfEachIonOnce(string code)
         {
-            var kinds = Formula.Deserialize(code).SplitParts().Where(part => part.GetAtoms().Sum(atom => atom.FormalCharge) != 0)
-                .Select(part => part.Serialize()).Distinct().Count();
-            Assert.AreEqual(kinds, Layout(code).ChargeLabels.Count);
+            //Note: an ion with two charges that are far from each other shows both, as dichromate
+            var labels = Formula.Deserialize(code).SplitParts().Where(part => part.GetAtoms().Sum(atom => atom.FormalCharge) != 0)
+                .Select(part => part.Serialize()).Distinct().Sum(ion => Layout(ion).ChargeLabels.Count);
+            Assert.AreEqual(labels, Layout(code).ChargeLabels.Count);
         }
 
         [Test]

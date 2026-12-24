@@ -79,13 +79,19 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
         protected static ReactingReaction Build(string id, IEnumerable<Molecule> reactants, IEnumerable<Molecule> products,
             Molecule catalyst, double rate, double activationEnergy, double enthalpy)
         {
-            var builder = ReactingReaction.GeneratedReactionBuilder(null).ID(id)
-                .PreexponentialFactor((float)(rate * Math.Exp(activationEnergy / (GasConstant * Temperature))))
-                .ActivationEnergy((float)activationEnergy).EnthalpyChange((float)enthalpy);
+            var builder = Start(id, rate, activationEnergy, enthalpy);
             foreach (var reactant in reactants) builder.AddReactant(reactant);
             foreach (var product in products.GroupBy(product => product)) builder.AddProduct(product.Key, product.Count());
             if (catalyst != null) builder.AddCatalyst(catalyst, 1);
             return builder.Build();
+        }
+
+        /// <summary> A reaction that still needs its reactants and products </summary>
+        protected static ReactingReaction.ReactionBuilder Start(string id, double rate, double activationEnergy, double enthalpy)
+        {
+            return ReactingReaction.GeneratedReactionBuilder(null).ID(id)
+                .PreexponentialFactor((float)(rate * Math.Exp(activationEnergy / (GasConstant * Temperature))))
+                .ActivationEnergy((float)activationEnergy).EnthalpyChange((float)enthalpy);
         }
 
         protected static IEnumerable<Atom> GetNeighbors(Molecule molecule, Atom atom)

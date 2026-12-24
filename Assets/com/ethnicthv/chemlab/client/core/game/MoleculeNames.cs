@@ -40,7 +40,7 @@ namespace com.ethnicthv.chemlab.client.core.game
             { "sodium_ion", "Sodium Ion" }, { "potassium_ion", "Potassium Ion" }, { "magnesium_ion", "Magnesium Ion" },
             { "calcium_ion", "Calcium Ion" }, { "barium_ion", "Barium Ion" }, { "silver_ion", "Silver Ion" },
             { "lithium_ion", "Lithium Ion" }, { "strontium_ion", "Strontium Ion" }, { "zinc_ion", "Zinc Ion" },
-            { "aluminum_ion", "Aluminum Ion" }, { "nickel_II_ion", "Nickel(II) Ion" }, { "copper_II_ion", "Copper(II) Ion" }, { "iron_II_ion", "Iron(II) Ion" },
+            { "aluminum_ion", "Aluminum Ion" }, { "nickel_II_ion", "Nickel(II) Ion" }, { "copper_I_ion", "Copper(I) Ion" }, { "copper_II_ion", "Copper(II) Ion" }, { "iron_II_ion", "Iron(II) Ion" },
             { "iron_III_ion", "Iron(III) Ion" }, { "ammonium", "Ammonium Ion" }, { "anilinium", "Anilinium Ion" },
 
             // Negative ions
@@ -79,7 +79,22 @@ namespace com.ethnicthv.chemlab.client.core.game
             { "iron_III_oxide", "Iron(III) Oxide" }, { "iron_II_III_oxide", "Iron(II,III) Oxide" },
             { "sodium_peroxide", "Sodium Peroxide" }, { "aluminum_sulfate", "Aluminum Sulfate" },
             { "aluminum_chloride", "Aluminum Chloride" }, { "nickel_II_sulfate", "Nickel(II) Sulfate" },
-            { "potassium_bromide", "Potassium Bromide" }, { "sodium_hypochlorite", "Sodium Hypochlorite" }
+            { "potassium_bromide", "Potassium Bromide" }, { "sodium_hypochlorite", "Sodium Hypochlorite" },
+
+            // Iodine, oxidants and organic substances
+            { "iodine", "Iodine" }, { "iodide", "Iodide" }, { "triiodide", "Triiodide" }, { "iodate", "Iodate" },
+            { "bromate", "Bromate" }, { "permanganate", "Permanganate" }, { "chromate", "Chromate" },
+            { "dichromate", "Dichromate" }, { "manganese_II_ion", "Manganese(II) Ion" },
+            { "chromium_III_ion", "Chromium(III) Ion" }, { "thiosulfate", "Thiosulfate" },
+            { "tetrathionate", "Tetrathionate" }, { "methanol", "Methanol" }, { "isopropanol", "Isopropanol" },
+            { "tert_butanol", "tert-Butanol" }, { "glycerol", "Glycerol" }, { "acetaldehyde", "Acetaldehyde" },
+            { "propanal", "Propanal" }, { "acetone", "Acetone" }, { "hexane", "Hexane" }, { "cyclohexene", "Cyclohexene" },
+            { "ethylene", "Ethylene" }, { "acetylene", "Acetylene" }, { "bromoethane", "Bromoethane" },
+            { "tert_butyl_chloride", "tert-Butyl Chloride" }, { "acetic_anhydride", "Acetic Anhydride" },
+            { "acetyl_chloride", "Acetyl Chloride" }, { "acetamide", "Acetamide" }, { "salicylic_acid", "Salicylic Acid" },
+            { "aspirin", "Aspirin" }, { "tributyrin", "Tributyrin" }, { "potassium_iodide", "Potassium Iodide" },
+            { "potassium_permanganate", "Potassium Permanganate" }, { "potassium_dichromate", "Potassium Dichromate" },
+            { "sodium_thiosulfate", "Sodium Thiosulfate" }, { "copper_I_iodide", "Copper(I) Iodide" }
         };
 
         // Of single atoms with a negative charge

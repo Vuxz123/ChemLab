@@ -272,7 +272,8 @@ namespace com.ethnicthv.chemlab.engine.equation
             }
 
             return moles.Where(entry => entry.Value > 0 && entry.Key.GetCharge() * ion.GetCharge() < 0 && CanBeTogether(entry.Key))
-                .OrderBy(entry => entry.Key == Molecules.Hydroxide && !IsOfStrongBase(ion)).ThenByDescending(entry => entry.Value)
+                .OrderBy(entry => entry.Key == Molecules.Hydroxide && !IsOfStrongBase(ion))
+                .ThenBy(entry => IsUnusual(ion, entry.Key) || IsUnusual(entry.Key, ion)).ThenByDescending(entry => entry.Value)
                 .Select(entry => entry.Key).FirstOrDefault();
 
             bool CanBeTogether(Molecule other)
@@ -282,6 +283,13 @@ namespace com.ethnicthv.chemlab.engine.equation
                 if (positive == Molecules.Ammonium && negative == Molecules.Hydroxide) return false;
                 return !IsInsoluble(positive, negative);
             }
+        }
+
+        //Note: these ions are only used as their salts of sodium and potassium
+        private static bool IsUnusual(Molecule positive, Molecule negative)
+        {
+            return (negative == Molecules.Permanganate || negative == Molecules.Dichromate || negative == Molecules.Chromate ||
+                    negative == Molecules.Thiosulfate) && positive != Molecules.SodiumIon && positive != Molecules.PotassiumIon;
         }
 
         private static bool IsInsoluble(Molecule positive, Molecule negative)

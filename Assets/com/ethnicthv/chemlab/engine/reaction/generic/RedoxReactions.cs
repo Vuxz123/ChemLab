@@ -16,6 +16,24 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
         // Chosen, for the ones without a metal. The others are in MetalSpeed
         private const double SlowestRate = 0.02;
 
+        // In moles for a liter and a second at 25 degrees, and how much it depends on what gives the electrons. The one of iron
+        // and iodide is published: https://pubs.rsc.org/en/Content/ArticleLanding/1972/DT/DT9720002229. The others are estimated:
+        // the fast ones are over as soon as they are mixed, dichromate with iodide takes some minutes, and with chloride only
+        // concentrated acid gives chlorine, which dichromate does not do when it is cold
+        private const double Mixed = 1E5;
+        private static readonly Dictionary<(Molecule Taker, Molecule Giver), (double Rate, double GiverOrder)> KnownRates = new()
+        {
+            { (Molecules.Iron3Ion, Molecules.Iodide), (16, 2) },
+            { (Molecules.Chlorine, Molecules.Iodide), (Mixed, 1) }, { (Molecules.HypochlorousAcid, Molecules.Iodide), (Mixed, 1) },
+            { (Molecules.Bromine, Molecules.Iodide), (Mixed, 1) }, { (Molecules.Permanganate, Molecules.Iodide), (1E3, 1) },
+            { (Molecules.Dichromate, Molecules.Iodide), (0.3, 1) }, { (Molecules.SulfuricAcid, Molecules.Iodide), (1E-3, 1) },
+            { (Molecules.Permanganate, Molecules.Iron2Ion), (1E4, 1) }, { (Molecules.Dichromate, Molecules.Iron2Ion), (1E4, 1) },
+            { (Molecules.Iodine, Molecules.Thiosulfate), (Mixed, 1) }, { (Molecules.Bromine, Molecules.Thiosulfate), (Mixed, 1) },
+            { (Molecules.Chlorine, Molecules.Thiosulfate), (Mixed, 1) }, { (Molecules.Permanganate, Molecules.Thiosulfate), (1E3, 1) },
+            { (Molecules.Iron3Ion, Molecules.Thiosulfate), (0.5, 1) },
+            { (Molecules.Permanganate, Molecules.Chloride), (1E-4, 1) }, { (Molecules.Dichromate, Molecules.Chloride), (1E-8, 1) }
+        };
+
         // There is nearly nothing left of the reactants, so it never goes back
         private const double CompleteConstant = 1E10;
 
@@ -107,6 +125,10 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
                     speed.ActivationEnergy, molecule => molecule == taker.Oxidized ? speed.Order : 1,
                     hasToGetThere ? mixture => (slowing?.Invoke(mixture) ?? 1) / mixture.GetReach(metal) : slowing, true);
             }
+
+            if (KnownRates.TryGetValue((taker.Oxidized, giver.Reduced), out var known))
+                return new WaterReaction(equilibrium, known.Rate, Math.Max(taker.ActivationEnergy, giver.ActivationEnergy),
+                    molecule => molecule == giver.Reduced ? known.GiverOrder : 1);
 
             return new WaterReaction(equilibrium,
                 SlowestRate * Math.Pow(10, taker.Potential - giver.Potential) * taker.Speed * giver.Speed,

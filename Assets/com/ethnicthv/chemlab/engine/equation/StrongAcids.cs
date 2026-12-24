@@ -26,7 +26,8 @@ namespace com.ethnicthv.chemlab.engine.equation
         /// <returns> Whether the ion lets protons go, so that both are an acid in the bottle </returns>
         public static bool IsFromStrongAcid(Molecule ion)
         {
-            return ion == Molecules.Chloride || ion == Molecules.Bromide || ion == Molecules.Nitrate || ion == Molecules.Sulfate;
+            return ion == Molecules.Chloride || ion == Molecules.Bromide || ion == Molecules.Iodide ||
+                   ion == Molecules.Nitrate || ion == Molecules.Sulfate;
         }
     }
 }

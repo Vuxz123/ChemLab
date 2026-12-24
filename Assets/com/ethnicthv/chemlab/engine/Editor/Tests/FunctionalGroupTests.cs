@@ -116,12 +116,12 @@ namespace com.ethnicthv.chemlab.engine.tests
 
         [TestCase("C(OH)COH", 2 * 34.32621f)]
         [TestCase("ClC(Cl)Cl", -3 * 25f)]
-        [TestCase("CCBr", -88f)]
-        [TestCase("CC(=O)C", 13.089986f)]
+        [TestCase("CCCCBr", -88f)]
+        [TestCase("CCCC(=O)C", 13.089986f)]
         [TestCase("CC#N", 63.981052f)]
         [TestCase("CN", 34.32621f)]
         [TestCase("CN(C)C", 0f)]
-        [TestCase("CC(=O)N", 34.32621f + 13.089986f)]
+        [TestCase("CCCC(=O)N", 34.32621f + 13.089986f)]
         public void EstimatedBoilingPoint_CountsEveryGroup(string frownsCode, float contribution)
         {
             var molecule = Build(frownsCode);

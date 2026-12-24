@@ -171,7 +171,7 @@ namespace com.ethnicthv.chemlab.engine.api
                 ElementGroup.NonMetals, 4.809f, 494f, 958f, 2.55f, new double [] { 2, 4, 6 }),
 
             new(79.904f, "Br", "Bromine", 35, "[Ar] 3d10 4s2 4p5",
-                ElementGroup.NonMetals, 3.122f, 265.8f, 332.0f, 2.96f, new double [] { 1 }),
+                ElementGroup.NonMetals, 3.122f, 265.8f, 332.0f, 2.96f, new double [] { 1, 3, 5 }),
 
             new(83.798f, "Kr", "Krypton", 36, "[Ar] 3d10 4s2 4p6",
                 ElementGroup.NonMetals, 3.749f, 115.79f, 119.93f, 0.0f, new double [] { 0 }),
@@ -225,7 +225,7 @@ namespace com.ethnicthv.chemlab.engine.api
                 ElementGroup.Metalloids, 6.232f, 722.66f, 1261f, 2.1f, new double [] { 2, 4, 6 }),
 
             new(126.90f, "I", "Iodine", 53, "[Kr] 4d10 5s2 5p5",
-                ElementGroup.NonMetals, 4.93f, 386.85f, 457.4f, 2.66f, new double [] { 1 }),
+                ElementGroup.NonMetals, 4.93f, 386.85f, 457.4f, 2.66f, new double [] { 1, 3, 5 }),
 
             new(131.29f, "Xe", "Xenon", 54, "[Kr] 4d10 5s2 5p6",
                 ElementGroup.NonMetals, 5.894f, 161.4f, 165.1f, 0.0f, new double [] { 0 }),

@@ -16,6 +16,9 @@ namespace com.ethnicthv.chemlab.engine.reaction
             program.RegisterReaction(new ChlorineReaction());
             program.RegisterReaction(new AmmoniaReactions());
             program.RegisterReaction(new AmphotericReactions());
+            program.RegisterReaction(new IodineReactions());
+            program.RegisterReaction(new HalogensInBase());
+            program.RegisterReaction(new ChromateReaction());
         }
     }
 }

@@ -26,6 +26,10 @@ namespace com.ethnicthv.chemlab.engine.molecule
             { Molecules.Aniline, 0.9f }, { Molecules.BenzoicAcid, 1.87f }, { Molecules.Nitrobenzene, 1.85f },
             { Molecules.Bromobenzene, 2.99f }, { Molecules.AceticAcid, -0.17f }, { Molecules.Ethanol, -0.31f },
             { Molecules.EthylAcetate, 0.73f },
+            { Molecules.Iodine, 2.49f }, { Molecules.Methanol, -0.77f }, { Molecules.Isopropanol, 0.05f },
+            { Molecules.TertButanol, 0.35f }, { Molecules.Glycerol, -1.76f }, { Molecules.Acetone, -0.24f },
+            { Molecules.Propanal, 0.59f }, { Molecules.Acetamide, -1.26f }, { Molecules.SalicylicAcid, 2.26f },
+            { Molecules.Aspirin, 1.19f }, { Molecules.Hexane, 3.9f }, { Molecules.Cyclohexene, 2.86f },
             //Note: from its solubility in water
             { Molecules.Bromine, 1.95f }
         };
