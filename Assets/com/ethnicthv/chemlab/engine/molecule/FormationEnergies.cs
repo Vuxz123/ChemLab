@@ -49,6 +49,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 (Hydroxide, -230.01, -157.22), ("F^-1", -335.35, -281.52), ("Cl^-1", -167.08, -131.22),
                 ("Br^-1", -121.41, -103.85), ("I^-1", -56.78, -51.72), ("S^-2", 41.8, 83.7),
                 (Sulfate, -909.34, -744.00), ("OS(=O)(=O)O^-1", -886.90, -755.32), (Nitrate, -206.85, -110.79),
+                ("OCl", -120.9, -79.9), ("ClO^-1", -107.1, -36.8),
                 (Carbonate, -675.23, -527.90), ("OC(=O)O^-1", -689.93, -586.85),
                 // It becomes two hydroxides at once, so this is their energy without the one of the water that it takes
                 ("O^-2", 2 * -230.01 + 285.83, 2 * -157.22 + 237.14),

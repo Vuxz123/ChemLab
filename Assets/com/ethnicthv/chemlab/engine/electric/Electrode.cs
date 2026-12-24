@@ -9,14 +9,15 @@ namespace com.ethnicthv.chemlab.engine.electric
     /// </summary>
     public sealed class Electrode
     {
-        // How many volts more than it should take the bubbles of hydrogen need, as they do not like to grow on most metals
+        // How many volts more than it should take the bubbles of hydrogen need, as they do not like to grow on most metals.
+        // Published for a small current of 1 mA for each square centimeter, only the one of zinc is estimated
         private static readonly Dictionary<Molecule, double> HydrogenOvervoltages = new()
         {
-            { Molecules.Iron, 0.25 }, { Molecules.Copper, 0.35 }, { Molecules.Silver, 0.35 }, { Molecules.Zinc, 0.7 }
+            { Molecules.Iron, 0.4 }, { Molecules.Copper, 0.5 }, { Molecules.Silver, 0.59 }, { Molecules.Zinc, 0.7 }
         };
 
-        private const double GraphiteOvervoltage = 0.5;
-        private const double UsualOvervoltage = 0.35;
+        private const double GraphiteOvervoltage = 0.47;
+        private const double UsualOvervoltage = 0.45;
 
         private readonly Dictionary<Molecule, double> _metals = new();
 

@@ -32,6 +32,7 @@ namespace com.ethnicthv.chemlab.engine.reaction
         public static readonly IReadOnlyList<RedoxCouple> All = new[]
         {
             Hydrogen, Water, Balance(Molecules.Bromine, Molecules.Bromide), Balance(Molecules.Chlorine, Molecules.Chloride, 300),
+            Balance(Molecules.HypochlorousAcid, Molecules.Chloride, 30),
             Balance(Molecules.Nitrate, Molecules.NitricOxide, 0.01),
             //Note: only the molecules that did not lose their proton give this gas, and there are many of them only in a
             //concentrated acid. The two gases are the same at about 6 moles for a liter

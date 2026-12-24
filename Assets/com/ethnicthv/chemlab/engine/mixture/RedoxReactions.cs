@@ -77,6 +77,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
             //Note: and hydrogen would be too slow without a catalyst. It is the same for a metal with plain water, unless
             //it is a very active one
             if (giver.Reduced == Molecules.Hydrogen) return false;
+            //Note: this one is the reaction of chlorine with water, see ChlorineReaction
+            if (taker.Reduced == giver.Reduced) return false;
             //Note: the reaction of sodium is registered on its own
             if (giver.Reduced == Molecules.Sodium) return false;
             return giver.IsWaterMetal == (taker == RedoxCouple.Water);

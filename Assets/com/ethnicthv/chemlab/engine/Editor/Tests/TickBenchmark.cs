@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using com.ethnicthv.chemlab.engine.electric;
 using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 using NUnit.Framework;
@@ -52,6 +53,23 @@ namespace com.ethnicthv.chemlab.engine.tests
 
             //Note: the fastest round is the one that other programs disturbed the least
             UnityEngine.Debug.Log($"BENCH {name}: {times.Min():F1} us for a tick, usually {times.OrderBy(t => t).ElementAt(Rounds / 2):F1}");
+        }
+
+        [Test]
+        public void Cell()
+        {
+            var (first, second) = (Mixtures["zinc in acid"](), Mixtures["copper with ammonia"]());
+            var cell = new ElectricCell(Electrode.Create(Molecules.Copper, 1), Electrode.Create(Molecules.Zinc, 1));
+            var times = new List<double>();
+            for (var round = 0; round <= Rounds; round++)
+            {
+                var watch = Stopwatch.StartNew();
+                for (var i = 0; i < Ticks; i++) cell.Step(first, 1, second, 1, 0, 1, 0.05f);
+                //Note: the first one compiles the code
+                if (round > 0) times.Add(watch.Elapsed.TotalMilliseconds * 1000 / Ticks);
+            }
+
+            UnityEngine.Debug.Log($"BENCH electric cell: {times.Min():F1} us for a step, usually {times.OrderBy(t => t).ElementAt(Rounds / 2):F1}");
         }
 
         private static double Run(Func<Mixture> create)

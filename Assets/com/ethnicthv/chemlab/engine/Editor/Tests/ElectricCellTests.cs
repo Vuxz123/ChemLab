@@ -112,17 +112,24 @@ namespace com.ethnicthv.chemlab.engine.tests
         }
 
         [Test]
-        public void SaltWater_GivesChlorineAndABase()
+        public void SaltWater_BecomesBleach()
         {
             var setup = new Setup(Electrode.CreateGraphite(), new Bottle((Molecules.SodiumIon, 4), (Molecules.Chloride, 4)),
                 Electrode.CreateGraphite()).Run(6, 1, 120);
             var moles = setup.Charge / Coulombs;
-            Assert.AreEqual(moles / 2, setup.At.All(Molecules.Chlorine), moles * 0.1);
+            Assert.Greater(moles, 0.0003);
             Assert.AreEqual(moles / 2, setup.At.Gas(Molecules.Hydrogen), moles * 0.02);
-            //Note: a little oxygen comes with the chlorine, and it leaves an acid
-            Assert.AreEqual(moles, setup.At.Moles(Molecules.Hydroxide), moles * 0.1);
-            Assert.IsTrue(setup.At.Mixture.TryGetPH(out var ph));
-            Assert.Greater(ph, 10);
+            Assert.AreEqual(moles / 2, setup.At.Moles(Molecules.Hypochlorite) + setup.At.Moles(Molecules.HypochlorousAcid), moles * 0.1);
+        }
+
+        [Test]
+        public void SaltWaterInTwoVessels_KeepsTheChlorineFromTheBase()
+        {
+            Bottle Create() => new((Molecules.SodiumIon, 4), (Molecules.Chloride, 4));
+            var setup = new Setup(Electrode.CreateGraphite(), Create(), Electrode.CreateGraphite(), Create()).Run(12, 1, 120);
+            var moles = setup.Charge / Coulombs;
+            Assert.Greater(setup.At.Moles(Molecules.Chlorine), moles / 4);
+            Assert.AreEqual(moles, setup.Other.Moles(Molecules.Hydroxide), moles * 0.1);
         }
 
         [Test]

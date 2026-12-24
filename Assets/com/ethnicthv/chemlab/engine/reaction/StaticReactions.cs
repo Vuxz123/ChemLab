@@ -52,7 +52,7 @@ namespace com.ethnicthv.chemlab.engine.reaction
             // ReactingReaction.CreateBuilder().Acid(Molecules.HYDROGEN_CYANIDE, Molecules.CYANIDE, 9.2f);
             // ReactingReaction.CreateBuilder().Acid(Molecules.HYDROGEN_IODIDE, Molecules.IODIDE, -9.3f);
             ReactingReaction.CreateBuilder().Acid(Molecules.Hydrogensulfate, Molecules.Sulfate, 1.99f);
-            // ReactingReaction.CreateBuilder().Acid(Molecules.HYPOCHLOROUS_ACID, Molecules.HYPOCHLORITE, 7.53f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.HypochlorousAcid, Molecules.Hypochlorite, 7.53f);
             ReactingReaction.CreateBuilder().Acid(Molecules.CarbonDioxide, Molecules.Hydrogencarbonate, 6.35f);
             ReactingReaction.CreateBuilder().Acid(Molecules.Hydrogencarbonate, Molecules.Carbonate, 10.33f);
             ReactingReaction.CreateBuilder().Acid(Molecules.SulfurDioxide, Molecules.Hydrogensulfite, 1.85f);

@@ -33,6 +33,9 @@ namespace com.ethnicthv.chemlab.engine.electric
         // An electrode that does nothing still has a potential somewhere, but this current is too small to notice
         private const double LeakConductance = 1E-9;
 
+        // The first ones of all reactions, which only need water
+        private const int WaterReactions = 2;
+
         // Compared to all of the ions. Smaller changes of them are kept until there are enough, as a Mixture takes them for
         // rounding errors
         private const double SmallestChange = 5E-6;
@@ -91,6 +94,8 @@ namespace com.ethnicthv.chemlab.engine.electric
             for (var i = 0; i < Steps; i++)
             {
                 var middle = (low + high) / 2;
+                //Note: there is no number between them anymore
+                if (middle == low || middle == high) break;
                 var current = _positive.GetCurrent(middle);
                 var other = middle + current * (liquid + resistance) - voltage;
                 if (current + _negative.GetCurrent(other) > 0) high = middle;
@@ -126,6 +131,10 @@ namespace com.ethnicthv.chemlab.engine.electric
             // In amperes
             private readonly double[] _mostGiven = new double[ElectrodeReaction.All.Count];
             private readonly double[] _mostTaken = new double[ElectrodeReaction.All.Count];
+
+            // Which reactions can go at least one way
+            private readonly int[] _possible = new int[ElectrodeReaction.All.Count];
+            private int _possibleCount;
 
             // In moles of each reaction that the ions did not take part in yet, see SmallestChange
             private readonly double[] _waiting = new double[ElectrodeReaction.All.Count];
@@ -163,13 +172,19 @@ namespace com.ethnicthv.chemlab.engine.electric
                     if (molecule.IsIon()) _ions += (double)moles * volume;
                 }
 
+                _possibleCount = 0;
                 for (var i = 0; i < _potentials.Length; i++)
                 {
                     var reaction = ElectrodeReaction.All[i];
-                    _potentials[i] = reaction.GetPotential(mixture, ph);
-                    _overvoltages[i] = reaction.GetOvervoltage(_electrode);
                     _mostGiven[i] = GetMostCurrent(reaction, false, seconds);
                     _mostTaken[i] = GetMostCurrent(reaction, true, seconds);
+                    //Note: the others cannot go any way, and most of them are of metals that are not there. The ones of water
+                    //always can
+                    if (_mostGiven[i] <= 0 && _mostTaken[i] <= 0) continue;
+
+                    _possible[_possibleCount++] = i;
+                    _potentials[i] = reaction.GetPotential(mixture, ph);
+                    _overvoltages[i] = reaction.GetOvervoltage(_electrode);
                 }
 
                 return true;
@@ -189,8 +204,8 @@ namespace com.ethnicthv.chemlab.engine.electric
             public double GetCurrent(double potential)
             {
                 var sum = 0.0;
-                for (var i = 0; i < _potentials.Length; i++)
-                    sum += GetCurrent(i, potential) + LeakConductance * (potential - _potentials[i]) * (i < 2 ? 1 : 0);
+                for (var i = 0; i < _possibleCount; i++) sum += GetCurrent(_possible[i], potential);
+                for (var i = 0; i < WaterReactions; i++) sum += LeakConductance * (potential - _potentials[i]);
                 return sum;
             }
 
@@ -208,8 +223,9 @@ namespace com.ethnicthv.chemlab.engine.electric
             public void React(double potential, float seconds)
             {
                 var heat = 0.0;
-                for (var i = 0; i < _potentials.Length; i++)
+                for (var n = 0; n < _possibleCount; n++)
                 {
+                    var i = _possible[n];
                     var current = GetCurrent(i, potential);
                     if (current == 0) continue;
 

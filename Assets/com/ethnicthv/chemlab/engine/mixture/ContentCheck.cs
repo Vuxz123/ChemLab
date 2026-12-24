@@ -39,7 +39,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
             Salts = SaltEquilibria.FindDissolutions(fluids.Keys, solids.Keys);
             SaltExchanges = SaltEquilibria.FindExchanges(Salts);
             WaterReactions = RedoxReactions.FindAll(Salts, fluids.Keys, solids.Keys)
-                .Concat(AcidGasReactions.FindAll(Salts, fluids.Keys, solids.Keys)).ToList();
+                .Concat(AcidGasReactions.FindAll(Salts, fluids.Keys, solids.Keys))
+                .Concat(ChlorineReaction.FindAll(fluids.Keys)).ToList();
             Complexes = MetalComplex.FindAll(fluids.Keys);
             //Note: a complex can give ammonia, even if there is none yet
             Acids = AcidFamily.FindAll(Complexes.Count == 0 ? fluids.Keys : fluids.Keys.Append(Molecules.Ammonia).ToList());

@@ -16,13 +16,15 @@ namespace com.ethnicthv.chemlab.engine.electric
         private const double LowestDepositPotential = -1.3;
 
         // In volts, see Electrode
-        private const double OxygenOvervoltage = 0.6;
-        private const double HalogenOvervoltage = 0.05;
+        private const double OxygenOvervoltage = 0.5;
+        private const double HalogenOvervoltage = 0.12;
 
         // In moles for a liter, as there is never nothing of an ion next to its metal
         private const double SmallestConcentration = 1E-7;
 
-        private const double NeutralPH = 7;
+        // Right at an electrode that splits water. Chosen: the acid or the base goes away only slowly
+        private const double SourPH = 3;
+        private const double BasicPH = 11;
 
         //Note: there are only a few protons in most liquids, but water never runs out
         private static readonly ElectrodeReaction HydrogenFromAcid = new(2,
@@ -96,8 +98,8 @@ namespace com.ethnicthv.chemlab.engine.electric
         public double GetPotential(Mixture mixture, double ph)
         {
             //Note: the water that gives a gas becomes a base or an acid right at the electrode, whatever the rest of it is
-            if (this == HydrogenFromWater) ph = Math.Max(ph, NeutralPH);
-            if (this == OxygenFromWater) ph = Math.Min(ph, NeutralPH);
+            if (this == HydrogenFromWater) ph = Math.Max(ph, BasicPH);
+            if (this == OxygenFromWater) ph = Math.Min(ph, SourPH);
 
             var temperature = mixture.GetTemperature();
             var entropy = (_energy.Enthalpy - _energy.Gibbs) / ReactionEnergy.StandardTemperature;

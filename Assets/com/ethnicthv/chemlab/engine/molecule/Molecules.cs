@@ -67,7 +67,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public static readonly Molecule Chlorine = Builder().ID("chlorine")
             .Structure(Formula.Deserialize("linear:ClCl"))
-            .BoilingPoint(-34f).Density(1562f).MolarHeatCapacity(33.9f).LatentHeat(20410f).GasSolubility(0.092, -23.4)
+            .BoilingPoint(-34f).Density(1562f).MolarHeatCapacity(33.9f).LatentHeat(20410f).GasSolubility(0.062, -25)
             .Color(unchecked((int)0x60C8DC50)).GasColor(new Color(0.78f, 0.86f, 0.3f))
             .Tag(MoleculeTag.AcutelyToxic).Tag(MoleculeTag.Smelly)
             .Build();
@@ -100,6 +100,17 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .Structure(Formula.Deserialize("linear:ClH")).BoilingPoint(-85.05f)
             .Density(1490f).SpecificHeatCapacity(798.1f)
             .Tag(MoleculeTag.AcutelyToxic).Tag(MoleculeTag.OzoneDepleter)
+            .Build();
+
+        //Note: it is only known in water
+        public static readonly Molecule HypochlorousAcid = Builder().ID("hypochlorous_acid")
+            .Structure(Formula.Deserialize("linear:OCl")).BoilingPoint(100f)
+            .Tag(MoleculeTag.AcutelyToxic).Tag(MoleculeTag.Smelly)
+            .Build();
+
+        public static readonly Molecule Hypochlorite = Builder().ID("hypochlorite")
+            .Structure(Formula.Deserialize("linear:ClO^-1"))
+            .Tag(MoleculeTag.Smelly)
             .Build();
 
         public static readonly Molecule Hydrogensulfite = Builder().ID("hydrogensulfite")

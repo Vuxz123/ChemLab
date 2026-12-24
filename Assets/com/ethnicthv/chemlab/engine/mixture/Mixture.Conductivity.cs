@@ -9,16 +9,16 @@ namespace com.ethnicthv.chemlab.engine.mixture
         // How well each ion carries a current in much water at 25 degrees, in S.cm2 for a mole of charges
         private static readonly Dictionary<Molecule, double> Mobilities = new()
         {
-            { Molecules.SodiumIon, 50.1 }, { Molecules.PotassiumIon, 73.5 }, { Molecules.Ammonium, 73.5 },
+            { Molecules.SodiumIon, 50.1 }, { Molecules.PotassiumIon, 73.5 }, { Molecules.Ammonium, 73.4 },
             { Molecules.SilverIon, 61.9 }, { Molecules.MagnesiumIon, 53 }, { Molecules.CalciumIon, 59.5 },
-            { Molecules.BariumIon, 63.6 }, { Molecules.Copper2Ion, 53.6 }, { Molecules.ZincIon, 52.8 },
-            { Molecules.Iron2Ion, 54 }, { Molecules.Iron3Ion, 68 }, { Molecules.Chloride, 76.3 }, { Molecules.Bromide, 78.1 },
-            { Molecules.Nitrate, 71.4 }, { Molecules.Sulfate, 80 }, { Molecules.Hydrogensulfate, 52 },
-            { Molecules.Carbonate, 69.3 }, { Molecules.Hydrogencarbonate, 44.5 }, { Molecules.Acetate, 40.9 }
+            { Molecules.BariumIon, 63.6 }, { Molecules.Copper2Ion, 55 }, { Molecules.ZincIon, 53.7 },
+            { Molecules.Iron2Ion, 54 }, { Molecules.Iron3Ion, 68 }, { Molecules.Chloride, 76.3 }, { Molecules.Sulfite, 36 }, { Molecules.Hydrogensulfite, 50 }, { Molecules.Bromide, 78.1 },
+            { Molecules.Nitrate, 71.4 }, { Molecules.Sulfate, 80 }, { Molecules.Hydrogensulfate, 50 },
+            { Molecules.Carbonate, 71.7 }, { Molecules.Hydrogencarbonate, 44.3 }, { Molecules.Acetate, 40.9 }
         };
 
         private const double ProtonMobility = 349.8;
-        private const double HydroxideMobility = 198;
+        private const double HydroxideMobility = 198.6;
         private const double UsualMobility = 50;
 
         // Many ions slow each other down
