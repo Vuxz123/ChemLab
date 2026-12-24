@@ -35,7 +35,7 @@ Mọi thành phần và trạng thái: `Tools/Chemlab/UI Style Gallery`, hoặc 
 | `--line` | dòng kẻ, viền ô nhập |
 | `--accent` | nút chính, mục đang chọn, focus |
 | `--danger` | lỗi, xóa |
-| `--hud-ink`, `--hud-key` | chữ HUD; phím bấm trên HUD, focus trên nền đậm |
+| `--hud-ink`, `--hud-key`, `--hud-fast` | chữ HUD; phím bấm trên HUD, focus trên nền đậm; thời gian đang tua nhanh |
 | `--size-small`, `--size-body`, `--size-section`, `--size-title` | 18, 22, 28, 40 px |
 | `--space-1` đến `--space-6` (`--space-2`, `--space-3`, `--space-4`, `--space-5`) | 4, 8, 12, 16, 24, 32 px |
 | `--radius-1`, `--radius-2` | bo góc 4 và 8 px |

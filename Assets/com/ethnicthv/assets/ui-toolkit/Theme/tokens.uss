@@ -10,6 +10,7 @@
     --danger: #A8322D;
     --hud-ink: #F5F7ED;
     --hud-key: #FFD45E;
+    --hud-fast: #FF9E40;
 
     --size-small: 18px;
     --size-body: 22px;

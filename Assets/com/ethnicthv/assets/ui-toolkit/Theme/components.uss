@@ -521,11 +521,10 @@
 
 .lab-hud-text {
     color: var(--hud-ink);
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: var(--ink);
-    text-shadow: 0 1px 3px var(--ink);
+    background-color: var(--ink);
+    border-radius: var(--radius-1);
     margin: 0;
-    padding: 0;
+    padding: 2px var(--space-2);
 }
 
 /* Scroll bar */

@@ -60,6 +60,12 @@ namespace com.ethnicthv.chemlab.client.tests
         }
 
         [Test]
+        public void HudTokens_AreReadable([Values("hud-ink", "hud-key", "hud-fast")] string text)
+        {
+            AssertReadable(text, "ink");
+        }
+
+        [Test]
         public void ButtonTokens_AreReadable([Values("accent", "danger")] string background)
         {
             AssertReadable("paper-raised", background);

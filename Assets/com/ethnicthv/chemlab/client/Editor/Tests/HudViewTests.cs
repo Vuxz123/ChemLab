@@ -1,7 +1,9 @@
+using System.Globalization;
 using System.Linq;
 using com.ethnicthv.chemlab.client.ui.notebook;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace com.ethnicthv.chemlab.client.tests
@@ -102,6 +104,97 @@ namespace com.ethnicthv.chemlab.client.tests
                 Assert.AreEqual(PickingMode.Ignore, element.pickingMode, element.name);
         }
 
+        [Test]
+        public void Time_IsOrangeWhenFast()
+        {
+            var time = new TimeView(_root);
+            time.Show("Day 1, 08:05", "Normal time", false);
+            Assert.AreEqual("Day 1, 08:05", Text("time-now"));
+            Assert.AreEqual("T", Text("time-key"));
+            Assert.AreEqual("Normal time", Text("time-speed"));
+            Assert.IsFalse(_root.Q("time").ClassListContains("hud__time--fast"));
+
+            time.Show("Day 1, 08:06", "60 times faster", true);
+            Assert.IsTrue(_root.Q("time").ClassListContains("hud__time--fast"));
+            time.Show("Day 1, 08:07", "Normal time", false);
+            Assert.IsFalse(_root.Q("time").ClassListContains("hud__time--fast"));
+        }
+
+        [Test]
+        public void Toolbar_TurnsMotionOnAndOff([Values] bool isOn)
+        {
+            bool? changed = null;
+            var toolbar = new ToolbarView(_root, () => isOn, value => changed = value);
+            Assert.AreEqual(isOn, _root.Q<Toggle>("motion").value);
+            Assert.IsNull(changed);
+            toolbar.SetMotion(!isOn);
+            Assert.AreEqual(!isOn, changed);
+        }
+
+        [Test]
+        public void Toolbar_ShowsWhereThePlayerIs()
+        {
+            var toolbar = new ToolbarView(_root, () => true, _ => { });
+            toolbar.SetMenuOpen(true);
+            Assert.IsTrue(_root.Q("menu-button").ClassListContains("lab-tab--on"));
+            Assert.IsFalse(_root.Q("laboratory-button").ClassListContains("lab-tab--on"));
+            toolbar.SetMenuOpen(false);
+            Assert.IsFalse(_root.Q("menu-button").ClassListContains("lab-tab--on"));
+            Assert.IsTrue(_root.Q("laboratory-button").ClassListContains("lab-tab--on"));
+        }
+
+        [Test]
+        public void Marker_WritesMetersWithAPoint()
+        {
+            var culture = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = new CultureInfo("vi-VN");
+                new MarkerView(_root).Show(new Vector3(0.5f, 0.5f, 5), "<b>Acid</b>", 1.5f);
+                Assert.AreEqual("<b>Acid</b>", Text("marker-title"));
+                Assert.IsFalse(_root.Q<Label>("marker-title").enableRichText);
+                Assert.AreEqual("1.5 m", Text("marker-distance"));
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = culture;
+            }
+        }
+
+        [Test]
+        public void Marker_PointsToTheThing()
+        {
+            var size = new Vector2(1920, 1080);
+            var (arrow, text, angle) = MarkerView.Place(new Vector3(0.5f, 0.5f, 5), size);
+            Assert.AreEqual(90, angle, 0.1f, "down, over the thing");
+            Assert.AreEqual(960, arrow.x, 0.1f);
+            Assert.Less(arrow.y, 540);
+            Assert.Less(text.y, arrow.y);
+
+            (arrow, text, angle) = MarkerView.Place(new Vector3(2, 0.5f, 5), size);
+            Assert.AreEqual(0, angle, 0.1f, "right");
+            Assert.AreEqual(1920 - 130, arrow.x, 0.1f);
+
+            (arrow, text, angle) = MarkerView.Place(new Vector3(0.5f, 2, 5), size);
+            Assert.AreEqual(-90, angle, 0.1f, "up");
+            Assert.AreEqual(130, arrow.y, 0.1f);
+            Assert.Greater(text.y, arrow.y, "there is no room above it");
+
+            (arrow, _, _) = MarkerView.Place(new Vector3(0.6f, 0.5f, -1), size);
+            Assert.AreEqual(130, arrow.x, 0.1f, "behind the player, at a side");
+        }
+
+        [Test]
+        public void Marker_CanBeHidden()
+        {
+            var marker = new MarkerView(_root);
+            Assert.IsFalse(IsVisible("marker"));
+            marker.Show(new Vector3(0.5f, 0.5f, 5), "Acid", 1);
+            Assert.IsTrue(IsVisible("marker"));
+            marker.Hide();
+            Assert.IsFalse(IsVisible("marker"));
+        }
+
         private void Show(string target, string message, string labels, params KeyHint[] hints)
         {
             _hud.Show(target, hints, message, labels);
@@ -120,7 +213,7 @@ namespace com.ethnicthv.chemlab.client.tests
 
         private string[] VisibleTexts(string className)
         {
-            return _root.Query<Label>(className: className).ToList().Where(IsVisible).Select(label => label.text).ToArray();
+            return _root.Q("hints").Query<Label>(className: className).ToList().Where(IsVisible).Select(label => label.text).ToArray();
         }
     }
 }

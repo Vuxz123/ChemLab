@@ -80,5 +80,85 @@
 }
 
 .hud__action {
-    margin-left: var(--space-2);
+    margin-left: var(--space-1);
+}
+
+/* Right of the tabs of the menu, so that it stays usable while the menu is open */
+.hud__corner {
+    position: absolute;
+    right: var(--space-6);
+    top: var(--space-4);
+    flex-direction: row;
+    align-items: center;
+}
+
+.hud__button {
+    height: 48px;
+    min-width: 100px;
+    padding: 0 var(--space-4);
+    font-size: var(--size-body);
+    translate: 0 0;
+}
+
+.hud__motion {
+    margin: 0 var(--space-4) 0 var(--space-2);
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-1);
+    background-color: var(--ink);
+}
+
+.hud__motion .unity-toggle__text {
+    color: var(--hud-ink);
+}
+
+.hud__time {
+    flex-direction: row;
+    align-items: center;
+}
+
+.hud__time .lab-key {
+    margin: 0 var(--space-1) 0 var(--space-2);
+}
+
+.hud__time--fast .lab-hud-text {
+    color: var(--hud-fast);
+}
+
+.hud__arrow {
+    position: absolute;
+    left: -13px;
+    top: -13px;
+    width: 26px;
+    height: 26px;
+    color: var(--hud-key);
+    -unity-text-outline-color: var(--ink);
+}
+
+/* Its middle is at the place that the code gives */
+.hud__marker-place {
+    position: absolute;
+    width: 0;
+    height: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.hud__marker-text {
+    flex-direction: row;
+    flex-shrink: 0;
+    max-width: 480px;
+    border-radius: var(--radius-1);
+    background-color: var(--ink);
+}
+
+.hud__marker-title {
+    flex-shrink: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hud__marker-distance {
+    flex-shrink: 0;
+    color: var(--hud-key);
 }
