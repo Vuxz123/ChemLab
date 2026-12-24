@@ -1,0 +1,30 @@
+/* The only file with raw colors and font sizes. See docs/ui-style.md */
+:root {
+    --paper: #F4EEDC;
+    --paper-raised: #FBF7EA;
+    --paper-shade: #E4DAC0;
+    --ink: #26324A;
+    --ink-soft: #525B70;
+    --line: #B9C3CF;
+    --accent: #1B636B;
+    --danger: #A8322D;
+    --hud-ink: #F5F7ED;
+    --hud-key: #FFD45E;
+
+    --size-small: 18px;
+    --size-body: 22px;
+    --size-section: 28px;
+    --size-title: 40px;
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+
+    --radius-1: 4px;
+    --radius-2: 8px;
+
+    --time: 150ms;
+}
