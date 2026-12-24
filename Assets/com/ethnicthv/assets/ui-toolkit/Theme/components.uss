@@ -104,7 +104,10 @@
 }
 
 .lab-tab:disabled {
-    opacity: 0.6;
+    opacity: 0.65;
+    color: var(--ink-soft);
+    background-color: transparent;
+    border-color: transparent;
 }
 
 /* Button */
@@ -150,6 +153,14 @@
 
 .lab-button:disabled {
     opacity: 0.5;
+    color: var(--ink);
+    background-color: var(--paper-raised);
+    border-color: var(--ink-soft);
+}
+
+.lab-button--primary:disabled, .lab-button--danger:disabled {
+    color: var(--paper-raised);
+    background-color: var(--ink-soft);
 }
 
 /* Focus: always the same ring, so that it differs from hover */
@@ -157,6 +168,11 @@
 .lab-button:focus, .lab-button.is-focus,
 .lab-tab:focus, .lab-tab.is-focus {
     border-color: var(--accent);
+}
+
+.lab-tab:focus, .lab-tab.is-focus {
+    border-top-left-radius: 14px;
+    border-top-right-radius: 14px;
 }
 
 .lab-button--primary:focus, .lab-button--primary.is-focus,
@@ -227,6 +243,11 @@
     border-color: var(--accent);
 }
 
+.lab-field .unity-base-text-field__input--placeholder,
+.lab-field .unity-base-text-field__input--placeholder .unity-text-element {
+    color: var(--ink-soft);
+}
+
 .lab-field--error .unity-base-text-field__input {
     border-color: var(--danger);
 }
@@ -278,7 +299,6 @@
 
 .lab-row__detail {
     flex-shrink: 0;
-    font-size: var(--size-small);
     color: var(--ink-soft);
     margin: 0 0 0 var(--space-3);
     padding: 0;
@@ -289,18 +309,21 @@
 }
 
 .lab-row--on, .lab-row--on:hover,
-.unity-collection-view__item--selected .lab-row {
+.lab-row.unity-collection-view__item--selected,
+.lab-row.unity-collection-view__item--selected:hover {
     color: var(--accent);
     background-color: var(--paper-raised);
     border-left-color: var(--accent);
 }
 
-.unity-collection-view__item,
-.unity-collection-view__item:hover,
-.unity-collection-view__item--selected {
-    background-color: transparent;
-    padding: 0;
+.lab-row.unity-collection-view__item {
     margin: 0;
+    padding: 0 var(--space-5) 0 var(--space-3);
+}
+
+/* The screens write their own message */
+.unity-list-view__empty-label {
+    display: none;
 }
 
 /* Property, on a ruled line */
@@ -380,6 +403,11 @@
 .lab-toggle .unity-toggle__text {
     margin-left: var(--space-2);
     color: var(--ink);
+}
+
+.lab-toggle:disabled .unity-toggle__checkmark,
+.lab-toggle .unity-toggle__input:disabled .unity-toggle__checkmark {
+    background-color: var(--paper-raised);
 }
 
 .lab-toggle:disabled, .lab-dropdown:disabled {

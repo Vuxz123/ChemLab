@@ -27,6 +27,14 @@ namespace com.ethnicthv.chemlab.client.tests
             AssertHas(NotebookThemeBuilder.BodyFontPath, "°·→×⇌₂₄²⁻⁺");
         }
 
+        [TestCase(NotebookThemeBuilder.HandFontPath)]
+        [TestCase(NotebookThemeBuilder.BodyFontPath)]
+        public void Fonts_FitOnOneTexture(string path)
+        {
+            //Note: an ellipsis on a second texture is drawn with the first one
+            Assert.AreEqual(1, AssetDatabase.LoadAssetAtPath<FontAsset>(path).atlasTextures.Length);
+        }
+
         [Test]
         public void PanelSettings_ScaleWithTheScreen()
         {

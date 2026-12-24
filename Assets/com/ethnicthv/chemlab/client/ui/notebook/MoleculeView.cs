@@ -20,6 +20,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
 
         private Transform _cameraBox;
         private Camera _camera;
+        private RenderTexture _texture;
         private IFormula _shown;
 
         public MoleculeView()
@@ -29,16 +30,49 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             RegisterCallback<PointerMoveEvent>(OnPointerMove);
             RegisterCallback<PointerUpEvent>(pointer => this.ReleasePointer(pointer.pointerId));
             RegisterCallback<WheelEvent>(OnWheel);
+            RegisterCallback<GeometryChangedEvent>(_ => FitTexture());
+            RegisterCallback<DetachFromPanelEvent>(_ => ReleaseTexture());
         }
 
         /// <param name="cameraBox"> What the camera turns around </param>
         /// <param name="camera"> The camera that sees the molecule </param>
-        /// <param name="texture"> What the camera draws on </param>
-        public void Setup(Transform cameraBox, Camera camera, RenderTexture texture)
+        public void Setup(Transform cameraBox, Camera camera)
         {
             _cameraBox = cameraBox;
             _camera = camera;
+            FitTexture();
+        }
+
+        // The camera draws exactly as many pixels as the view has, on the same paper
+        private void FitTexture()
+        {
+            var size = Vector2Int.RoundToInt(contentRect.size * scaledPixelsPerPoint);
+            if (_camera == null || panel == null || size.x <= 0 || size.y <= 0) return;
+            _camera.backgroundColor = resolvedStyle.backgroundColor;
+            if (_texture != null && _texture.width == size.x && _texture.height == size.y) return;
+
+            var texture = new RenderTexture(size.x, size.y, 32) { name = "Molecule View" };
+            _camera.targetTexture = texture;
+            _camera.ResetAspect();
             style.backgroundImage = Background.FromRenderTexture(texture);
+            if (_texture != null) ReleaseOld(_texture);
+            _texture = texture;
+            if (_shown != null) schedule.Execute(() => Frame(_shown)).StartingIn(FrameDelay);
+        }
+
+        private void ReleaseTexture()
+        {
+            if (_texture == null) return;
+            if (_camera != null && _camera.targetTexture == _texture) _camera.targetTexture = null;
+            style.backgroundImage = StyleKeyword.Null;
+            ReleaseOld(_texture);
+            _texture = null;
+        }
+
+        private static void ReleaseOld(RenderTexture texture)
+        {
+            texture.Release();
+            Object.Destroy(texture);
         }
 
         public void Show(IFormula formula)

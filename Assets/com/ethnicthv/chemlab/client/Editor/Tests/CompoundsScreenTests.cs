@@ -71,6 +71,29 @@ namespace com.ethnicthv.chemlab.client.tests
         }
 
         [Test]
+        public void Formula_IsWrittenAsInTextbooks()
+        {
+            Assert.AreEqual("H<sub>2</sub>SO<sub>4</sub>", CompoundDetails.Of(Molecules.SulfuricAcid).Formula);
+            Assert.AreEqual("Na<sup>+</sup>", CompoundDetails.Of(Molecules.SodiumIon).Formula);
+        }
+
+        [Test]
+        public void Tags_AreWrittenInWords()
+        {
+            CollectionAssert.AreEqual(new[] { "Acutely toxic" }, CompoundDetails.Of(Molecules.SulfuricAcid).Tags);
+        }
+
+        [Test]
+        public void BoilingPoint_ThatIsNotKnown_IsWrittenOnce()
+        {
+            _screen.Select(Molecules.SodiumIon);
+            Assert.IsFalse(IsVisible("boiling-kelvin"));
+
+            _screen.Select(Molecules.Water);
+            Assert.IsTrue(IsVisible("boiling-kelvin"));
+        }
+
+        [Test]
         public void Search_ShortensTheList()
         {
             _screen.OnShown();

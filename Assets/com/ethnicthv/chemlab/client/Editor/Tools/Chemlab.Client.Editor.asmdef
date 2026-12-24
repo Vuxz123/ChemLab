@@ -5,7 +5,8 @@
         "Chemlab.Client",
         "Chemlab.Engine",
         "Unity.TextMeshPro",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "Unity.RenderPipelines.Core.Runtime"
     ],
     "includePlatforms": [
         "Editor"

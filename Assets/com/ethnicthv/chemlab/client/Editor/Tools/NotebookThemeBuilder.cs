@@ -56,7 +56,8 @@ namespace com.ethnicthv.chemlab.client.editor
 
             var file = AssetDatabase.LoadAssetAtPath<Font>(Sources + source);
             if (file == null) throw new FileNotFoundException("The font is missing", Sources + source);
-            font = FontAsset.CreateFontAsset(file, 64, 7, GlyphRenderMode.SDFAA, 1024, 1024);
+            font = FontAsset.CreateFontAsset(file, 56, 6, GlyphRenderMode.SDFAA, 2048, 1024,
+                AtlasPopulationMode.Dynamic, false);
             font.name = Path.GetFileNameWithoutExtension(path);
             if (!font.TryAddCharacters(letters, out var missing)) Debug.LogWarning($"{font.name} has no \"{missing}\"");
             font.atlasPopulationMode = AtlasPopulationMode.Static;

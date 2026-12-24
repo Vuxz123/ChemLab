@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
+using com.ethnicthv.chemlab.engine.equation;
 using com.ethnicthv.chemlab.engine.molecule;
 
 namespace com.ethnicthv.chemlab.client.ui.notebook
@@ -31,17 +33,33 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             var isKnown = boilingPoint < UnknownBoilingPoint;
             var charge = molecule.GetSerializedCharge(false);
             Structure = molecule.GetFrownsCode();
-            Formula = molecule.GetSerlializedMolecularFormula(true, true);
+            Formula = WriteFormula(molecule);
             Charge = charge.Length == 0 ? "0" : charge;
             Mass = Write(molecule.GetMass());
             Density = Write(molecule.GetDensity());
             BoilingKelvin = isKnown ? Write(boilingPoint) : UiText.NotAvailable;
             BoilingCelsius = isKnown ? Write(boilingPoint - ZeroCelsius) : UiText.NotAvailable;
             IsSolid = molecule.IsSolid();
-            Tags = molecule.GetTags().Select(tag => tag.ToString()).OrderBy(tag => tag).ToList();
+            Tags = molecule.GetTags().Select(tag => WriteWords(tag.ToString())).OrderBy(tag => tag).ToList();
         }
 
         public static CompoundDetails Of(Molecule molecule) => new(molecule);
+
+        /// <summary>
+        /// With small numbers and the charge, for a text that knows rich tags.
+        /// </summary>
+        public static string WriteFormula(Molecule molecule)
+        {
+            var charge = molecule.GetSerializedCharge(false);
+            var formula = TextbookFormula.Format(TextbookFormula.Write(molecule));
+            return charge.Length == 0 ? formula : $"{formula}<sup>{charge}</sup>";
+        }
+
+        // "AcutelyToxic" becomes "Acutely toxic"
+        private static string WriteWords(string name)
+        {
+            return Regex.Replace(name, "(?<=[a-z])[A-Z]", letter => " " + letter.Value.ToLowerInvariant());
+        }
 
         private static string Write(float number)
         {

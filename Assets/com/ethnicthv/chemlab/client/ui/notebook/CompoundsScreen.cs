@@ -4,6 +4,7 @@ using System.Linq;
 using com.ethnicthv.chemlab.client.api.core;
 using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.game.room;
+using com.ethnicthv.chemlab.engine.equation;
 using com.ethnicthv.chemlab.engine.molecule;
 using UnityEngine.UIElements;
 
@@ -14,6 +15,9 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
     /// </summary>
     public class CompoundsScreen : IScreen
     {
+        // In milliseconds
+        private const long ScrollDelay = 50;
+
         private readonly ITranslator _translator;
         private readonly Func<IEnumerable<Molecule>> _getMolecules;
         private readonly ListView _list;
@@ -21,6 +25,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         private readonly Label _emptyMessage;
         private readonly Button _addButton;
 
+        private IVisualElementScheduledItem _scrolling;
         private List<Molecule> _all = new();
         private List<Molecule> _shown = new();
 
@@ -81,7 +86,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         {
             _shown = string.IsNullOrWhiteSpace(text)
                 ? _all
-                : NameSearch.Find(_all, text, GetName, molecule => molecule.GetSerlializedMolecularFormula(false));
+                : NameSearch.Find(_all, text, GetName, TextbookFormula.Write);
             ShowList();
         }
 
@@ -107,7 +112,9 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         {
             var index = Selected == null ? -1 : _shown.IndexOf(Selected);
             _list.SetSelectionWithoutNotify(index < 0 ? Array.Empty<int>() : new[] { index });
-            if (index >= 0) _list.ScrollToItem(index);
+            //Note: the list knows its size only after the next layout, and the last choice counts
+            _scrolling?.Pause();
+            if (index >= 0) _scrolling = _list.schedule.Execute(() => _list.ScrollToItem(index)).StartingIn(ScrollDelay);
         }
 
         private void ShowDetails(CompoundDetails details)
@@ -122,6 +129,8 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             SetRow("density", details.Density);
             SetBoilingRow("boiling-celsius", details.BoilingCelsius, "°C");
             SetBoilingRow("boiling-kelvin", details.BoilingKelvin, "K");
+            Root.Q("boiling-kelvin").style.display =
+                details.BoilingKelvin == UiText.NotAvailable ? DisplayStyle.None : DisplayStyle.Flex;
             SetRow("solid", details.IsSolid ? UiText.Yes : UiText.No);
 
             var tags = Root.Q("tags");
@@ -164,7 +173,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         private void BindRow(VisualElement row, Molecule molecule)
         {
             row.Q<Label>("text").text = GetName(molecule);
-            row.Q<Label>("detail").text = molecule.GetSerlializedMolecularFormula(true, true);
+            row.Q<Label>("detail").text = CompoundDetails.WriteFormula(molecule);
         }
     }
 }

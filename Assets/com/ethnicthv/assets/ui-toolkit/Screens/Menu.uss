@@ -1,0 +1,12 @@
+.menu {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    padding: var(--space-5) var(--space-6) var(--space-6);
+}
+
+.menu__page {
+    flex-grow: 1;
+}
