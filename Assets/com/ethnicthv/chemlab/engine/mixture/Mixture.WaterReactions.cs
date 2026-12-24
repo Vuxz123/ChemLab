@@ -51,7 +51,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 if (Math.Abs(moles) <= Math.Max(SmallestReaction, SmallestChange * possible)) continue;
 
                 //Note: what is left at the end reacts at once, or it would take forever
-                if (Math.Abs(moles) > SmallestSolid)
+                if (reaction.KeepsTraces || Math.Abs(moles) > SmallestSolid)
                 {
                     var speed = reaction.GetSpeed(this, moles < 0);
                     var smallest = Math.Min(GetSmallestStep(equilibrium), Math.Abs(moles) * MaxReactionPart);

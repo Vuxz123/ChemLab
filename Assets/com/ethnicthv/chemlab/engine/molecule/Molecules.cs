@@ -522,6 +522,13 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule Nitrite = Builder().ID("nitrite")
             .Structure(Formula.Deserialize("linear:O=NO^-1")).Build();
 
+        //Note: it is only known in water
+        public static readonly Molecule NitrousAcid = Builder().ID("nitrous_acid")
+            .Structure(Formula.Deserialize("linear:ON=O")).BoilingPoint(100f).Color(unchecked((int)0x30A8D8F0)).Build();
+
+        public static readonly Molecule Chlorate = Builder().ID("chlorate")
+            .Structure(Formula.Deserialize("linear:O=Cl(=O)O^-1")).Build();
+
         // Water turns these into hydroxide at once, so they are only in solids
 
         public static readonly Molecule Manganese4Ion = Builder().ID("manganese_IV_ion")

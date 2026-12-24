@@ -118,23 +118,32 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
             {
                 if (GetNeighbors(molecule, alcohol.Carbon).Count() != 4) continue;
 
-                //Note: the double bond goes where it has the most carbons around it
-                var next = GetNeighbors(molecule, alcohol.Carbon).Where(atom => atom.GetElement() == Element.Carbon &&
-                        GetNeighbors(molecule, atom).Count() == 4 && FindHydrogen(molecule, atom) != null)
-                    .OrderByDescending(atom => CountCarbons(molecule, atom)).FirstOrDefault();
-                if (next == null) continue;
-
-                var hydrogen = FindHydrogen(molecule, next);
-                var parts = formula.Formula.Rearrange(new[] { (formula.Formula)molecule.GetFormula() },
-                    new[] { (alcohol.Carbon, alcohol.Oxygen), (next, hydrogen), (alcohol.Carbon, next) },
-                    new[] { (alcohol.Carbon, next, Bond.BondType.Double), (alcohol.Oxygen, hydrogen, Bond.BondType.Single) });
-                var products = parts.Select(part => Molecule.Builder.Create(true).Structure(part).Build()).ToList();
+                var products = Eliminate(molecule, alcohol.Carbon, alcohol.Oxygen);
+                if (products == null) continue;
                 var degree = alcohol.Degree;
                 yield return acid == Molecules.Proton
                     ? Build("dehydration", new[] { molecule }, products, acid, WaterRates[degree] / WaterConstants[degree],
                         WaterEnergies[degree] - WaterHeat, -WaterHeat)
                     : Build("dehydration", new[] { molecule }, products, acid, DryRates[degree], DryEnergies[degree], -WaterHeat);
             }
+        }
+
+        /// <summary>
+        /// Take a group and a hydrogen of the carbon next to it away. The double bond goes where it has the most carbons around it.
+        /// </summary>
+        /// <returns> The alkene, and the group with the hydrogen. null if no carbon has a hydrogen for it </returns>
+        internal static List<Molecule> Eliminate(Molecule molecule, Atom carbon, Atom leaving)
+        {
+            var next = GetNeighbors(molecule, carbon).Where(atom => atom.GetElement() == Element.Carbon &&
+                    GetNeighbors(molecule, atom).Count() == 4 && FindHydrogen(molecule, atom) != null)
+                .OrderByDescending(atom => CountCarbons(molecule, atom)).FirstOrDefault();
+            if (next == null) return null;
+
+            var hydrogen = FindHydrogen(molecule, next);
+            var parts = formula.Formula.Rearrange(new[] { (formula.Formula)molecule.GetFormula() },
+                new[] { (carbon, leaving), (next, hydrogen), (carbon, next) },
+                new[] { (carbon, next, Bond.BondType.Double), (leaving, hydrogen, Bond.BondType.Single) });
+            return parts.Select(part => Molecule.Builder.Create(true).Structure(part).Build()).ToList();
         }
 
         private static Atom FindHydrogen(Molecule molecule, Atom atom)

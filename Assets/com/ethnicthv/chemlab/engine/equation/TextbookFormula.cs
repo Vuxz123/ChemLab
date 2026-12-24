@@ -28,6 +28,8 @@ namespace com.ethnicthv.chemlab.engine.equation
             [Molecules.NitricAcid] = "HNO3",
             [Molecules.Nitrate] = "NO3",
             [Molecules.Nitrite] = "NO2",
+            [Molecules.NitrousAcid] = "HNO2",
+            [Molecules.Chlorate] = "ClO3",
             [Molecules.CarbonDioxide] = "CO2",
             [Molecules.Hydrogencarbonate] = "HCO3",
             [Molecules.Carbonate] = "CO3",

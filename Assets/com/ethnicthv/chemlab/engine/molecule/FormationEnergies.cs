@@ -49,6 +49,9 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 ("Mn^4.O^-2.O^-2", -520.0, -465.2), ("O^-1Mn(=O)(=O)O^-1", -652.7, -500.8),
                 ("Cu^1.Cu^1.O^-2", -168.6, -146.0), ("S", -20.6, -33.6), ("S^-1", -17.6, 12.1),
 
+                // Calculated from the constants and enthalpies of llnl.dat of PHREEQC: https://github.com/usgs-coupled/phreeqc3
+                ("ON=O", -119.38, -50.6), ("O=NO^-1", -104.6, -32.2), ("O=Cl(=O)O^-1", -103.97, -7.9),
+
                 // Positive ions
                 ("H^1", 0, 0), ("Li^1", -278.47, -292.92), ("Na^1", -240.34, -261.95), ("K^1", -252.14, -282.51),
                 ("Rb^1", -251.12, -284.01), ("Cs^1", -258.00, -291.46), ("Ag^1", 105.79, 77.10),

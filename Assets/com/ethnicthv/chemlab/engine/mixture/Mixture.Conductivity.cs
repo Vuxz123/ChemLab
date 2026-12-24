@@ -55,6 +55,23 @@ namespace com.ethnicthv.chemlab.engine.mixture
         }
 
         /// <summary>
+        /// Half of the ions in a liter of water, each with the square of its charge. 0 if there is no water.
+        /// </summary>
+        public double GetIonicStrength()
+        {
+            var waterVolume = GetWaterVolume();
+            if (waterVolume <= 0) return 0;
+
+            var strength = 0.0;
+            foreach (var (molecule, moles) in _mixtureComposition)
+            {
+                if (molecule.IsIon()) strength += moles * molecule.GetCharge() * molecule.GetCharge();
+            }
+
+            return strength / waterVolume / 2;
+        }
+
+        /// <summary>
         /// The moles of a Molecule for a liter of liquid water, 0 if there is no water.
         /// </summary>
         public double GetConcentration(Molecule molecule)

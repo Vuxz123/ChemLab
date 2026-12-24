@@ -45,7 +45,7 @@ namespace com.ethnicthv.chemlab.client.core.game
 
             // Negative ions
             { "chloride", "Chloride" }, { "bromide", "Bromide" }, { "sulfate", "Sulfate" },
-            { "hydrogensulfate", "Hydrogen Sulfate" }, { "nitrate", "Nitrate" }, { "nitrite", "Nitrite" },
+            { "hydrogensulfate", "Hydrogen Sulfate" }, { "nitrate", "Nitrate" }, { "nitrite", "Nitrite" }, { "nitrous_acid", "Nitrous Acid" }, { "chlorate", "Chlorate" },
             { "oxide", "Oxide" }, { "peroxide", "Peroxide" }, { "carbonate", "Carbonate" },
             { "hydrogencarbonate", "Hydrogen Carbonate" }, { "sulfite", "Sulfite" },
             { "hydrogensulfite", "Hydrogen Sulfite" },

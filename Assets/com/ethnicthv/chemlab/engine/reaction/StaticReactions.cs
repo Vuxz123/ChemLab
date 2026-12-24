@@ -58,6 +58,8 @@ namespace com.ethnicthv.chemlab.engine.reaction
             ReactingReaction.CreateBuilder().Acid(Molecules.SulfurDioxide, Molecules.Hydrogensulfite, 1.85f);
             ReactingReaction.CreateBuilder().Acid(Molecules.Hydrogensulfite, Molecules.Sulfite, 7.2f);
             ReactingReaction.CreateBuilder().Acid(Molecules.NitricAcid, Molecules.Nitrate, -1.3f);
+            //Note: from llnl.dat of PHREEQC, as its energies
+            ReactingReaction.CreateBuilder().Acid(Molecules.NitrousAcid, Molecules.Nitrite, 3.22f);
             ReactingReaction.CreateBuilder().Acid(Molecules.SulfuricAcid, Molecules.Hydrogensulfate, -2.18f);
             ReactingReaction.CreateBuilder().Acid(Molecules.HydrobromicAcid, Molecules.Bromide, -9f);
             ReactingReaction.CreateBuilder().Acid(Molecules.Phenol, Molecules.Phenolate, 9.95f, 23.6f);

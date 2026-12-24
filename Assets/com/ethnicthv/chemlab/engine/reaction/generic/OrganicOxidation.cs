@@ -14,8 +14,9 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
 {
     /// <summary>
     /// Primary alcohols become aldehydes and then acids, secondary ones become ketones, and tertiary ones stay. Dichromate and
-    /// permanganate do it in an acid, bromine water only with aldehydes. Silver with ammonia makes a mirror with an aldehyde,
-    /// and blue copper hydroxide becomes the red oxide when it is hot, also as the clear solution of Fehling.
+    /// permanganate do it in an acid, bromine water only with aldehydes. Without an acid, permanganate leaves brown manganese
+    /// dioxide. Silver with ammonia makes a mirror with an aldehyde, and blue copper hydroxide becomes the red oxide when it is hot,
+    /// also as the clear solution of Fehling.
     /// </summary>
     public sealed class OrganicOxidation : OrganicReaction
     {
@@ -25,6 +26,12 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
         {
             (Molecules.Dichromate, 0.017, 0.03), (Molecules.Permanganate, 0.05, 1), (Molecules.Bromine, 0, 0.005)
         };
+
+        // Without an acid, how much of the molecule goes away with a mole of both in a liter, for a second. The one of ethanol is
+        // published: https://doi.org/10.1016/j.scitotenv.2013.11.066. The one of aldehydes is estimated, some minutes
+        private const double AlcoholInWater = 6.5E-4;
+        private const double AldehydeInWater = 0.05;
+        private static readonly RedoxCouple ToDioxide = RedoxCouple.Balance(Molecules.Permanganate, Molecules.ManganeseDioxide);
 
         private const double SecondaryFactor = 2;
         private const double Energy = 50;
@@ -42,6 +49,7 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
         // In kJ for two moles of electrons. Estimated for ethanol, acetaldehyde and acetic acid
         private const double AlcoholHeat = 76;
         private const double AldehydeHeat = 12;
+        private const double NeutralizationHeat = -55.8;
 
         protected override IEnumerable<(Molecule Molecule, Molecule Reagent)> FindPairs(ReactionContext context)
         {
@@ -75,7 +83,16 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
             }
 
             var (_, alcoholRate, aldehydeRate) = Oxidants.First(entry => entry.Oxidant == reagent);
-            foreach (var acid in aldehydes) yield return Create(molecule, acid, reagent, true, aldehydeRate, AldehydeHeat);
+            var isPermanganate = reagent == Molecules.Permanganate;
+            foreach (var acid in aldehydes)
+            {
+                yield return Create(molecule, acid, reagent, true, aldehydeRate, AldehydeHeat);
+                var ion = isPermanganate ? OrganicAcids.FindBase(acid) : null;
+                if (ion == null) continue;
+                yield return StartInWater(molecule, AldehydeInWater, 3 * AldehydeHeat).AddProduct(acid).AddProduct(ion, 2)
+                    .AddProduct(Molecules.Water).Build();
+            }
+
             if (alcoholRate <= 0) yield break;
 
             foreach (var alcohol in molecule.GetAtomsInGroup(MoleculeGroup.Alcohol).Cast<AlcoholFunctionalGroup>())
@@ -83,8 +100,11 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
                 var hydrogen = GetNeighbors(molecule, alcohol.Carbon).FirstOrDefault(atom => atom.GetElement() == Element.Hydrogen);
                 //Note: not from a carbon with a double bond
                 if (hydrogen == null || GetNeighbors(molecule, alcohol.Carbon).Count() != 4) continue;
-                yield return Create(molecule, MakeCarbonyl(molecule, alcohol, hydrogen), reagent, false,
-                    alcoholRate * (alcohol.Degree == 2 ? SecondaryFactor : 1), AlcoholHeat);
+                var (product, factor) = (MakeCarbonyl(molecule, alcohol, hydrogen), alcohol.Degree == 2 ? SecondaryFactor : 1);
+                yield return Create(molecule, product, reagent, false, alcoholRate * factor, AlcoholHeat);
+                if (isPermanganate)
+                    yield return StartInWater(molecule, AlcoholInWater * factor, 3 * AlcoholHeat - 2 * NeutralizationHeat).AddProduct(product, 3)
+                        .AddProduct(Molecules.Hydroxide, 2).AddProduct(Molecules.Water, 2).Build();
             }
         }
 
@@ -115,6 +135,16 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
             return builder.Build();
 
             void Add(Molecule entry, int moles) => balance[entry] = balance.GetValueOrDefault(entry) + moles;
+        }
+
+        /// <summary> Three molecules with two permanganates </summary>
+        /// <param name="rate"> How many moles of the molecule a second takes </param>
+        /// <param name="heat"> In kJ, without the one of the permanganate </param>
+        private static ReactingReaction.ReactionBuilder StartInWater(Molecule molecule, double rate, double heat)
+        {
+            var enthalpy = 2 * ReactionEnergy.Find(ToDioxide.OxidizedSide, ToDioxide.ReducedSide).Value.Enthalpy + heat;
+            return Start("organic_oxidation_in_water", rate / 3, Energy, enthalpy).AddReactant(molecule, 3, 1)
+                .AddReactant(Molecules.Permanganate, 2, 1).AddProduct(Molecules.ManganeseDioxide, 2);
         }
 
         private static ReactingReaction CreateMirror(Molecule aldehyde, Molecule ion)
