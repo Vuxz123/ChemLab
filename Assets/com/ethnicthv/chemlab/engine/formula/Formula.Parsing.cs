@@ -215,7 +215,7 @@ namespace com.ethnicthv.chemlab.engine.formula
         // An element, its ring numbers with their bonds, a star for a single electron, its charge and the bond to the next
         // atom, as "C1=2^-1=" or "N*=". A letter after a double bond tells its side, see FindSides
         private static readonly Regex SymbolPattern =
-            new(@"^(?<element>\p{L}+)(?<ring>[=#~]?\d)*(?<single>\*{0,2})(\^(?<charge>[-+.\d]+))?([=#~]|=(?<side>[ez]))?$");
+            new(@"^(?<element>\p{L}+)(?<ring>[=#~]?\d)*(?<single>\*{0,4})(\^(?<charge>[-+.\d]+))?([=#~]|=(?<side>[ez]))?$");
 
         private static Formula CreateGroupFromString(IReadOnlyList<string> symbols, RingClosures ringClosures)
         {

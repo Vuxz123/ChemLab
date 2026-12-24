@@ -13,7 +13,7 @@ namespace com.ethnicthv.chemlab.engine.api.atom
         /// <summary> One of its electrons is alone, as in NO. It takes the place of a bond </summary>
         public bool HasSingleElectron => FreeElectrons == 1;
 
-        /// <summary> How many electrons take the place of a bond, two for an atom of sulfur alone </summary>
+        /// <summary> How many electrons take the place of a bond, two for an atom of sulfur alone and four for one of carbon </summary>
         public readonly int FreeElectrons;
 
         public Atom(Element element, float formalCharge = 0.0f, int freeElectrons = 0)
