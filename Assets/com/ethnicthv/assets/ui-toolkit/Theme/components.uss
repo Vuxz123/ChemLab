@@ -494,6 +494,15 @@
     padding: var(--space-1) 0;
 }
 
+/* As wide as its longest option */
+.lab-menu .lab-row__text {
+    flex-basis: auto;
+}
+
+.lab-menu .lab-row:focus {
+    border-left-color: var(--accent);
+}
+
 .lab-toast {
     color: var(--hud-ink);
     background-color: var(--ink);

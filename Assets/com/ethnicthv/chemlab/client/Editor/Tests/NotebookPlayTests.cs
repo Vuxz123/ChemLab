@@ -43,6 +43,7 @@ namespace com.ethnicthv.chemlab.client.tests
             foreach (var state in new[] { "", "is-hover", "is-focus" }) yield return Error_StaysRed(state);
             foreach (var state in new[] { "Hover", "Active", "Focus" }) yield return Tab_HasNoBackgroundOfAButton(state);
 
+            yield return Options_AreWhereTheyLook();
             foreach (var kind in new[] { "lab-button", "lab-button--primary", "lab-button--danger", "lab-tab" })
             foreach (var state in new[] { "Hover", "Active", "Focus" })
                 yield return Button_LooksLikeInTheGallery(kind, state);
@@ -135,6 +136,45 @@ namespace com.ethnicthv.chemlab.client.tests
             yield return Settle();
             Check(tab.resolvedStyle.backgroundColor.a == 0, $"a tab has a background in the state {state}");
             States.SetValue(tab, before);
+        }
+
+        private IEnumerator Options_AreWhereTheyLook()
+        {
+            var layer = new VisualElement();
+            Root.Add(layer);
+            var stack = new ScreenStack();
+            var menu = new OptionsMenu(layer, stack);
+            var chosen = "";
+            var options = new List<(string, Action)> { ("Pour", () => chosen = "Pour"), ("Name", () => chosen = "Name") };
+            var middle = new Vector2(Screen.width, Screen.height) / 2;
+            menu.SetupOptions(options, middle);
+            menu.OpenPanel();
+            yield return Settle();
+
+            var box = layer.Q(className: "lab-menu").worldBound;
+            var scale = Screen.width / Root.worldBound.width;
+            Vector2 ToScreen(float x, float y) => new(x * scale, Screen.height - y * scale);
+            Check(box.width > 100 && box.height > 60, $"the options are only {box.size}");
+            Check(menu.Contains(middle), "the options are not at the pointer");
+            Check(menu.Contains(ToScreen(box.xMin + 5, box.yMax - 5)), "a corner of the options is not found");
+            Check(!menu.Contains(ToScreen(box.xMin - 10, box.center.y)), "left of the options counts as inside");
+            Check(!menu.Contains(ToScreen(box.xMax + 10, box.center.y)), "right of the options counts as inside");
+            Check(!menu.Contains(ToScreen(box.center.x, box.yMin - 10)), "above the options counts as inside");
+            Check(!menu.Contains(ToScreen(box.center.x, box.yMax + 10)), "below the options counts as inside");
+
+            var focused = layer.focusController.focusedElement as VisualElement;
+            Check(focused?.Q<Label>()?.text == "Pour", "the first option does not have the focus");
+            if (focused != null)
+            {
+                using var submit = NavigationSubmitEvent.GetPooled();
+                submit.target = focused;
+                focused.SendEvent(submit);
+            }
+
+            yield return Settle();
+            Check(chosen == "Pour" && !menu.IsOpen, "the enter key does not choose the option");
+            Check(!menu.Contains(middle), "closed options are still found");
+            layer.RemoveFromHierarchy();
         }
 
         // The gallery shows a state with a class, players see the real one
