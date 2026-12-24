@@ -584,6 +584,11 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .Structure(Formula.Deserialize("linear:K^1.O^-1N^1(=O)O^-1")).Density(2109f)
             .Solubility(38.3).SolubilityAt((0, 13.3), (40, 63.9), (60, 110), (100, 246)).Build();
 
+        //Note: the numbers are from https://en.wikipedia.org/wiki/Sodium_nitrite
+        public static readonly Molecule SodiumNitrite = Builder().ID("sodium_nitrite")
+            .Structure(Formula.Deserialize("linear:Na^1.O=NO^-1")).Density(2168f).Color(unchecked((int)0xFFFBF8E8))
+            .Solubility(84.8).SolubilityAt((0, 71.4), (100, 160)).Build();
+
         public static readonly Molecule SodiumHydroxide = Builder().ID("sodium_hydroxide")
             .Structure(Formula.Deserialize("linear:Na^1.O^-1")).Density(2130f)
             .Solubility(100).SolubilityAt((10, 98), (60, 174)).Build();

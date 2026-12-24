@@ -119,6 +119,21 @@ namespace com.ethnicthv.chemlab.engine.tests
 
         //Note: it takes days, so it only does a step every few seconds
         [Test]
+        public void WarmAmmoniumNitrite_MakesNitrogen()
+        {
+            var bottle = new Bottle((SodiumIon, 1f), (Nitrite, 1f), (Ammonium, 1f), (Chloride, 1f)) { Temperature = 353.15f };
+            CollectionAssert.Contains(Run(bottle, 10).Select(equation => equation.Plain), "NH4Cl + NaNO2 → NaCl + N2↑ + 2H2O");
+        }
+
+        [Test]
+        public void NitriteAndPermanganate_MakeNitrate()
+        {
+            var bottle = new Bottle((Permanganate, .02f), (PotassiumIon, .12f), (Nitrite, .1f), (SulfuricAcid, .2f));
+            CollectionAssert.Contains(Run(bottle, 4).Select(equation => equation.Plain),
+                "2KMnO4 + 5KNO2 + 3H2SO4 → K2SO4 + 5KNO3 + 2MnSO4 + 3H2O");
+        }
+
+        [Test]
         public void SlowReaction_StaysThere()
         {
             var journal = new ReactionJournal();

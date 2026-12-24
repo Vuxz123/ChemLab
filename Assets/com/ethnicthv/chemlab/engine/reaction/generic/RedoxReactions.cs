@@ -71,7 +71,18 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
             { (Molecules.Iodine, Molecules.HydrogenSulfide), new KnownRate(1E2) }, { (Molecules.HypochlorousAcid, Molecules.HydrogenSulfide), new KnownRate(1E3) },
             { (Molecules.Permanganate, Molecules.HydrogenSulfide), new KnownRate(1E3) }, { (Molecules.Dichromate, Molecules.HydrogenSulfide), new KnownRate(10) },
             { (Molecules.Iron3Ion, Molecules.HydrogenSulfide), new KnownRate(5) }, { (Molecules.SulfurDioxide, Molecules.HydrogenSulfide), new KnownRate(10) },
-            { (Molecules.HydrogenPeroxide, Molecules.HydrogenSulfide), new KnownRate(0.1, protonOrder: 0) }
+            { (Molecules.HydrogenPeroxide, Molecules.HydrogenSulfide), new KnownRate(0.1, protonOrder: 0) },
+
+            // Published for nitrous acid with peroxide: https://hero.epa.gov/hero/index.cfm/reference/details/reference_id/1687268,
+            // and for nitrite with hypochlorous acid at a pH of 7.2: https://pmc.ncbi.nlm.nih.gov/articles/PMC129398
+            { (Molecules.HydrogenPeroxide, Molecules.NitrousAcid), new KnownRate(6.3E3, needsAcid: true) },
+            { (Molecules.HypochlorousAcid, Molecules.Nitrite), new KnownRate(7.4E3) },
+
+            // Estimated: iodide becomes brown at once in an acid, iron(II) within minutes, and permanganate loses its color while it is
+            // dropped in. Nitrite does nothing with peroxide without an acid
+            { (Molecules.NitrousAcid, Molecules.Iodide), new KnownRate(1E3) }, { (Molecules.NitrousAcid, Molecules.Iron2Ion), new KnownRate(0.01, protonOrder: 0) },
+            { (Molecules.Permanganate, Molecules.NitrousAcid), new KnownRate(1E2) }, { (Molecules.Dichromate, Molecules.NitrousAcid), new KnownRate(1) },
+            { (Molecules.Chlorine, Molecules.Nitrite), new KnownRate(1E4) }, { (Molecules.HydrogenPeroxide, Molecules.Nitrite), new KnownRate(1E-8) }
         };
 
         private readonly struct KnownRate
@@ -80,13 +91,20 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
             public readonly double GiverOrder;
             public readonly double ProtonOrder;
 
-            public KnownRate(double rate, double giverOrder = 1, double protonOrder = 1)
+            /// <summary> Protons make it faster, but it does not use them up </summary>
+            public readonly bool NeedsAcid;
+
+            public KnownRate(double rate, double giverOrder = 1, double protonOrder = 1, bool needsAcid = false)
             {
+                NeedsAcid = needsAcid;
                 Rate = rate;
                 GiverOrder = giverOrder;
                 ProtonOrder = protonOrder;
             }
         }
+
+        // In moles for a liter. There are always some protons in water
+        private const double LeastAcid = 1E-14;
 
         // There is nearly nothing left of the reactants, so it never goes back
         private const double CompleteConstant = 1E10;
@@ -159,6 +177,8 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
             if (taker.Reduced == Molecules.Sulfur && giver.Reduced != Molecules.HydrogenSulfide) return false;
             //Note: this one is in PeroxideReactions
             if (taker.Oxidized == giver.Reduced) return false;
+            //Note: nitrate that makes itself is nitrous acid with itself, see NitrogenOxideReactions
+            if (taker.Oxidized == giver.Oxidized) return false;
             //Note: two solids nearly do not touch
             if (taker.Oxidized.IsSolid() && giver.Reduced.IsSolid()) return false;
             //Note: this one is the reaction of chlorine with water, see ChlorineReaction
@@ -192,16 +212,20 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
                     hasToGetThere ? mixture => (slowing?.Invoke(mixture) ?? 1) / mixture.GetReach(metal) : slowing, true);
             }
 
+            //Note: these are slow in a thin acid, also when another reaction makes them or iron(II) little by little
+            var keepsTraces = taker.Oxidized == Molecules.Nitrate || taker.Oxidized == Molecules.NitrousAcid ||
+                              giver.Reduced == Molecules.NitrousAcid || giver.Reduced == Molecules.Nitrite;
             if (KnownRates.TryGetValue((taker.Oxidized, giver.Reduced), out var known))
                 return new WaterReaction(equilibrium, known.Rate, Math.Max(taker.ActivationEnergy, giver.ActivationEnergy),
-                    molecule => molecule == giver.Reduced ? known.GiverOrder : molecule == Molecules.Proton ? known.ProtonOrder : 1);
+                    molecule => molecule == giver.Reduced ? known.GiverOrder : molecule == Molecules.Proton ? known.ProtonOrder : 1,
+                    known.NeedsAcid ? mixture => 1 / Math.Max(mixture.GetMoles(Molecules.Proton), LeastAcid) : null,
+                    keepsTraces: keepsTraces);
 
             return new WaterReaction(equilibrium,
                 SlowestRate * Math.Pow(10, taker.Potential - giver.Potential) * taker.Speed * giver.Speed,
                 Math.Max(taker.ActivationEnergy, giver.ActivationEnergy),
                 molecule => molecule == taker.Oxidized ? taker.Order : molecule == giver.Oxidized ? giver.Order : 1,
-                //Note: nitrate is slow in a thin acid, also when another reaction makes iron(II) little by little
-                GetSlowing(taker, giver), keepsTraces: taker.Oxidized == Molecules.Nitrate);
+                GetSlowing(taker, giver), keepsTraces: keepsTraces);
 
             (Molecule, int)[] Replace(List<(Molecule Molecule, int Count)> side)
             {

@@ -107,7 +107,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         // In alcohol, as there is little water that would take the halogen. Published for isopropyl bromide: 80.3 percent of propene
         [TestCase("CCCBr", "CC=C", 0.01f, 0.1f)]
         [TestCase("CC(Br)C", "CC=C", 0.6f, 0.95f)]
-        [TestCase("CC(Br)(C)CC", "CC(=CC)C", 0.001f, 1f)]
+        [TestCase("CC(Br)(C)CC", "CC(=CC)C", 0.8f, 1.001f)]
         public void Halide_WithABase_MakesAnAlkene(string halide, string alkene, float least, float most)
         {
             var bottle = new Bottle(0.2f, new[] { (Molecules.Ethanol, 15f), (Molecules.SodiumIon, 2f), (Molecules.Hydroxide, 2f), (Read(halide), 0.1f) })
