@@ -5,8 +5,10 @@ using com.ethnicthv.chemlab.client.core.game.hand;
 using com.ethnicthv.chemlab.client.editor;
 using com.ethnicthv.chemlab.client.game;
 using com.ethnicthv.chemlab.client.game.device;
+using com.ethnicthv.chemlab.client.game.find;
 using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.client.game.tool;
+using com.ethnicthv.chemlab.client.ui.utility;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -109,6 +111,46 @@ namespace com.ethnicthv.chemlab.client.tests
         }
 
         [Test]
+        public void Storeroom_HasASpotForEveryOtherSubstance()
+        {
+            var store = Find<SubstanceStore>().Single();
+            Assert.GreaterOrEqual(store.StoreSpotCount, SubstanceTests.GetAll().Count - SubstanceCatalog.CommonCount);
+            foreach (var spot in store.GetComponentsInChildren<Transform>().Where(spot => spot.parent.name == "Store Spots"))
+            {
+                Assert.IsTrue(Physics.Raycast(spot.position + Vector3.up * 0.5f, Vector3.down, out var hit, 0.7f, LayerMask.GetMask("Table")));
+                Assert.AreEqual(spot.position.y, hit.point.y, 0.05f);
+            }
+        }
+
+        [Test]
+        public void Storeroom_IsBehindADoorThatStopsThePlayer()
+        {
+            var doors = Find<Door>().Where(door => door.StopsPlayer).ToList();
+            Assert.AreEqual(1, doors.Count);
+            var middle = doors[0].GetComponent<Collider>().bounds.center;
+            Assert.IsTrue(Physics.Raycast(middle + Vector3.forward * 5, Vector3.back, out var hit, 10));
+            Assert.AreEqual(doors[0].gameObject, hit.collider.gameObject);
+            //Note: behind the door the way is free
+            Assert.IsFalse(Physics.CheckCapsule(middle + new Vector3(0, -8, -7), middle + new Vector3(0, 3, -7), 3.6f));
+        }
+
+        [Test]
+        public void Finder_KnowsTheMachinesAndHasItsPanel()
+        {
+            var landmarks = Find<Landmark>();
+            Assert.That(landmarks.Select(landmark => landmark.Title), Is.SupersetOf(new[] { "Storeroom", "Sink", "Centrifuge", "Microscope" }));
+            foreach (var landmark in landmarks)
+            {
+                Assert.IsNotEmpty(landmark.GetComponentsInChildren<MeshRenderer>(), landmark.Title);
+                foreach (var renderer in landmark.GetComponentsInChildren<MeshRenderer>())
+                    Assert.IsFalse(renderer.gameObject.isStatic, landmark.Title);
+            }
+
+            Assert.AreEqual(1, Find<LabFinder>().Count);
+            Assert.AreEqual(1, Find<FindPanelController>().Count);
+        }
+
+        [Test]
         public void Scene_HasNoMissingScripts()
         {
             foreach (var item in Find<Transform>())
@@ -150,6 +192,8 @@ namespace com.ethnicthv.chemlab.client.tests
                 //Note: the front of all furniture is at its negative z
                 var middle = door.GetComponentInChildren<MeshFilter>().sharedMesh.bounds.center;
                 if (door.TryGetComponent<BoxCollider>(out var box)) middle = box.center;
+                //Note: a high door has its origin at the bottom
+                middle.y = 0;
                 var closed = door.transform.localRotation * middle;
                 var open = door.transform.localRotation * Quaternion.Euler(turn) * middle;
                 Assert.Less(open.z, closed.z - 0.5f * middle.magnitude, $"{door.name} in {door.transform.parent.name} opens to the inside");

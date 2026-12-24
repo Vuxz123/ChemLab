@@ -4,7 +4,9 @@ using System.Linq;
 using com.ethnicthv.assets.input;
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.game;
+using com.ethnicthv.chemlab.client.game.device;
 using com.ethnicthv.chemlab.client.game.effect;
+using com.ethnicthv.chemlab.client.game.find;
 using com.ethnicthv.chemlab.client.ui;
 using com.ethnicthv.chemlab.client.ui.hand;
 using UnityEngine;
@@ -26,6 +28,9 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
         // In seconds
         private const float MessageDuration = 2;
 
+        // How much of a step the tool in the hand makes at once. The rest follows.
+        private const float CarriedPart = 0.9f;
+
         [SerializeField] private HandHud hud;
         [SerializeField] private LayerMask toolLayers;
         [SerializeField] private LayerMask surfaceLayers;
@@ -35,6 +40,10 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
         private PlayerController _player;
         private GameInteract _gameInteract;
         private Transform _eyes;
+        private Vector3 _lastEyes;
+        private LabFinder _finder;
+        private HandHighlights _highlights;
+        private readonly PutMotion _putMotion = new();
 
         private GameObject _used;
         private HandPose _pose;
@@ -49,6 +58,7 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
         private void Awake()
         {
             _player = GetComponent<PlayerController>();
+            _finder = GetComponent<LabFinder>();
             _gameInteract = new GameInteract();
             Hand = new PlayerHand(toolLayers, surfaceLayers);
         }
@@ -56,11 +66,18 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
         private void Start()
         {
             _eyes = ClientManager.Instance.mainCamera.transform;
+            _lastEyes = _eyes.position;
+            _highlights = new HandHighlights();
         }
 
         private void OnEnable() => _gameInteract.Enable();
         private void OnDisable() => _gameInteract.Disable();
-        private void OnDestroy() => _gameInteract.Dispose();
+
+        private void OnDestroy()
+        {
+            _gameInteract.Dispose();
+            _highlights?.Dispose();
+        }
 
         private void Update()
         {
@@ -75,6 +92,7 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
                 return;
             }
 
+            if (IsAnyPressed(actions)) FinishPutting();
             var isHit = PointerRaycast.TryHit(out var hit);
             var target = isHit ? hit.collider.gameObject : null;
             if (actions.Interact.WasPressedThisFrame() && _used == null && target != null) TakeOrPut(hit);
@@ -90,7 +108,13 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
         //Note: after the player has moved
         private void LateUpdate()
         {
+            PlayLanding(_putMotion.Update(Time.deltaTime));
+            if (_player.IsCaptured) ShowHighlights();
+
+            var step = _eyes.position - _lastEyes;
+            _lastEyes = _eyes.position;
             if (Hand.IsEmpty) return;
+            if (_used == null) Hand.Held.position += CarriedPart * step;
             var bounds = ToolBox.GetBounds(Hand.Held);
             var freeDistance = PointerRaycast.TryHit(out var hit) ? hit.distance : float.PositiveInfinity;
             var goal = _used == null
@@ -101,12 +125,35 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
                 Quaternion.Slerp(Hand.Held.rotation, goal.rotation, part));
         }
 
+        private void ShowHighlights()
+        {
+            var isHit = PointerRaycast.TryHit(out var hit);
+            _highlights.ShowTarget(isHit && _used == null ? FindVisibleTarget(hit) : null, Time.deltaTime);
+            if (!isHit || _used != null || Hand.IsEmpty) return;
+            var isFree = Hand.TryFindPlace(hit, _eyes.eulerAngles.y, out var place, out _);
+            if (isFree || DropSurface.IsSurface(hit, surfaceLayers)) _highlights.ShowPlace(Hand.Held, place, isFree);
+        }
+
+        /// <returns> The tool, door or switch that the player looks at, null for other furniture </returns>
+        private Transform FindVisibleTarget(RaycastHit hit)
+        {
+            var tool = Hand.FindTool(hit);
+            if (tool != null) return tool;
+            return hit.collider.GetComponentInParent<IOperable>() switch
+            {
+                Door door when door.GetOperation() != null => door.transform,
+                Control control when control.GetOperation() != null => control.VisiblePart,
+                _ => null
+            };
+        }
+
         private void TakeOrPut(RaycastHit hit)
         {
             if (!Hand.IsEmpty)
             {
                 var tool = Hand.Held;
-                if (Hand.TryPut(hit, _eyes.eulerAngles.y, out var problem)) PlaySound(tool, 0.7f);
+                var start = new Pose(tool.position, tool.rotation);
+                if (Hand.TryPut(hit, _eyes.eulerAngles.y, out var problem)) _putMotion.Begin(tool, start);
                 else Say(problem);
                 return;
             }
@@ -114,6 +161,25 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
             //Note: with an empty hand, doors and switches can be clicked too
             if (Hand.TryTake(hit)) PlaySound(Hand.Held, 0.3f);
             else FindOperable(hit.collider.gameObject)?.Operate();
+        }
+
+        private static bool IsAnyPressed(GameInteract.GameEnvironmentActions actions)
+        {
+            return actions.Interact.WasPressedThisFrame() || actions.Operate.WasPressedThisFrame() ||
+                   actions.Options.WasPressedThisFrame() || actions.Use.WasPressedThisFrame();
+        }
+
+        //Note: a fast player already uses the tool that is still on its way
+        private void FinishPutting()
+        {
+            if (!_putMotion.IsMoving) return;
+            PlayLanding(_putMotion.Finish());
+            Physics.SyncTransforms();
+        }
+
+        private static void PlayLanding(Transform tool)
+        {
+            if (tool != null) PlaySound(tool, 0.7f);
         }
 
         private static void PlaySound(Transform tool, float volume)
@@ -206,6 +272,9 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
                 if (FindOptions(target)?.Any() == true) hints.Add(HandHud.Hint("F", "More"));
             }
 
+            if (_finder != null && (_finder.IsTracking || hints.Count == 0 && Hand.IsEmpty))
+                hints.Add(HandHud.Hint("Q", _finder.IsTracking ? "Stop finding" : "Find"));
+            hud.Point(target != null && _used == null && FindVisibleTarget(hit) != null);
             hud.Show(target == null ? null : ToolDescription.Get(target), hints, _messageSeconds > 0 ? _message : null);
         }
     }

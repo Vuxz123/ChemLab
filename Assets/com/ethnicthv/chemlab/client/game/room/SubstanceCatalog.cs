@@ -108,29 +108,13 @@ namespace com.ethnicthv.chemlab.client.game.room
         /// </summary>
         public static List<Substance> Search(IEnumerable<Substance> substances, string text)
         {
-            text = text.Trim();
-            var formula = ChemicalFormula.Count(text);
-            return substances.Where(substance => Contains(substance.Name, text) || Contains(substance.Formula, text) ||
-                                                 formula != null && ChemicalFormula.HasSameAtoms(formula, ChemicalFormula.Count(substance.Formula)))
-                .OrderBy(substance => GetRank(substance.Name, text))
-                .ToList();
-        }
-
-        private static int GetRank(string name, string text)
-        {
-            if (name.Equals(text, StringComparison.OrdinalIgnoreCase)) return 0;
-            return name.StartsWith(text, StringComparison.OrdinalIgnoreCase) ? 1 : 2;
+            return NameSearch.Find(substances, text, substance => substance.Name, substance => substance.Formula);
         }
 
         private static bool CanBeKept(Molecule molecule)
         {
             return !molecule.IsIon() && !molecule.IsHypothetical()
                                      && (molecule.IsSolid() || molecule.GetBoilingPoint() > RoomTemperature);
-        }
-
-        private static bool Contains(string name, string text)
-        {
-            return name.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0;
         }
     }
 }

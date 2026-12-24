@@ -76,8 +76,7 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
         /// <param name="problem"> Why it cannot stand there </param>
         public bool TryPut(RaycastHit hit, float yaw, out string problem)
         {
-            problem = null;
-            if (IsEmpty) return false;
+            if (!TryFindPlace(hit, yaw, out var place, out problem)) return false;
 
             var slot = FindSlot(hit);
             if (slot != null)
@@ -87,24 +86,43 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
                 return true;
             }
 
+            Held.SetPositionAndRotation(place.position, place.rotation);
+            var surface = hit.collider.GetComponentInParent<MovingSurface>();
+            if (surface != null) Held.SetParent(surface.transform);
+            LetGo();
+            return true;
+        }
+
+        /// <summary>
+        /// Find where the tool would stand if it was put down now.
+        /// </summary>
+        /// <param name="hit"> What the player looks at </param>
+        /// <param name="yaw"> Where the player looks, in degrees </param>
+        /// <param name="place"> Also known when something is in the way </param>
+        /// <param name="problem"> Why it cannot stand there </param>
+        public bool TryFindPlace(RaycastHit hit, float yaw, out Pose place, out string problem)
+        {
+            problem = null;
+            place = Pose.identity;
+            if (IsEmpty) return false;
+
+            var slot = FindSlot(hit);
+            if (slot != null)
+            {
+                place = new Pose(slot.transform.position, slot.transform.rotation);
+                return true;
+            }
+
             if (!DropSurface.IsSurface(hit, _surfaceLayers))
             {
                 problem = "It cannot stand there";
                 return false;
             }
 
-            var rotation = Quaternion.Euler(0, Mathf.Round(yaw / QuarterTurn) * QuarterTurn, 0);
-            if (!HasRoom(hit.point, rotation))
-            {
-                problem = "There is no room";
-                return false;
-            }
-
-            Held.SetPositionAndRotation(hit.point, rotation);
-            var surface = hit.collider.GetComponentInParent<MovingSurface>();
-            if (surface != null) Held.SetParent(surface.transform);
-            LetGo();
-            return true;
+            place = new Pose(hit.point, Quaternion.Euler(0, Mathf.Round(yaw / QuarterTurn) * QuarterTurn, 0));
+            if (HasRoom(place.position, place.rotation)) return true;
+            problem = "There is no room";
+            return false;
         }
 
         /// <returns> Where the tool would go in the machine that the player looks at, null if nowhere </returns>

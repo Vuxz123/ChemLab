@@ -10,10 +10,12 @@ namespace com.ethnicthv.chemlab.client.ui.utility
         public IAddMoleculePanelController AddMoleculePanelController => addMoleculePanelController;
         
         public SubstancePanelController SubstancePanelController => substancePanelController;
+        public FindPanelController FindPanelController => findPanelController;
         
         [SerializeField] private PouringPanelController pouringPanelController;
         [SerializeField] private NamingPanelController namingPanelController;
         [SerializeField] private AddMoleculePanelController addMoleculePanelController;
         [SerializeField] private SubstancePanelController substancePanelController;
+        [SerializeField] private FindPanelController findPanelController;
     }
 }

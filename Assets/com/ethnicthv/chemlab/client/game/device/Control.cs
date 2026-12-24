@@ -19,9 +19,13 @@ namespace com.ethnicthv.chemlab.client.game.device
     public class Control : MonoBehaviour, IOperable
     {
         [SerializeField] private int number;
+        [Tooltip("What lights up when the player looks at it. All of it if this is empty")]
+        [SerializeField] private Transform visiblePart;
 
         private IControlPanel _panel;
         private IControlPanel Panel => _panel ??= GetComponentInParent<IControlPanel>();
+
+        public Transform VisiblePart => visiblePart != null ? visiblePart : transform;
 
         public string GetOperation() => Panel.GetOperation(number);
 

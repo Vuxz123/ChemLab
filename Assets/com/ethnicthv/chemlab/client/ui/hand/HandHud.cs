@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace com.ethnicthv.chemlab.client.ui.hand
 {
@@ -12,6 +13,33 @@ namespace com.ethnicthv.chemlab.client.ui.hand
         [SerializeField] private TextMeshProUGUI nameText;
         [SerializeField] private TextMeshProUGUI hintText;
         [SerializeField] private TextMeshProUGUI messageText;
+        [SerializeField] private Image point;
+
+        private const float ActiveSize = 1.7f;
+        private const float PointSpeed = 18;
+        private static readonly Color ActiveColor = new(1, 0.83f, 0.37f, 1);
+
+        private Color _restColor;
+        private float _part;
+        private bool _isActive;
+
+        private void Awake()
+        {
+            _restColor = point.color;
+        }
+
+        private void Update()
+        {
+            _part = Mathf.Lerp(_part, _isActive ? 1 : 0, 1 - Mathf.Exp(-PointSpeed * Time.unscaledDeltaTime));
+            point.rectTransform.localScale = Vector3.one * Mathf.Lerp(1, ActiveSize, _part);
+            point.color = Color.Lerp(_restColor, ActiveColor, _part);
+        }
+
+        /// <param name="isActive"> Whether there is something to use in the middle of the view </param>
+        public void Point(bool isActive)
+        {
+            _isActive = isActive;
+        }
 
         public static string Hint(string key, string action)
         {

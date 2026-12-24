@@ -34,6 +34,9 @@ namespace com.ethnicthv.chemlab.client.game.room
         private bool _isExtra;
         private float _openUntil;
 
+        /// <summary> Null while the player has to find out what is in it </summary>
+        public string Formula => _substance.Secret != null && label.text != _substance.Secret ? null : _substance.Formula;
+
         /// <param name="substance">What is in the jar</param>
         /// <param name="isExtra">Whether the jar has no place of its own in the cabinets</param>
         public void Setup(Substance substance, bool isExtra)

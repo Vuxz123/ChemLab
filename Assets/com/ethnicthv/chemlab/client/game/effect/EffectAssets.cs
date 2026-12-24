@@ -12,6 +12,8 @@ namespace com.ethnicthv.chemlab.client.game.effect
         [Header("Materials")]
         public Material cloud;
         public Material bubble;
+        public Material highlightMask;
+        public Material highlightOutline;
 
         [Header("Sounds that go on")]
         public AudioClip fizz;
@@ -31,6 +33,8 @@ namespace com.ethnicthv.chemlab.client.game.effect
         public AudioClip beep;
         public AudioClip grains;
         public AudioClip drop;
+        public AudioClip step;
+        public AudioClip chime;
 
         private static EffectAssets _instance;
 

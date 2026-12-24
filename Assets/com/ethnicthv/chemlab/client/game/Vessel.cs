@@ -41,6 +41,8 @@ namespace com.ethnicthv.chemlab.client.game
                 _material = _filter.GetComponent<Renderer>().material;
             }
 
+            public bool Owns(MeshFilter filter) => _filter == filter;
+
             public void Show(VesselShape shape, float floor, float level, Color color)
             {
                 if (Mathf.Abs(level - _level) > SmallestChange || Mathf.Abs(floor - _floor) > SmallestChange)
@@ -85,6 +87,13 @@ namespace com.ethnicthv.chemlab.client.game
             shape = newShape;
             liquid = newLiquid;
             tubeMaterial = newTubeMaterial;
+        }
+
+        /// <summary> Whether this shows something in the vessel, and is not the glass </summary>
+        public bool IsContent(MeshFilter filter)
+        {
+            return filter == liquid || _liquid?.Owns(filter) == true || _clearLiquid?.Owns(filter) == true ||
+                   _sediment?.Owns(filter) == true || _gas?.Owns(filter) == true;
         }
 
         public void ShowLiquid(float fill, Color color)

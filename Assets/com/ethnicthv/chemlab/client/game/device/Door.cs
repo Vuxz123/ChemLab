@@ -15,15 +15,19 @@ namespace com.ethnicthv.chemlab.client.game.device
         [SerializeField] private Vector3 openMove;
         [Tooltip("In seconds")]
         [SerializeField] private float duration = 0.45f;
+        [Tooltip("Whether the player cannot walk through it while it is closed")]
+        [SerializeField] private bool stopsPlayer;
 
         private Vector3 _closedPosition;
         private Quaternion _closedRotation;
         private float _part;
         private Collider _collider;
         private LayerMask _playerLayer;
+        private bool _isPassable;
 
         public bool IsOpen { get; private set; }
         public override bool IsClosed => !IsOpen && _part <= 0;
+        public override bool StopsPlayer => stopsPlayer;
         public bool IsLocked { get; set; }
 
         private void Awake()
@@ -49,14 +53,29 @@ namespace com.ethnicthv.chemlab.client.game.device
 
         private void Update()
         {
+            LetPlayerPass();
             var target = IsOpen ? 1 : 0;
             if (Mathf.Approximately(_part, target)) return;
             _part = Mathf.MoveTowards(_part, target, Time.deltaTime / duration);
             var part = Mathf.SmoothStep(0, 1, _part);
             transform.SetLocalPositionAndRotation(_closedPosition + part * openMove,
                 _closedRotation * Quaternion.Euler(part * openTurn));
-            //Note: it opens to the player, who would be stuck behind it
-            if (_collider != null) _collider.excludeLayers = IsClosed ? 0 : _playerLayer;
+        }
+
+        //Note: it opens to the player, who would be stuck behind it, and closes while they stand in it
+        private void LetPlayerPass()
+        {
+            if (_collider == null) return;
+            var isPassable = !IsClosed || _isPassable && stopsPlayer && IsPlayerInside();
+            if (isPassable == _isPassable) return;
+            _isPassable = isPassable;
+            _collider.excludeLayers = isPassable ? _playerLayer : 0;
+        }
+
+        private bool IsPlayerInside()
+        {
+            var bounds = _collider.bounds;
+            return Physics.CheckBox(bounds.center, bounds.extents, Quaternion.identity, _playerLayer);
         }
     }
 }

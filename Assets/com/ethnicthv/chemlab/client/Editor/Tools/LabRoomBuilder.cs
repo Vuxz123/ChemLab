@@ -4,6 +4,7 @@ using System;
 using com.ethnicthv.chemlab.client.core.game.hand;
 using com.ethnicthv.chemlab.client.game;
 using com.ethnicthv.chemlab.client.game.device;
+using com.ethnicthv.chemlab.client.game.find;
 using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.client.game.tool;
 using TMPro;
@@ -18,7 +19,7 @@ namespace com.ethnicthv.chemlab.client.editor
     /// Makes the prefab of the room: walls, benches, cabinets for tools and for substances. The top of the tables is at
     /// height zero, and 15 units are one meter, as for the tools.
     /// </summary>
-    public static class LabRoomBuilder
+    public static partial class LabRoomBuilder
     {
         public const string RoomFolder = "Assets/com/ethnicthv/assets/game/room/";
         public const string RoomPath = RoomFolder + "Lab Room.prefab";
@@ -92,9 +93,11 @@ namespace com.ethnicthv.chemlab.client.editor
             AddMachineWall(furniture);
             AddSubstanceWall(furniture, room);
             AddEntrance(furniture);
+            AddStoreroom(room);
             //Note: static things cannot move
             foreach (var renderer in room.GetComponentsInChildren<MeshRenderer>().Where(renderer =>
-                         renderer.GetComponentInParent<MovingSurface>() == null && renderer.GetComponentInParent<IControlPanel>() == null))
+                         renderer.GetComponentInParent<MovingSurface>() == null && renderer.GetComponentInParent<IControlPanel>() == null &&
+                         renderer.GetComponentInParent<Landmark>() == null))
                 GameObjectUtility.SetStaticEditorFlags(renderer.gameObject, StaticEditorFlags.BatchingStatic);
         }
 
@@ -106,7 +109,7 @@ namespace com.ethnicthv.chemlab.client.editor
             AddBox(parent, "Floor", "LabFloor", new Vector3(middle.x, _floor - half, middle.z), new Vector3(width, WallThickness, depth));
             AddBox(parent, "Ceiling", "LabCeiling", new Vector3(middle.x, Ceiling + half, middle.z), new Vector3(width, WallThickness, depth));
             AddBox(parent, "Back Wall", "LabWall", new Vector3(middle.x, middle.y, Back + half), new Vector3(width, height, WallThickness));
-            AddBox(parent, "Front Wall", "LabWall", new Vector3(middle.x, middle.y, Front - half), new Vector3(width, height, WallThickness));
+            AddFrontWall(parent);
             AddBox(parent, "Left Wall", "LabWall", new Vector3(Left - half, middle.y, middle.z), new Vector3(WallThickness, height, depth));
             AddBox(parent, "Right Wall", "LabWall", new Vector3(Right + half, middle.y, middle.z), new Vector3(WallThickness, height, depth));
             for (var i = 0; i < 4; i++)
@@ -197,11 +200,11 @@ namespace com.ethnicthv.chemlab.client.editor
 
         private static void AddEntrance(GameObject parent)
         {
-            AddBox(parent, "Door", "LabDoorWood", new Vector3(-20, _floor + 15.5f, Front + 0.3f), new Vector3(14, 31, 0.6f));
-            AddBox(parent, "Door Handle", "LabSteel", new Vector3(-14.5f, _floor + 15, Front + 0.9f), new Vector3(1.6f, 0.4f, 0.8f));
+            AddBox(parent, "Door", "LabDoorWood", new Vector3(Left + 0.3f, _floor + 15.5f, -28.5f), new Vector3(0.6f, 31, 13));
+            AddBox(parent, "Door Handle", "LabSteel", new Vector3(Left + 0.9f, _floor + 15, -23.5f), new Vector3(0.8f, 0.4f, 1.6f));
             AddModel(parent, "ppe_lab_gown", new Vector3(8, 0, Front + 0.6f), 180, false);
             AddBox(parent, "Coat Rail", "LabDoorWood", new Vector3(8, 19.8f, Front + 0.4f), new Vector3(14, 1, 0.8f));
-            AddModel(parent, "ppe_fire_extinguisher_clamp", new Vector3(20, -4, Front + 1.4f), 180);
+            AddLandmark(AddModel(parent, "ppe_fire_extinguisher_clamp", new Vector3(20, -4, Front + 1.4f), 180), "Fire Extinguisher");
         }
 
         // In the middle of the machines there is something to put a tool on, or to look at
@@ -209,6 +212,7 @@ namespace com.ethnicthv.chemlab.client.editor
         {
             const float scale = 1.3f * Scale;
             var machine = AddMachine(parent, "machine_microscope", position, scale, _ => true);
+            AddLandmark(machine, "Microscope");
             var stage = LabToolBuilder.AddSlot(machine, "Stage", scale * new Vector3(0, 11.5f, -12.4f), ToolSlot.ToolKind.Dish, 3);
             LabToolBuilder.Set(machine.AddComponent<Microscope>(), "stage", stage);
         }
@@ -217,6 +221,7 @@ namespace com.ethnicthv.chemlab.client.editor
         {
             const float scale = 1.5f * Scale;
             var machine = AddMachine(parent, "machine_electronic_scale", position, scale, _ => true);
+            AddLandmark(machine, "Electronic Scale");
             var platform = LabToolBuilder.AddSlot(machine, "Platform", scale * new Vector3(0, 8, 0), ToolSlot.ToolKind.Any, 6);
 
             var panel = LabToolBuilder.AddChild(machine, "Display");
@@ -246,6 +251,7 @@ namespace com.ethnicthv.chemlab.client.editor
             const string model = "machine_centrifuge";
             const float scale = 1.6f * Scale;
             var machine = AddMachine(parent, model, position, scale, name => !name.EndsWith("lid") && !name.EndsWith("chamber"));
+            AddLandmark(machine, "Centrifuge");
             var body = machine.transform.GetChild(0);
             var rotor = AddMovingPart(body, model, name => name.EndsWith("chamber"));
             foreach (var (x, z) in new[] { (-2.7f, -2.2f), (-3.4f, 0.8f), (-1.5f, 3.2f), (1.5f, 3.2f), (3.4f, 0.8f), (2.7f, -2.2f) })
@@ -265,6 +271,7 @@ namespace com.ethnicthv.chemlab.client.editor
         {
             const string model = "machine_desiccator";
             var machine = AddMachine(parent, model, position, Scale, name => !name.EndsWith("lid"));
+            AddLandmark(machine, "Desiccator");
             var body = machine.transform.GetChild(0);
             var lid = AddDoor(body, model, name => name.EndsWith("lid"), new Vector3(75, 0, 0), Vector3.zero, new Vector3(0, 24.5f, 21));
             var slot = LabToolBuilder.AddSlot(body.gameObject, "Mesh", new Vector3(0, 3.9f, 0), ToolSlot.ToolKind.Dish, 4);
@@ -356,9 +363,20 @@ namespace com.ethnicthv.chemlab.client.editor
             var sink = counter.AddComponent<Sink>();
             LabToolBuilder.Set(sink, "spout", spout);
             LabToolBuilder.Set(sink, "drain", drain);
-            LabToolBuilder.Set(sink, "knob", AddMovingPart(counter.transform, model, part => part == knob).transform);
+            var handle = AddMovingPart(counter.transform, model, part => part == knob);
+            AddLandmark(handle, "Sink");
+            LabToolBuilder.Set(sink, "knob", handle.transform);
             LabToolBuilder.Set(sink, "waterMaterial", LabMaterials.Get("GasTube"));
-            counter.AddComponent<Control>();
+            //Note: not the whole counter
+            LabToolBuilder.Set(counter.AddComponent<Control>(), "visiblePart", handle.transform);
+        }
+
+        /// <summary>
+        /// Let the player search for something that is not a tool.
+        /// </summary>
+        private static void AddLandmark(GameObject item, string title)
+        {
+            LabToolBuilder.Set(item.AddComponent<Landmark>(), "title", title);
         }
 
         private static void AddToolCabinet(GameObject parent, bool isDivided, Vector3 position, float angle)
@@ -458,7 +476,7 @@ namespace com.ethnicthv.chemlab.client.editor
             return shelf;
         }
 
-        private static void AddBox(GameObject parent, string name, string material, Vector3 position, Vector3 size)
+        private static GameObject AddBox(GameObject parent, string name, string material, Vector3 position, Vector3 size)
         {
             var box = LabToolBuilder.AddChild(parent, name);
             box.transform.localPosition = position;
@@ -468,6 +486,7 @@ namespace com.ethnicthv.chemlab.client.editor
             //Note: the sun shines through the walls
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             box.AddComponent<BoxCollider>().size = size;
+            return box;
         }
 
         private static Mesh CreateBox(Vector3 size)
@@ -507,7 +526,7 @@ namespace com.ethnicthv.chemlab.client.editor
         private static void AddSign(GameObject parent, string text, Vector3 position, float angle)
         {
             var sign = LabToolBuilder.AddText(parent, "Sign", 14);
-            sign.rectTransform.sizeDelta = new Vector2(24, 3);
+            sign.rectTransform.sizeDelta = new Vector2(30, 3);
             sign.text = text;
             sign.fontStyle = FontStyles.Bold;
             sign.color = LabMaterials.Get("LabAccent").color;

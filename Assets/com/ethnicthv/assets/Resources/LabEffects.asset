@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.effect.EffectAssets
   cloud: {fileID: 2100000, guid: 718c3955e4395f149a3e1470bb2250b5, type: 2}
   bubble: {fileID: 2100000, guid: 6a9db274d8e33ed41b39cc02a49c218e, type: 2}
+  highlightMask: {fileID: 2100000, guid: a2d5927dd2ea7674f8eb6a1f0be9f774, type: 2}
+  highlightOutline: {fileID: 2100000, guid: 112ce6c82b9d12444a1a52bf80f26eac, type: 2}
   fizz: {fileID: 8300000, guid: 9962b2fbf5de5b440ab65521d3d6f1e5, type: 3}
   boil: {fileID: 8300000, guid: edabb0fcf0a24eb46b49b17cbbb5fb73, type: 3}
   flame: {fileID: 8300000, guid: b8338dc7389558941897b18bce209c3e, type: 3}
@@ -29,3 +31,5 @@ MonoBehaviour:
   beep: {fileID: 8300000, guid: e1bd1510c7e30614485ac34d85a877d2, type: 3}
   grains: {fileID: 8300000, guid: 044764c856c84c8479bdff6977126d00, type: 3}
   drop: {fileID: 8300000, guid: 17561e05c4b5ce04098a0ab304aa110d, type: 3}
+  step: {fileID: 8300000, guid: 3829956307767bc49988205c2f85d6ab, type: 3}
+  chime: {fileID: 8300000, guid: 665f509333639934fadcac5919a481a3, type: 3}

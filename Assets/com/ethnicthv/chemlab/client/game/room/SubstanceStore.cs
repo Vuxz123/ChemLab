@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.engine.molecule;
 using UnityEngine;
@@ -13,15 +14,20 @@ namespace com.ethnicthv.chemlab.client.game.room
         [SerializeField] private GameObject jarPrefab;
         [Tooltip("The places for the common substances")]
         [SerializeField] private Transform[] spots;
+        [Tooltip("The places in the storeroom for the other substances")]
+        [SerializeField] private Transform[] storeSpots;
         [Tooltip("Where a jar that was asked for is put")]
         [SerializeField] private Shelf[] counters;
 
         public int SpotCount => spots.Length;
+        public int StoreSpotCount => storeSpots.Length;
 
         private void Start()
         {
             var substances = GetSubstances();
             for (var i = 0; i < SubstanceCatalog.CommonCount; i++) CreateJar(substances[i], spots[i].position, false);
+            var others = substances.Skip(SubstanceCatalog.CommonCount).Zip(storeSpots, (substance, spot) => (substance, spot));
+            foreach (var (substance, spot) in others) CreateJar(substance, spot.position, false);
         }
 
         //Note: substances can be added while the game runs

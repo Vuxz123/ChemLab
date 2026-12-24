@@ -29,6 +29,8 @@ namespace com.ethnicthv.chemlab.client.editor
             assets.cloud = LabMaterials.Save("LabCloud", "Chemlab/LabParticle", Color.white);
             assets.bubble = LabMaterials.Save("LabBubble", "Chemlab/LabParticle", Color.white);
             assets.bubble.SetFloat("_Ring", 1);
+            assets.highlightMask = LabMaterials.Save("LabHighlightMask", "Chemlab/LabHighlightMask", Color.white);
+            assets.highlightOutline = LabMaterials.Save("LabHighlightOutline", "Chemlab/LabHighlightOutline", Color.white);
             foreach (var field in typeof(EffectAssets).GetFields().Where(field => field.FieldType == typeof(AudioClip)))
                 field.SetValue(assets, LoadSound(char.ToUpper(field.Name[0]) + field.Name[1..]));
             EditorUtility.SetDirty(assets);

@@ -11,9 +11,7 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
             var tool = target.GetComponentInParent<IInteractable>();
             if (tool == null || target.layer != LayerMask.NameToLayer("Draggable")) return null;
 
-            var name = tool.GetMainTransform().name;
-            var named = target.GetComponentInParent<IHasName>()?.GetName();
-            if (!string.IsNullOrEmpty(named)) name = $"{named} ({name})";
+            var name = GetName(tool);
             if (((Component)tool).TryGetComponent<IGauge>(out var gauge)) return $"{name}, {gauge.GetReading()}";
             var liquid = target.GetComponentInParent<IMixtureContainer>();
             if (liquid == null) return name;
@@ -21,6 +19,14 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
             //Note: the player looks at the flask during a titration, not at the scale above it
             var above = target.GetComponentInParent<IGauge>();
             return above == null ? content : $"{content} | {above.GetReading()}";
+        }
+
+        /// <returns> The kind of the tool, after the name that the player gave it </returns>
+        public static string GetName(IInteractable tool)
+        {
+            var name = tool.GetMainTransform().name;
+            var named = ((Component)tool).GetComponentInParent<IHasName>()?.GetName();
+            return string.IsNullOrEmpty(named) ? name : $"{named} ({name})";
         }
 
         private static string FormatVolume(float liters)
