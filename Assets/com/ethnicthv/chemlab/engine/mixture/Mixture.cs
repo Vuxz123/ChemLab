@@ -7,6 +7,7 @@ using com.ethnicthv.chemlab.engine.molecule;
 using com.ethnicthv.chemlab.engine.util;
 using UnityEngine;
 using Util = com.ethnicthv.chemlab.engine.mixture.MixtureUtil;
+using com.ethnicthv.chemlab.engine.equation;
 
 namespace com.ethnicthv.chemlab.engine.mixture
 {
@@ -39,6 +40,11 @@ namespace com.ethnicthv.chemlab.engine.mixture
         private (float, Molecule) _nextLowerBoilingPoint = (0, null);
 
         private readonly Dictionary<Molecule, int> _moleculesToRemove = new();
+
+        /// <summary>
+        /// Remembers what happens here, null if nobody wants to know. It belongs to the vessel, so a copy has none.
+        /// </summary>
+        public ReactionJournal Journal { get; set; }
 
         private bool _isMixtureChecked;
         private Color _color;

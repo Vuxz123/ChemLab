@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.game.effect;
+using com.ethnicthv.chemlab.client.game.reaction;
 using com.ethnicthv.chemlab.client.ui;
 using com.ethnicthv.chemlab.engine;
 using com.ethnicthv.chemlab.engine.api;
@@ -15,7 +16,8 @@ using Environment = com.ethnicthv.chemlab.client.core.game.Environment;
 namespace com.ethnicthv.chemlab.client.game
 {
     public class BottleBehaviour : MonoBehaviour, IInstrument, IInteractable, IMixtureContainer, IParallelTicker,
-        IHeatable, ISolidContainer, IGasContainer, IPluggable, IHasMass, ILiquidSource, ISolidSource, ISolidReceiver, IGasReceiver
+        IHeatable, ISolidContainer, IGasContainer, IPluggable, IHasMass, ILiquidSource, ISolidSource, ISolidReceiver, IGasReceiver,
+        IReactionSource
     {
         // The thermal conductance (in watts per kelvin) of the area of this Vat.
         [SerializeField] private float heatConductivity = 1000f;
@@ -80,6 +82,8 @@ namespace com.ethnicthv.chemlab.client.game
 
         private IPluggable _pluggable => this;
         private GasTube _gasTube => _tube ??= new GasTube(ReceiveGas);
+
+        public ReactionLog Reactions { get; } = new();
 
         public GasTube GasTube => _gasTube;
         public Vector3 GasMouth => vessel.Mouth;
@@ -452,6 +456,7 @@ namespace com.ethnicthv.chemlab.client.game
         {
             UpdateLiquid();
             UpdateGas();
+            Reactions.Update(SecondsPerTick, IsEmpty() ? null : _contents);
         }
 
         public void SimulateTick()
@@ -495,6 +500,7 @@ namespace com.ethnicthv.chemlab.client.game
 
                 //Note: with a tube, the bottle is closed
                 if (!_gasTube.IsConnected) _contents.LoseGas(seconds);
+                _contents.Journal = Reactions.Journal;
                 _contents.Tick(out var shouldUpdateFluidMixture, seconds);
 
                 if (shouldUpdateFluidMixture)

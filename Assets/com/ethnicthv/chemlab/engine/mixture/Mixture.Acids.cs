@@ -155,15 +155,20 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var newHydroxide = Math.Max(0, -free);
             var water = hydroxide - newHydroxide;
             var enthalpy = -WaterEnthalpy * water;
+            Journal?.AddWater(water);
             for (var f = 0; f < _check.Acids.Count; f++)
             {
                 var family = _check.Acids[f];
-                for (var i = 0; i < family.Members.Length; i++)
+                // Of this member and the ones with more protons
+                var gained = 0.0;
+                for (var i = family.Members.Length - 1; i >= 0; i--)
                 {
                     var added = _familyMoles[f] * family.GetPart(i, acidity, GetConstants(f), smallestPart) - GetMoles(family.Members[i]);
                     SetFluid(family.Members[i], added);
                     water += added * family.GetWater(i);
                     enthalpy += added * family.GetEnthalpy(i);
+                    gained += added;
+                    if (i > 0) Journal?.Add(family.GetPair(i), -gained);
                 }
             }
 

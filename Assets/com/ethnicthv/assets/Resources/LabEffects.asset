@@ -22,6 +22,7 @@ MonoBehaviour:
   pour: {fileID: 8300000, guid: 7a4c7a93fe5c5e34c86b824ff16fa384, type: 3}
   tap: {fileID: 8300000, guid: 1e7b77a0bbaf5e44289486de123c01be, type: 3}
   centrifuge: {fileID: 8300000, guid: 8cac69cb9b2507e4483f42227b4e9feb, type: 3}
+  chalk: {fileID: 8300000, guid: 30906d17aa5c0bb4eae1e9b8dc7267ea, type: 3}
   pop: {fileID: 8300000, guid: 5fd2f4a8845e9ac489eaf7beeb68eea8, type: 3}
   ignite: {fileID: 8300000, guid: 3b8fc23920a539f43a881be4da52cf57, type: 3}
   glass: {fileID: 8300000, guid: 2a18f2a6876dc6b408269be52ab12d96, type: 3}

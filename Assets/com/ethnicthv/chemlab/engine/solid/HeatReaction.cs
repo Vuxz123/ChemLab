@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using com.ethnicthv.chemlab.engine.molecule;
 using com.ethnicthv.chemlab.engine.reaction;
+using com.ethnicthv.chemlab.engine.api.element;
 
 namespace com.ethnicthv.chemlab.engine.solid
 {
@@ -16,6 +17,9 @@ namespace com.ethnicthv.chemlab.engine.solid
 
         // Less pressure than that, in atmospheres, would take hours
         private const double SmallestPressure = 0.001;
+
+        // In an equation
+        private const int MostSolids = 12;
 
         public readonly Molecule Solid;
 
@@ -31,6 +35,9 @@ namespace com.ethnicthv.chemlab.engine.solid
         /// <summary> null if it breaks up without the air </summary>
         public readonly Combustion Combustion;
 
+        /// <summary> In whole numbers, with the oxygen from the air </summary>
+        internal readonly ((Molecule Molecule, int Count)[] Reactants, (Molecule Molecule, int Count)[] Products) Equation;
+
         private readonly double _gibbs;
         private readonly double _gasCount;
 
@@ -44,6 +51,22 @@ namespace com.ethnicthv.chemlab.engine.solid
             Combustion = combustion;
             _gibbs = gibbs;
             _gasCount = Products.Where(product => !product.Molecule.IsSolid()).Sum(product => product.Count);
+            Equation = FindEquation();
+        }
+
+        private ((Molecule, int)[], (Molecule, int)[]) FindEquation()
+        {
+            //Note: a metal takes both atoms of each molecule of oxygen
+            var oxygen = Combustion == null ? 0 : Products.Sum(product =>
+                product.Count * product.Molecule.GetMolecularFormula().GetValueOrDefault(Element.Oxygen)) / 2;
+            var factor = 1;
+            while (factor < MostSolids && !(IsWhole(oxygen * factor) && Products.All(product => IsWhole(product.Count * factor)))) factor++;
+
+            var reactants = new List<(Molecule, int)> { (Solid, factor) };
+            if (oxygen > 0) reactants.Add((Molecules.Oxygen, (int)Math.Round(oxygen * factor)));
+            return (reactants.ToArray(), Products.Select(product => (product.Molecule, (int)Math.Round(product.Count * factor))).ToArray());
+
+            bool IsWhole(double count) => Math.Abs(count - Math.Round(count)) < 1E-6;
         }
 
         /// <param name="temperature"> In kelvins </param>

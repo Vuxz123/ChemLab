@@ -191,6 +191,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 if (speed * _reactionWaiting[i] < smallest)
                 {
                     isWaiting = true;
+                    Journal?.Wait(possibleReaction);
                     continue;
                 }
 
@@ -302,6 +303,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             }
 
             Heat(-reaction.GetEnthalpyChange() * 1000.0F * molesPerLiter);
+            Journal?.Add(reaction, molesPerLiter);
             IncrementReactionResults(reaction, molesPerLiter);
         }
 

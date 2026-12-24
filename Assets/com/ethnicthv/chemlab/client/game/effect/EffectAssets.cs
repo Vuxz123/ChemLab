@@ -22,6 +22,7 @@ namespace com.ethnicthv.chemlab.client.game.effect
         public AudioClip pour;
         public AudioClip tap;
         public AudioClip centrifuge;
+        public AudioClip chalk;
 
         [Header("Short sounds")]
         public AudioClip pop;

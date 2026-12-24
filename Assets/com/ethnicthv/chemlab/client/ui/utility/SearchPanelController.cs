@@ -22,6 +22,8 @@ namespace com.ethnicthv.chemlab.client.ui.utility
         /// <summary> What the player should do </summary>
         protected abstract string Instruction { get; }
 
+        protected virtual string EmptyMessage => "Nothing found";
+
         protected abstract List<T> GetAll();
         protected abstract List<T> Search(List<T> all, string text);
         protected abstract (string Title, string Detail) Describe(T item);
@@ -45,6 +47,15 @@ namespace com.ethnicthv.chemlab.client.ui.utility
             searchInput.ActivateInputField();
         }
 
+        /// <summary>
+        /// Look again at what there is, with the same text.
+        /// </summary>
+        protected void Refresh()
+        {
+            _all = GetAll();
+            Show(searchInput.text);
+        }
+
         protected void Say(string message)
         {
             messageText.text = message;
@@ -63,7 +74,7 @@ namespace com.ethnicthv.chemlab.client.ui.utility
                 _items[i].Setup(title, detail, () => Choose(item));
             }
 
-            Say(_found.Any() ? Instruction : "Nothing found");
+            Say(_found.Any() ? Instruction : EmptyMessage);
         }
     }
 }

@@ -73,6 +73,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// <summary> In kJ for a mole, compared to the first member with free protons </summary>
         public double GetEnthalpy(int member) => _enthalpies[member];
 
+        /// <summary> How this member loses its proton, the first one has none </summary>
+        public AcidPair GetPair(int member) => _pairs[member - 1];
+
         /// <summary> The molecules of water that a mole gives when it is made from the first member </summary>
         public int GetWater(int member) => _waters[member];
 

@@ -52,6 +52,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var isLastPart = moles > 0 && moles >= solid && moles < Math.Max(SmallestSolid, SmallestSolidPart * dissolved);
             if (!isLastPart) moles *= part;
 
+            Journal?.Add(salt, moles);
             foreach (var (molecule, count) in salt.Reactants) AddMoles(molecule, (float)(-moles * count), out _);
             foreach (var (molecule, count) in salt.Products)
             {
@@ -66,6 +67,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 AddMoles(Molecules.Water, (float)(moles * hydroxides), out _);
                 AddMoles(Molecules.Proton, (float)(-moles * hydroxides), out _);
                 energy -= WaterEnthalpy * moles * hydroxides;
+                Journal?.AddWater(moles * hydroxides);
             }
 
             Heat((float)(-energy * 1000.0));

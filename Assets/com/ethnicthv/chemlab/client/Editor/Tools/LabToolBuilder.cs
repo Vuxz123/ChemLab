@@ -97,6 +97,7 @@ namespace com.ethnicthv.chemlab.client.editor
             tools["Crucible"] = AddCrucible;
             tools["Crucible Tongs"] = AddTongs;
             tools["Flame Test Wire"] = AddFlameWire;
+            tools["Chalk"] = AddChalk;
             tools["Test Tube Rack"] = AddTubeRack;
             tools["Iron Stand"] = AddIronStand;
             tools["Hot Plate"] = AddHotPlate;
@@ -779,6 +780,18 @@ namespace com.ethnicthv.chemlab.client.editor
             var tool = visual.AddComponent<FlameWire>();
             Set(tool, "tip", AddTip(visual, "Salt", middle, new Vector3(0.7f * loop, 0.05f, 0.7f * loop), "Sphere.fbx", "LabPowder"));
             Set(tool, "mass", 12f);
+            Widen(visual);
+        }
+
+        private static void AddChalk(GameObject visual)
+        {
+            const float length = 1.2f, radius = 0.11f;
+            var stick = AddTip(visual, "Stick", new Vector3(0, radius, 0), new Vector3(2 * radius, length / 2, 2 * radius), "Cylinder.fbx", "LabPaper");
+            stick.transform.localRotation = Quaternion.Euler(90, 0, 0);
+            var box = visual.AddComponent<BoxCollider>();
+            box.size = new Vector3(2 * radius, 2 * radius, length);
+            box.center = Vector3.up * radius;
+            Set(visual.AddComponent<Chalk>(), "mass", 8f);
             Widen(visual);
         }
 

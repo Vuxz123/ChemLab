@@ -44,6 +44,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             }
 
             var moles = (low + high) / 2;
+            Journal?.Add(complex, moles);
             AddMoles(complex.Metal, (float)-moles, out _);
             AddMoles(complex.Complex, (float)moles, out _);
             _familyMoles[family] = ammonia - complex.Count * moles;

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using com.ethnicthv.chemlab.engine.molecule;
+using com.ethnicthv.chemlab.engine.equation;
 
 namespace com.ethnicthv.chemlab.engine.solid
 {
@@ -44,6 +45,9 @@ namespace com.ethnicthv.chemlab.engine.solid
 
         /// <summary> What burns with a flame now, null if nothing does </summary>
         public Combustion Flame { get; private set; }
+
+        /// <summary> Remembers what happens here, null if nobody wants to know </summary>
+        public ReactionJournal Journal { get; set; }
 
         public bool IsEmpty => _solids.Count == 0;
 
@@ -149,6 +153,7 @@ namespace com.ethnicthv.chemlab.engine.solid
                 moles = Math.Min(moles, (Temperature - reaction.LowestTemperature) * capacity / (1000 * reaction.Enthalpy));
             if (moles >= present - Smallest || present < 100 * Smallest) moles = present;
 
+            Journal?.Add(reaction, moles);
             Take(solid, (float)moles);
             foreach (var (molecule, count) in reaction.Products)
             {

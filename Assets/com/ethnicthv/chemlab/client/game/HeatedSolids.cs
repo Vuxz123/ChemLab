@@ -1,5 +1,6 @@
 using System.Linq;
 using com.ethnicthv.chemlab.client.core.game;
+using com.ethnicthv.chemlab.client.game.reaction;
 using com.ethnicthv.chemlab.engine.molecule;
 using com.ethnicthv.chemlab.engine.solid;
 
@@ -17,12 +18,18 @@ namespace com.ethnicthv.chemlab.client.game
         private const int MostNames = 2;
 
         public SolidSample Sample { get; } = new();
+        public ReactionLog Reactions { get; } = new();
 
         public Molecule Solid => Sample.FindMain();
         public bool IsEmpty => Sample.IsEmpty;
         public float Mass => Sample.Grams + Sample.Water;
 
         public float Celsius => (float)Sample.Temperature - KelvinsAtZero;
+
+        public HeatedSolids()
+        {
+            Sample.Journal = Reactions.Journal;
+        }
 
         public SolidPortion Take(float grams)
         {

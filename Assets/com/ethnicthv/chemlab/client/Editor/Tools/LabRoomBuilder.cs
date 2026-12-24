@@ -94,10 +94,11 @@ namespace com.ethnicthv.chemlab.client.editor
             AddSubstanceWall(furniture, room);
             AddEntrance(furniture);
             AddStoreroom(room);
+            AddChalkboard(room);
             //Note: static things cannot move
             foreach (var renderer in room.GetComponentsInChildren<MeshRenderer>().Where(renderer =>
                          renderer.GetComponentInParent<MovingSurface>() == null && renderer.GetComponentInParent<IControlPanel>() == null &&
-                         renderer.GetComponentInParent<Landmark>() == null))
+                         renderer.GetComponentInParent<Landmark>() == null && renderer.GetComponent<TMP_Text>() == null))
                 GameObjectUtility.SetStaticEditorFlags(renderer.gameObject, StaticEditorFlags.BatchingStatic);
         }
 
@@ -202,9 +203,9 @@ namespace com.ethnicthv.chemlab.client.editor
         {
             AddBox(parent, "Door", "LabDoorWood", new Vector3(Left + 0.3f, _floor + 15.5f, -28.5f), new Vector3(0.6f, 31, 13));
             AddBox(parent, "Door Handle", "LabSteel", new Vector3(Left + 0.9f, _floor + 15, -23.5f), new Vector3(0.8f, 0.4f, 1.6f));
-            AddModel(parent, "ppe_lab_gown", new Vector3(8, 0, Front + 0.6f), 180, false);
-            AddBox(parent, "Coat Rail", "LabDoorWood", new Vector3(8, 19.8f, Front + 0.4f), new Vector3(14, 1, 0.8f));
-            AddLandmark(AddModel(parent, "ppe_fire_extinguisher_clamp", new Vector3(20, -4, Front + 1.4f), 180), "Fire Extinguisher");
+            AddModel(parent, "ppe_lab_gown", new Vector3(Right - 0.6f, 0, -28.5f), 90, false);
+            AddBox(parent, "Coat Rail", "LabDoorWood", new Vector3(Right - 0.4f, 19.8f, -28.5f), new Vector3(0.8f, 1, 12));
+            AddLandmark(AddModel(parent, "ppe_fire_extinguisher_clamp", new Vector3(-7.5f, -4, Front + 1.4f), 180), "Fire Extinguisher");
         }
 
         // In the middle of the machines there is something to put a tool on, or to look at

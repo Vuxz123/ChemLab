@@ -1,6 +1,7 @@
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.game.effect;
+using com.ethnicthv.chemlab.client.game.reaction;
 using com.ethnicthv.chemlab.engine;
 using com.ethnicthv.chemlab.engine.api;
 using UnityEngine;
@@ -11,7 +12,7 @@ namespace com.ethnicthv.chemlab.client.game.tool
     /// <summary>
     /// Holds a piece of a metal in a flame. A burning piece goes on by itself.
     /// </summary>
-    public class Tongs : HandheldTool, IGauge, IChemicalTicker
+    public class Tongs : HandheldTool, IGauge, IChemicalTicker, IReactionSource
     {
         // In J/K and W/K, of the tips
         private const float HeatCapacity = 2;
@@ -35,6 +36,7 @@ namespace com.ethnicthv.chemlab.client.game.tool
         private float _given;
 
         public HeatedSolids Content { get; } = new();
+        public ReactionLog Reactions => Content.Reactions;
 
         private void Awake()
         {
@@ -53,6 +55,7 @@ namespace com.ethnicthv.chemlab.client.game.tool
                 Content.Sample.Step(seconds, _isInFlame ? FlamePower : 0, _isInFlame ? FlameTemperature : 0,
                     Environment.Instance.Temperature, HeatCapacity, Conductance);
             _display.Follow(Content.Sample, TickClock.SecondsPerTick);
+            Reactions.UpdateDry(TickClock.SecondsPerTick, Content.Sample.Temperature);
         }
 
         private void Update()

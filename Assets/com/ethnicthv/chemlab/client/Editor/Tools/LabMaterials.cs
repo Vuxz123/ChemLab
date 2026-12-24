@@ -33,7 +33,8 @@ namespace com.ethnicthv.chemlab.client.editor
             ("LabPorcelain", new Color(0.96f, 0.95f, 0.91f), 0.8f, null, 1),
             ("LabRed", new Color(0.78f, 0.10f, 0.09f), 0.6f, null, 1),
             ("LabCloth", new Color(0.93f, 0.95f, 0.97f), 0.05f, null, 1),
-            ("LabPaper", new Color(0.98f, 0.97f, 0.92f), 0.05f, null, 1)
+            ("LabPaper", new Color(0.98f, 0.97f, 0.92f), 0.05f, null, 1),
+            ("LabBoard", new Color(0.17f, 0.31f, 0.26f), 0.1f, "Smudges", 0.4f)
         };
 
         private static readonly (string Name, Color Color)[] Lights =
@@ -54,6 +55,8 @@ namespace com.ethnicthv.chemlab.client.editor
             SaveTexture("Wood", GetWood);
             SaveTexture("Speckles", GetSpeckles);
             SaveTexture("Tiles", GetTiles);
+            SaveTexture("Smudges", GetSmudges);
+            SaveTexture("Chalk", GetChalk);
             foreach (var (name, color, smoothness, texture, tiling) in Solids)
             {
                 var material = Save(name, "Universal Render Pipeline/Lit", color);
@@ -133,6 +136,18 @@ namespace com.ethnicthv.chemlab.client.editor
             if (edge < 0.012f) return 0.62f;
             var isDark = (Mathf.FloorToInt(x * 2) + Mathf.FloorToInt(y * 2)) % 2 == 0;
             return (isDark ? 0.93f : 1) * (0.95f + 0.05f * GetNoise(x, y, 24, 24));
+        }
+
+        // What a sponge leaves on a board
+        private static float GetSmudges(float x, float y)
+        {
+            return 0.78f + 0.16f * GetNoise(x, y, 3, 5) + 0.06f * GetNoise(x, y, 14, 90);
+        }
+
+        // The rough board shows through the chalk
+        private static float GetChalk(float x, float y)
+        {
+            return 0.6f * GetNoise(x, y, 150, 150) + 0.4f * GetNoise(x, y, 50, 50);
         }
 
         /// <summary>

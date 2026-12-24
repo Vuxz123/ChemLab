@@ -61,6 +61,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                     if (speed * _waiting[i] < smallest)
                     {
                         _isReacting = true;
+                        Journal?.Wait(equilibrium);
                         continue;
                     }
 
