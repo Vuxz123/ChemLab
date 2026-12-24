@@ -47,7 +47,7 @@ namespace com.ethnicthv.chemlab.engine.tests
                 Count(solid, -1);
                 foreach (var (molecule, count) in reaction.Products) Count(molecule, count);
                 //Note: only the oxygen of the air is not listed
-                if (reaction.Combustion != null) atoms.Remove(Element.Oxygen);
+                if (reaction.NeedsAir) atoms.Remove(Element.Oxygen);
                 foreach (var (element, count) in atoms) Assert.AreEqual(0, count, 1E-9, $"{element} of {solid.GetFullID()}");
 
                 void Count(Molecule molecule, double times)

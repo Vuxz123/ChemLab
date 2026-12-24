@@ -34,7 +34,8 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 ("O=C=O", -393.51, -394.36), ("HON^1(=O)O^-1", -174.1, -80.7), ("OS(=O)(=O)O", -813.99, -690.00),
                 ("ClH", -92.31, -95.30), ("HBr", -36.3, -53.43), ("N", -45.9, -16.5),
 
-                ("O=O", 0, 0), ("S**", 0, 0),
+                ("O=O", 0, 0), ("S**", 0, 0), ("C****", 0, 0), ("N#N", 0, 0),
+                ("C**=O", -110.52, -137.15), ("N^-1=N^1=O", 81.6, 103.7),
 
                 // Read from the tables of the NBS, technical notes 270-3 and 270-4. Iodine is the one in water, as it is never a
                 // crystal here. These are not from there, and were not compared to a source: bromate, the chromium ion, and the
@@ -109,7 +110,10 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 ("Cu^2.O^-2", -157.3, -129.7), ("Zn^2.O^-2", -350.5, -320.5), ("Cd^2.O^-2", -258.4, -228.7),
                 ("Pb^2.O^-2", -217.3, -187.9), ("Fe^3.Fe^3.O^-2.O^-2.O^-2", -824.2, -742.2),
                 ("Al^3.Al^3.O^-2.O^-2.O^-2", -1675.7, -1582.3),
-                ("Fe^2.Fe^3.Fe^3.O^-2.O^-2.O^-2.O^-2", -1118.4, -1015.4), ("Na^1.Na^1.O^-1O^-1", -510.9, -447.7)
+                ("Fe^2.Fe^3.Fe^3.O^-2.O^-2.O^-2.O^-2", -1118.4, -1015.4), ("Na^1.Na^1.O^-1O^-1", -510.9, -447.7),
+                // From OpenStax
+                ("Cr^3.Cr^3.O^-2.O^-2.O^-2", -1139.7, -1058.1),
+                ("N^1.N^1.O^-1Cr(=O)(=O)OCr(=O)(=O)O^-1", -1806.7, null)
             }.ToDictionary(entry => Formula.Deserialize("linear:" + entry.Code).Serialize(),
                 entry => (entry.Enthalpy, entry.Gibbs));
 
