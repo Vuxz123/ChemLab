@@ -269,6 +269,29 @@ namespace com.ethnicthv.chemlab.engine.mixture
             return gas;
         }
 
+        /// <summary>
+        /// Cool down a gas. What boils above this temperature becomes a liquid, the rest is lost.
+        /// </summary>
+        /// <param name="gasVolume"> The liters of the gas </param>
+        /// <param name="temperature"> In kelvins </param>
+        /// <param name="volume"> The liters of the liquid, 0 if there is none </param>
+        /// <returns> The liquid, or null if there is none </returns>
+        public Mixture Condense(float gasVolume, float temperature, out float volume)
+        {
+            volume = 0;
+            foreach (var (molecule, moles) in _mixtureComposition)
+                if (CanCondense(molecule)) volume += moles * gasVolume / molecule.GetPureConcentration();
+            if (volume <= 0) return null;
+
+            var liquid = new Mixture { _temperature = temperature };
+            foreach (var (molecule, moles) in _mixtureComposition)
+                if (CanCondense(molecule)) liquid.AddMoles(molecule, moles * gasVolume / volume, out _);
+            liquid.UpdateNextBoilingPoints();
+            return liquid;
+
+            bool CanCondense(Molecule molecule) => molecule.GetBoilingPoint() > temperature;
+        }
+
         private void ScaleReactionResults(float factor, Mixture gas)
         {
             if (_reactionResults.Count == 0) return;

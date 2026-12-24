@@ -49,12 +49,12 @@ namespace com.ethnicthv.chemlab.client.game.room
         private static readonly Molecule[] CommonLiquids =
         {
             Molecules.Water, Molecules.SulfuricAcid, Molecules.NitricAcid, Molecules.AceticAcid, Molecules.Bromine,
-            Molecules.Benzene
+            Molecules.Toluene, Molecules.Ethanol
         };
 
         private static readonly Molecule[] CommonSolids =
         {
-            Molecules.Sodium, Molecules.Magnesium, Molecules.Zinc, Molecules.Iron, Molecules.Copper, Molecules.Silver,
+            Molecules.Sodium, Molecules.Magnesium, Molecules.Zinc, Molecules.Iron, Molecules.Copper,
             Molecules.SodiumChloride, Molecules.SodiumHydroxide, Molecules.SodiumCarbonate, Molecules.CalciumCarbonate,
             Molecules.CalciumHydroxide, Molecules.CopperSulfate, Molecules.SilverNitrate, Molecules.BariumChloride,
             Molecules.IronTrichloride, Molecules.PotassiumNitrate, Molecules.CopperSulfatePentahydrate,

@@ -21,7 +21,8 @@ namespace com.ethnicthv.chemlab.client.tests
 
         private static IEnumerable<string> ToolNames =>
             ContainerNames.Concat(new[] { "Hot Plate", "Bunsen Burner", "Evaporating Dish", "Watch Glass", "Spoon", "Thermometer", "Test Tube Rack", "Iron Stand",
-                "Titration Stand", "Pipet", "Dropper", "pH Meter", "Litmus Paper", "Crucible", "Crucible Tongs", "Flame Test Wire" });
+                "Titration Stand", "Pipet", "Dropper", "pH Meter", "Litmus Paper", "Crucible", "Crucible Tongs", "Flame Test Wire",
+            "Separation Stand", "Filter Stand", "Condenser Stand" });
 
         [TestCaseSource(nameof(ToolNames))]
         public void Tool_IsSolidAndCanBeTaken(string name)
@@ -78,6 +79,9 @@ namespace com.ethnicthv.chemlab.client.tests
         [TestCase("Test Tube Rack", 6)]
         [TestCase("Iron Stand", 2)]
         [TestCase("Titration Stand", 1)]
+        [TestCase("Separation Stand", 1)]
+        [TestCase("Filter Stand", 1)]
+        [TestCase("Condenser Stand", 1)]
         [TestCase("Hot Plate", 1)]
         public void Tool_HasPlacesForOthers(string name, int count)
         {

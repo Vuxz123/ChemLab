@@ -24,13 +24,13 @@ namespace com.ethnicthv.chemlab.client.game
             if (_line != null) _line.enabled = false;
         }
 
-        /// <param name="from"> The vessel that gives the gas </param>
-        /// <param name="to"> The vessel that gets it </param>
-        public void Show(Vessel from, Vessel to)
+        /// <param name="start"> The mouth of the vessel that gives the gas </param>
+        /// <param name="to"> What gets it </param>
+        public void Show(Material material, Vector3 start, IGasReceiver to)
         {
-            if (_line == null) _line = Create(from.TubeMaterial);
+            if (_line == null) _line = Create(material);
             _line.enabled = true;
-            _line.SetPositions(FindPath(from.Mouth, to.Mouth, to.Depth));
+            _line.SetPositions(FindPath(start, to.GasMouth, to.GasEnd));
         }
 
         /// <param name="start"> The mouth of the vessel that gives the gas </param>

@@ -54,6 +54,8 @@ namespace com.ethnicthv.chemlab.client.editor
             { "clamp_ring_clamp", _ => "LabSteel" },
             { "clamp_titration_clamp_004", _ => "LabSteel" },
             { "funnel_buret", face => face.Part.EndsWith("knob") ? "LabAccent" : "LabGlass" },
+            { "funnel_seperatory_funnel", face => face.Part.EndsWith("knob") ? "LabAccent" : "LabGlass" },
+            { "funnel_b_chner_funnel", _ => "LabGlass" },
             { "misc_scoopula", _ => "LabSteel" },
             { "heating_equipment_electronic_thermometer", PaintThermometer },
             { "misc_scale", face => face.Part == "misc_scale" && face.Piece.min.y < -5 ? "LabDoorWood" : "LabBrass" },

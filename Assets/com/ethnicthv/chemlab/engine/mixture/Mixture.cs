@@ -314,6 +314,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var totalGreen = 0.0F;
             var totalBlue = 0.0F;
             var totalAlpha = 64 / 255f;
+            float pigments = 0, pigmentAlpha = 0;
 
             foreach (var (molecule, moles) in content)
             {
@@ -323,14 +324,25 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 var color = ColorUtil.GetColor(molecule.GetColor());
                 var colorContribution = liquidMoles * color.a;
                 //Note: a little of a colored ion is enough to color a lot of water
-                if (molecule.IsIon() && (color.r < 1.0F || color.g < 1.0F || color.b < 1.0F))
+                var isPigment = molecule.GetGasColor() != Color.white;
+                if ((molecule.IsIon() || isPigment) && (color.r < 1.0F || color.g < 1.0F || color.b < 1.0F))
                     colorContribution *= IonColorStrength;
                 totalColorContribution += colorContribution;
                 totalRed += color.r * colorContribution;
                 totalGreen += color.g * colorContribution;
                 totalBlue += color.b * colorContribution;
-                totalAlpha = Mathf.Max(totalAlpha, color.a);
+                if (!isPigment)
+                {
+                    totalAlpha = Mathf.Max(totalAlpha, color.a);
+                    continue;
+                }
+
+                pigments += colorContribution;
+                pigmentAlpha = Mathf.Max(pigmentAlpha, color.a);
             }
+
+            //Note: a trace of bromine is still clear
+            if (pigments > 0) totalAlpha = Mathf.Max(totalAlpha, pigmentAlpha * pigments / totalColorContribution);
 
             return new Color(totalRed / totalColorContribution,
                 totalGreen / totalColorContribution,

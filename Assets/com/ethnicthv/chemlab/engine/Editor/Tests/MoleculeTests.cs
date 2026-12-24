@@ -33,9 +33,10 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void EstimatedBoilingPoint_Alcohol_IncludesHydrogenBonding()
         {
-            var ethanol = Build(Ethanol);
+            //Note: not ethanol, its boiling point is known
+            var propanol = Build("linear:CCCO");
 
-            Assert.AreEqual(BaseBoilingPoint(ethanol) + 34.32621f, ethanol.GetBoilingPoint(), 0.01f);
+            Assert.AreEqual(BaseBoilingPoint(propanol) + 34.32621f, propanol.GetBoilingPoint(), 0.01f);
         }
 
         [Test]

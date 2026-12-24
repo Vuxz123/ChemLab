@@ -91,6 +91,9 @@ namespace com.ethnicthv.chemlab.client.editor
             tools["Pipet"] = visual => AddPipet(visual, "bottle_pipet", 0.01f, false, 1, 2, 5, 10);
             tools["Dropper"] = visual => AddPipet(visual, "bottle_dropper", 0.002f, true);
             tools["Titration Stand"] = AddTitrationStand;
+            tools["Separation Stand"] = AddSeparationStand;
+            tools["Filter Stand"] = AddFilterStand;
+            tools["Condenser Stand"] = AddCondenserStand;
             tools["Crucible"] = AddCrucible;
             tools["Crucible Tongs"] = AddTongs;
             tools["Flame Test Wire"] = AddFlameWire;
@@ -394,6 +397,166 @@ namespace com.ethnicthv.chemlab.client.editor
                 var part = AddChild(visual, name).AddComponent<BoxCollider>();
                 part.center = Scale * center;
                 part.size = Scale * size;
+            }
+        }
+
+        // Measured in the models, in centimeters. The middle of the plate is the origin.
+        private const float StandPlateTop = 3.3f;
+        private const float StandRodPlace = 12.6f;
+        private const float StandRodHeight = 61.5f;
+        private const float StandTipHeight = 22;
+
+        /// <summary> A stand with a place for a flask, and a tip above it that a liquid leaves from </summary>
+        private static (ToolSlot Plate, Transform Tip) AddStand(GameObject visual)
+        {
+            var stand = AddPart(visual, "heating_equipment_iron_stand", new Vector3(0, 5.1f, StandRodPlace - 1.95f), Quaternion.identity);
+            var bounds = stand.bounds;
+            var box = visual.AddComponent<BoxCollider>();
+            box.size = new Vector3(bounds.size.x, Scale * StandPlateTop, bounds.size.z);
+            box.center = new Vector3(bounds.center.x, Scale * StandPlateTop / 2, bounds.center.z);
+            AddStandBox(visual, "Rod", new Vector3(0, StandRodHeight / 2, StandRodPlace), new Vector3(3, StandRodHeight, 3));
+
+            visual.AddComponent<SlotGroup>();
+            var plate = AddSlot(visual, "Plate", Vector3.up * Scale * StandPlateTop, ToolSlot.ToolKind.Container, 3);
+            plate.Setup(ToolSlot.ToolKind.Container, 3, Scale * (StandTipHeight - StandPlateTop));
+            var tip = AddChild(visual, "Tip").transform;
+            tip.localPosition = Vector3.up * Scale * StandTipHeight;
+            return (plate, tip);
+        }
+
+        private static void AddStandBox(GameObject visual, string name, Vector3 center, Vector3 size)
+        {
+            var part = AddChild(visual, name).AddComponent<BoxCollider>();
+            part.center = Scale * center;
+            part.size = Scale * size;
+        }
+
+        private static void AddStandRing(GameObject visual, float height)
+        {
+            AddPart(visual, "clamp_ring_clamp", new Vector3(-0.75f, height, StandRodPlace - 3.6f),
+                Quaternion.Euler(0, 180, 0) * Quaternion.Euler(0, 0, 90));
+        }
+
+        private static Vessel AddStandVessel(GameObject visual, VesselShape shape, float liters)
+        {
+            var vessel = AddLiquid(visual, shape);
+            var bottle = visual.AddComponent<BottleBehaviour>();
+            Set(bottle, "heatConductivity", 1f);
+            Set(bottle, "maxVolume", liters);
+            Set(bottle, "emptyMass", 2000f);
+            Set(bottle, "vessel", vessel);
+            return vessel;
+        }
+
+        private static void SetStandVessel(StandVessel component, Vessel vessel, ToolSlot plate, Transform tip)
+        {
+            Set(component, "vessel", vessel);
+            Set(component, "plate", plate);
+            Set(component, "tip", tip);
+        }
+
+        private static void AddSeparationStand(GameObject visual)
+        {
+            const string model = "funnel_seperatory_funnel";
+            const float length = 0.38f, tipDepth = 25.88f, tapDepth = 8.25f, liters = 0.25f;
+            var (plate, tip) = AddStand(visual);
+            var origin = StandTipHeight + length * tipDepth;
+            var bottom = Scale * (origin - length * tapDepth);
+
+            var glass = AddPart(visual, "Separatory Funnel", new Vector3(0, origin, 0), Quaternion.identity, model, name => name == model);
+            var width = length * Mathf.Sqrt(liters / GetExactCapacity(Bake(length)));
+            var shape = Bake(width);
+            AddPart(visual, "Separatory Funnel Tap", new Vector3(0, origin, 0), Quaternion.identity, model, name => name.EndsWith("nozzle"))
+                .transform.localScale = Vector3.one * Scale * length;
+            var pivot = new Vector3(-11.08f, -tapDepth, 0);
+            var knob = AddPart(visual, "Separatory Funnel Knob", new Vector3(0, origin, 0) + length * pivot, Quaternion.identity, model,
+                name => name.EndsWith("knob"), pivot);
+            knob.transform.localScale = Vector3.one * Scale * length;
+
+            var top = shape.Top / Scale;
+            AddStandRing(visual, Mathf.Lerp(origin, top, 0.35f));
+            AddStandBox(visual, "Glass", new Vector3(0, (origin + top) / 2, 0), new Vector3(8, top - origin, 8));
+            var vessel = AddStandVessel(visual, shape, liters);
+            var funnel = visual.AddComponent<SeparatoryFunnel>();
+            SetStandVessel(funnel, vessel, plate, tip);
+            Set(funnel, "knob", knob.transform);
+            Set(visual.GetComponent<BottleBehaviour>(), "emptiesFromBelow", true);
+
+            VesselShape Bake(float thickness)
+            {
+                glass.transform.localScale = Scale * new Vector3(thickness, length, thickness);
+                var (vertices, triangles) = ReadMesh(visual, glass);
+                return VesselBaker.Bake(vertices, triangles, bottom);
+            }
+        }
+
+        private static void AddFilterStand(GameObject visual)
+        {
+            const string model = "funnel_b_chner_funnel";
+            const float size = 0.5f, stem = 18.52f;
+            var (plate, tip) = AddStand(visual);
+            var glass = AddPart(visual, "Filter Funnel", new Vector3(0, StandTipHeight + size * stem, 0), Quaternion.identity, model);
+            glass.transform.localScale = Vector3.one * Scale * size;
+            var (vertices, triangles) = ReadMesh(visual, glass);
+
+            //Note: the paper lies where the cone begins
+            var widest = vertices.Max(GetWidth);
+            var floor = vertices.Where(vertex => GetWidth(vertex) > 0.95f * widest).Min(vertex => vertex.y);
+            var shape = VesselBaker.Bake(vertices, triangles, floor + 0.02f);
+            var radius = shape.GetSmallestRadius(shape.Bottom);
+            AddTip(visual, "Paper", Vector3.up * floor, new Vector3(radius, 0.01f, radius), "Cylinder.fbx", "LabPaper");
+
+            var (low, top) = (floor / Scale, shape.Top / Scale);
+            AddStandRing(visual, low);
+            AddStandBox(visual, "Glass", new Vector3(0, (low + top) / 2, 0), new Vector3(10, top - low, 10));
+            var vessel = AddStandVessel(visual, shape, GetCapacity(shape));
+            SetStandVessel(visual.AddComponent<FilterFunnel>(), vessel, plate, tip);
+
+            float GetWidth(Vector3 vertex) => new Vector2(vertex.x, vertex.z).magnitude;
+        }
+
+        // There is no model of it, so it is made of tubes
+        private static void AddCondenserStand(GameObject visual)
+        {
+            var (plate, tip) = AddStand(visual);
+            Vector3 start = new(-17, 47, 0), end = new(0, 28, 0), direction = (end - start).normalized;
+            Vector3 mouth = start + Vector3.up * 5, low = Vector3.up * StandTipHeight;
+            AddTube("Inner Tube", start, end, 0.6f, "LabGlass");
+            AddTube("Inlet", mouth, start, 0.9f, "LabGlass");
+            AddTube("Outlet", end, low, 0.6f, "LabGlass");
+            var (from, to) = (start + 2.5f * direction, end - 2.5f * direction);
+            AddTube("Cooling Tube", from, to, 1.9f, "LabGlass");
+            foreach (var place in new[] { from, to }) AddTube("Seal", place - 0.4f * direction, place + 0.4f * direction, 2.1f, "LabRubber");
+            var side = new Vector3(-direction.y, direction.x, 0);
+            side *= Mathf.Sign(side.y);
+            AddTube("Water Outlet", from + 2 * direction, from + 2 * direction + 4 * side, 0.5f, "LabAccent");
+            AddTube("Water Inlet", to - 2 * direction, to - 2 * direction - 4 * side, 0.5f, "LabAccent");
+
+            var held = Vector3.Lerp(from, to, 0.75f);
+            AddTube("Holder", held + Vector3.forward * 1.8f, new Vector3(held.x, held.y, StandRodPlace), 0.4f, "LabSteel");
+            AddTube("Clamp", new Vector3(held.x, held.y, StandRodPlace), new Vector3(1.2f, held.y, StandRodPlace), 0.7f, "LabSteel");
+            AddStandBox(visual, "Tube", (start + end) / 2 + Vector3.up * 2, new Vector3(17, 24, 4));
+
+            var condenser = visual.AddComponent<Condenser>();
+            Set(condenser, "plate", plate);
+            Set(condenser, "tip", tip);
+            Set(condenser, "inlet", AddPlace("Mouth", mouth));
+            Set(condenser, "inletEnd", AddPlace("Mouth End", start));
+            Set(condenser, "dropMaterial", LabMaterials.Get("GasTube"));
+            Set(visual.AddComponent<ToolRack>(), "mass", 2200f);
+
+            void AddTube(string name, Vector3 bottom, Vector3 top, float radius, string material)
+            {
+                var tube = AddTip(visual, name, Scale * (bottom + top) / 2,
+                    Scale * new Vector3(radius, Vector3.Distance(bottom, top) / 2, radius), "Cylinder.fbx", material);
+                tube.transform.localRotation = Quaternion.FromToRotation(Vector3.up, top - bottom);
+            }
+
+            Transform AddPlace(string name, Vector3 place)
+            {
+                var child = AddChild(visual, name).transform;
+                child.localPosition = Scale * place;
+                return child;
             }
         }
 

@@ -32,7 +32,7 @@ namespace com.ethnicthv.chemlab.client.core.game
             { "benzoic_acid", "Benzoic Acid" }, { "benzenesulfonic_acid", "Benzenesulfonic Acid" },
 
             // Organic
-            { "benzene", "Benzene" }, { "toluene", "Toluene" }, { "phenol", "Phenol" }, { "aniline", "Aniline" },
+            { "benzene", "Benzene" }, { "toluene", "Toluene" }, { "ethanol", "Ethanol" }, { "phenol", "Phenol" }, { "aniline", "Aniline" },
             { "nitrobenzene", "Nitrobenzene" }, { "bromobenzene", "Bromobenzene" },
 
             // Positive ions
