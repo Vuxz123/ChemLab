@@ -18,6 +18,9 @@ namespace com.ethnicthv.chemlab.engine.molecule
         private List<(Molecule Ion, int Count)> _ions;
         private double _solubilityProduct;
 
+        // Of the product above, not a number until it is asked for. The product never changes once the Molecule is built
+        private double _solubility = double.NaN;
+
         // Measured at other temperatures, with the natural logarithm of the product. From cold to hot, null if not known
         private (double Temperature, double Logarithm)[] _solubilityPoints;
 
@@ -77,7 +80,9 @@ namespace com.ethnicthv.chemlab.engine.molecule
         /// </summary>
         public double GetSolubility()
         {
-            return GetSolubilityOf(_solubilityProduct);
+            //Note: threads can do this at the same time, but all of them find the same
+            if (double.IsNaN(_solubility)) _solubility = GetSolubilityOf(_solubilityProduct);
+            return _solubility;
         }
 
         /// <param name="temperature"> in kelvins </param>

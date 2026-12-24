@@ -73,16 +73,23 @@ namespace com.ethnicthv.chemlab.engine.mixture
         public double FindMoles(Mixture mixture, double waterVolume)
         {
             var constant = _getConstant(mixture.GetTemperature());
-            var isTooFar = IsTooFar(mixture, waterVolume, 0, constant);
+            Span<Part> products = stackalloc Part[Products.Length];
+            Span<Part> reactants = stackalloc Part[Reactants.Length];
+            products = products[..ReadParts(mixture, waterVolume, Products, products)];
+            reactants = reactants[..ReadParts(mixture, waterVolume, Reactants, reactants)];
+
+            var isTooFar = IsTooFar(products, reactants, waterVolume, 0, constant);
             var possible = isTooFar ? 0 : GetPossibleMoles(mixture);
-            if (!isTooFar && (possible <= 0 || !IsTooFar(mixture, waterVolume, possible, constant))) return possible;
+            if (!isTooFar && (possible <= 0 || !IsTooFar(products, reactants, waterVolume, possible, constant))) return possible;
 
             var low = isTooFar ? -GetPossibleMolesBack(mixture) : 0;
             var high = possible;
             for (var i = 0; i < BisectionSteps; i++)
             {
                 var middle = (low + high) / 2;
-                if (IsTooFar(mixture, waterVolume, middle, constant)) high = middle;
+                //Note: there is no number between them anymore
+                if (middle == low || middle == high) return middle;
+                if (IsTooFar(products, reactants, waterVolume, middle, constant)) high = middle;
                 else low = middle;
             }
 
@@ -94,30 +101,52 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// </summary>
         public bool IsTooFar(Mixture mixture, double waterVolume)
         {
-            return IsTooFar(mixture, waterVolume, 0, _getConstant(mixture.GetTemperature()));
+            Span<Part> products = stackalloc Part[Products.Length];
+            Span<Part> reactants = stackalloc Part[Reactants.Length];
+            products = products[..ReadParts(mixture, waterVolume, Products, products)];
+            reactants = reactants[..ReadParts(mixture, waterVolume, Reactants, reactants)];
+            return IsTooFar(products, reactants, waterVolume, 0, _getConstant(mixture.GetTemperature()));
         }
 
         //Note: after some more moles of the reaction
-        private bool IsTooFar(Mixture mixture, double waterVolume, double moles, double constant)
+        private static bool IsTooFar(ReadOnlySpan<Part> products, ReadOnlySpan<Part> reactants, double waterVolume,
+            double moles, double constant)
         {
-            return GetProduct(mixture, waterVolume, Products, moles) >
-                   constant * GetProduct(mixture, waterVolume, Reactants, -moles);
+            return GetProduct(products, waterVolume, moles) > constant * GetProduct(reactants, waterVolume, -moles);
         }
 
-        private static double GetProduct(Mixture mixture, double waterVolume, (Molecule Molecule, int Count)[] side,
-            double moles)
+        /// <summary>
+        /// Read what the equilibrium needs to know of each Molecule, as looking for it at every step takes much longer.
+        /// </summary>
+        /// <returns> How many of them make a difference </returns>
+        private static int ReadParts(Mixture mixture, double waterVolume, (Molecule Molecule, int Count)[] side,
+            Span<Part> parts)
         {
-            var product = 1.0;
+            var length = 0;
             foreach (var (molecule, count) in side)
             {
                 //Note: there is always enough of them, or they leave as bubbles, so their amount makes no difference
                 var isGas = IsGas(molecule, mixture);
                 if (molecule.IsSolid() || molecule == Molecules.Water || (isGas && !molecule.IsSolubleGas)) continue;
 
-                var concentration = GetConcentration(mixture, molecule, waterVolume, count * moles);
+                var isHydroxide = molecule == Molecules.Hydroxide;
+                parts[length++] = new Part(mixture.GetMoles(molecule), count, isHydroxide,
+                    isHydroxide ? mixture.GetMoles(Molecules.Proton) / waterVolume : 0,
+                    isGas, isGas ? molecule.GetGasSolubility(mixture.GetTemperature()) : 0);
+            }
+
+            return length;
+        }
+
+        private static double GetProduct(ReadOnlySpan<Part> side, double waterVolume, double moles)
+        {
+            var product = 1.0;
+            foreach (ref readonly var part in side)
+            {
+                var concentration = part.GetConcentration(waterVolume, part.Count * moles);
                 //Note: compared to the gas above the water, as the energies are the ones of a gas
-                if (isGas) concentration = GetGasPart(concentration, molecule.GetGasSolubility(mixture.GetTemperature()));
-                for (var n = 0; n < count; n++) product *= concentration;
+                if (part.IsGas) concentration = GetGasPart(concentration, part.GasSolubility);
+                for (var n = 0; n < part.Count; n++) product *= concentration;
             }
 
             return product;
@@ -133,15 +162,38 @@ namespace com.ethnicthv.chemlab.engine.mixture
             return molecule.GetBoilingPoint() < mixture.GetTemperature();
         }
 
-        private static double GetConcentration(Mixture mixture, Molecule molecule, double waterVolume, double added)
+        /// <summary> A Molecule of one side, as it is in the Mixture before the reaction </summary>
+        private readonly struct Part
         {
-            var concentration = (mixture.GetMoles(molecule) + added) / waterVolume;
-            if (molecule != Molecules.Hydroxide) return Math.Max(0, concentration);
+            public readonly int Count;
+            public readonly bool IsGas;
+            public readonly double GasSolubility;
 
-            //Note: an acid takes the hydroxide away, so a hydroxide dissolves in it
-            var free = concentration - mixture.GetMoles(Molecules.Proton) / waterVolume;
-            var root = Math.Sqrt(free * free + 4 * Mixture.WaterProduct);
-            return free > 0 ? (free + root) / 2 : 2 * Mixture.WaterProduct / (root - free);
+            private readonly double _moles;
+            private readonly bool _isHydroxide;
+            private readonly double _protons;
+
+            /// <param name="protons"> The concentration of the protons, only needed for hydroxide </param>
+            public Part(double moles, int count, bool isHydroxide, double protons, bool isGas, double gasSolubility)
+            {
+                _moles = moles;
+                Count = count;
+                _isHydroxide = isHydroxide;
+                _protons = protons;
+                IsGas = isGas;
+                GasSolubility = gasSolubility;
+            }
+
+            public double GetConcentration(double waterVolume, double added)
+            {
+                var concentration = (_moles + added) / waterVolume;
+                if (!_isHydroxide) return Math.Max(0, concentration);
+
+                //Note: an acid takes the hydroxide away, so a hydroxide dissolves in it
+                var free = concentration - _protons;
+                var root = Math.Sqrt(free * free + 4 * Mixture.WaterProduct);
+                return free > 0 ? (free + root) / 2 : 2 * Mixture.WaterProduct / (root - free);
+            }
         }
     }
 }

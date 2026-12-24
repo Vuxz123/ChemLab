@@ -54,6 +54,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         private Dictionary<MoleculeGroup, List<IFunctionalGroup>> _groups = new();
         private readonly HashSet<MoleculeTag> _tags = new();
+        private bool _isSolid; //Note: the same as the tag, but it is asked for many times in each tick
 
         private string _translationKey;
 
@@ -270,7 +271,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public bool IsSolid()
         {
-            return _tags.Contains(MoleculeTag.Solid);
+            return _isSolid;
         }
 
         public bool IsUnsolvableGas()

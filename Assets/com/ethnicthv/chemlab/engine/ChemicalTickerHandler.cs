@@ -4,6 +4,7 @@ using System.Runtime.ExceptionServices;
 using com.ethnicthv.chemlab.engine.api;
 using com.ethnicthv.chemlab.engine.reaction;
 using Unity.Jobs;
+using Unity.Profiling;
 
 namespace com.ethnicthv.chemlab.engine
 {
@@ -17,6 +18,10 @@ namespace com.ethnicthv.chemlab.engine
         private static readonly List<IChemicalTicker> Mixtures = new();
         private static readonly List<IParallelTicker> ParallelTickers = new();
         private static Exception _simulationException;
+
+        //Note: shown in the Profiler
+        private static readonly ProfilerMarker SimulateMarker = new("Chemlab.Simulate");
+        private static readonly ProfilerMarker PresentMarker = new("Chemlab.Present");
 
         private struct SimulateJob : IJobParallelFor
         {
@@ -46,8 +51,9 @@ namespace com.ethnicthv.chemlab.engine
         
         public static void TickAll()
         {
-            SimulateParallelTickers();
+            using (SimulateMarker.Auto()) SimulateParallelTickers();
 
+            using var _ = PresentMarker.Auto();
             foreach (var ticker in Mixtures)
             {
                 if (ticker is IParallelTicker parallelTicker) parallelTicker.PresentTick();

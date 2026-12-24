@@ -5,14 +5,8 @@ namespace com.ethnicthv.chemlab.engine
 {
     public class ChemicalThread : MonoBehaviour
     {
+        private readonly TickClock _clock = new();
         private bool _running;
-        private float _executeInterval = 0.05f;
-        private float _interval;
-
-        private void Start()
-        {
-            _executeInterval = 1/20f;
-        }
 
         public void StartTick()
         {
@@ -27,10 +21,8 @@ namespace com.ethnicthv.chemlab.engine
         private void Update()
         {
             if (!_running) return;
-            _interval -= Time.deltaTime;
-            if (!(_interval <= 0)) return;
-            Tick();
-            _interval = _executeInterval;
+            var ticks = _clock.Advance(Time.deltaTime);
+            for (var i = 0; i < ticks; i++) Tick();
         }
         
         private void Tick()

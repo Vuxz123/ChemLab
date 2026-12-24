@@ -1,0 +1,39 @@
+using NUnit.Framework;
+
+namespace com.ethnicthv.chemlab.engine.tests
+{
+    public class TickClockTests
+    {
+        private static int Count(TickClock clock, int framesPerSecond, int seconds)
+        {
+            var ticks = 0;
+            for (var i = 0; i < framesPerSecond * seconds; i++) ticks += clock.Advance(1f / framesPerSecond);
+            return ticks;
+        }
+
+        [TestCase(10)]
+        [TestCase(30)]
+        [TestCase(50)]
+        [TestCase(60)]
+        [TestCase(144)]
+        public void Advance_AnyFrameRate_GivesTwentyTicksASecond(int framesPerSecond)
+        {
+            Assert.AreEqual(1200, Count(new TickClock(), framesPerSecond, 60), 1);
+        }
+
+        [Test]
+        public void Advance_VeryLongFrame_DoesOnlyAFewTicks()
+        {
+            var clock = new TickClock();
+
+            Assert.AreEqual(TickClock.MaxTicksPerFrame, clock.Advance(5));
+            Assert.AreEqual(0, clock.Advance(0.01f), "the rest of the long frame is not made up for later");
+        }
+
+        [Test]
+        public void Advance_NoTime_DoesNotTick()
+        {
+            Assert.AreEqual(0, new TickClock().Advance(0));
+        }
+    }
+}

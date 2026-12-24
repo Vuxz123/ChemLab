@@ -226,6 +226,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 for (var i = 0; i < var3; ++i)
                 {
                     _molecule._tags.Add(tags[i]);
+                    _molecule._isSolid |= tags[i] == MoleculeTag.Solid;
                 }
 
                 return this;
