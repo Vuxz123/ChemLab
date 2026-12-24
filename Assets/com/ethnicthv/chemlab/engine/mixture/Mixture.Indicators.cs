@@ -1,13 +1,24 @@
 using System.Collections.Generic;
 using System.Linq;
+using com.ethnicthv.chemlab.engine.molecule;
 using UnityEngine;
 
 namespace com.ethnicthv.chemlab.engine.mixture
 {
-    // Dyes that show the pH
+    // Dyes that show the pH, and what takes their color away
     public partial class Mixture
     {
         private const float MostDyeOpacity = 0.85F;
+
+        // Which part of a dye fades in a second, with a mole of it in a liter. Chosen: chlorine water bleaches at once, but bleach
+        // takes about a minute until an acid is added
+        private static readonly (Molecule Molecule, float Rate)[] Bleaches =
+        {
+            (Molecules.Chlorine, 50), (Molecules.HypochlorousAcid, 50), (Molecules.Hypochlorite, 0.5f), (Molecules.Bromine, 2)
+        };
+
+        // In grams per liter, nobody can see less
+        private const float SmallestDye = 0.00001F;
 
         // In grams per liter. Most Mixtures have none.
         private Dictionary<Indicator, float> _indicators;
@@ -16,6 +27,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         {
             _indicators ??= new Dictionary<Indicator, float>();
             _indicators[indicator] = GetIndicator(indicator) + gramsPerLiter;
+            if (GetBleaching() > 0) _equilibrium = false;
         }
 
         /// <returns> In grams per liter </returns>
@@ -35,6 +47,33 @@ namespace com.ethnicthv.chemlab.engine.mixture
         {
             if (_indicators == null) return;
             foreach (var indicator in _indicators.Keys.ToList()) _indicators[indicator] *= factor;
+        }
+
+        /// <summary>
+        /// Let chlorine and bleach destroy the dyes. There is so little of them that it uses nearly nothing up.
+        /// </summary>
+        private void BleachIndicators()
+        {
+            if (_indicators == null) return;
+            var bleaching = GetBleaching();
+            if (bleaching <= 0) return;
+
+            ScaleIndicators(Mathf.Exp(-bleaching / TicksPerSecond));
+            foreach (var indicator in _indicators.Keys.ToList())
+            {
+                if (_indicators[indicator] < SmallestDye) _indicators.Remove(indicator);
+            }
+
+            if (_indicators.Count == 0) _indicators = null;
+            else _equilibrium = false;
+        }
+
+        /// <returns> Which part of the dyes fades in a second, more than 1 if it takes less than that </returns>
+        private float GetBleaching()
+        {
+            var sum = 0.0F;
+            foreach (var (molecule, rate) in Bleaches) sum += rate * GetMoles(molecule);
+            return sum;
         }
 
         private Color AddDyes(Color liquid)

@@ -1,4 +1,5 @@
 using System;
+using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 using NUnit.Framework;
 
@@ -41,6 +42,37 @@ namespace com.ethnicthv.chemlab.engine.tests
             bottle.Wait(60);
             Assert.Greater(bottle.All(Molecules.Chlorine), 0.19f);
             Assert.Greater(bottle.Gas(Molecules.Chlorine), 0.1f);
+        }
+
+        private static float DyeAfter(float seconds, params (Molecule, float)[] content)
+        {
+            var bottle = new Bottle(content).Wait(10);
+            Assert.IsTrue(bottle.Mixture.IsAtEquilibrium());
+            bottle.Mixture.AddIndicator(Indicator.Litmus, 0.02f);
+            return bottle.Wait(seconds).Mixture.GetIndicator(Indicator.Litmus) / 0.02f;
+        }
+
+        [Test]
+        public void ChlorineWater_BleachesLitmusAtOnce()
+        {
+            Assert.AreEqual(0, DyeAfter(10, (Molecules.Chlorine, 0.02f)));
+        }
+
+        [Test]
+        public void Bleach_TakesLongerAndIsFasterWithAnAcid()
+        {
+            var bleach = DyeAfter(10, (Molecules.SodiumIon, 0.2f), (Molecules.Hypochlorite, 0.1f), (Molecules.Chloride, 0.1f));
+            Assert.Greater(bleach, 0.4f);
+            Assert.Less(bleach, 0.8f);
+            Assert.Less(DyeAfter(10, (Molecules.SodiumIon, 0.2f), (Molecules.Hypochlorite, 0.1f), (Molecules.Chloride, 0.1f),
+                (Molecules.AceticAcid, 0.1f)), 0.01f);
+        }
+
+        [Test]
+        public void OtherAcidsAndBases_DoNotBleach()
+        {
+            Assert.AreEqual(1, DyeAfter(10, (Molecules.HydrochloricAcid, 0.1f)), 0.0001f);
+            Assert.AreEqual(1, DyeAfter(10, (Molecules.SodiumIon, 0.1f), (Molecules.Hydroxide, 0.1f)), 0.0001f);
         }
 
         [Test]

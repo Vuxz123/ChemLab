@@ -226,6 +226,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
                     break;
                 }
             }
+
+            BleachIndicators();
         }
 
         private bool HasAll(IReadOnlyList<Molecule> molecules)
