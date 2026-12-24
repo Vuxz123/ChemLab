@@ -46,7 +46,12 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             _options = options;
             _screenPoint = position;
             _box.Clear();
-            for (var i = 0; i < options.Count; i++) _box.Add(MakeOption(i));
+            for (var i = 0; i < options.Count; i++)
+            {
+                var index = i;
+                _box.Add(LabRow.MakeChoice(options[i].Item1, null, () => Choose(index)));
+            }
+
             Place();
         }
 
@@ -100,22 +105,6 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         private Vector2 ToPanel(Vector2 screenPoint)
         {
             return RuntimePanelUtils.ScreenToPanel(Root.panel, new Vector2(screenPoint.x, Screen.height - screenPoint.y));
-        }
-
-        private VisualElement MakeOption(int index)
-        {
-            var row = new VisualElement { focusable = true };
-            row.AddToClassList("lab-row");
-            var text = new Label(_options[index].Name) { enableRichText = false, pickingMode = PickingMode.Ignore };
-            text.AddToClassList("lab-row__text");
-            row.Add(text);
-            row.AddManipulator(new Clickable(() => Choose(index)));
-            row.RegisterCallback<NavigationSubmitEvent>(submit =>
-            {
-                submit.StopPropagation();
-                Choose(index);
-            });
-            return row;
         }
     }
 }

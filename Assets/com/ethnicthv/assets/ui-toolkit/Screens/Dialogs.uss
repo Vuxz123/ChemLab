@@ -34,3 +34,15 @@
 .dialog__buttons > .lab-button {
     margin-left: var(--space-3);
 }
+
+/* Always as high, so that it does not jump while the player types */
+.dialog__window--search {
+    width: 720px;
+    height: 720px;
+}
+
+.dialog__results {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-top: var(--space-3);
+}

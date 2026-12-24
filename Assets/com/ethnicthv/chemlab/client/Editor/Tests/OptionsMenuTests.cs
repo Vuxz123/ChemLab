@@ -49,7 +49,7 @@ namespace com.ethnicthv.chemlab.client.tests
         {
             Open(("Pour", null), ("Name", null));
             Open(("<b>Empty</b>", null));
-            var texts = _root.Query<Label>().ToList();
+            var texts = _root.Query<Label>("text").ToList();
             CollectionAssert.AreEqual(new[] { "<b>Empty</b>" }, texts.Select(text => text.text));
             Assert.IsFalse(texts[0].enableRichText);
             Assert.DoesNotThrow(() => _menu.Choose(0));

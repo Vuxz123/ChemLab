@@ -62,8 +62,8 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             };
 
             _list = root.Q<ListView>("list");
-            _list.makeItem = MakeRow;
-            _list.bindItem = (row, index) => BindRow(row, _shown[index]);
+            _list.makeItem = LabRow.Make;
+            _list.bindItem = (row, index) => LabRow.Bind(row, GetName(_shown[index]), CompoundDetails.WriteFormula(_shown[index]));
             _list.selectionChanged += chosen =>
             {
                 if (chosen.FirstOrDefault() is Molecule molecule) Select(molecule);
@@ -168,24 +168,5 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         }
 
         private string GetName(Molecule molecule) => MoleculeNames.Get(_translator, molecule);
-
-        private static VisualElement MakeRow()
-        {
-            var row = new VisualElement();
-            row.AddToClassList("lab-row");
-            var text = new Label { name = "text", enableRichText = false };
-            text.AddToClassList("lab-row__text");
-            var detail = new Label { name = "detail" };
-            detail.AddToClassList("lab-row__detail");
-            row.Add(text);
-            row.Add(detail);
-            return row;
-        }
-
-        private void BindRow(VisualElement row, Molecule molecule)
-        {
-            row.Q<Label>("text").text = GetName(molecule);
-            row.Q<Label>("detail").text = CompoundDetails.WriteFormula(molecule);
-        }
     }
 }

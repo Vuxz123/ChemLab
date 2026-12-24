@@ -6,6 +6,7 @@ using System.Reflection;
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.renderer;
 using com.ethnicthv.chemlab.client.editor;
+using com.ethnicthv.chemlab.client.game.reaction;
 using com.ethnicthv.chemlab.client.ui.notebook;
 using com.ethnicthv.chemlab.engine.molecule;
 using NUnit.Framework;
@@ -47,6 +48,7 @@ namespace com.ethnicthv.chemlab.client.tests
 
             yield return Options_AreWhereTheyLook();
             yield return Dialog_KeepsTheFocus();
+            yield return Reactions_AreRefreshedWhileOpen();
             foreach (var kind in new[] { "lab-button", "lab-button--primary", "lab-button--danger", "lab-tab" })
             foreach (var state in new[] { "Hover", "Active", "Focus" })
                 yield return Button_LooksLikeInTheGallery(kind, state);
@@ -215,6 +217,34 @@ namespace com.ethnicthv.chemlab.client.tests
 
             yield return Settle();
             Check(thing.GetName() == "New" && !stack.IsViewOpen, "the enter key does not finish the dialog");
+            layer.RemoveFromHierarchy();
+        }
+
+        private IEnumerator Reactions_AreRefreshedWhileOpen()
+        {
+            var layer = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(
+                "Assets/com/ethnicthv/assets/ui-toolkit/Screens/SearchDialog.uxml").Instantiate();
+            Root.Add(layer);
+            var count = 0;
+            var dialog = new ReactionDialog(layer, new ScreenStack());
+            dialog.OpenPanel(() =>
+            {
+                count++;
+                return new List<ReactionSpot>();
+            }, _ => { });
+            yield return Settle();
+            var focused = layer.focusController.focusedElement;
+            Check(focused is VisualElement field && layer.Q("search").Contains(field), "the search does not have the focus");
+            var end = Time.realtimeSinceStartup + 1.2f;
+            while (Time.realtimeSinceStartup < end) yield return null;
+            Check(count is >= 3 and <= 6, $"the reactions were read {count} times in 1.5 seconds");
+            Check(layer.focusController.focusedElement == focused, "refreshing took the focus away");
+
+            dialog.ClosePanel();
+            count = 0;
+            end = Time.realtimeSinceStartup + 0.8f;
+            while (Time.realtimeSinceStartup < end) yield return null;
+            Check(count == 0, "a closed dialog still reads the reactions");
             layer.RemoveFromHierarchy();
         }
 

@@ -103,25 +103,9 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
 
         private VisualElement MakeRow(int index)
         {
-            var row = new VisualElement { focusable = true };
-            row.AddToClassList("lab-row");
-            var name = new Label(_shown[index].Name) { enableRichText = false, pickingMode = PickingMode.Ignore };
-            name.AddToClassList("lab-row__text");
-            row.Add(name);
-            if (!_molecule.IsSolid())
-            {
-                var room = new Label(Amount.WriteVolume(_shown[index].Liquid.GetMaxVolume())) { pickingMode = PickingMode.Ignore };
-                room.AddToClassList("lab-row__detail");
-                row.Add(room);
-            }
-
-            row.AddManipulator(new Clickable(() => AddTo(index)));
-            row.RegisterCallback<NavigationSubmitEvent>(submit =>
-            {
-                submit.StopPropagation();
-                AddTo(index);
-            });
-            return row;
+            var bottle = _shown[index];
+            var room = _molecule.IsSolid() ? null : Amount.WriteVolume(bottle.Liquid.GetMaxVolume());
+            return LabRow.MakeChoice(bottle.Name, room, () => AddTo(index));
         }
     }
 }

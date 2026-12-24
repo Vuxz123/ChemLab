@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:lab="com.ethnicthv.chemlab.client.ui.notebook">
+    <Style src="Dialogs.uss" />
+    <ui:VisualElement class="dialog">
+        <ui:VisualElement class="lab-shade" />
+        <ui:VisualElement name="window" class="lab-window dialog__window dialog__window--search">
+            <ui:Label name="title" class="lab-title" />
+            <lab:LabField name="search" placeholder="Name or formula" class="lab-search" />
+            <ui:Label name="message" class="lab-small" />
+            <ui:ListView name="list" fixed-item-height="44" selection-type="Single" class="dialog__results" />
+            <ui:VisualElement class="dialog__buttons">
+                <ui:Button name="cancel-button" text="Close" class="lab-button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
