@@ -21,7 +21,7 @@ namespace com.ethnicthv.chemlab.client.tests
             Assert.AreEqual(64.51f, builder.Build().GetMass(), 0.01f);
         }
 
-        [TestCase(false, 350f)]
+        [TestCase(false, 350.15f)]
         [TestCase(true, 77f)]
         public void TryCreateBuilder_BoilingPoint_UsesTheChosenUnit(bool isKelvin, float expected)
         {

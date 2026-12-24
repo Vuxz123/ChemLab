@@ -86,7 +86,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
             public Builder BoilingPoint(float boilingPoint)
             {
-                return BoilingPointInKelvins(boilingPoint + 273.0F);
+                return BoilingPointInKelvins(boilingPoint + 273.15F);
             }
 
             public Builder BoilingPointInKelvins(float boilingPoint)

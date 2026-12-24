@@ -6,7 +6,13 @@ namespace com.ethnicthv.chemlab.engine.tests
 {
     public class MixtureHeatingTests
     {
-        private const float WaterBoilingPoint = 373f;
+        private const float WaterBoilingPoint = 373.15f;
+
+        [Test]
+        public void Water_BoilsAt100Degrees()
+        {
+            Assert.AreEqual(WaterBoilingPoint, Molecules.Water.GetBoilingPoint(), 0.001f);
+        }
 
         private Mixture _water;
         private float _energyToBoilingPoint;
