@@ -58,7 +58,12 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
 
         public static Vector3 FindPoint(GameObject target, HandPose pose)
         {
-            return target.GetComponentInParent<IUsePoint>()?.GetUsePoint(pose) ?? ToolPlace.GetTop(target);
+            var place = target.GetComponentInParent<IUsePoint>();
+            //Note: a flask in a stand is used at its own top
+            var tool = target.GetComponentInParent<IInteractable>() as Component;
+            var isInside = tool != null && place is Component owner && tool.transform != owner.transform &&
+                           tool.transform.IsChildOf(owner.transform);
+            return place == null || isInside ? ToolPlace.GetTop(target) : place.GetUsePoint(pose);
         }
     }
 }

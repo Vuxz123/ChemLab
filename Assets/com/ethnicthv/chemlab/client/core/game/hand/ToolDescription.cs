@@ -14,9 +14,13 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
             var name = tool.GetMainTransform().name;
             var named = target.GetComponentInParent<IHasName>()?.GetName();
             if (!string.IsNullOrEmpty(named)) name = $"{named} ({name})";
+            if (((Component)tool).TryGetComponent<IGauge>(out var gauge)) return $"{name}, {gauge.GetReading()}";
             var liquid = target.GetComponentInParent<IMixtureContainer>();
             if (liquid == null) return name;
-            return liquid.IsEmpty() ? $"{name}, empty" : $"{name}, {FormatVolume(liquid.GetVolume())} of {FormatVolume(liquid.GetMaxVolume())}";
+            var content = liquid.IsEmpty() ? $"{name}, empty" : $"{name}, {FormatVolume(liquid.GetVolume())} of {FormatVolume(liquid.GetMaxVolume())}";
+            //Note: the player looks at the flask during a titration, not at the scale above it
+            var above = target.GetComponentInParent<IGauge>();
+            return above == null ? content : $"{content} | {above.GetReading()}";
         }
 
         private static string FormatVolume(float liters)

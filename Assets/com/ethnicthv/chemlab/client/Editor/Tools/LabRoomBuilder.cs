@@ -47,7 +47,7 @@ namespace com.ethnicthv.chemlab.client.editor
         // How far they open, in degrees and centimeters
         private const float DoorTurn = 100;
         private static readonly Vector3 DrawerMove = new(0, 0, -36);
-        private const int JarsPerShelf = 4;
+        private const int JarsPerShelf = 5;
 
         // The free places in the models: the middle of the surface and the size of the room above it, in centimeters
         private static readonly (Vector3 Position, Vector3 Size)[] CabinetPlaces =
@@ -334,7 +334,7 @@ namespace com.ethnicthv.chemlab.client.editor
                 if (name.Contains("knob")) AddSink(counter, model, name);
                 //Note: the doors open to the player, to the left and to the right
                 else if (name.Contains("door"))
-                    AddDoor(counter.transform, model, part => part == name, new Vector3(0, pivot.x > 0 ? DoorTurn : -DoorTurn, 0), Vector3.zero);
+                    AddDoor(counter.transform, model, part => part == name, new Vector3(0, pivot.x > 0 ? -DoorTurn : DoorTurn, 0), Vector3.zero);
                 else AddDoor(counter.transform, model, part => part == name, Vector3.zero, DrawerMove);
             }
 
@@ -410,7 +410,7 @@ namespace com.ethnicthv.chemlab.client.editor
             var box = door.AddComponent<BoxCollider>();
             box.center = middle;
             box.size = new Vector3(width, height, thickness);
-            LabToolBuilder.Set(door.AddComponent<Door>(), "openTurn", new Vector3(0, side > 0 ? DoorTurn : -DoorTurn, 0));
+            LabToolBuilder.Set(door.AddComponent<Door>(), "openTurn", new Vector3(0, side > 0 ? -DoorTurn : DoorTurn, 0));
 
             void AddPiece(string material, Vector3 position, Vector3 size)
             {

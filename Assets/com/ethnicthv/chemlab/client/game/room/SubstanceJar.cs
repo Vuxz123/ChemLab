@@ -97,9 +97,15 @@ namespace com.ethnicthv.chemlab.client.game.room
         public List<(string name, Action onClick)> GetOptions()
         {
             var options = new List<(string name, Action onClick)>();
+            if (_substance.Secret != null && label.text != _substance.Secret) options.Add(("Show the answer", ShowSecret));
             if (_isExtra) options.Add(("Remove", () => Destroy(transform.parent.gameObject)));
             else if (transform.parent.position != _home) options.Add(("Put back", () => transform.parent.position = _home));
             return options;
+        }
+
+        private void ShowSecret()
+        {
+            label.text = transform.parent.name = _substance.Secret;
         }
 
         public List<(string name, Action onClick)> GetDropOptions(GameObject other)

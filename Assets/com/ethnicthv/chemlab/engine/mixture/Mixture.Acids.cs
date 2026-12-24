@@ -9,6 +9,11 @@ namespace com.ethnicthv.chemlab.engine.mixture
         private const double LowestAcidity = 1E-20;
         private const double HighestAcidity = 1E12;
 
+        private const float NeutralPH = 7;
+
+        // In moles per liter
+        private const double LeastWaterForPH = 5;
+
         // [H+][OH-] in water
         internal const double WaterProduct = 1E-14;
 
@@ -83,6 +88,38 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
             if (hasChanged) ChangeAcids(acidity, smallestPart, free, hydroxide);
             KeepDissolvedGas();
+        }
+
+        /// <summary>
+        /// How acidic the liquid is. The acids and bases are taken as they are once they have shared their protons.
+        /// </summary>
+        /// <returns> Whether there is enough water for a pH </returns>
+        public bool TryGetPH(out float ph)
+        {
+            ph = NeutralPH;
+            var water = GetWaterVolume() * Molecules.Water.GetPureConcentration();
+            if (water < LeastWaterForPH) return false;
+            if (!_isMixtureChecked) CheckMixture();
+
+            var families = _check.Acids;
+            if (_familyMoles == null || _familyMoles.Length < families.Count) _familyMoles = new double[families.Count + 8];
+            var protons = (double)GetMoles(Molecules.Proton) - GetMoles(Molecules.Hydroxide);
+            var all = Math.Abs(protons);
+            for (var f = 0; f < families.Count; f++)
+            {
+                _familyMoles[f] = 0;
+                for (var i = 0; i < families[f].Members.Length; i++)
+                {
+                    var moles = (double)GetMoles(families[f].Members[i]);
+                    _familyMoles[f] += moles;
+                    protons += i * moles;
+                }
+
+                all += _familyMoles[f];
+            }
+
+            if (all > 0) ph = (float)-Math.Log10(FindAcidity(protons, water));
+            return true;
         }
 
         private void ChangeAcids(double acidity, double smallestPart, double free, double hydroxide)

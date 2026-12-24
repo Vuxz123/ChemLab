@@ -50,6 +50,8 @@ namespace com.ethnicthv.chemlab.client.editor
             { "machine_desiccator", face => face.Part.Contains("mesh") ? "LabSteel" : "LabGlass" },
             { "heating_equipment_clay_triangle", _ => "LabPorcelain" },
             { "clamp_ring_clamp", _ => "LabSteel" },
+            { "clamp_titration_clamp_004", _ => "LabSteel" },
+            { "funnel_buret", face => face.Part.EndsWith("knob") ? "LabAccent" : "LabGlass" },
             { "misc_scoopula", _ => "LabSteel" },
             { "heating_equipment_electronic_thermometer", PaintThermometer },
             { "misc_scale", face => face.Part == "misc_scale" && face.Piece.min.y < -5 ? "LabDoorWood" : "LabBrass" },

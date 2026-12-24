@@ -20,14 +20,17 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
         [SerializeField] private ToolKind kind;
         [Tooltip("The widest tool that fits")]
         [SerializeField] private float width = 100;
+        [Tooltip("The highest tool that fits")]
+        [SerializeField] private float height = 100;
 
         public event Action Changed = delegate { };
 
         public Transform Tool { get; private set; }
         public bool IsFree => Tool == null;
 
-        public void Setup(ToolKind newKind, float newWidth)
+        public void Setup(ToolKind newKind, float newWidth, float newHeight = 100)
         {
+            height = newHeight;
             kind = newKind;
             width = newWidth;
         }
@@ -37,7 +40,7 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
             //Note: a stand cannot stand on itself
             if (!IsFree || transform.IsChildOf(tool) || !IsKind(tool)) return false;
             var size = ToolBox.GetBounds(tool).size;
-            return size.x <= width && size.z <= width;
+            return size.x <= width && size.z <= width && size.y <= height;
         }
 
         public void Put(Transform tool)

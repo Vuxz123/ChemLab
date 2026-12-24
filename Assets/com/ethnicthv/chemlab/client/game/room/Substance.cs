@@ -12,7 +12,7 @@ namespace com.ethnicthv.chemlab.client.game.room
     public class Substance
     {
         public string Name { get; }
-        public string Formula { get; }
+        public string Formula { get; private set; }
 
         /// <summary>
         /// The substance itself, or what is dissolved in water.
@@ -21,6 +21,12 @@ namespace com.ethnicthv.chemlab.client.game.room
 
         public bool IsSolid => _dissolved == null && Molecule.IsSolid();
         public bool IsSolution => _dissolved != null;
+
+        /// <summary> What the player has to find out, null if the name says it all </summary>
+        public string Secret { get; private set; }
+
+        private Indicator _indicator;
+        private float _indicatorGrams;
 
         // In moles per liter
         private readonly (Molecule Molecule, float Moles)[] _dissolved;
@@ -37,6 +43,21 @@ namespace com.ethnicthv.chemlab.client.game.room
             _dissolved = dissolved;
         }
 
+        /// <param name="grams"> In a liter of water </param>
+        public static Substance CreateIndicator(Indicator indicator, float grams)
+        {
+            return new Substance(indicator.Name, Molecules.Water, Array.Empty<(Molecule, float)>())
+            {
+                Formula = "", _indicator = indicator, _indicatorGrams = grams
+            };
+        }
+
+        public Substance WithSecret(string secret)
+        {
+            Secret = secret;
+            return this;
+        }
+
         public Mixture CreateMixture()
         {
             if (IsSolid) throw new InvalidOperationException(Name + " is a solid");
@@ -46,6 +67,7 @@ namespace com.ethnicthv.chemlab.client.game.room
             var mixture = Mixture.CreateMixture();
             mixture.AddMoles(Molecules.Water, part * Molecules.Water.GetPureConcentration(), out _);
             foreach (var (molecule, moles) in _dissolved) mixture.AddMoles(molecule, moles, out _);
+            if (_indicator != null) mixture.AddIndicator(_indicator, _indicatorGrams);
             return mixture;
         }
     }

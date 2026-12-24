@@ -26,6 +26,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
             {
                 _reactionResults[key] /= volumeIncreaseFactor;
             }
+
+            ScaleIndicators(1 / volumeIncreaseFactor);
         }
 
         public static (Mixture mixture, float amout) Mix(Dictionary<Mixture, float> mixtures)
@@ -99,6 +101,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 }
             }
 
+            foreach (var (mixture, amount) in mixtures) resultMixture.AddIndicatorsOf(mixture, amount / totalAmount);
+
             resultMixture._temperature = 0.0F;
             resultMixture.UpdateNextBoilingPoints();
             resultMixture.Heat(totalEnergy / totalAmount);
@@ -168,6 +172,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 gasMixture._reactionResults[entry.Key] = resultMoles / newTotalVolume;
             }
 
+            if (newLiquidVolume > 0.0F) liquidMixture.AddIndicatorsOf(this, initialVolume / newLiquidVolume);
             liquidMixture._temperature = _temperature;
             gasMixture._temperature = _temperature;
 
@@ -247,6 +252,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             }
 
             ScaleReactionResults(initialVolume / liquidVolume, gas);
+            if (liquidVolume > 0.0F) ScaleIndicators(initialVolume / liquidVolume);
 
             _molecules = null;
             _boiling = false;

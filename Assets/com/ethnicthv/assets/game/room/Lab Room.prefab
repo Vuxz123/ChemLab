@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 25052121789200199}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -5.7204, y: 7.6349998, z: 30.775}
+  m_LocalPosition: {x: -6.36165, y: 7.6349998, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -56,7 +56,7 @@ Transform:
   m_GameObject: {fileID: 164576089172081967}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -5.7204, y: 13.215, z: 30.775}
+  m_LocalPosition: {x: -6.36165, y: 13.215, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -298,7 +298,38 @@ Transform:
   m_GameObject: {fileID: 231125914956049429}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -15.023701, y: 13.215, z: 30.775}
+  m_LocalPosition: {x: -15.66495, y: 13.215, z: 30.775}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7036779520735332333}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &249173283979433049
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2565715950212417145}
+  m_Layer: 0
+  m_Name: Spot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2565715950212417145
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 249173283979433049}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 8.0716505, y: 7.6349998, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -376,7 +407,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: -100, z: 0}
+  openTurn: {x: 0, y: 100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &427399110076752697
@@ -563,7 +594,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: -100, z: 0}
+  openTurn: {x: 0, y: 100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &505845216038218945
@@ -591,7 +622,7 @@ Transform:
   m_GameObject: {fileID: 505845216038218945}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -3.5829, y: 13.215, z: 30.775}
+  m_LocalPosition: {x: -4.65165, y: 13.215, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -622,7 +653,7 @@ Transform:
   m_GameObject: {fileID: 529255242394878899}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 10.7487, y: 13.215, z: 30.775}
+  m_LocalPosition: {x: 10.534949, y: 13.215, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1879,9 +1910,40 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: 100, z: 0}
+  openTurn: {x: 0, y: -100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
+--- !u!1 &995846686553153984
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5145936480617584895}
+  m_Layer: 0
+  m_Name: Spot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5145936480617584895
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 995846686553153984}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 8.0716505, y: 13.215, z: 30.775}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7036779520735332333}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1061508488152433543
 GameObject:
   m_ObjectHideFlags: 0
@@ -1907,7 +1969,7 @@ Transform:
   m_GameObject: {fileID: 1061508488152433543}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.4453998, y: 7.6349998, z: 30.775}
+  m_LocalPosition: {x: -2.94165, y: 7.6349998, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2075,7 +2137,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: 100, z: 0}
+  openTurn: {x: 0, y: -100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &1148309395642965783
@@ -2139,6 +2201,14 @@ Transform:
   - {fileID: 225150609751401316}
   - {fileID: 5663393194044197486}
   - {fileID: 7721177081882397525}
+  - {fileID: 4443189197457059298}
+  - {fileID: 5877918421131018372}
+  - {fileID: 5145936480617584895}
+  - {fileID: 7884099397816969043}
+  - {fileID: 2502113624989653742}
+  - {fileID: 4076202203021656728}
+  - {fileID: 2565715950212417145}
+  - {fileID: 4530988114537304260}
   m_Father: {fileID: 2591301374814216767}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1159627937989903787
@@ -2213,7 +2283,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: 100, z: 0}
+  openTurn: {x: 0, y: -100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &1164623997402327206
@@ -2464,6 +2534,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.core.game.hand.ToolSlot
   kind: 1
   width: 0.5
+  height: 100
 --- !u!1 &1218212365732545610
 GameObject:
   m_ObjectHideFlags: 0
@@ -2681,7 +2752,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: 100, z: 0}
+  openTurn: {x: 0, y: -100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &1237722794505366111
@@ -2867,7 +2938,7 @@ Transform:
   m_GameObject: {fileID: 1264685435751467577}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 12.8862, y: 7.6349998, z: 30.775}
+  m_LocalPosition: {x: 12.24495, y: 7.6349998, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2944,7 +3015,7 @@ Transform:
   m_GameObject: {fileID: 1443402619956456946}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 15.023701, y: 7.6349998, z: 30.775}
+  m_LocalPosition: {x: 13.95495, y: 7.6349998, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3917,7 +3988,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: 100, z: 0}
+  openTurn: {x: 0, y: -100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &1701619933580241556
@@ -4082,7 +4153,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: 100, z: 0}
+  openTurn: {x: 0, y: -100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &1872387005658293428
@@ -4110,7 +4181,7 @@ Transform:
   m_GameObject: {fileID: 1872387005658293428}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 15.023701, y: 13.215, z: 30.775}
+  m_LocalPosition: {x: 13.95495, y: 13.215, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4653,6 +4724,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.core.game.hand.ToolSlot
   kind: 1
   width: 0.5
+  height: 100
 --- !u!1 &1991643449236205506
 GameObject:
   m_ObjectHideFlags: 0
@@ -5997,7 +6069,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: -100, z: 0}
+  openTurn: {x: 0, y: 100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &2316413881235108394
@@ -6025,7 +6097,7 @@ Transform:
   m_GameObject: {fileID: 2316413881235108394}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -3.5829, y: 7.6349998, z: 30.775}
+  m_LocalPosition: {x: -4.65165, y: 7.6349998, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6552,6 +6624,37 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 84, y: 41.935688, z: 2}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &2382622507491872082
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2502113624989653742}
+  m_Layer: 0
+  m_Name: Spot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2502113624989653742
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2382622507491872082}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -10.534949, y: 7.6349998, z: 30.775}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7036779520735332333}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2389248024072459992
 GameObject:
   m_ObjectHideFlags: 0
@@ -6843,7 +6946,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: -100, z: 0}
+  openTurn: {x: 0, y: 100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &2416401454906432017
@@ -7664,7 +7767,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: -100, z: 0}
+  openTurn: {x: 0, y: 100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &2650165482647722755
@@ -8452,7 +8555,7 @@ Transform:
   m_GameObject: {fileID: 2916464504885515523}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 17.161201, y: 7.6349998, z: 30.775}
+  m_LocalPosition: {x: 15.66495, y: 7.6349998, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8962,7 +9065,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: -100, z: 0}
+  openTurn: {x: 0, y: 100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &3045470689281719626
@@ -9092,7 +9195,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: -100, z: 0}
+  openTurn: {x: 0, y: 100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &3058620433903836338
@@ -9904,7 +10007,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: 100, z: 0}
+  openTurn: {x: 0, y: -100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &3352985012508457028
@@ -10146,7 +10249,7 @@ Transform:
   m_GameObject: {fileID: 3394680633315822552}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 7.8579, y: 7.6349998, z: 30.775}
+  m_LocalPosition: {x: 6.36165, y: 7.6349998, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -10177,7 +10280,7 @@ Transform:
   m_GameObject: {fileID: 3399882492450838788}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.5829, y: 13.215, z: 30.775}
+  m_LocalPosition: {x: 2.94165, y: 13.215, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -10310,7 +10413,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: 100, z: 0}
+  openTurn: {x: 0, y: -100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &3420958669668429863
@@ -10495,6 +10598,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.core.game.hand.ToolSlot
   kind: 1
   width: 0.5
+  height: 100
 --- !u!1 &3451485756619171836
 GameObject:
   m_ObjectHideFlags: 0
@@ -10745,6 +10849,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.core.game.hand.ToolSlot
   kind: 0
   width: 6
+  height: 100
 --- !u!1 &3478655815291211281
 GameObject:
   m_ObjectHideFlags: 0
@@ -10770,7 +10875,7 @@ Transform:
   m_GameObject: {fileID: 3478655815291211281}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -12.8862, y: 13.215, z: 30.775}
+  m_LocalPosition: {x: -13.95495, y: 13.215, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -11144,7 +11249,7 @@ Transform:
   m_GameObject: {fileID: 3539729942802450622}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5.7204, y: 13.215, z: 30.775}
+  m_LocalPosition: {x: 4.65165, y: 13.215, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -11429,7 +11534,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: 100, z: 0}
+  openTurn: {x: 0, y: -100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &3634947051274689097
@@ -11504,7 +11609,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: -100, z: 0}
+  openTurn: {x: 0, y: 100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &3724040348570052548
@@ -11597,6 +11702,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &3766947808130303903
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4530988114537304260}
+  m_Layer: 0
+  m_Name: Spot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4530988114537304260
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3766947808130303903}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 17.37495, y: 7.6349998, z: 30.775}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7036779520735332333}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3791339322752349157
 GameObject:
   m_ObjectHideFlags: 0
@@ -12279,7 +12415,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: -100, z: 0}
+  openTurn: {x: 0, y: 100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &3962705846806931508
@@ -12307,7 +12443,7 @@ Transform:
   m_GameObject: {fileID: 3962705846806931508}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.4453998, y: 13.215, z: 30.775}
+  m_LocalPosition: {x: 1.2316496, y: 13.215, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -13668,7 +13804,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: 100, z: 0}
+  openTurn: {x: 0, y: -100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &4538565595122927812
@@ -13903,7 +14039,7 @@ Transform:
   m_GameObject: {fileID: 4571846403359012750}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7.8579, y: 7.6349998, z: 30.775}
+  m_LocalPosition: {x: -8.0716505, y: 7.6349998, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -15165,7 +15301,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: -100, z: 0}
+  openTurn: {x: 0, y: 100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &5005214480341870331
@@ -15532,7 +15668,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: 100, z: 0}
+  openTurn: {x: 0, y: -100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &5118549975080699698
@@ -15958,9 +16094,40 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: -100, z: 0}
+  openTurn: {x: 0, y: 100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
+--- !u!1 &5184655282953067368
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5877918421131018372}
+  m_Layer: 0
+  m_Name: Spot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5877918421131018372
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5184655282953067368}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.2316496, y: 13.215, z: 30.775}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7036779520735332333}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5202419076361314390
 GameObject:
   m_ObjectHideFlags: 0
@@ -16154,7 +16321,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: -100, z: 0}
+  openTurn: {x: 0, y: 100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &5336250370385520292
@@ -16284,7 +16451,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: -100, z: 0}
+  openTurn: {x: 0, y: 100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &5379060999802610598
@@ -16561,7 +16728,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: 100, z: 0}
+  openTurn: {x: 0, y: -100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &5444338826022606790
@@ -16842,6 +17009,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.core.game.hand.ToolSlot
   kind: 2
   width: 3
+  height: 100
 --- !u!1 &5487110566549549205
 GameObject:
   m_ObjectHideFlags: 0
@@ -17294,7 +17462,7 @@ Transform:
   m_GameObject: {fileID: 5599217803605688893}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.5829, y: 7.6349998, z: 30.775}
+  m_LocalPosition: {x: 2.94165, y: 7.6349998, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -17462,7 +17630,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: 100, z: 0}
+  openTurn: {x: 0, y: -100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &5642945587943582492
@@ -17717,7 +17885,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: -100, z: 0}
+  openTurn: {x: 0, y: 100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &5775939908296646631
@@ -18068,7 +18236,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: 100, z: 0}
+  openTurn: {x: 0, y: -100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &5842606494025799782
@@ -18229,6 +18397,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.core.game.hand.ToolSlot
   kind: 1
   width: 0.5
+  height: 100
 --- !u!1 &5862763092560953698
 GameObject:
   m_ObjectHideFlags: 0
@@ -18589,7 +18758,7 @@ Transform:
   m_GameObject: {fileID: 5989982525118172092}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 7.8579, y: 13.215, z: 30.775}
+  m_LocalPosition: {x: 6.36165, y: 13.215, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -18757,7 +18926,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: -100, z: 0}
+  openTurn: {x: 0, y: 100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &6109446607578689452
@@ -18887,7 +19056,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: -100, z: 0}
+  openTurn: {x: 0, y: 100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &6135423417190757284
@@ -18915,7 +19084,7 @@ Transform:
   m_GameObject: {fileID: 6135423417190757284}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5.7204, y: 7.6349998, z: 30.775}
+  m_LocalPosition: {x: 4.65165, y: 7.6349998, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -19036,7 +19205,7 @@ Transform:
   m_GameObject: {fileID: 6252560180353808235}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 12.8862, y: 13.215, z: 30.775}
+  m_LocalPosition: {x: 12.24495, y: 13.215, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -19184,7 +19353,7 @@ Transform:
   m_GameObject: {fileID: 6276564377719860315}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -12.8862, y: 7.6349998, z: 30.775}
+  m_LocalPosition: {x: -13.95495, y: 7.6349998, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -19687,7 +19856,7 @@ Transform:
   m_GameObject: {fileID: 6439684061170720948}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -10.7487, y: 13.215, z: 30.775}
+  m_LocalPosition: {x: -12.24495, y: 13.215, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -19992,7 +20161,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: 100, z: 0}
+  openTurn: {x: 0, y: -100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &6553849725399263618
@@ -20097,7 +20266,7 @@ Transform:
   m_GameObject: {fileID: 6569454829467492297}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 17.161201, y: 13.215, z: 30.775}
+  m_LocalPosition: {x: 15.66495, y: 13.215, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -20693,7 +20862,7 @@ Transform:
   m_GameObject: {fileID: 6824182712049636976}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.4453998, y: 7.6349998, z: 30.775}
+  m_LocalPosition: {x: 1.2316496, y: 7.6349998, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -21429,34 +21598,42 @@ MonoBehaviour:
   - {fileID: 26477251925521648}
   - {fileID: 8533775364278039795}
   - {fileID: 7332060764377965580}
+  - {fileID: 4443189197457059298}
   - {fileID: 2368957958122974594}
   - {fileID: 7244984072018253454}
   - {fileID: 264005464961445839}
   - {fileID: 4925588040618216682}
+  - {fileID: 5877918421131018372}
   - {fileID: 7972721158125217815}
   - {fileID: 6353199508856293768}
   - {fileID: 8173046566213268896}
   - {fileID: 6808831996125551098}
+  - {fileID: 5145936480617584895}
   - {fileID: 3030356610297788422}
   - {fileID: 225150609751401316}
   - {fileID: 5663393194044197486}
   - {fileID: 7721177081882397525}
+  - {fileID: 7884099397816969043}
   - {fileID: 23329220723469528}
   - {fileID: 4378023857143169989}
   - {fileID: 5567297951540988923}
   - {fileID: 3807896942890047723}
+  - {fileID: 2502113624989653742}
   - {fileID: 2832749806143078801}
   - {fileID: 8979554538427180237}
   - {fileID: 9009522988854527628}
   - {fileID: 3881945127481280279}
+  - {fileID: 4076202203021656728}
   - {fileID: 6914038040391081663}
   - {fileID: 7494785365654933901}
   - {fileID: 3324875107381255419}
   - {fileID: 6249477625221205153}
+  - {fileID: 2565715950212417145}
   - {fileID: 2353402666332390887}
   - {fileID: 7018410688057334435}
   - {fileID: 6688407999367415256}
   - {fileID: 1063770835781390901}
+  - {fileID: 4530988114537304260}
   counters:
   - {fileID: 1429924886010998204}
 --- !u!1 &7003736891400728850
@@ -21531,7 +21708,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: 100, z: 0}
+  openTurn: {x: 0, y: -100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &7008910756875823410
@@ -22574,7 +22751,7 @@ Transform:
   m_GameObject: {fileID: 7197985037887289069}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -15.023701, y: 7.6349998, z: 30.775}
+  m_LocalPosition: {x: -15.66495, y: 7.6349998, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -22707,7 +22884,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: -100, z: 0}
+  openTurn: {x: 0, y: 100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &7300474403766171865
@@ -23379,7 +23556,7 @@ Transform:
   m_GameObject: {fileID: 7393913232592795949}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 10.7487, y: 7.6349998, z: 30.775}
+  m_LocalPosition: {x: 10.534949, y: 7.6349998, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -24123,7 +24300,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: 100, z: 0}
+  openTurn: {x: 0, y: -100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &7588592816729431277
@@ -24490,6 +24667,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.core.game.hand.ToolSlot
   kind: 1
   width: 0.5
+  height: 100
+--- !u!1 &7687575712644504763
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4076202203021656728}
+  m_Layer: 0
+  m_Name: Spot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4076202203021656728
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7687575712644504763}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.2316496, y: 7.6349998, z: 30.775}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7036779520735332333}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7695002792977470619
 GameObject:
   m_ObjectHideFlags: 0
@@ -25258,7 +25467,7 @@ Transform:
   m_GameObject: {fileID: 7815823009597440369}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -17.161201, y: 13.215, z: 30.775}
+  m_LocalPosition: {x: -17.37495, y: 13.215, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -25481,7 +25690,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: 100, z: 0}
+  openTurn: {x: 0, y: -100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &7874469953406467402
@@ -26791,7 +27000,7 @@ Transform:
   m_GameObject: {fileID: 8217638221904436900}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -17.161201, y: 7.6349998, z: 30.775}
+  m_LocalPosition: {x: -17.37495, y: 7.6349998, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -27884,6 +28093,37 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 8290692129428088636}
   m_maskType: 0
+--- !u!1 &8521128533638550985
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4443189197457059298}
+  m_Layer: 0
+  m_Name: Spot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4443189197457059298
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8521128533638550985}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -10.534949, y: 13.215, z: 30.775}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7036779520735332333}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8610749303728586387
 GameObject:
   m_ObjectHideFlags: 0
@@ -28315,6 +28555,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.core.game.hand.ToolSlot
   kind: 1
   width: 0.5
+  height: 100
 --- !u!1 &8702707486067676355
 GameObject:
   m_ObjectHideFlags: 0
@@ -28433,7 +28674,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: 100, z: 0}
+  openTurn: {x: 0, y: -100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &8729804150533691623
@@ -28551,7 +28792,7 @@ Transform:
   m_GameObject: {fileID: 8752570460233921844}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -10.7487, y: 7.6349998, z: 30.775}
+  m_LocalPosition: {x: -12.24495, y: 7.6349998, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -28647,6 +28888,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &8761332473102299557
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7884099397816969043}
+  m_Layer: 0
+  m_Name: Spot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7884099397816969043
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8761332473102299557}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 17.37495, y: 13.215, z: 30.775}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7036779520735332333}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8780555943347331378
 GameObject:
   m_ObjectHideFlags: 0
@@ -28774,7 +29046,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: -100, z: 0}
+  openTurn: {x: 0, y: 100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &8793447143475313714
@@ -28919,7 +29191,7 @@ Transform:
   m_GameObject: {fileID: 8799853051465867228}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.4453998, y: 13.215, z: 30.775}
+  m_LocalPosition: {x: -2.94165, y: 13.215, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -29357,6 +29629,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.core.game.hand.ToolSlot
   kind: 2
   width: 4
+  height: 100
 --- !u!1 &8872535852887731884
 GameObject:
   m_ObjectHideFlags: 0
@@ -30010,7 +30283,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83230cc879e831447ac8c4acb775d779, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.device.Door
-  openTurn: {x: 0, y: -100, z: 0}
+  openTurn: {x: 0, y: 100, z: 0}
   openMove: {x: 0, y: 0, z: 0}
   duration: 0.45
 --- !u!1 &9051297867385437211
@@ -30349,7 +30622,7 @@ Transform:
   m_GameObject: {fileID: 9122665095102807230}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7.8579, y: 13.215, z: 30.775}
+  m_LocalPosition: {x: -8.0716505, y: 13.215, z: 30.775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

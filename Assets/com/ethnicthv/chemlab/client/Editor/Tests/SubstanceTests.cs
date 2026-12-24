@@ -62,7 +62,7 @@ namespace com.ethnicthv.chemlab.client.tests
             Assert.IsNotNull(StaticReactions.SodiumDissolution);
         }
 
-        private static List<Substance> GetAll()
+        internal static List<Substance> GetAll()
         {
             var translator = new FakeTranslator();
             MoleculeNames.AddTo(translator);

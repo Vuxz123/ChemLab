@@ -28,3 +28,4 @@ MonoBehaviour:
   door: {fileID: 8300000, guid: 17af248b3559b2d46964290dfefae18b, type: 3}
   beep: {fileID: 8300000, guid: e1bd1510c7e30614485ac34d85a877d2, type: 3}
   grains: {fileID: 8300000, guid: 044764c856c84c8479bdff6977126d00, type: 3}
+  drop: {fileID: 8300000, guid: 17561e05c4b5ce04098a0ab304aa110d, type: 3}

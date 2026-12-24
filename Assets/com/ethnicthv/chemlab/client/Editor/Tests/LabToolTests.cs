@@ -20,7 +20,8 @@ namespace com.ethnicthv.chemlab.client.tests
         private static IEnumerable<string> ContainerNames => LabToolBuilder.Containers.Select(container => container.Name).Append(LabToolBuilder.CentrifugeTube);
 
         private static IEnumerable<string> ToolNames =>
-            ContainerNames.Concat(new[] { "Hot Plate", "Bunsen Burner", "Evaporating Dish", "Watch Glass", "Spoon", "Thermometer", "Test Tube Rack", "Iron Stand" });
+            ContainerNames.Concat(new[] { "Hot Plate", "Bunsen Burner", "Evaporating Dish", "Watch Glass", "Spoon", "Thermometer", "Test Tube Rack", "Iron Stand",
+                "Titration Stand", "Pipet", "Dropper", "pH Meter", "Litmus Paper" });
 
         [TestCaseSource(nameof(ToolNames))]
         public void Tool_IsSolidAndCanBeTaken(string name)
@@ -76,6 +77,7 @@ namespace com.ethnicthv.chemlab.client.tests
 
         [TestCase("Test Tube Rack", 6)]
         [TestCase("Iron Stand", 2)]
+        [TestCase("Titration Stand", 1)]
         [TestCase("Hot Plate", 1)]
         public void Tool_HasPlacesForOthers(string name, int count)
         {

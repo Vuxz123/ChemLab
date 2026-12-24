@@ -139,6 +139,26 @@ namespace com.ethnicthv.chemlab.client.tests
         }
 
         [Test]
+        public void Doors_OpenToThePlayer()
+        {
+            var count = 0;
+            foreach (var door in Find<Door>())
+            {
+                var turn = new SerializedObject(door).FindProperty("openTurn").vector3Value;
+                if (Mathf.Approximately(turn.y, 0)) continue;
+                count++;
+                //Note: the front of all furniture is at its negative z
+                var middle = door.GetComponentInChildren<MeshFilter>().sharedMesh.bounds.center;
+                if (door.TryGetComponent<BoxCollider>(out var box)) middle = box.center;
+                var closed = door.transform.localRotation * middle;
+                var open = door.transform.localRotation * Quaternion.Euler(turn) * middle;
+                Assert.Less(open.z, closed.z - 0.5f * middle.magnitude, $"{door.name} in {door.transform.parent.name} opens to the inside");
+            }
+
+            Assert.Greater(count, 20);
+        }
+
+        [Test]
         public void EveryJar_IsBehindADoor()
         {
             var doors = Find<Door>().Select(door => door.GetComponent<Collider>().bounds).ToList();

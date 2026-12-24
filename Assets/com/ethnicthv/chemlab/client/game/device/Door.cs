@@ -19,6 +19,8 @@ namespace com.ethnicthv.chemlab.client.game.device
         private Vector3 _closedPosition;
         private Quaternion _closedRotation;
         private float _part;
+        private Collider _collider;
+        private LayerMask _playerLayer;
 
         public bool IsOpen { get; private set; }
         public override bool IsClosed => !IsOpen && _part <= 0;
@@ -28,6 +30,8 @@ namespace com.ethnicthv.chemlab.client.game.device
         {
             _closedPosition = transform.localPosition;
             _closedRotation = transform.localRotation;
+            _collider = GetComponent<Collider>();
+            _playerLayer = LayerMask.GetMask("Ignore Raycast");
         }
 
         public string GetOperation()
@@ -51,6 +55,8 @@ namespace com.ethnicthv.chemlab.client.game.device
             var part = Mathf.SmoothStep(0, 1, _part);
             transform.SetLocalPositionAndRotation(_closedPosition + part * openMove,
                 _closedRotation * Quaternion.Euler(part * openTurn));
+            //Note: it opens to the player, who would be stuck behind it
+            if (_collider != null) _collider.excludeLayers = IsClosed ? 0 : _playerLayer;
         }
     }
 }

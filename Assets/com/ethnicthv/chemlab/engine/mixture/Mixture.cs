@@ -109,6 +109,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             foreach (var (molecule, state) in _states) copy._states[molecule] = state;
             foreach (var (molecule, moles) in _solidMolecules) copy._solidMolecules[molecule] = moles;
             foreach (var (result, moles) in _reactionResults) copy._reactionResults[result] = moles;
+            copy.AddIndicatorsOf(this, 1);
             copy._check = _check;
             copy._recentChecks = _recentChecks;
             copy._novelMolecules.AddRange(_novelMolecules);
@@ -258,6 +259,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         {
             _mixtureComposition.Clear();
             _solidMolecules.Clear();
+            _indicators = null;
             _isMixtureChecked = false;
         }
 
@@ -277,7 +279,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             foreach (var (molecule, moles) in _mixtureComposition)
             {
                 if (moles * (1.0F - _states[molecule]) <= 0.0F) continue;
-                var liquid = MixColors(_mixtureComposition, _states);
+                var liquid = AddDyes(MixColors(_mixtureComposition, _states));
                 return AddSalts(liquid, floatingPart);
             }
 

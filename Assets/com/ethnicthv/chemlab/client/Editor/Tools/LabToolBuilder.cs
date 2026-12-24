@@ -41,6 +41,7 @@ namespace com.ethnicthv.chemlab.client.editor
         {
             ("Beaker", "bottle_glassware_beaker_large"),
             ("Erlenmeyer Flask", "bottle_glassware_erlenmeyer_flask_large"),
+            ("Small Erlenmeyer Flask", "bottle_glassware_erlenmeyer_flask_small"),
             ("Florence Flask", "bottle_glassware_florence_flask_large"),
             ("Round Bottom Flask", "bottle_glassware_round_bottom_flask_large"),
             ("Filtering Flask", "bottle_glassware_filtering_flask_large"),
@@ -66,18 +67,38 @@ namespace com.ethnicthv.chemlab.client.editor
             Directory.CreateDirectory(ToolFolder);
             LabMaterials.BuildAll();
             LabEffectBuilder.BuildAll();
-            foreach (var (name, model) in Containers) Save(name, visual => AddContainer(visual, model));
-            Save(CentrifugeTube, visual => AddContainer(visual, "bottle_glassware_centrifuge_tube", 0.66f * Scale));
-            Save("Spoon", AddSpoon);
-            Save("Thermometer", AddThermometer);
-            Save("Test Tube Rack", AddTubeRack);
-            Save("Iron Stand", AddIronStand);
-            Save("Hot Plate", AddHotPlate);
-            Save("Bunsen Burner", AddBurner);
-            Save("Evaporating Dish", visual => AddDish(visual, AddPaintedModel(visual, "dish_evaporating_dish")));
-            Save("Watch Glass", visual => AddDish(visual,
-                AddModel(visual, "dish_watch_glass", _ => true, _ => LabMaterials.Get("LabGlass"))[0]));
+            foreach (var name in Tools.Keys) Build(name);
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary> Make only this tool again </summary>
+        public static void Build(string name)
+        {
+            Save(name, Tools[name]);
+        }
+
+        private static readonly Dictionary<string, Action<GameObject>> Tools = CreateTools();
+
+        private static Dictionary<string, Action<GameObject>> CreateTools()
+        {
+            var tools = Containers.ToDictionary(container => container.Name,
+                container => (Action<GameObject>)(visual => AddContainer(visual, container.Model)));
+            tools[CentrifugeTube] = visual => AddContainer(visual, "bottle_glassware_centrifuge_tube", 0.66f * Scale);
+            tools["Spoon"] = AddSpoon;
+            tools["Thermometer"] = AddThermometer;
+            tools["pH Meter"] = AddPhMeter;
+            tools["Litmus Paper"] = AddLitmusPaper;
+            tools["Pipet"] = visual => AddPipet(visual, "bottle_pipet", 0.01f, false, 1, 2, 5, 10);
+            tools["Dropper"] = visual => AddPipet(visual, "bottle_dropper", 0.002f, true);
+            tools["Titration Stand"] = AddTitrationStand;
+            tools["Test Tube Rack"] = AddTubeRack;
+            tools["Iron Stand"] = AddIronStand;
+            tools["Hot Plate"] = AddHotPlate;
+            tools["Bunsen Burner"] = AddBurner;
+            tools["Evaporating Dish"] = visual => AddDish(visual, AddPaintedModel(visual, "dish_evaporating_dish"));
+            tools["Watch Glass"] = visual => AddDish(visual,
+                AddModel(visual, "dish_watch_glass", _ => true, _ => LabMaterials.Get("LabGlass"))[0]);
+            return tools;
         }
 
         private static void Save(string name, Action<GameObject> addParts)
@@ -115,11 +136,7 @@ namespace com.ethnicthv.chemlab.client.editor
             var glass = model.Find(part => part.sharedMaterial.name == "LabGlass");
             var shape = Bake(visual, glass);
 
-            var liquid = AddChild(visual, "Liquid").AddComponent<MeshFilter>();
-            AddRenderer(liquid.gameObject, LiquidOrder, LabMaterials.Get("LabLiquid"));
-            liquid.gameObject.SetActive(false);
-            var vessel = visual.AddComponent<Vessel>();
-            vessel.Setup(shape, liquid, LabMaterials.Get("GasTube"));
+            var vessel = AddLiquid(visual, shape);
 
             var fire = AddEffect(visual, "BurnGas", FlameOrder);
             PlaceFlame(fire, shape.Top, 8 * shape.GetSmallestRadius(shape.Top));
@@ -135,6 +152,16 @@ namespace com.ethnicthv.chemlab.client.editor
             Set(burner, "bottleBehaviour", bottle);
             Set(burner, "fireEffect", fire);
             AddName(visual);
+        }
+
+        private static Vessel AddLiquid(GameObject visual, VesselShape shape)
+        {
+            var liquid = AddChild(visual, "Liquid").AddComponent<MeshFilter>();
+            AddRenderer(liquid.gameObject, LiquidOrder, LabMaterials.Get("LabLiquid"));
+            liquid.gameObject.SetActive(false);
+            var vessel = visual.AddComponent<Vessel>();
+            vessel.Setup(shape, liquid, LabMaterials.Get("GasTube"));
+            return vessel;
         }
 
         private static void AddHotPlate(GameObject visual)
@@ -206,8 +233,20 @@ namespace com.ethnicthv.chemlab.client.editor
 
         private static void AddThermometer(GameObject visual)
         {
+            AddProbe<Thermometer>(visual);
+        }
+
+        private static void AddPhMeter(GameObject visual)
+        {
+            var body = AddProbe<PhMeter>(visual);
+            body.sharedMaterials = body.sharedMaterials
+                .Select(material => material.name == "LabRed" ? LabMaterials.Get("LabAccent") : material).ToArray();
+        }
+
+        private static MeshRenderer AddProbe<T>(GameObject visual) where T : Probe
+        {
             //Note: with the display up
-            AddPaintedModel(visual, "heating_equipment_electronic_thermometer", null,
+            var body = AddPaintedModel(visual, "heating_equipment_electronic_thermometer", null,
                 Quaternion.AngleAxis(-90, Vector3.right) * Quaternion.AngleAxis(180, Vector3.up));
             var bounds = GetSolidBounds(visual);
             var text = AddText(visual, "Display", 1.3f);
@@ -215,8 +254,200 @@ namespace com.ethnicthv.chemlab.client.editor
             text.color = Color.black;
             text.transform.localPosition = new Vector3(0, bounds.size.y + 0.02f, -0.26f * bounds.size.z);
             text.transform.localRotation = Quaternion.Euler(90, 0, 0);
-            Set(visual.AddComponent<Thermometer>(), "display", text);
+            Set(visual.AddComponent<T>(), "display", text);
             Widen(visual);
+            return body;
+        }
+
+        // A strip, with the end that is dipped away from the player
+        private static void AddLitmusPaper(GameObject visual)
+        {
+            const float width = 0.35f, length = 1.8f, thickness = 0.03f, dipped = 0.6f;
+            AddStrip("Paper", -dipped / 2, length - dipped, "LabPaper");
+            var tip = AddStrip("Tip", (length - dipped) / 2, dipped, "LabPowder");
+            var box = visual.AddComponent<BoxCollider>();
+            box.size = new Vector3(width, thickness, length);
+            box.center = Vector3.up * thickness / 2;
+            var paper = visual.AddComponent<LitmusPaper>();
+            Set(paper, "tip", tip);
+            Set(paper, "mass", 1f);
+            Widen(visual);
+
+            MeshRenderer AddStrip(string name, float place, float size, string material)
+            {
+                var strip = AddChild(visual, name);
+                strip.transform.localPosition = new Vector3(0, thickness / 2, place);
+                strip.transform.localScale = new Vector3(width, thickness, size);
+                strip.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+                return AddRenderer(strip, GlassOrder, LabMaterials.Get(material));
+            }
+        }
+
+        // It lies on the table with the tip away from the player
+        private static void AddPipet(GameObject visual, string modelName, float capacity, bool isDropwise, params float[] volumes)
+        {
+            var tube = AddChild(visual, "Tube");
+            var parts = AddModel(tube, modelName, _ => true,
+                material => LabMaterials.Get(material.name.Contains("25%") ? "LabGlass" : "LabRubber"));
+            var size = tube.GetComponent<BoxCollider>().size;
+            UnityEngine.Object.DestroyImmediate(tube.GetComponent<BoxCollider>());
+            var glass = parts[0];
+            var (vertices, triangles) = ReadGlass(tube, glass);
+            var shape = VesselBaker.Bake(vertices, triangles, vertices.Min(vertex => vertex.y) + 0.02f);
+            var vessel = AddLiquid(tube, shape);
+            tube.transform.localRotation = Quaternion.Euler(-90, 0, 0);
+            tube.transform.localPosition = new Vector3(0, size.z / 2, size.y / 2);
+
+            var box = visual.AddComponent<BoxCollider>();
+            box.size = new Vector3(size.x, size.z, size.y);
+            box.center = Vector3.up * size.z / 2;
+            var pipet = visual.AddComponent<Pipet>();
+            Set(pipet, "capacity", capacity);
+            Set(pipet, "isDropwise", isDropwise);
+            Set(pipet, "vessel", vessel);
+            Set(pipet, "mass", 20f);
+            SetNumbers(pipet, "volumes", volumes);
+            Widen(visual);
+        }
+
+        // The bulb of rubber is a part of the same mesh
+        private static (Vector3[] Vertices, int[] Triangles) ReadGlass(GameObject visual, MeshRenderer part)
+        {
+            var (vertices, _) = ReadMesh(visual, part);
+            var materials = part.sharedMaterials;
+            var glass = Array.FindIndex(materials, material => material.name == "LabGlass");
+            var triangles = part.GetComponent<MeshFilter>().sharedMesh.GetTriangles(glass);
+            var used = triangles.Distinct().ToList();
+            var places = used.Select((vertex, place) => (vertex, place)).ToDictionary(pair => pair.vertex, pair => pair.place);
+            return (used.Select(vertex => vertices[vertex]).ToArray(), triangles.Select(vertex => places[vertex]).ToArray());
+        }
+
+        // The tube is above the origin, so that it can be filled as any other container
+        private static void AddTitrationStand(GameObject visual)
+        {
+            const string model = "funnel_buret";
+            //Note: measured in the models, in centimeters
+            const float plateTop = 3.3f, tipHeight = 22, tipDepth = 26.26f, tapDepth = 8.25f, rodPlace = 12.6f, rodHeight = 61.5f;
+            //Note: the model holds more than a liter, so the tube is made thin and the tap is made small
+            const float length = 0.5f, tapSize = 0.3f, milliliters = 50;
+            var stand = AddPart(visual, "heating_equipment_iron_stand", new Vector3(-0.7f, 5.1f, rodPlace - 1.95f), Quaternion.identity);
+            var origin = tipHeight + length * tipDepth;
+            AddPart(visual, "clamp_titration_clamp_004", new Vector3(1.6f, origin + 9, rodPlace), Quaternion.Euler(0, -90, 0));
+
+            var glass = AddPart(visual, "Buret Tube", new Vector3(0, origin, 0), Quaternion.identity, model, name => name == model);
+            var bottom = Scale * (origin - length * tapDepth);
+            var narrow = Bake(length);
+            var width = length * Mathf.Sqrt(milliliters / 1000 / GetExactCapacity(narrow));
+            var shape = Bake(width);
+
+            var tap = Scale * (origin - length * tapDepth) * Vector3.up;
+            var nozzle = AddPart(visual, "Buret Tap", Vector3.zero, Quaternion.identity, model, name => name.EndsWith("nozzle"));
+            PlaceTap(nozzle, Vector3.zero);
+            var pivot = new Vector3(-11.08f, -tapDepth, 0);
+            var knob = AddPart(visual, "Buret Knob", Vector3.zero, Quaternion.identity, model, name => name.EndsWith("knob"), pivot);
+            PlaceTap(knob, pivot);
+            AddMarks(visual, shape, (int)milliliters);
+
+            var bounds = stand.bounds;
+            var box = visual.AddComponent<BoxCollider>();
+            box.size = new Vector3(bounds.size.x, Scale * plateTop, bounds.size.z);
+            box.center = new Vector3(bounds.center.x, Scale * plateTop / 2, bounds.center.z);
+            AddBox("Rod", new Vector3(-0.7f, rodHeight / 2, rodPlace), new Vector3(3, rodHeight, 3));
+            AddBox("Tube", new Vector3(0, origin + length * 20, 0), new Vector3(4, length * 76, 4));
+
+            var vessel = AddLiquid(visual, shape);
+            var bottle = visual.AddComponent<BottleBehaviour>();
+            Set(bottle, "heatConductivity", 1f);
+            Set(bottle, "maxVolume", milliliters / 1000);
+            Set(bottle, "emptyMass", 2000f);
+            Set(bottle, "vessel", vessel);
+
+            visual.AddComponent<SlotGroup>();
+            var plate = AddSlot(visual, "Plate", Vector3.up * Scale * plateTop, ToolSlot.ToolKind.Container, 3);
+            plate.Setup(ToolSlot.ToolKind.Container, 3, Scale * (tipHeight - plateTop));
+            var tip = AddChild(visual, "Tip").transform;
+            tip.localPosition = Vector3.up * Scale * tipHeight;
+            var buret = visual.AddComponent<Buret>();
+            Set(buret, "vessel", vessel);
+            Set(buret, "plate", plate);
+            Set(buret, "tip", tip);
+            Set(buret, "knob", knob.transform);
+
+            VesselShape Bake(float thickness)
+            {
+                glass.transform.localScale = Scale * new Vector3(thickness, length, thickness);
+                var (vertices, triangles) = ReadMesh(visual, glass);
+                return VesselBaker.Bake(vertices, triangles, bottom);
+            }
+
+            void PlaceTap(MeshRenderer part, Vector3 place)
+            {
+                part.transform.localScale = Vector3.one * Scale * tapSize;
+                part.transform.localPosition = tap + Scale * tapSize * (place + Vector3.up * tapDepth);
+            }
+
+            void AddBox(string name, Vector3 center, Vector3 size)
+            {
+                var part = AddChild(visual, name).AddComponent<BoxCollider>();
+                part.center = Scale * center;
+                part.size = Scale * size;
+            }
+        }
+
+        /// <summary>
+        /// A line for each milliliter that has left, on the side of the player, and a number for each ten.
+        /// </summary>
+        private static void AddMarks(GameObject visual, VesselShape shape, int milliliters)
+        {
+            const int steps = 10;
+            const float gap = 0.006f;
+            var (vertices, normals, triangles) = (new List<Vector3>(), new List<Vector3>(), new List<int>());
+            for (var mark = 0; mark <= milliliters; mark++)
+            {
+                var height = shape.FindHeight(Vessel.FullPart * (1 - (float)mark / milliliters));
+                var radius = shape.GetSmallestRadius(height) / 0.92f + gap;
+                var (turn, thickness) = mark % 10 == 0 ? (170f, 0.018f) : mark % 5 == 0 ? (120f, 0.014f) : (60f, 0.009f);
+                for (var i = 0; i <= steps; i++)
+                {
+                    var direction = Quaternion.Euler(0, 180 + turn * ((float)i / steps - 0.5f), 0) * Vector3.forward;
+                    foreach (var side in new[] { -1, 1 })
+                    {
+                        vertices.Add(direction * radius + Vector3.up * (height + side * thickness / 2));
+                        normals.Add(direction);
+                    }
+
+                    if (i == 0) continue;
+                    var last = vertices.Count - 1;
+                    //Note: from both sides, as the glass can be looked through
+                    triangles.AddRange(new[] { last - 3, last - 2, last - 1, last - 1, last - 2, last });
+                    triangles.AddRange(new[] { last - 3, last - 1, last - 2, last - 1, last, last - 2 });
+                }
+
+                if (mark % 10 != 0) continue;
+                var number = AddText(visual, $"Mark {mark}", 1.5f);
+                number.rectTransform.sizeDelta = new Vector2(0.5f, 0.3f);
+                number.transform.localPosition = new Vector3(radius + 0.2f, height, -radius);
+                number.color = Color.black;
+                number.text = mark.ToString();
+            }
+
+            var mesh = new Mesh { name = "Buret Marks" };
+            mesh.SetVertices(vertices);
+            mesh.SetNormals(normals);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateBounds();
+            var marks = AddChild(visual, "Marks");
+            marks.AddComponent<MeshFilter>().sharedMesh = LabModelPainter.SaveMesh(mesh);
+            AddRenderer(marks, GlassOrder + 1, LabMaterials.Get("LabRubber"));
+        }
+
+        private static void SetNumbers(Component component, string field, float[] numbers)
+        {
+            var serialized = new SerializedObject(component);
+            var property = serialized.FindProperty(field);
+            property.arraySize = numbers.Length;
+            for (var i = 0; i < numbers.Length; i++) property.GetArrayElementAtIndex(i).floatValue = numbers[i];
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void AddTubeRack(GameObject visual)
@@ -269,10 +500,11 @@ namespace com.ethnicthv.chemlab.client.editor
             }
         }
 
-        private static MeshRenderer AddPart(GameObject visual, string modelName, Vector3 position, Quaternion rotation)
+        private static MeshRenderer AddPart(GameObject visual, string name, Vector3 position, Quaternion rotation,
+            string modelName = null, Predicate<string> isWanted = null, Vector3 pivot = default)
         {
-            var (mesh, materials) = LabModelPainter.Paint(modelName);
-            var part = AddChild(visual, modelName);
+            var (mesh, materials) = LabModelPainter.Paint(modelName ?? name, name, isWanted ?? (_ => true), pivot);
+            var part = AddChild(visual, name);
             part.transform.localPosition = Scale * position;
             part.transform.localRotation = rotation;
             part.transform.localScale = Vector3.one * Scale;
@@ -390,9 +622,14 @@ namespace com.ethnicthv.chemlab.client.editor
             return VesselBaker.FindFloor(vertices, triangles);
         }
 
+        private static float GetExactCapacity(VesselShape shape)
+        {
+            return Vessel.FullPart * shape.Volume / (Scale * Scale * Scale) / CubicCentimetersPerLiter;
+        }
+
         private static float GetCapacity(VesselShape shape)
         {
-            var liters = Vessel.FullPart * shape.Volume / (Scale * Scale * Scale) / CubicCentimetersPerLiter;
+            var liters = GetExactCapacity(shape);
             //Note: two digits are enough
             var digit = Mathf.Pow(10, Mathf.Floor(Mathf.Log10(liters)) - 1);
             return Mathf.Round(liters / digit) * digit;

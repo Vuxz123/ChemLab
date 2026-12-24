@@ -20,10 +20,11 @@ namespace com.ethnicthv.chemlab.client.editor
         private const float AxisOffset = 0.0007f;
         private const float Tolerance = 0.0001f;
 
-        public static VesselShape Bake(Vector3[] vertices, int[] triangles)
+        /// <param name="bottom"> Where the inside ends, if the model is open there </param>
+        public static VesselShape Bake(Vector3[] vertices, int[] triangles, float? bottom = null)
         {
             var size = vertices.Max(vertex => vertex.y) - vertices.Min(vertex => vertex.y);
-            var floor = FindFloor(vertices, triangles);
+            var floor = bottom ?? FindFloor(vertices, triangles);
 
             var heights = new List<float>();
             var radii = new List<float>();

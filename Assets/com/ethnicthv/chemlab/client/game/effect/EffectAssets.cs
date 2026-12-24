@@ -30,6 +30,7 @@ namespace com.ethnicthv.chemlab.client.game.effect
         public AudioClip door;
         public AudioClip beep;
         public AudioClip grains;
+        public AudioClip drop;
 
         private static EffectAssets _instance;
 
