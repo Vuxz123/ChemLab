@@ -94,7 +94,19 @@ namespace com.ethnicthv.chemlab.client.core.game
             { "acetyl_chloride", "Acetyl Chloride" }, { "acetamide", "Acetamide" }, { "salicylic_acid", "Salicylic Acid" },
             { "aspirin", "Aspirin" }, { "tributyrin", "Tributyrin" }, { "potassium_iodide", "Potassium Iodide" },
             { "potassium_permanganate", "Potassium Permanganate" }, { "potassium_dichromate", "Potassium Dichromate" },
-            { "sodium_thiosulfate", "Sodium Thiosulfate" }, { "copper_I_iodide", "Copper(I) Iodide" }
+            { "sodium_thiosulfate", "Sodium Thiosulfate" }, { "copper_I_iodide", "Copper(I) Iodide" },
+
+            // Peroxide, manganese, sulfides and complexes
+            { "hydrogen_peroxide", "Hydrogen Peroxide" }, { "hydroperoxide", "Hydroperoxide" }, { "hypoiodite", "Hypoiodite" },
+            { "manganate", "Manganate" }, { "manganese_IV_ion", "Manganese(IV) Ion" }, { "manganese_IV_oxide", "Manganese(IV) Oxide" },
+            { "potassium_manganate", "Potassium Manganate" }, { "hydrogen_sulfide", "Hydrogen Sulfide" },
+            { "hydrogensulfide", "Hydrogen Sulfide Ion" }, { "sulfide", "Sulfide" }, { "sodium_sulfide", "Sodium Sulfide" },
+            { "iron_II_sulfide", "Iron(II) Sulfide" }, { "lead_II_ion", "Lead(II) Ion" }, { "lead_II_nitrate", "Lead(II) Nitrate" },
+            { "lead_II_iodide", "Lead(II) Iodide" }, { "chromite", "Chromite" }, { "plumbite", "Plumbite" },
+            { "chromium_III_chloride", "Chromium(III) Chloride" }, { "chromium_III_hydroxide", "Chromium(III) Hydroxide" },
+            { "thiocyanate", "Thiocyanate" }, { "iron_III_thiocyanate_ion", "Iron(III) Thiocyanate Ion" },
+            { "potassium_thiocyanate", "Potassium Thiocyanate" }, { "ammonium_chloride", "Ammonium Chloride" },
+            { "copper_I_oxide", "Copper(I) Oxide" }, { "iodoform", "Iodoform" }, { "chloroform", "Chloroform" }
         };
 
         // Of single atoms with a negative charge

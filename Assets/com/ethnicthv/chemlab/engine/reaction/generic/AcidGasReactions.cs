@@ -31,17 +31,18 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
         // In moles for a liter. Boiling water holds none, but the equilibrium constant needs a number
         private const double SmallestSolubility = 1E-6;
 
-        // The ion takes two protons to give the gas and a molecule of water. With the gas, it gives the other ion twice
-        private static readonly (Molecule Ion, Molecule Gas, Molecule OtherIon)[] Gases =
+        // The ion takes two protons to give the gas and water, if it has an oxygen for it. With the gas, it gives the other ion twice
+        private static readonly (Molecule Ion, Molecule Gas, Molecule OtherIon, int Water)[] Gases =
         {
-            (Molecules.Carbonate, Molecules.CarbonDioxide, Molecules.Hydrogencarbonate),
-            (Molecules.Sulfite, Molecules.SulfurDioxide, Molecules.Hydrogensulfite)
+            (Molecules.Carbonate, Molecules.CarbonDioxide, Molecules.Hydrogencarbonate, 1),
+            (Molecules.Sulfite, Molecules.SulfurDioxide, Molecules.Hydrogensulfite, 1),
+            (Molecules.Sulfide, Molecules.HydrogenSulfide, Molecules.Hydrogensulfide, 0)
         };
 
         public IEnumerable<WaterReaction> FindReactions(WaterReactionContext context)
         {
             var (fluids, solids) = (context.Fluids, context.Solids);
-            foreach (var (ion, gas, otherIon) in Gases)
+            foreach (var (ion, gas, otherIon, water) in Gases)
             {
                 var hasAcid = fluids.Contains(Molecules.Proton);
                 var hasGas = fluids.Contains(gas);
@@ -58,7 +59,7 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
                     if (hasAcid)
                     {
                         yield return Create(salt, ion, count, new[] { (Molecules.Proton, 2) },
-                            new[] { (gas, 1), (Molecules.Water, 1) },
+                            AddWater(gas, water),
                             temperature => 1 / (first.GetConstant(temperature) * second.GetConstant(temperature) *
                                                 GetSolubility(gas, temperature)), AcidRate, AcidEnergy,
                             mixture => GetWeakAcidSlowing(mixture, salt.Reactants[0].Molecule));
@@ -66,13 +67,18 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
 
                     if (hasGas)
                     {
-                        yield return Create(salt, ion, count, new[] { (gas, 1), (Molecules.Water, 1) },
+                        yield return Create(salt, ion, count, AddWater(gas, water),
                             new[] { (otherIon, 2) },
                             temperature => first.GetConstant(temperature) * GetSolubility(gas, temperature) /
                                            second.GetConstant(temperature), GasRate, GasEnergy, null);
                     }
                 }
             }
+        }
+
+        private static (Molecule, int)[] AddWater(Molecule gas, int water)
+        {
+            return water == 0 ? new[] { (gas, 1) } : new[] { (gas, 1), (Molecules.Water, water) };
         }
 
         //Note: less than 1, as the weak acids make it faster

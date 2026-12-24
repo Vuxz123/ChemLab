@@ -44,6 +44,9 @@ namespace com.ethnicthv.chemlab.client.game.room
             (Molecules.Iodine, 0.05f), (Molecules.PotassiumIon, 0.15f), (Molecules.Iodide, 0.15f)
         };
 
+        // About 10%, as the pure one is too dangerous to be sold
+        private static readonly (Molecule, float)[] PeroxideSolution = { (Molecules.HydrogenPeroxide, 3f) };
+
         public Substance(string name, Molecule molecule)
         {
             Name = name;
@@ -57,6 +60,11 @@ namespace com.ethnicthv.chemlab.client.game.room
             {
                 Name = $"{name} Solution";
                 _dissolved = IodineSolution;
+            }
+            else if (molecule == Molecules.HydrogenPeroxide)
+            {
+                Name = $"{name} Solution";
+                _dissolved = PeroxideSolution;
             }
 
             Formula = molecule.GetSerlializedMolecularFormula(false);

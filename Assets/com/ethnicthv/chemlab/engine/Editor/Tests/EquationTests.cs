@@ -69,6 +69,11 @@ namespace com.ethnicthv.chemlab.engine.tests
             new object[] { "K2Cr2O7 + 2KOH → 2K2CrO4 + H2O", 25, new[] { (Dichromate, .1f), (PotassiumIon, .6f), (Hydroxide, .4f) } },
             new object[] { "10FeSO4 + 2KMnO4 + 8H2SO4 → 5Fe2(SO4)3 + K2SO4 + 2MnSO4 + 8H2O", 25,
                 new[] { (Permanganate, .02f), (PotassiumIon, .02f), (Iron2Ion, .2f), (Sulfate, .2f), (SulfuricAcid, .5f) } },
+            new object[] { "2H2O2 → O2↑ + 2H2O", 25, new[] { (HydrogenPeroxide, 1f), (ManganeseDioxide, .1f) } },
+            new object[] { "2KMnO4 + 3MnSO4 + 2H2O → 5MnO2↓ + K2SO4 + 2H2SO4", 25, new[] { (Permanganate, .02f), (PotassiumIon, .02f), (ManganeseIon, .03f), (Sulfate, .03f) } },
+            new object[] { "2NaOH + I2 → NaI + NaIO + H2O", 25, new[] { (Iodine, .05f), (SodiumIon, .5f), (Hydroxide, .5f) } },
+            new object[] { "FeS + 2HCl → FeCl2 + H2S↑", 25, new[] { (IronSulfide, .2f), (Proton, 1f), (Chloride, 1f) } },
+            new object[] { "H2S + CuSO4 → CuS↓ + H2SO4", 25, new[] { (Copper2Ion, .1f), (Sulfate, .1f), (HydrogenSulfide, .05f) } },
             new object[] { "NH4Cl + NaOH → NaCl + NH3 + H2O", 25, new[] { (Ammonium, .5f), (Chloride, .5f), (SodiumIon, .5f), (Hydroxide, .5f) } }
         };
 

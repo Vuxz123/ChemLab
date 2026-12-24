@@ -12,7 +12,8 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
 {
     /// <summary>
     /// An acid puts water on a double bond or takes it out of an alcohol, and dry hydrogen halides open the bond too. The
-    /// hydrogen goes to the carbon that has more of them already, as the rule of Markovnikov says.
+    /// hydrogen goes to the carbon that has more of them already, as the rule of Markovnikov says. Permanganate loses its color
+    /// with a double bond and puts two hydroxides on it.
     /// </summary>
     public sealed class AlkeneReactions : OrganicReaction
     {
@@ -36,6 +37,11 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
         private const double HalideEnergy = 70;
         private const double HalideHeat = -80;
 
+        // Estimated, the color is gone after some seconds
+        private const double PermanganateRate = 5;
+        private const double PermanganateEnergy = 35;
+        private const double PermanganateHeat = -800;
+
         private static readonly Molecule[] Halides = { Molecules.HydrobromicAcid, Molecules.HydrochloricAcid };
 
         protected override IEnumerable<(Molecule Molecule, Molecule Reagent)> FindPairs(ReactionContext context)
@@ -44,6 +50,7 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
             {
                 if (context.ContainsMolecule(Molecules.Proton)) yield return (alkene, Molecules.Water);
                 foreach (var halide in Halides.Where(context.ContainsMolecule)) yield return (alkene, halide);
+                if (context.ContainsMolecule(Molecules.Permanganate)) yield return (alkene, Molecules.Permanganate);
             }
 
             foreach (var alcohol in GetMembers(context, MoleculeGroup.Alcohol))
@@ -55,6 +62,9 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
 
         protected override IEnumerable<ReactingReaction> Create(Molecule molecule, Molecule reagent)
         {
+            if (reagent == Molecules.Permanganate)
+                return molecule.GetAtomsInGroup(MoleculeGroup.Alkene).Cast<UnsaturatedFunctionalGroup>()
+                    .Select(bond => AddHydroxides(molecule, bond)).Where(reaction => reaction != null);
             return reagent == Molecules.Proton || reagent == Molecules.SulfuricAcid
                 ? TakeWater(molecule, reagent)
                 : molecule.GetAtomsInGroup(MoleculeGroup.Alkene).Cast<UnsaturatedFunctionalGroup>()
@@ -85,6 +95,21 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
                     yield return Build("hydrogen_halide_addition", reactants, products, null, BromideRates[degree] / ways.Count *
                         (reagent == Molecules.HydrobromicAcid ? 1 : ChloridePart), HalideEnergy, HalideHeat);
             }
+        }
+
+        private static ReactingReaction AddHydroxides(Molecule molecule, UnsaturatedFunctionalGroup bond)
+        {
+            //Note: hydrogen peroxide only gives the atoms here
+            var oxygens = Molecules.HydrogenPeroxide.GetAtoms().Where(atom => atom.GetElement() == Element.Oxygen).ToList();
+            var products = Rearrange(molecule, Molecules.HydrogenPeroxide, new[] { (bond.First, bond.Second), (oxygens[0], oxygens[1]) }, new[]
+            {
+                (bond.First, bond.Second, Bond.BondType.Single), (bond.First, oxygens[0], Bond.BondType.Single),
+                (bond.Second, oxygens[1], Bond.BondType.Single)
+            });
+            if (products == null) return null;
+            return Start("dihydroxylation", PermanganateRate, PermanganateEnergy, PermanganateHeat).AddReactant(molecule, 3, 1)
+                .AddReactant(Molecules.Permanganate, 2, 1).AddReactant(Molecules.Water, 4, 0).AddProduct(products[0], 3)
+                .AddProduct(Molecules.ManganeseDioxide, 2).AddProduct(Molecules.Hydroxide, 2).Build();
         }
 
         private static IEnumerable<ReactingReaction> TakeWater(Molecule molecule, Molecule acid)

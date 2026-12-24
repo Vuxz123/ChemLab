@@ -314,7 +314,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             foreach (var (solid, moles) in _solidMolecules)
             {
                 //Note: metals stay in one piece
-                if (!solid.IsSalt) continue;
+                if (solid.IsMetal) continue;
 
                 var solidGrams = moles * solid.GetMass();
                 grams += solidGrams;

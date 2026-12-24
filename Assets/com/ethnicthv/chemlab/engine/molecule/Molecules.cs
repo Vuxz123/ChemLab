@@ -230,6 +230,46 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule Tetrathionate = Builder().ID("tetrathionate")
             .Structure(Formula.Deserialize("linear:O^-1S(=O)(=O)SSS(=O)(=O)O^-1")).Build();
 
+        public static readonly Molecule Manganate = Builder().ID("manganate")
+            .Structure(Formula.Deserialize("linear:O^-1Mn(=O)(=O)O^-1")).Color(unchecked((int)0xF0107838)).Build();
+
+        // Hydrogen peroxide loses its first proton in a base. It has no color, and breaks up before it boils
+        public static readonly Molecule HydrogenPeroxide = Builder().ID("hydrogen_peroxide")
+            .Structure(Formula.Deserialize("linear:OO")).BoilingPoint(150.2f).Density(1450f).MolarHeatCapacity(89.1f).Build();
+
+        public static readonly Molecule Hydroperoxide = Builder().ID("hydroperoxide")
+            .Structure(Formula.Deserialize("linear:OO^-1")).Build();
+
+        public static readonly Molecule Hypoiodite = Builder().ID("hypoiodite")
+            .Structure(Formula.Deserialize("linear:IO^-1")).Build();
+
+        public static readonly Molecule HydrogenSulfide = Builder().ID("hydrogen_sulfide")
+            .Structure(Formula.Deserialize("linear:S")).BoilingPoint(-60.3f).Density(949f).MolarHeatCapacity(34.2f)
+            .GasSolubility(0.1, -19.1).Tag(MoleculeTag.AcutelyToxic).Tag(MoleculeTag.Smelly).Build();
+
+        public static readonly Molecule Hydrogensulfide = Builder().ID("hydrogensulfide")
+            .Structure(Formula.Deserialize("linear:S^-1")).Tag(MoleculeTag.Smelly).Build();
+
+        public static readonly Molecule Sulfide = Builder().ID("sulfide")
+            .Structure(Formula.Deserialize("linear:S^-2")).Build();
+
+        public static readonly Molecule LeadIon = Builder().ID("lead_II_ion")
+            .Structure(Formula.Deserialize("linear:Pb^2")).Density(900.0F).Build();
+
+        public static readonly Molecule Chromite = Builder().ID("chromite")
+            .Structure(Formula.Deserialize("linear:OCr^-1(O)(O)O")).MolarHeatCapacity(300F)
+            .Color(unchecked((int)0xA0207840)).Build();
+
+        public static readonly Molecule Plumbite = Builder().ID("plumbite")
+            .Structure(Formula.Deserialize("linear:OPb^-1(O)O")).MolarHeatCapacity(250F).Build();
+
+        public static readonly Molecule Thiocyanate = Builder().ID("thiocyanate")
+            .Structure(Formula.Deserialize("linear:N^-1=C=S")).Build();
+
+        public static readonly Molecule IronThiocyanateIon = Builder().ID("iron_III_thiocyanate_ion")
+            .Structure(Formula.Deserialize("linear:Fe^2N=C=S")).MolarHeatCapacity(150F)
+            .Color(unchecked((int)0xFFA00C0C)).Build();
+
         // Always dissolved here, as it is only used as a catalyst
         public static readonly Molecule IronTribromide = Builder().ID("iron_III_bromide")
             .Structure(Formula.Deserialize("linear:BrFe(Br)Br"))
@@ -454,6 +494,9 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         // Water turns these into hydroxide at once, so they are only in solids
 
+        public static readonly Molecule Manganese4Ion = Builder().ID("manganese_IV_ion")
+            .Structure(Formula.Deserialize("linear:Mn^4")).Density(900.0F).Build();
+
         public static readonly Molecule Oxide = Builder().ID("oxide")
             .Structure(Formula.Deserialize("linear:O^-2")).Build();
 
@@ -576,7 +619,37 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .Structure(Formula.Deserialize("linear:Na^1.Na^1.O^-1S(=S)(=O)O^-1")).Density(1667f)
             .Solubility(76).SolubilityAt((0, 50.2), (40, 104)).Build();
 
+        public static readonly Molecule PotassiumManganate = Builder().ID("potassium_manganate")
+            .Structure(Formula.Deserialize("linear:K^1.K^1.O^-1Mn(=O)(=O)O^-1")).Density(2780f)
+            .Color(unchecked((int)0xFF104828)).Build();
+
+        public static readonly Molecule PotassiumThiocyanate = Builder().ID("potassium_thiocyanate")
+            .Structure(Formula.Deserialize("linear:K^1.N^-1=C=S")).Density(1886f).Solubility(217).Build();
+
+        public static readonly Molecule SodiumSulfide = Builder().ID("sodium_sulfide")
+            .Structure(Formula.Deserialize("linear:Na^1.Na^1.S^-2")).Density(1856f).Solubility(18.6)
+            .Color(unchecked((int)0xFFF0E4B8)).Build();
+
+        public static readonly Molecule LeadNitrate = Builder().ID("lead_II_nitrate")
+            .Structure(Formula.Deserialize("linear:Pb^2.O^-1N^1(=O)O^-1.O^-1N^1(=O)O^-1")).Density(4530f).Build();
+
+        public static readonly Molecule ChromiumTrichloride = Builder().ID("chromium_III_chloride")
+            .Structure(Formula.Deserialize("linear:Cr^3.Cl^-1.Cl^-1.Cl^-1")).Density(2870f).Solubility(58.5).Build();
+
+        public static readonly Molecule AmmoniumChloride = Builder().ID("ammonium_chloride")
+            .Structure(Formula.Deserialize("linear:N^1.Cl^-1")).Density(1519f).Build();
+
         // Salts that nearly do not dissolve
+
+        public static readonly Molecule IronSulfide = Builder().ID("iron_II_sulfide")
+            .Structure(Formula.Deserialize("linear:Fe^2.S^-2")).Density(4840f).Build();
+
+        public static readonly Molecule LeadIodide = Builder().ID("lead_II_iodide")
+            .Structure(Formula.Deserialize("linear:Pb^2.I^-1.I^-1")).Density(6160f).Color(unchecked((int)0xFFF4C814)).Build();
+
+        public static readonly Molecule ChromiumTrihydroxide = Builder().ID("chromium_III_hydroxide")
+            .Structure(Formula.Deserialize("linear:Cr^3.O^-1.O^-1.O^-1")).Density(3110f)
+            .SolubilityProduct(6.7E-31).Color(unchecked((int)0xFF7C9A84)).Build();
 
         public static readonly Molecule CopperIodide = Builder().ID("copper_I_iodide")
             .Structure(Formula.Deserialize("linear:Cu^1.I^-1")).Density(5670f)
@@ -618,7 +691,25 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .Structure(Formula.Deserialize("linear:Cu^2.O^-1C(=O)O^-1")).Density(3900f)
             .SolubilityProduct(1.4E-10).Color(unchecked((int)0xFF5FB58A)).Build();
 
+        // Yellow crystals that are not made of ions
+        public static readonly Molecule Iodoform = Builder().ID("iodoform")
+            .Structure(Formula.Deserialize("linear:IC(I)I")).BoilingPoint(218f).Density(4008f).Solid()
+            .Color(unchecked((int)0xFFF2E03C)).Tag(MoleculeTag.Smelly).Build();
+
+        public static readonly Molecule Chloroform = Builder().ID("chloroform")
+            .Structure(Formula.Deserialize("linear:ClC(Cl)Cl")).BoilingPoint(61.2f).Density(1489f).MolarHeatCapacity(114f)
+            .Tag(MoleculeTag.Smelly).Build();
+
         // Oxides
+
+        //Note: no acid gives the free ion, so the product is only so small that nothing dissolves
+        public static readonly Molecule ManganeseDioxide = Builder().ID("manganese_IV_oxide")
+            .Structure(Formula.Deserialize("linear:Mn^4.O^-2.O^-2")).Density(5026f).SolubilityProduct(1E-80)
+            .Color(unchecked((int)0xFF30221A)).Build();
+
+        public static readonly Molecule Copper1Oxide = Builder().ID("copper_I_oxide")
+            .Structure(Formula.Deserialize("linear:Cu^1.Cu^1.O^-2")).Density(6000f)
+            .Color(unchecked((int)0xFFB03C1E)).Build();
 
         public static readonly Molecule MagnesiumOxide = Builder().ID("magnesium_oxide")
             .Structure(Formula.Deserialize("linear:Mg^2.O^-2")).Density(3600f).Build();

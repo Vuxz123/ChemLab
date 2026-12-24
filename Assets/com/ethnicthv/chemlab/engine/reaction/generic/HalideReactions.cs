@@ -64,6 +64,8 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
             {
                 var element = halide.Halogen.GetElement();
                 if (!InWater.TryGetValue(element, out var rates) || !CanLeave(molecule, halide)) continue;
+                //Note: three halogens on a carbon hold each other, so chloroform and iodoform stay
+                if (GetNeighbors(molecule, halide.Carbon).Count(atom => InWater.ContainsKey(atom.GetElement())) > 2) continue;
 
                 var products = Rearrange(molecule, Molecules.Water, new[] { (halide.Carbon, halide.Halogen), (oxygen, hydrogen) },
                     new[] { (halide.Carbon, oxygen, Bond.BondType.Single) }.Append((halide.Halogen, hydrogen, Bond.BondType.Single)));

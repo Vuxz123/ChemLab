@@ -64,6 +64,11 @@ namespace com.ethnicthv.chemlab.engine.reaction
             ReactingReaction.CreateBuilder().Acid(Molecules.BenzoicAcid, Molecules.Benzoate, 4.2f, 0.4f);
             ReactingReaction.CreateBuilder().Acid(Molecules.Anilinium, Molecules.Aniline, 4.6f, 30.9f);
 
+            //Note: these are calculated from the energies of the NBS
+            ReactingReaction.CreateBuilder().Acid(Molecules.HydrogenPeroxide, Molecules.Hydroperoxide, 11.69f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.HydrogenSulfide, Molecules.Hydrogensulfide, 6.99f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.Hydrogensulfide, Molecules.Sulfide, 12.55f);
+
             AromaticReactions.Register();
             OrganicReactions.Register();
             WaterReactions.Register();

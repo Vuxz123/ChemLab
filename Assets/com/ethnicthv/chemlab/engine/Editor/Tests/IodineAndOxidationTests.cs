@@ -81,7 +81,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         public void Halogen_LosesItsColorInABase_AndGetsItBackInAnAcid(string id, string oxide)
         {
             var halogen = Molecule.GetMolecule(id);
-            var bottle = new Bottle((halogen, 0.03f), (Molecules.SodiumIon, 0.5f), (Molecules.Hydroxide, 0.5f)).Wait(120);
+            var bottle = new Bottle((halogen, 0.03f), (Molecules.SodiumIon, 0.5f), (Molecules.Hydroxide, 0.5f)).Wait(7200, 0.5f);
             Assert.AreEqual(0.01f, bottle.Moles(Molecule.GetMolecule(oxide)), 0.0005f);
             Assert.AreEqual(0, bottle.All(halogen), 0.001f);
 

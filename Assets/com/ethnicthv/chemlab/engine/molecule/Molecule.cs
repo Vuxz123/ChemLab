@@ -274,6 +274,9 @@ namespace com.ethnicthv.chemlab.engine.molecule
             return _isSolid;
         }
 
+        /// <summary> A pure metal that stays in one piece. Other solids are powders </summary>
+        public bool IsMetal => _isSolid && !IsSalt && GetAtoms().Count == 1;
+
         public bool IsUnsolvableGas()
         {
             return _tags.Contains(MoleculeTag.UnsolvableGas);

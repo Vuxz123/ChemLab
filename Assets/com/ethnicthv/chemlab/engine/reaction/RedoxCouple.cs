@@ -8,6 +8,13 @@ using com.ethnicthv.chemlab.engine.molecule;
 
 namespace com.ethnicthv.chemlab.engine.reaction
 {
+    public enum RedoxWay
+    {
+        Both,
+        OnlyTakes,
+        OnlyGives
+    }
+
     /// <summary>
     /// Two substances that become each other when they take or give electrons, as Cu2+ and Cu. Only the substances have to
     /// be known: the rest of the half-reaction and its potential are calculated.
@@ -39,7 +46,16 @@ namespace com.ethnicthv.chemlab.engine.reaction
             Balance(Molecules.NitricAcid, Molecules.NitrogenDioxide, 0.024, 2),
             //Note: the same for this one, which is very slow when it is cold
             new RedoxCouple(Molecules.SulfuricAcid, Molecules.SulfurDioxide, 2, new[] { (Molecules.SulfuricAcid, 2) },
-                new[] { (Molecules.SulfurDioxide, 1), (Molecules.Sulfate, 1), (Molecules.Water, 2) }, 1E-7, 1, 80)
+                new[] { (Molecules.SulfurDioxide, 1), (Molecules.Sulfate, 1), (Molecules.Water, 2) }, 1E-7, 1, 80),
+            new RedoxCouple(Molecules.HydrogenPeroxide, Molecules.Water, 2,
+                new[] { (Molecules.HydrogenPeroxide, 1), (Molecules.Proton, 2) }, new[] { (Molecules.Water, 2) }, 0.001, 1, 56,
+                RedoxWay.OnlyTakes),
+            new RedoxCouple(Molecules.Oxygen, Molecules.HydrogenPeroxide, 2,
+                new[] { (Molecules.Oxygen, 1), (Molecules.Proton, 2) }, new[] { (Molecules.HydrogenPeroxide, 1) }, 0.001, 1, 50,
+                RedoxWay.OnlyGives),
+            Balance(Molecules.ManganeseDioxide, Molecules.ManganeseIon, 0.001, activationEnergy: 60),
+            Balance(Molecules.Sulfate, Molecules.Hydrogensulfite, way: RedoxWay.OnlyGives),
+            Balance(Molecules.Sulfate, Molecules.Sulfite, way: RedoxWay.OnlyGives)
         }.Concat(FindMetals()).Append(CreateInBase("Zn", Molecules.Zincate)).Append(CreateInBase("Al", Molecules.Aluminate)).ToList();
 
         /// <summary> The one that takes the electrons </summary>
@@ -60,12 +76,16 @@ namespace com.ethnicthv.chemlab.engine.reaction
         /// <summary> In kJ for a mole </summary>
         public readonly double ActivationEnergy;
 
+        /// <summary> Some would need far more energy than there is to go the other way, or a catalyst </summary>
+        public readonly RedoxWay Way;
+
         // Everything on each side of the half-reaction, except the electrons
         private readonly (Molecule Molecule, int Count)[] _oxidizedSide;
         private readonly (Molecule Molecule, int Count)[] _reducedSide;
 
         private RedoxCouple(Molecule oxidized, Molecule reduced, int electrons, (Molecule, int)[] oxidizedSide,
-            (Molecule, int)[] reducedSide, double speed = 1, double order = 1, double activationEnergy = 40)
+            (Molecule, int)[] reducedSide, double speed = 1, double order = 1, double activationEnergy = 40,
+            RedoxWay way = RedoxWay.Both)
         {
             Oxidized = oxidized;
             Reduced = reduced;
@@ -75,6 +95,7 @@ namespace com.ethnicthv.chemlab.engine.reaction
             Speed = speed;
             Order = order;
             ActivationEnergy = activationEnergy;
+            Way = way;
 
             var energy = ReactionEnergy.Find(oxidizedSide, reducedSide) ??
                          throw new ArgumentException("The energy of " + oxidized.GetFullID() + " is not known");
@@ -102,7 +123,8 @@ namespace com.ethnicthv.chemlab.engine.reaction
         /// <summary>
         /// Add water, protons and electrons until both sides have the same atoms and charge.
         /// </summary>
-        private static RedoxCouple Balance(Molecule oxidized, Molecule reduced, double speed = 1, double order = 1)
+        internal static RedoxCouple Balance(Molecule oxidized, Molecule reduced, double speed = 1, double order = 1,
+            double activationEnergy = 40, RedoxWay way = RedoxWay.Both)
         {
             var (atoms, reducedAtoms) = (oxidized.GetMolecularFormula(), reduced.GetMolecularFormula());
             var main = atoms.Keys.Where(element => element is not (Element.Oxygen or Element.Hydrogen))
@@ -118,7 +140,8 @@ namespace com.ethnicthv.chemlab.engine.reaction
 
             return new RedoxCouple(oxidized, reduced, electrons,
                 new[] { (oxidized, count), (Molecules.Proton, protons) }.Where(entry => entry.Item2 > 0).ToArray(),
-                new[] { (reduced, reducedCount), (Molecules.Water, water) }.Where(entry => entry.Item2 > 0).ToArray(), speed, order);
+                new[] { (reduced, reducedCount), (Molecules.Water, water) }.Where(entry => entry.Item2 > 0).ToArray(), speed, order,
+                activationEnergy, way);
         }
 
         private static RedoxCouple CreateInBase(string symbol, Molecule complex)

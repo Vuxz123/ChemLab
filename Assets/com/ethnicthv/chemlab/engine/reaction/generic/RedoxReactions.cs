@@ -21,18 +21,65 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
         // the fast ones are over as soon as they are mixed, dichromate with iodide takes some minutes, and with chloride only
         // concentrated acid gives chlorine, which dichromate does not do when it is cold
         private const double Mixed = 1E5;
-        private static readonly Dictionary<(Molecule Taker, Molecule Giver), (double Rate, double GiverOrder)> KnownRates = new()
+        private static readonly Dictionary<(Molecule Taker, Molecule Giver), KnownRate> KnownRates = new()
         {
-            { (Molecules.Iron3Ion, Molecules.Iodide), (16, 2) },
-            { (Molecules.Chlorine, Molecules.Iodide), (Mixed, 1) }, { (Molecules.HypochlorousAcid, Molecules.Iodide), (Mixed, 1) },
-            { (Molecules.Bromine, Molecules.Iodide), (Mixed, 1) }, { (Molecules.Permanganate, Molecules.Iodide), (1E3, 1) },
-            { (Molecules.Dichromate, Molecules.Iodide), (0.3, 1) }, { (Molecules.SulfuricAcid, Molecules.Iodide), (1E-3, 1) },
-            { (Molecules.Permanganate, Molecules.Iron2Ion), (1E4, 1) }, { (Molecules.Dichromate, Molecules.Iron2Ion), (1E4, 1) },
-            { (Molecules.Iodine, Molecules.Thiosulfate), (Mixed, 1) }, { (Molecules.Bromine, Molecules.Thiosulfate), (Mixed, 1) },
-            { (Molecules.Chlorine, Molecules.Thiosulfate), (Mixed, 1) }, { (Molecules.Permanganate, Molecules.Thiosulfate), (1E3, 1) },
-            { (Molecules.Iron3Ion, Molecules.Thiosulfate), (0.5, 1) },
-            { (Molecules.Permanganate, Molecules.Chloride), (1E-4, 1) }, { (Molecules.Dichromate, Molecules.Chloride), (1E-8, 1) }
+            { (Molecules.Iron3Ion, Molecules.Iodide), new KnownRate(16, 2) },
+            { (Molecules.Chlorine, Molecules.Iodide), new KnownRate(Mixed) }, { (Molecules.HypochlorousAcid, Molecules.Iodide), new KnownRate(Mixed) },
+            { (Molecules.Bromine, Molecules.Iodide), new KnownRate(Mixed) }, { (Molecules.Permanganate, Molecules.Iodide), new KnownRate(1E3) },
+            { (Molecules.Dichromate, Molecules.Iodide), new KnownRate(0.3) }, { (Molecules.SulfuricAcid, Molecules.Iodide), new KnownRate(1E-3) },
+            { (Molecules.Permanganate, Molecules.Iron2Ion), new KnownRate(1E4) }, { (Molecules.Dichromate, Molecules.Iron2Ion), new KnownRate(1E4) },
+            { (Molecules.Iodine, Molecules.Thiosulfate), new KnownRate(Mixed) }, { (Molecules.Bromine, Molecules.Thiosulfate), new KnownRate(Mixed) },
+            { (Molecules.Chlorine, Molecules.Thiosulfate), new KnownRate(Mixed) }, { (Molecules.Permanganate, Molecules.Thiosulfate), new KnownRate(1E3) },
+            { (Molecules.Iron3Ion, Molecules.Thiosulfate), new KnownRate(0.5) },
+            { (Molecules.Permanganate, Molecules.Chloride), new KnownRate(1E-4) }, { (Molecules.Dichromate, Molecules.Chloride), new KnownRate(1E-8) },
+
+            // Hydrogen peroxide with iron(II) is published: https://bionumbers.hms.harvard.edu/bionumber.aspx?id=105678, and the one
+            // with iodide is from an exam of the University of Sydney, without a temperature:
+            // https://scilearn.sydney.edu.au/firstyear/exams/chem1102/2013answers/2013-N-7.pdf. The acid is not in them. It makes
+            // iodide faster in reality, but that part was not found. The next ones are estimated
+            { (Molecules.HydrogenPeroxide, Molecules.Iron2Ion), new KnownRate(76, protonOrder: 0) },
+            { (Molecules.HydrogenPeroxide, Molecules.Iodide), new KnownRate(0.0102, protonOrder: 0) },
+            { (Molecules.HydrogenPeroxide, Molecules.Chloride), new KnownRate(2E-6) },
+            { (Molecules.HydrogenPeroxide, Molecules.Bromide), new KnownRate(2E-4) },
+            { (Molecules.HydrogenPeroxide, Molecules.Hydrogensulfite), new KnownRate(1E3) },
+            { (Molecules.HydrogenPeroxide, Molecules.Sulfite), new KnownRate(1) },
+            { (Molecules.HypochlorousAcid, Molecules.HydrogenPeroxide), new KnownRate(Mixed) },
+            { (Molecules.Chlorine, Molecules.HydrogenPeroxide), new KnownRate(1E2) },
+            { (Molecules.Permanganate, Molecules.HydrogenPeroxide), new KnownRate(1E2) },
+            { (Molecules.Dichromate, Molecules.HydrogenPeroxide), new KnownRate(1) },
+            { (Molecules.ManganeseDioxide, Molecules.HydrogenPeroxide), new KnownRate(1) },
+            { (Molecules.Iron3Ion, Molecules.HydrogenPeroxide), new KnownRate(2E-3) },
+
+            // Estimated: only hot and concentrated hydrochloric acid gives chlorine with manganese dioxide
+            { (Molecules.Chlorine, Molecules.ManganeseIon), new KnownRate(1E-6) },
+            { (Molecules.ManganeseDioxide, Molecules.Iodide), new KnownRate(0.1) },
+            { (Molecules.ManganeseDioxide, Molecules.Iron2Ion), new KnownRate(1) },
+            { (Molecules.ManganeseDioxide, Molecules.Hydrogensulfite), new KnownRate(1) },
+            { (Molecules.ManganeseDioxide, Molecules.Sulfite), new KnownRate(1) },
+
+            // Estimated: sulfite takes the color of these as soon as they are mixed
+            { (Molecules.Chlorine, Molecules.Hydrogensulfite), new KnownRate(Mixed) }, { (Molecules.Chlorine, Molecules.Sulfite), new KnownRate(Mixed) },
+            { (Molecules.HypochlorousAcid, Molecules.Hydrogensulfite), new KnownRate(Mixed) },
+            { (Molecules.HypochlorousAcid, Molecules.Sulfite), new KnownRate(Mixed) },
+            { (Molecules.Bromine, Molecules.Hydrogensulfite), new KnownRate(Mixed) }, { (Molecules.Bromine, Molecules.Sulfite), new KnownRate(Mixed) },
+            { (Molecules.Iodine, Molecules.Hydrogensulfite), new KnownRate(Mixed) }, { (Molecules.Iodine, Molecules.Sulfite), new KnownRate(Mixed) },
+            { (Molecules.Permanganate, Molecules.Hydrogensulfite), new KnownRate(1E4) },
+            { (Molecules.Dichromate, Molecules.Hydrogensulfite), new KnownRate(1E3) }
         };
+
+        private readonly struct KnownRate
+        {
+            public readonly double Rate;
+            public readonly double GiverOrder;
+            public readonly double ProtonOrder;
+
+            public KnownRate(double rate, double giverOrder = 1, double protonOrder = 1)
+            {
+                Rate = rate;
+                GiverOrder = giverOrder;
+                ProtonOrder = protonOrder;
+            }
+        }
 
         // There is nearly nothing left of the reactants, so it never goes back
         private const double CompleteConstant = 1E10;
@@ -83,6 +130,7 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
             bool CanGoBack(RedoxCouple taker, RedoxCouple giver)
             {
                 if (!Has(taker.Reduced) || !Has(giver.Oxidized) || taker.GivesGas) return false;
+                if (taker.Way == RedoxWay.OnlyTakes || giver.Way == RedoxWay.OnlyGives) return false;
                 var (reactants, products) = taker.Join(giver);
                 return GetConstant(ReactionEnergy.Find(reactants, products).Value, ReactionEnergy.StandardTemperature) < CompleteConstant;
             }
@@ -95,6 +143,13 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
             //Note: and hydrogen would be too slow without a catalyst. It is the same for a metal with plain water, unless
             //it is a very active one
             if (giver.Reduced == Molecules.Hydrogen) return false;
+            if (taker.Way == RedoxWay.OnlyGives || giver.Way == RedoxWay.OnlyTakes) return false;
+            //Note: these would be far too slow with an ion of a metal that becomes the metal, or with an acid
+            if (giver.Way == RedoxWay.OnlyGives && (taker.Reduced.IsSolid() || taker.Reduced == Molecules.Hydrogen)) return false;
+            //Note: this one is in PeroxideReactions
+            if (taker.Oxidized == giver.Reduced) return false;
+            //Note: two solids nearly do not touch
+            if (taker.Oxidized.IsSolid() && giver.Reduced.IsSolid()) return false;
             //Note: this one is the reaction of chlorine with water, see ChlorineReaction
             if (taker.Reduced == giver.Reduced) return false;
             //Note: the reaction of sodium is registered on its own
@@ -128,7 +183,7 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
 
             if (KnownRates.TryGetValue((taker.Oxidized, giver.Reduced), out var known))
                 return new WaterReaction(equilibrium, known.Rate, Math.Max(taker.ActivationEnergy, giver.ActivationEnergy),
-                    molecule => molecule == giver.Reduced ? known.GiverOrder : 1);
+                    molecule => molecule == giver.Reduced ? known.GiverOrder : molecule == Molecules.Proton ? known.ProtonOrder : 1);
 
             return new WaterReaction(equilibrium,
                 SlowestRate * Math.Pow(10, taker.Potential - giver.Potential) * taker.Speed * giver.Speed,

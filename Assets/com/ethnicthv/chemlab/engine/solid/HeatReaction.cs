@@ -8,7 +8,8 @@ using com.ethnicthv.chemlab.engine.api.element;
 namespace com.ethnicthv.chemlab.engine.solid
 {
     /// <summary>
-    /// What a dry solid does when it gets hot: it breaks up, or it burns in the air. It never changes once created.
+    /// What a dry solid does when it gets hot: it breaks up, it burns in the air, or a metal takes the oxygen of an oxide. It never
+    /// changes once created.
     /// </summary>
     public sealed class HeatReaction
     {
@@ -35,6 +36,11 @@ namespace com.ethnicthv.chemlab.engine.solid
         /// <summary> null if it breaks up without the air </summary>
         public readonly Combustion Combustion;
 
+        /// <summary> The oxide that a metal takes the oxygen of, and how much of it for a mole. Null if there is none </summary>
+        public readonly Molecule Oxide;
+
+        public readonly double OxideCount;
+
         /// <summary> In whole numbers, with the oxygen from the air </summary>
         internal readonly ((Molecule Molecule, int Count)[] Reactants, (Molecule Molecule, int Count)[] Products) Equation;
 
@@ -42,8 +48,10 @@ namespace com.ethnicthv.chemlab.engine.solid
         private readonly double _gasCount;
 
         internal HeatReaction(Molecule solid, IReadOnlyList<(Molecule, double)> products, double enthalpy, double gibbs,
-            double lowestTemperature, Combustion combustion = null)
+            double lowestTemperature, Combustion combustion = null, Molecule oxide = null, double oxideCount = 0)
         {
+            Oxide = oxide;
+            OxideCount = oxideCount;
             Solid = solid;
             Products = products;
             Enthalpy = enthalpy;
@@ -57,12 +65,13 @@ namespace com.ethnicthv.chemlab.engine.solid
         private ((Molecule, int)[], (Molecule, int)[]) FindEquation()
         {
             //Note: a metal takes both atoms of each molecule of oxygen
-            var oxygen = Combustion == null ? 0 : Products.Sum(product =>
+            var oxygen = Combustion == null || Oxide != null ? 0 : Products.Sum(product =>
                 product.Count * product.Molecule.GetMolecularFormula().GetValueOrDefault(Element.Oxygen)) / 2;
             var factor = 1;
-            while (factor < MostSolids && !(IsWhole(oxygen * factor) && Products.All(product => IsWhole(product.Count * factor)))) factor++;
+            while (factor < MostSolids && !(IsWhole(oxygen * factor) && IsWhole(OxideCount * factor) && Products.All(product => IsWhole(product.Count * factor)))) factor++;
 
             var reactants = new List<(Molecule, int)> { (Solid, factor) };
+            if (Oxide != null) reactants.Add((Oxide, (int)Math.Round(OxideCount * factor)));
             if (oxygen > 0) reactants.Add((Molecules.Oxygen, (int)Math.Round(oxygen * factor)));
             return (reactants.ToArray(), Products.Select(product => (product.Molecule, (int)Math.Round(product.Count * factor))).ToArray());
 
@@ -75,6 +84,7 @@ namespace com.ethnicthv.chemlab.engine.solid
         public double GetSpeed(double temperature, double moles)
         {
             if (temperature < LowestTemperature) return 0;
+            if (Oxide != null) return FastestPart * moles;
             if (Combustion != null) return Combustion.GetSpeed(Solid, moles);
             var pressure = GetPressure(temperature);
             return pressure < SmallestPressure ? 0 : FastestPart * Math.Min(1, pressure) * moles;

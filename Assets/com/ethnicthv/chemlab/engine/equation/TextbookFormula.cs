@@ -68,6 +68,18 @@ namespace com.ethnicthv.chemlab.engine.equation
             [Molecules.Dichromate] = "Cr2O7",
             [Molecules.Thiosulfate] = "S2O3",
             [Molecules.Tetrathionate] = "S4O6",
+            [Molecules.Manganate] = "MnO4",
+            [Molecules.HydrogenPeroxide] = "H2O2",
+            [Molecules.Hydroperoxide] = "HO2",
+            [Molecules.Hypoiodite] = "IO",
+            [Molecules.HydrogenSulfide] = "H2S",
+            [Molecules.Hydrogensulfide] = "HS",
+            [Molecules.Chromite] = "[Cr(OH)4]",
+            [Molecules.Plumbite] = "[Pb(OH)3]",
+            [Molecules.Thiocyanate] = "SCN",
+            [Molecules.IronThiocyanateIon] = "[Fe(SCN)]",
+            [Molecules.Iodoform] = "CHI3",
+            [Molecules.Chloroform] = "CHCl3",
             [Molecules.Methanol] = "CH3OH",
             [Molecules.Isopropanol] = "(CH3)2CHOH",
             [Molecules.TertButanol] = "(CH3)3COH",
@@ -131,7 +143,8 @@ namespace com.ethnicthv.chemlab.engine.equation
         internal static bool IsOrganic(Molecule ion)
         {
             var atoms = ion.GetMolecularFormula();
-            return atoms.ContainsKey(Element.Carbon) && ion != Molecules.Carbonate && ion != Molecules.Hydrogencarbonate;
+            return atoms.ContainsKey(Element.Carbon) && ion != Molecules.Carbonate && ion != Molecules.Hydrogencarbonate &&
+                   ion != Molecules.Thiocyanate && ion != Molecules.IronThiocyanateIon;
         }
 
         private static string WritePart(Molecule ion, int count)

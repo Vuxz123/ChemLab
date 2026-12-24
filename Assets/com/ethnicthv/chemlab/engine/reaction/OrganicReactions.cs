@@ -14,6 +14,7 @@ namespace com.ethnicthv.chemlab.engine.reaction
             ReactionProgram.Instance.RegisterReaction(new HalogenAddition());
             ReactionProgram.Instance.RegisterReaction(new AlkeneReactions());
             ReactionProgram.Instance.RegisterReaction(new OrganicOxidation());
+            ReactionProgram.Instance.RegisterReaction(new HaloformReactions());
         }
     }
 }

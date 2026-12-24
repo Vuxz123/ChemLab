@@ -106,13 +106,13 @@ namespace com.ethnicthv.chemlab.client.game.tool
         //Note: a powder would fall through
         private static bool CanTake(GameObject target)
         {
-            return target.GetComponentInParent<ISolidSource>()?.FindSolid() is { IsSalt: false };
+            return target.GetComponentInParent<ISolidSource>()?.FindSolid() is { IsMetal: true };
         }
 
         private void TakePiece(ISolidSource source)
         {
             var solid = source?.FindSolid();
-            if (solid == null || solid.IsSalt) return;
+            if (solid is not { IsMetal: true }) return;
             //Note: the tips are cold again until the next piece, or it would burn in the jar
             Content.Sample.Cool();
             Content.Sample.Add(solid, source.TakeSolid(pieceMass, out var water) / solid.GetMass(), water);

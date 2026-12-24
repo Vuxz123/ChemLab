@@ -19,6 +19,11 @@ namespace com.ethnicthv.chemlab.engine.reaction
             program.RegisterReaction(new IodineReactions());
             program.RegisterReaction(new HalogensInBase());
             program.RegisterReaction(new ChromateReaction());
+            program.RegisterReaction(new PeroxideReactions());
+            program.RegisterReaction(new ManganeseReactions());
+            program.RegisterReaction(new SulfideReactions());
+            program.RegisterReaction(new ThiocyanateReaction());
+            program.RegisterReaction(new Copper1Reaction());
         }
     }
 }

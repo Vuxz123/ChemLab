@@ -52,7 +52,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// <summary> The forms that a solid can have. Only metals can be rolled or drawn </summary>
         public static IEnumerable<SolidForm> FindFor(Molecule solid)
         {
-            return All.Where(form => !solid.IsSalt || form.Dimensions == 3);
+            return All.Where(form => solid.IsMetal || form.Dimensions == 3);
         }
 
         /// <returns> In cm² for a mole of whole pieces </returns>

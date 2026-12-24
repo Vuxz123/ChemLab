@@ -25,7 +25,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 .Select(entry => entry.Key).FirstOrDefault();
         }
 
-        /// <param name="areSalts"> Metals stay in one piece, salts are fine </param>
+        /// <param name="areSalts"> Metals stay in one piece, salts and all other solids are fine </param>
         /// <param name="main"> The one that there is the most of, null if there is none </param>
         /// <returns> In grams per liter </returns>
         public float GetSolidMass(bool areSalts, out Molecule main)
@@ -34,7 +34,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             main = null;
             foreach (var (solid, moles) in _solidMolecules)
             {
-                if (solid.IsSalt != areSalts) continue;
+                if (solid.IsMetal == areSalts) continue;
                 var grams = solid.GetMass() * moles;
                 total += grams;
                 if (grams <= most) continue;

@@ -13,7 +13,7 @@ namespace com.ethnicthv.chemlab.client.core.game
 
         public static Color Get(Molecule solid)
         {
-            if (!solid.IsSalt) return Metal;
+            if (solid.IsMetal) return Metal;
 
             var color = ColorUtil.GetColor(solid.GetColor());
             color.a = 1;

@@ -178,7 +178,7 @@ namespace com.ethnicthv.chemlab.engine.equation
             if (molecule == Molecules.Proton) return Kind.Acid;
             if (molecule == Molecules.Hydroxide) return Kind.Base;
             if (molecule.IsIon()) return GetSaltKind(molecule);
-            if (molecule.IsSolid()) return molecule.IsSalt ? Kind.Solid : Kind.Metal;
+            if (molecule.IsSolid()) return molecule.IsMetal ? Kind.Metal : Kind.Solid;
             if (molecule == Molecules.AceticAcid || molecule == Molecules.BenzoicAcid || molecule == Molecules.HypochlorousAcid) return Kind.Acid;
             if (molecule.GetMolecularFormula().ContainsKey(Element.Carbon) && molecule != Molecules.CarbonDioxide) return Kind.Organic;
             return molecule.GetBoilingPoint() < temperature ? Kind.Gas : Kind.Other;

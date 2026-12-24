@@ -26,6 +26,10 @@ namespace com.ethnicthv.chemlab.client.tests
         [TestCase("KMnO4", "Potassium Permanganate")]
         [TestCase("K2Cr2O7", "Potassium Dichromate")]
         [TestCase("Na2S2O3", "Sodium Thiosulfate")]
+        [TestCase("Manganese(IV) Oxide", "Manganese(IV) Oxide")]
+        [TestCase("FeS", "Iron(II) Sulfide")]
+        [TestCase("Iodoform", "Iodoform")]
+        [TestCase("Lead(II) Nitrate", "Lead(II) Nitrate")]
         public void Solid_CanBeFound(string text, string name)
         {
             var substance = Find(text);
@@ -103,7 +107,7 @@ namespace com.ethnicthv.chemlab.client.tests
                      {
                          "Iodine Solution", "Methanol", "Isopropanol", "tert-Butanol", "Glycerol", "Propanal", "Acetone", "Hexane",
                          "Cyclohexene", "Bromoethane", "tert-Butyl Chloride", "Acetic Anhydride", "Acetyl Chloride", "Acetamide",
-                         "Salicylic Acid", "Aspirin", "Tributyrin", "Ethyl Acetate"
+                         "Salicylic Acid", "Aspirin", "Tributyrin", "Ethyl Acetate", "Hydrogen Peroxide Solution", "Chloroform"
                      })
             {
                 var substance = Find(name);

@@ -115,7 +115,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         }
 
         [TestCase("C(OH)COH", 2 * 34.32621f)]
-        [TestCase("ClC(Cl)Cl", -3 * 25f)]
+        [TestCase("ClC(Cl)CCl", -3 * 25f)]
         [TestCase("CCCCBr", -88f)]
         [TestCase("CCCC(=O)C", 13.089986f)]
         [TestCase("CC#N", 63.981052f)]

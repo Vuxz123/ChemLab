@@ -7,7 +7,7 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
 {
     /// <summary>
     /// A base takes the color of bromine and iodine, as they become their ion and bromate or iodate. An acid makes them again.
-    /// Chlorine becomes bleach instead, see <see cref="ChlorineReaction"/>.
+    /// Chlorine becomes bleach instead, see <see cref="ChlorineReaction"/>. Iodine becomes hypoiodite at once, and iodate later.
     /// </summary>
     public sealed class HalogensInBase : IWaterReactionSource
     {
@@ -20,6 +20,17 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
         private const double IodateRate = 4.2E8;
         private const double BromateRate = 2;
 
+        // Estimated: it takes minutes in a strong base. Only the one of neutral water was found, which is much faster
+        private const double HypoioditeRate = 0.1;
+
+        private static readonly WaterReaction Hypoiodite = new(EnergyEquilibrium.Create(
+            new[] { (Molecules.Iodine, 1), (Molecules.Hydroxide, 2) },
+            new[] { (Molecules.Iodide, 1), (Molecules.Hypoiodite, 1), (Molecules.Water, 1) }));
+
+        private static readonly WaterReaction HypoioditeToIodate = new(EnergyEquilibrium.Create(
+            new[] { (Molecules.Hypoiodite, 3) }, new[] { (Molecules.Iodide, 2), (Molecules.Iodate, 1) }), HypoioditeRate, Energy,
+            molecule => molecule == Molecules.Hypoiodite ? 2 : 1);
+
         private static readonly (Molecule Halogen, Molecule Oxide, WaterReaction InBase, WaterReaction InAcid)[] All =
         {
             Create(Molecules.Iodine, Molecules.Iodide, Molecules.Iodate, IodateRate, 2),
@@ -28,9 +39,14 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
 
         public IEnumerable<WaterReaction> FindReactions(WaterReactionContext context)
         {
+            var hasHypoiodite = context.Fluids.Contains(Molecules.Hypoiodite);
+            if (hasHypoiodite) yield return HypoioditeToIodate;
+            if (hasHypoiodite || context.Fluids.Contains(Molecules.Iodine) && context.Fluids.Contains(Molecules.Hydroxide))
+                yield return Hypoiodite;
+
             foreach (var (halogen, oxide, inBase, inAcid) in All)
             {
-                if (context.Fluids.Contains(halogen) && context.Fluids.Contains(Molecules.Hydroxide)) yield return inBase;
+                if (halogen != Molecules.Iodine && context.Fluids.Contains(halogen) && context.Fluids.Contains(Molecules.Hydroxide)) yield return inBase;
                 if (context.Fluids.Contains(oxide) && context.Fluids.Contains(Molecules.Proton)) yield return inAcid;
             }
         }
