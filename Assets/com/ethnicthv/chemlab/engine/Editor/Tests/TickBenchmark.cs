@@ -29,6 +29,7 @@ namespace com.ethnicthv.chemlab.engine.tests
                 (Molecules.SodiumIon, 0.1f), (Molecules.Chloride, 0.1f)),
             ["many ions"] = () => Create((Molecules.SilverIon, 0.1f), (Molecules.Copper2Ion, 0.1f), (Molecules.Nitrate, 0.4f),
                 (Molecules.SodiumIon, 0.3f), (Molecules.Chloride, 0.2f), (Molecules.Carbonate, 0.05f)),
+            ["copper with ammonia"] = () => Create((Molecules.Copper2Ion, 0.1f), (Molecules.Sulfate, 0.1f), (Molecules.Ammonia, 0.5f)),
             ["zinc in acid"] = () => Create((Molecules.Zinc, 1), (Molecules.Proton, 1), (Molecules.Chloride, 1))
         };
 

@@ -251,6 +251,14 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule SilverIon = Builder().ID("silver_ion")
             .Structure(Formula.Deserialize("linear:Ag^1")).Density(900.0F).Build();
 
+        // Metal ions that hold ammonia
+        public static readonly Molecule TetraamminecopperIon = Builder().ID("tetraamminecopper_II_ion")
+            .Structure(Formula.Deserialize("linear:N^1Cu^-2(N^1)(N^1)N^1")).MolarHeatCapacity(420F)
+            .Color(unchecked((int)0xF0140A9C)).Build();
+
+        public static readonly Molecule DiamminesilverIon = Builder().ID("diamminesilver_ion")
+            .Structure(Formula.Deserialize("linear:N^1Ag^-1N^1")).MolarHeatCapacity(260F).Build();
+
         public static readonly Molecule ZincIon = Builder().ID("zinc_ion")
             .Structure(Formula.Deserialize("linear:Zn^2")).Density(900.0F).Build();
 

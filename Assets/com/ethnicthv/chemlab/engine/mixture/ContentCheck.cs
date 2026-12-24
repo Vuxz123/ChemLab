@@ -22,6 +22,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
         public readonly List<Equilibrium> SaltExchanges;
         public readonly List<WaterReaction> WaterReactions;
         public readonly List<AcidFamily> Acids;
+        public readonly List<MetalComplex> Complexes;
+
+        /// <summary> With solid salts, see <see cref="mixture.AmmoniaReactions"/> </summary>
+        public readonly List<Equilibrium> AmmoniaReactions;
 
         private readonly Molecule[] _fluids;
         private readonly Molecule[] _solids;
@@ -36,7 +40,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
             SaltExchanges = SaltEquilibria.FindExchanges(Salts);
             WaterReactions = RedoxReactions.FindAll(Salts, fluids.Keys, solids.Keys)
                 .Concat(AcidGasReactions.FindAll(Salts, fluids.Keys, solids.Keys)).ToList();
-            Acids = AcidFamily.FindAll(fluids.Keys);
+            Complexes = MetalComplex.FindAll(fluids.Keys);
+            //Note: a complex can give ammonia, even if there is none yet
+            Acids = AcidFamily.FindAll(Complexes.Count == 0 ? fluids.Keys : fluids.Keys.Append(Molecules.Ammonia).ToList());
+            AmmoniaReactions = mixture.AmmoniaReactions.FindAll(Salts, fluids.Keys, solids.Keys);
             _fluids = GetKeys(fluids);
             _solids = GetKeys(solids);
             _version = ReactionProgram.Version;

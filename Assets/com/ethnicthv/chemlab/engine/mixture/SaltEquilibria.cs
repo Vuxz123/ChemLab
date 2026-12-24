@@ -21,7 +21,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var salts = solids.Where(solid => solid.IsSalt).ToList();
             var ids = new HashSet<string>(salts.Select(salt => salt.GetFullID()));
             //Note: a proton stays in the water, or in an acid
-            foreach (var positive in fluids.Where(ion => ion.GetCharge() > 0 && ion != Molecules.Proton))
+            foreach (var positive in fluids.Where(ion => ion.GetCharge() > 0 && ion != Molecules.Proton)
+                         .Union(MetalComplex.FindHeldIons(fluids)))
             {
                 foreach (var negative in fluids.Where(ion => ion.GetCharge() < 0))
                 {

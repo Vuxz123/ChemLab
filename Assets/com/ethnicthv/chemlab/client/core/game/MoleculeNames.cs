@@ -49,6 +49,9 @@ namespace com.ethnicthv.chemlab.client.core.game
             { "hydrogensulfite", "Hydrogen Sulfite" },
             { "acetate", "Acetate" }, { "benzoate", "Benzoate" }, { "phenolate", "Phenolate" },
 
+            // Complexes
+            { "tetraamminecopper_II_ion", "Tetraamminecopper(II) Ion" }, { "diamminesilver_ion", "Diamminesilver Ion" },
+
             // Metals
             { "sodium", "Sodium" }, { "magnesium", "Magnesium" }, { "zinc", "Zinc" }, { "iron", "Iron" },
             { "copper", "Copper" }, { "silver", "Silver" },

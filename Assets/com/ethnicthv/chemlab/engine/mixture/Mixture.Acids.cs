@@ -18,7 +18,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         internal const double WaterProduct = 1E-14;
 
         // In kJ for a mole of water that becomes a proton and a hydroxide
-        private const double WaterEnthalpy = 55.8;
+        internal const double WaterEnthalpy = 55.8;
 
         // Of a family in much water. Less than that would only be one more thing to calculate
         private const double SmallestAcidPart = 1E-5;
@@ -42,9 +42,24 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var (proton, hydroxide) = ((double)GetMoles(Molecules.Proton), (double)GetMoles(Molecules.Hydroxide));
             if (families.Count == 0 && (proton <= 0 || hydroxide <= 0)) return;
 
+            var protons = CountAcids(out var hasIons);
+            //Note: without water, a molecule keeps its proton
+            var water = GetWaterVolume() * Molecules.Water.GetPureConcentration();
+            if (water <= 0 && !hasIons) return;
+
+            ShareProtons(protons, water, false);
+        }
+
+        /// <summary>
+        /// Find how many moles there are of each family.
+        /// </summary>
+        /// <returns> The protons that all of them hold, with the free ones and without the ones that hydroxide takes </returns>
+        private double CountAcids(out bool hasIons)
+        {
+            var families = _check.Acids;
+            var (proton, hydroxide) = ((double)GetMoles(Molecules.Proton), (double)GetMoles(Molecules.Hydroxide));
             var protons = proton - hydroxide;
-            var all = Math.Abs(protons);
-            var hasIons = proton > 0 || hydroxide > 0;
+            hasIons = proton > 0 || hydroxide > 0;
             if (_familyMoles == null || _familyMoles.Length < families.Count) _familyMoles = new double[families.Count + 8];
             for (var f = 0; f < families.Count; f++)
             {
@@ -57,17 +72,23 @@ namespace com.ethnicthv.chemlab.engine.mixture
                     protons += i * (double)moles;
                     hasIons |= moles > 0 && family.Members[i].IsIon();
                 }
-
-                all += _familyMoles[f];
             }
 
-            //Note: without water, a molecule keeps its proton
-            var water = GetWaterVolume() * Molecules.Water.GetPureConcentration();
-            if (all <= 0 || (water <= 0 && !hasIons)) return;
+            return protons;
+        }
+
+        /// <param name="protons"> See <see cref="CountAcids"/> </param>
+        /// <param name="hasChanged"> Whether the moles of a family are not the ones of its members anymore </param>
+        private void ShareProtons(double protons, double water, bool hasChanged)
+        {
+            var families = _check.Acids;
+            var (proton, hydroxide) = ((double)GetMoles(Molecules.Proton), (double)GetMoles(Molecules.Hydroxide));
+            var all = Math.Abs(proton - hydroxide);
+            for (var f = 0; f < families.Count; f++) all += _familyMoles[f];
+            if (all <= 0) return;
 
             var acidity = FindAcidity(protons, water);
             var free = protons;
-            var hasChanged = false;
             //Note: with little water, there is no place for the protons of the smallest parts
             var smallestPart = water > all ? SmallestAcidPart : SmallestDryAcidPart;
             //Note: once it is dry, the rest has to become ions again before they crystallize
@@ -101,23 +122,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
             if (water < LeastWaterForPH) return false;
             if (!_isMixtureChecked) CheckMixture();
 
-            var families = _check.Acids;
-            if (_familyMoles == null || _familyMoles.Length < families.Count) _familyMoles = new double[families.Count + 8];
-            var protons = (double)GetMoles(Molecules.Proton) - GetMoles(Molecules.Hydroxide);
-            var all = Math.Abs(protons);
-            for (var f = 0; f < families.Count; f++)
-            {
-                _familyMoles[f] = 0;
-                for (var i = 0; i < families[f].Members.Length; i++)
-                {
-                    var moles = (double)GetMoles(families[f].Members[i]);
-                    _familyMoles[f] += moles;
-                    protons += i * moles;
-                }
-
-                all += _familyMoles[f];
-            }
-
+            var protons = CountAcids(out _);
+            var all = Math.Abs((double)GetMoles(Molecules.Proton) - GetMoles(Molecules.Hydroxide));
+            for (var f = 0; f < _check.Acids.Count; f++) all += _familyMoles[f];
             if (all > 0) ph = (float)-Math.Log10(FindAcidity(protons, water));
             return true;
         }
