@@ -42,7 +42,7 @@ namespace com.ethnicthv.chemlab.client.game
         // Bubbles as strong as this keep the solids floating
         private const float StirringBubbles = 0.4f;
 
-        private const float SecondsPerTick = 0.05f;
+        private const float SecondsPerTick = TickClock.SecondsPerTick;
         private const float ColorChange = 0.2f;
 
         private float _heatPower;
@@ -456,15 +456,35 @@ namespace com.ethnicthv.chemlab.client.game
 
         public void SimulateTick()
         {
+            var steps = TickClock.GetSteps(out var seconds);
+            for (var i = 0; i < steps; i++) SimulateStep(seconds, SecondsPerTick / steps);
+
+            _liquidFill = IsEmpty() ? 0 : _volume / maxVolume;
+            _ledFlow.Add(_ledGas, _ledVolume, SecondsPerTick);
+            _ledGas = null;
+            FindSediment();
+            _layers.Update(_contents, _volume, TickClock.LabSecondsPerTick, IsStirred());
+            if (_liquidFill <= 0) return;
+            _liquidColor = _contents.GetLiquidColor();
+            _clearColor = _contents.GetLiquidColor(0);
+            _cloudyFill = _liquidFill * (_contents.GetSolidMass(true, out _) > 0 ? 1 - _sediment.Part : 1);
+            _celsius = _contents.GetTemperature() - 273.15f;
+        }
+
+        /// <param name="seconds"> Of the laboratory </param>
+        /// <param name="shownSeconds"> Of the player, for the bubbles that are shown </param>
+        private void SimulateStep(float seconds, float shownSeconds)
+        {
             Mixture released = null;
             var releasedVolume = 0f;
             if (_contents != null)
             {
                 // Note: Calculate the heat that is transferred to the mixture
-                var heat = (_environmentTemperature - _contents.GetTemperature()) *
-                        heatConductivity; // Fourier's Law (sort of), the divide by 20 is for 20 ticks per second
-                heat /= 20; // divide by 20 is for 20 ticks per second
-                heat += _contents.LimitHeating(_heatPower / 20, _volume, _maxHeatTemperature);
+                //Note: never further than the temperature of the room
+                var capacity = _volume * _contents.GetVolumetricHeatCapacity();
+                var heat = capacity <= 0 ? 0 : (_environmentTemperature - _contents.GetTemperature()) * capacity *
+                                               (1 - Mathf.Exp(-heatConductivity * seconds / capacity));
+                heat += _contents.LimitHeating(_heatPower * seconds, _volume, _maxHeatTemperature);
 
                 if (Mathf.Abs(heat / (_volume * _contents.GetVolumetricHeatCapacity())) > 0.0000001f && _volume != 0d)
                 {
@@ -474,8 +494,8 @@ namespace com.ethnicthv.chemlab.client.game
                 }
 
                 //Note: with a tube, the bottle is closed
-                if (!_gasTube.IsConnected) _contents.LoseGas(SecondsPerTick);
-                _contents.Tick(out var shouldUpdateFluidMixture);
+                if (!_gasTube.IsConnected) _contents.LoseGas(seconds);
+                _contents.Tick(out var shouldUpdateFluidMixture, seconds);
 
                 if (shouldUpdateFluidMixture)
                 {
@@ -487,17 +507,7 @@ namespace com.ethnicthv.chemlab.client.game
                 }
             }
 
-            _liquidFill = IsEmpty() ? 0 : _volume / maxVolume;
-            _flow.Add(released, releasedVolume, SecondsPerTick);
-            _ledFlow.Add(_ledGas, _ledVolume, SecondsPerTick);
-            _ledGas = null;
-            FindSediment();
-            _layers.Update(_contents, _volume, SecondsPerTick, IsStirred());
-            if (_liquidFill <= 0) return;
-            _liquidColor = _contents.GetLiquidColor();
-            _clearColor = _contents.GetLiquidColor(0);
-            _cloudyFill = _liquidFill * (_contents.GetSolidMass(true, out _) > 0 ? 1 - _sediment.Part : 1);
-            _celsius = _contents.GetTemperature() - 273.15f;
+            _flow.Add(released, releasedVolume, shownSeconds);
         }
 
         private float GetSolidGrams()
@@ -513,7 +523,7 @@ namespace com.ethnicthv.chemlab.client.game
 
         private void FindSediment()
         {
-            _sediment.Update(GetSolidGrams(), SecondsPerTick, IsStirred());
+            _sediment.Update(GetSolidGrams(), TickClock.LabSecondsPerTick, IsStirred());
             _sedimentFill = 0;
             _flakes = 0;
             if (IsEmpty()) return;

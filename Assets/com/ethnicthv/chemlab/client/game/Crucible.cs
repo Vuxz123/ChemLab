@@ -28,7 +28,8 @@ namespace com.ethnicthv.chemlab.client.game
         private const float FlamePower = 1500;
         private const float FlameTemperature = 1300;
 
-        private const float SecondsPerTick = 0.05f;
+        // In seconds, as they get hot very fast
+        private const float LongestStep = 1;
 
         [Tooltip("In grams")]
         [SerializeField] private float capacity = 30;
@@ -61,8 +62,10 @@ namespace com.ethnicthv.chemlab.client.game
 
         public void Tick()
         {
-            Content.Sample.Step(SecondsPerTick, _power, _hottest, Environment.Instance.Temperature, HeatCapacity, Conductance);
-            _display.Follow(Content.Sample, SecondsPerTick);
+            var steps = TickClock.GetSteps(out var seconds, LongestStep);
+            for (var i = 0; i < steps; i++)
+                Content.Sample.Step(seconds, _power, _hottest, Environment.Instance.Temperature, HeatCapacity, Conductance);
+            _display.Follow(Content.Sample, TickClock.SecondsPerTick);
         }
 
         private void Update()

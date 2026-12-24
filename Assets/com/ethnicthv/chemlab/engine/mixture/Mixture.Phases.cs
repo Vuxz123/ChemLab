@@ -44,6 +44,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var resultMixture = new Mixture();
             Dictionary<Molecule, float> moleculesAndMoles = new();
             Dictionary<ReactionResult, float> reactionResultsAndMoles = new();
+            Dictionary<Molecule, float> grains = new();
             var totalAmount = 0.0f;
             var totalEnergy = 0.0F;
 
@@ -56,6 +57,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
                     var concentration = mixture.GetMoles(molecule);
                     moleculesAndMoles[molecule] = moleculesAndMoles.GetValueOrDefault(molecule, 0)
                                                   + concentration * amount;
+                    if (molecule.IsSolid())
+                        grains[molecule] = grains.GetValueOrDefault(molecule) + concentration * amount / mixture.GetGrainPart(molecule);
                     //Note: a dissolved gas does not need to boil again
                     var gasPart = molecule.IsSolubleGas && Equilibrium.IsGas(molecule, mixture)
                         ? 1
@@ -80,6 +83,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                         resultMixture._states,
                         resultMixture._novelMolecules,
                         out _);
+                    if (value > 0) resultMixture.SetGrainPart(molecule, value / grains[molecule]);
                     continue;
                 }
 
@@ -163,6 +167,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 if (solidMoles == 0.0F) continue;
                 liquidMixture.AddMoles(molecule, solidMoles / newLiquidVolume, out _);
             }
+
+            liquidMixture.CopyGrains(this);
 
             foreach (var entry in _reactionResults)
             {

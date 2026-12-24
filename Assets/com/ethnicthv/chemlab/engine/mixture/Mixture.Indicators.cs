@@ -10,11 +10,12 @@ namespace com.ethnicthv.chemlab.engine.mixture
     {
         private const float MostDyeOpacity = 0.85F;
 
-        // Which part of a dye fades in a second, with a mole of it in a liter. Chosen: chlorine water bleaches at once, but bleach
-        // takes about a minute until an acid is added
+        // Which part of a dye fades in a second, with a mole of it in a liter. Published for a blue dye, Brilliant Blue R, as
+        // there is nothing about litmus: https://ajol.info/index.php/sajc/article/view/122493. The one of chlorine is the size of
+        // it for azo dyes in an acid, and the one of bromine is only estimated
         private static readonly (Molecule Molecule, float Rate)[] Bleaches =
         {
-            (Molecules.Chlorine, 50), (Molecules.HypochlorousAcid, 50), (Molecules.Hypochlorite, 0.5f), (Molecules.Bromine, 2)
+            (Molecules.Chlorine, 100), (Molecules.HypochlorousAcid, 22.2f), (Molecules.Hypochlorite, 1.2f), (Molecules.Bromine, 2)
         };
 
         // In grams per liter, nobody can see less
@@ -52,13 +53,13 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// <summary>
         /// Let chlorine and bleach destroy the dyes. There is so little of them that it uses nearly nothing up.
         /// </summary>
-        private void BleachIndicators()
+        private void BleachIndicators(float seconds)
         {
             if (_indicators == null) return;
             var bleaching = GetBleaching();
             if (bleaching <= 0) return;
 
-            ScaleIndicators(Mathf.Exp(-bleaching / TicksPerSecond));
+            ScaleIndicators(Mathf.Exp(-bleaching * seconds));
             foreach (var indicator in _indicators.Keys.ToList())
             {
                 if (_indicators[indicator] < SmallestDye) _indicators.Remove(indicator);

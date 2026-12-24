@@ -97,7 +97,7 @@ namespace com.ethnicthv.chemlab.engine.tests
 
             bottle.Mixture.AddMoles(Molecules.Proton, 1, out _);
             bottle.Mixture.AddMoles(Molecules.Chloride, 1, out _);
-            bottle.Wait(300);
+            bottle.WaitHours(2);
             Assert.Less(bottle.Moles(Molecules.Copper), 0.1f);
             Assert.Greater(bottle.Gas(Molecules.NitricOxide), 0.05f);
         }
@@ -130,7 +130,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void Zinc_InDiluteSulfuricAcid_GivesHydrogen()
         {
-            var bottle = new Bottle(50, new[] { (Molecules.SulfuricAcid, 1.5f), (Molecules.Zinc, 0.2f) }).Wait(200);
+            var bottle = new Bottle(50, new[] { (Molecules.SulfuricAcid, 1.5f), (Molecules.Zinc, 0.2f) }).WaitHours(72);
             Assert.AreEqual(0.2f, bottle.Gas(Molecules.Hydrogen), 0.002f);
             Assert.AreEqual(0, bottle.Gas(Molecules.SulfurDioxide), 0.001f);
         }

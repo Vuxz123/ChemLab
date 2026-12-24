@@ -255,7 +255,8 @@ namespace com.ethnicthv.chemlab.engine.tests
             var ticks = 0;
             for (; ticks < 20000 && !(ticks > 0 && mixture.IsAtEquilibrium()); ticks++)
             {
-                mixture.Tick(out var shouldUpdate);
+                //Note: limestone takes hours
+                mixture.Tick(out var shouldUpdate, ticks < 1000 ? 0.05f : 5);
                 if (shouldUpdate) mixture.ReleaseGas(ref volume, out _);
             }
 

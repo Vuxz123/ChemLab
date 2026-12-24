@@ -62,7 +62,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// Do the generated reactions without a speed of their own, as the solids that ammonia or a strong base takes the
         /// metal of.
         /// </summary>
-        private void RunFastReactions()
+        private void RunFastReactions(double part)
         {
             if (_check.FastReactions.Count == 0) return;
             var waterVolume = GetWaterVolume();
@@ -74,7 +74,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 var most = Math.Max(reaction.GetPossibleMoles(this), reaction.GetPossibleMolesBack(this));
                 if (Math.Abs(moles) <= SmallestChange * most) continue;
 
-                React(reaction, Math.Abs(moles) < SmallestSolid ? moles : moles * SaltSpeed);
+                React(reaction, Math.Abs(moles) < SmallestSolid ? moles : moles * part);
             }
         }
     }

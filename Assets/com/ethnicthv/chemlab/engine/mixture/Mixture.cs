@@ -12,7 +12,6 @@ namespace com.ethnicthv.chemlab.engine.mixture
 {
     public partial class Mixture : IMixture
     {
-        private const float TicksPerSecond = 20;
         public static readonly float ImpurityThreshold = 0.1F;
 
         // A liter with a gram or two of a fine solid is already hard to look through, as milky lime water
@@ -110,6 +109,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             foreach (var (molecule, moles) in _solidMolecules) copy._solidMolecules[molecule] = moles;
             foreach (var (result, moles) in _reactionResults) copy._reactionResults[result] = moles;
             copy.AddIndicatorsOf(this, 1);
+            copy.CopyGrains(this);
             copy._check = _check;
             copy._recentChecks = _recentChecks;
             copy._novelMolecules.AddRange(_novelMolecules);
@@ -168,6 +168,12 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         public void Tick(out bool shouldUpdateFluidMixture)
         {
+            Tick(out shouldUpdateFluidMixture, TickClock.SecondsPerTick);
+        }
+
+        /// <param name="seconds"> How much time goes by. With more than a few seconds, fast reactions are less precise </param>
+        public void Tick(out bool shouldUpdateFluidMixture, float seconds)
+        {
             shouldUpdateFluidMixture = false;
             _molecules = null;
             if (!_isMixtureChecked)
@@ -177,7 +183,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
             if (!_equilibrium)
             {
-                RunReactions();
+                RunReactions(seconds);
                 shouldUpdateFluidMixture = true;
             }
 
@@ -187,6 +193,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 if (molecule.IsSolid())
                 {
                     _solidMolecules.Remove(molecule);
+                    _grainParts?.Remove(molecule);
                     continue;
                 }
                 _mixtureComposition.Remove(molecule);
@@ -233,7 +240,14 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         public float AddMoles(Molecule molecule, float moles, out bool isMutating)
         {
+            return AddMoles(molecule, moles, 1, out isMutating);
+        }
+
+        /// <param name="grainPart"> See <see cref="GetGrainPart"/>, only needed for a solid </param>
+        private float AddMoles(Molecule molecule, float moles, float grainPart, out bool isMutating)
+        {
             var isSolid = molecule.IsSolid();
+            if (isSolid) ChangeGrains(molecule, GetMoles(molecule), moles, grainPart);
             isMutating = false;
             
             var t = Util.AddMoles(molecule, moles, _temperature,
@@ -259,6 +273,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         {
             _mixtureComposition.Clear();
             _solidMolecules.Clear();
+            _grainParts = null;
             _indicators = null;
             _isMixtureChecked = false;
         }

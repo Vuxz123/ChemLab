@@ -36,11 +36,11 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void Aluminum_NeedsLongerThanZinc()
         {
-            float After(Molecule metal, float seconds) => new Bottle((metal, 0.1f), (Molecules.Proton, 2), (Molecules.Chloride, 2))
-                .Wait(seconds).Moles(metal);
+            float After(Molecule metal, float hours) => new Bottle((metal, 0.1f), (Molecules.Proton, 2), (Molecules.Chloride, 2))
+                .WaitHours(hours).Moles(metal);
 
             Assert.Greater(After(Aluminum, 2), After(Molecules.Zinc, 2));
-            Assert.Less(After(Aluminum, 200), 0.005f);
+            Assert.Less(After(Aluminum, 48), 0.005f);
         }
 
         [Test]
@@ -64,7 +64,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void SilverChloride_WithZinc_BecomesSilver()
         {
-            var bottle = new Bottle((Molecules.SilverChloride, 0.2f), (Molecules.Zinc, 0.2f)).Wait(600);
+            var bottle = new Bottle((Molecules.SilverChloride, 0.2f), (Molecules.Zinc, 0.2f)).WaitHours(6);
 
             Assert.AreEqual(0.2f, bottle.Moles(Molecules.Silver), 0.005f);
             Assert.AreEqual(0.1f, bottle.Moles(Molecules.ZincIon), 0.003f);

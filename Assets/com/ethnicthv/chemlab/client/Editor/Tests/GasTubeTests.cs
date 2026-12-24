@@ -8,6 +8,7 @@ namespace com.ethnicthv.chemlab.client.tests
     public class GasTubeTests
     {
         private Mixture _received;
+        private float _moles;
 
         private GasTube CreateTube() => new((gas, _) => _received = gas);
 
@@ -32,6 +33,20 @@ namespace com.ethnicthv.chemlab.client.tests
             _received = null;
             Assert.IsNull(first.Deliver());
             Assert.IsNull(_received);
+        }
+
+        [Test]
+        public void SeveralGasesOfATick_GoTogether()
+        {
+            var (first, second) = (CreateTube(), new GasTube((gas, volume) => _moles = gas.GetMoles(Molecules.CarbonDioxide) * volume));
+            var gas = Mixture.Pure(Molecules.CarbonDioxide);
+            var other = Mixture.Pure(Molecules.CarbonDioxide);
+            first.LeadTo(second);
+            first.Put(gas, 1);
+            first.Put(null, 0);
+            first.Put(other, 2);
+            first.Deliver();
+            Assert.AreEqual(3 * gas.GetMoles(Molecules.CarbonDioxide), _moles, 0.001f);
         }
 
         [Test]

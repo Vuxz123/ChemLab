@@ -28,12 +28,12 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void SodiumCarbonate_ReactsMuchFasterThanMarble()
         {
-            float After(Molecule salt) => new Bottle((salt, 0.3f), (Molecules.Proton, 1), (Molecules.Chloride, 1)).Wait(2)
+            float After(Molecule salt, float seconds) => new Bottle((salt, 0.3f), (Molecules.Proton, 1), (Molecules.Chloride, 1)).Wait(seconds)
                 .All(Molecules.CarbonDioxide);
 
-            Assert.AreEqual(0.3f, After(Molecules.SodiumCarbonate), 0.01f);
-            Assert.Greater(After(Molecules.CalciumCarbonate), 0.01f);
-            Assert.Less(After(Molecules.CalciumCarbonate), 0.15f);
+            Assert.AreEqual(0.3f, After(Molecules.SodiumCarbonate, 2), 0.01f);
+            Assert.Greater(After(Molecules.CalciumCarbonate, 0.5f), 0.01f);
+            Assert.Less(After(Molecules.CalciumCarbonate, 0.5f), 0.15f);
         }
 
         [Test]

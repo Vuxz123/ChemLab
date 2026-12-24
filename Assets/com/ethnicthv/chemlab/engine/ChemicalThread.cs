@@ -10,6 +10,7 @@ namespace com.ethnicthv.chemlab.engine
 
         public void StartTick()
         {
+            TickClock.Reset();
             _running = true;
         }
 
@@ -38,6 +39,7 @@ namespace com.ethnicthv.chemlab.engine
         private static void PerformChemicalUpdates()
         {
             ChemicalTickerHandler.TickAll();
+            TickClock.CountTick();
         }
     }
 }

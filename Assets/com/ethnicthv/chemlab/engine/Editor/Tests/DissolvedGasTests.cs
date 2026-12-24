@@ -61,19 +61,20 @@ namespace com.ethnicthv.chemlab.engine.tests
         }
 
         [Test]
-        public void SodaWater_GoesFlatInSomeMinutes()
+        public void StillSodaWater_GoesFlatInSomeDays()
         {
-            Assert.AreEqual(0.015f, LoseGas(Molecules.CarbonDioxide, 0.03f, 4), 0.004f);
-            var flat = LoseGas(Molecules.CarbonDioxide, 0.03f, 60);
+            Assert.AreEqual(0.015f, LoseGas(Molecules.CarbonDioxide, 0.03f, 21 * 60), 0.001f);
+            var flat = LoseGas(Molecules.CarbonDioxide, 0.03f, 10 * 24 * 60);
             Assert.Less(flat, 0.001f);
             Assert.Greater(flat, 0);
-            Assert.AreEqual(flat, LoseGas(Molecules.CarbonDioxide, 0.03f, 120), 0.0001f);
+            Assert.AreEqual(flat, LoseGas(Molecules.CarbonDioxide, 0.03f, 20 * 24 * 60), 0.0001f);
         }
 
         [Test]
-        public void Ammonia_StaysInTheWaterMuchLonger()
+        public void Ammonia_LeavesInSomeHours()
         {
-            Assert.Greater(LoseGas(Molecules.Ammonia, 1, 60), 0.95f);
+            Assert.Greater(LoseGas(Molecules.Ammonia, 1, 5), 0.95f);
+            Assert.AreEqual(0.5f, LoseGas(Molecules.Ammonia, 1, 160), 0.1f);
         }
 
         [Test]
@@ -106,7 +107,7 @@ namespace com.ethnicthv.chemlab.engine.tests
             for (var i = 0; i < 90; i++)
             {
                 bottle.Add(Molecules.CarbonDioxide, 0.005f);
-                bottle.Wait(1);
+                bottle.Wait(20, 0.5f);
             }
 
             Assert.Less(bottle.Moles(Molecules.CalciumCarbonate), 0.0005f);

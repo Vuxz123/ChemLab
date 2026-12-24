@@ -27,7 +27,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         [TestCaseSource(nameof(MetalsThatDissolve))]
         public void MetalBeforeHydrogen_DissolvesInAcid(Molecule metal, Molecule ion)
         {
-            var bottle = InAcid(metal).Wait(300);
+            var bottle = InAcid(metal).WaitHours(48);
 
             Assert.IsFalse(bottle.Mixture.ContainMolecule(metal));
             Assert.AreEqual(0.5f, bottle.Moles(ion), 0.005f);
@@ -72,18 +72,20 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void MoreActiveMetal_DissolvesFaster()
         {
-            float After(Molecule metal) => InAcid(metal).Wait(2).Gas(Molecules.Hydrogen);
+            float After(Molecule metal, float seconds) => InAcid(metal).Wait(seconds).Gas(Molecules.Hydrogen);
 
-            Assert.Greater(After(Molecules.Magnesium), 1.5f * After(Molecules.Zinc));
-            Assert.Greater(After(Molecules.Zinc), 1.5f * After(Molecules.Iron));
-            Assert.Greater(After(Molecules.Iron), 0.001f);
+            Assert.Greater(After(Molecules.Magnesium, 2), 100 * After(Molecules.Zinc, 60));
+            Assert.Greater(After(Molecules.Zinc, 60), 0.001f);
+
+            //Note: hydrogen forms more easily on iron than on zinc, so iron is not slower even with less energy
+            Assert.AreEqual(1, After(Molecules.Iron, 60) / After(Molecules.Zinc, 60), 0.4f);
         }
 
         [Test]
         public void MoreAcid_DissolvesFaster()
         {
-            var strong = InAcid(Molecules.Zinc).Wait(1).Gas(Molecules.Hydrogen);
-            var weak = new Bottle((Molecules.Zinc, 0.5f), (Molecules.Proton, 0.2f), (Molecules.Chloride, 0.2f)).Wait(1).Gas(Molecules.Hydrogen);
+            var strong = InAcid(Molecules.Zinc).Wait(60).Gas(Molecules.Hydrogen);
+            var weak = new Bottle((Molecules.Zinc, 0.5f), (Molecules.Proton, 0.2f), (Molecules.Chloride, 0.2f)).Wait(60).Gas(Molecules.Hydrogen);
             Assert.Greater(strong, 5 * weak);
         }
 
@@ -92,7 +94,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         {
             var bottle = new Bottle((Molecules.Iron, 0.5f), (Molecules.CopperSulfate, 0.3f));
             var blue = new Bottle((Molecules.CopperSulfate, 0.3f)).Wait(10).Mixture.GetLiquidColor();
-            var faded = bottle.Wait(300).Mixture.GetLiquidColor();
+            var faded = bottle.WaitHours(6).Mixture.GetLiquidColor();
 
             Assert.AreEqual(0.2f, bottle.Moles(Molecules.Iron), 0.005f);
             Assert.AreEqual(0.3f, bottle.Moles(Molecules.Copper), 0.005f);
@@ -105,7 +107,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void Copper_InSilverNitrate_BecomesSilver()
         {
-            var bottle = new Bottle((Molecules.Copper, 0.5f), (Molecules.SilverNitrate, 0.4f)).Wait(300);
+            var bottle = new Bottle((Molecules.Copper, 0.5f), (Molecules.SilverNitrate, 0.4f)).WaitHours(6);
 
             Assert.AreEqual(0.4f, bottle.Moles(Molecules.Silver), 0.005f);
             Assert.AreEqual(0.2f, bottle.Moles(Molecules.Copper2Ion), 0.005f);
@@ -123,7 +125,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void Copper_InIronTrichloride_Dissolves()
         {
-            var bottle = new Bottle((Molecules.Copper, 0.1f), (Molecules.IronTrichloride, 0.5f)).Wait(300);
+            var bottle = new Bottle((Molecules.Copper, 0.1f), (Molecules.IronTrichloride, 0.5f)).WaitHours(6);
 
             Assert.IsFalse(bottle.Mixture.ContainMolecule(Molecules.Copper));
             Assert.AreEqual(0.1f, bottle.Moles(Molecules.Copper2Ion), 0.002f);
@@ -134,7 +136,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void Iron_InIronTrichloride_GivesOnlyIron2()
         {
-            var bottle = new Bottle((Molecules.Iron, 0.5f), (Molecules.IronTrichloride, 0.4f)).Wait(300);
+            var bottle = new Bottle((Molecules.Iron, 0.5f), (Molecules.IronTrichloride, 0.4f)).WaitHours(6);
 
             Assert.AreEqual(0.6f, bottle.Moles(Molecules.Iron2Ion), 0.005f);
             Assert.AreEqual(0.3f, bottle.Moles(Molecules.Iron), 0.005f);
@@ -162,7 +164,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void Bromine_DissolvesZinc()
         {
-            var bottle = new Bottle((Molecules.Zinc, 0.3f), (Molecules.Bromine, 0.1f)).Wait(200);
+            var bottle = new Bottle((Molecules.Zinc, 0.3f), (Molecules.Bromine, 0.1f)).WaitHours(6);
             Assert.AreEqual(0.1f, bottle.Moles(Molecules.ZincIon), 0.002f);
             Assert.AreEqual(0.2f, bottle.Moles(Molecules.Bromide), 0.002f);
         }
@@ -172,7 +174,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         {
             var bottle = new Bottle((Molecules.Zinc, 0.2f), (Molecules.CopperSulfate, 0.2f)) { KeepsHeat = true };
             var before = bottle.Mixture.GetTemperature();
-            bottle.Wait(200);
+            bottle.WaitHours(6);
 
             //Note: 0.2 moles with 218 kJ for each and 73 kJ to dissolve the salt, and about 4.2 kJ for each degree
             Assert.AreEqual((218 + 73) * 0.2f / 4.2f, bottle.Mixture.GetTemperature() - before, 1f);
@@ -181,10 +183,10 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void UnknownMetals_FollowTheSameSeries()
         {
-            var nickel = InAcid(Bottle.Read("linear:Ni"), 0.2f).Wait(400);
+            var nickel = InAcid(Bottle.Read("linear:Ni"), 0.2f).WaitHours(96);
             Assert.AreEqual(0.2f, nickel.Gas(Molecules.Hydrogen), 0.005f);
 
-            var aluminum = InAcid(Bottle.Read("linear:Al"), 0.2f).Wait(200);
+            var aluminum = InAcid(Bottle.Read("linear:Al"), 0.2f).WaitHours(96);
             Assert.AreEqual(0.3f, aluminum.Gas(Molecules.Hydrogen), 0.005f);
         }
 
@@ -232,7 +234,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void FinishedReaction_IsAtEquilibrium()
         {
-            var bottle = new Bottle((Molecules.Iron, 0.5f), (Molecules.IronTrichloride, 0.4f)).Wait(300);
+            var bottle = new Bottle((Molecules.Iron, 0.5f), (Molecules.IronTrichloride, 0.4f)).WaitHours(12);
             Assert.IsTrue(bottle.Mixture.IsAtEquilibrium());
         }
 

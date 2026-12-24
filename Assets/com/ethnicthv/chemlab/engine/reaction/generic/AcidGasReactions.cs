@@ -14,16 +14,19 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
     /// </summary>
     public sealed class AcidGasReactions : IWaterReactionSource
     {
-        // Marble takes about a minute in a strong acid
-        private const double SolidRate = 0.05;
-        private const double ActivationEnergy = 30;
+        // Moles for a cm² and a second with a mole in a liter. Published for calcite by Plummer and others in 1978, as in the
+        // database of PHREEQC (k1 and k2): https://github.com/usgs-coupled/phreeqc3. The other salts are taken as the same
+        private const double AcidRate = 5.1E-5;
+        private const double AcidEnergy = 8.5;
+        private const double GasRate = 3.5E-8;
+        private const double GasEnergy = 41.7;
 
-        // A weak acid brings its protons to the surface too, so it is not as slow as its few free protons
-        private const double ProtonOrder = 0.4;
+        // Compared to a free proton. A weak acid brings its protons to the surface too: calculated from how fast it moves in
+        // water (1E-5 cm² for a second) to a grain
+        private const double WeakAcidPart = 0.02;
 
-        // Lime water is clear again after about a minute. This one does not get faster with the temperature, as there is less
-        // gas in hot water
-        private const double GasRate = 0.3;
+        private static readonly Molecule[] WeakAcids =
+            { Molecules.AceticAcid, Molecules.BenzoicAcid, Molecules.Hydrogensulfate };
 
         // In moles for a liter. Boiling water holds none, but the equilibrium constant needs a number
         private const double SmallestSolubility = 1E-6;
@@ -57,7 +60,7 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
                         yield return Create(salt, ion, count, new[] { (Molecules.Proton, 2) },
                             new[] { (gas, 1), (Molecules.Water, 1) },
                             temperature => 1 / (first.GetConstant(temperature) * second.GetConstant(temperature) *
-                                                GetSolubility(gas, temperature)), SolidRate, ActivationEnergy);
+                                                GetSolubility(gas, temperature)), AcidRate, AcidEnergy, GetWeakAcidSlowing);
                     }
 
                     if (hasGas)
@@ -65,10 +68,18 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
                         yield return Create(salt, ion, count, new[] { (gas, 1), (Molecules.Water, 1) },
                             new[] { (otherIon, 2) },
                             temperature => first.GetConstant(temperature) * GetSolubility(gas, temperature) /
-                                           second.GetConstant(temperature), GasRate, 0);
+                                           second.GetConstant(temperature), GasRate, GasEnergy, null);
                     }
                 }
             }
+        }
+
+        //Note: less than 1, as the weak acids make it faster
+        private static double GetWeakAcidSlowing(Mixture mixture)
+        {
+            double protons = mixture.GetMoles(Molecules.Proton), weak = 0;
+            foreach (var acid in WeakAcids) weak += mixture.GetMoles(acid);
+            return protons <= 0 || weak <= 0 ? 1 : protons / (protons + WeakAcidPart * weak);
         }
 
         private static AcidPair FindPair(Molecule acid)
@@ -85,7 +96,8 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
         /// <param name="products"> What this gives </param>
         /// <param name="getConstant"> The equilibrium constant of this at a temperature, compared to the gas above the water </param>
         private static WaterReaction Create(Equilibrium salt, Molecule ion, int count, (Molecule, int)[] others,
-            (Molecule, int)[] products, Func<double, double> getConstant, double rate, double activationEnergy)
+            (Molecule, int)[] products, Func<double, double> getConstant, double rate, double activationEnergy,
+            Func<Mixture, double> getSlowing)
         {
             var solid = salt.Reactants[0].Molecule;
             //Note: all of these have a known energy
@@ -95,8 +107,7 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
                 temperature => solid.GetSolubilityProduct(temperature) *
                                Math.Pow(getConstant(temperature), count),
                 salt.Enthalpy + count * energy.Enthalpy);
-            return new WaterReaction(equilibrium, rate, activationEnergy,
-                molecule => molecule == Molecules.Proton ? ProtonOrder : 1);
+            return new WaterReaction(equilibrium, rate, activationEnergy, getSlowing: getSlowing, isOnSurface: true);
 
             IEnumerable<(Molecule, int)> Repeat((Molecule Molecule, int Count)[] side)
             {

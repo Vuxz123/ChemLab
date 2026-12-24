@@ -62,8 +62,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         public void Bleach_TakesLongerAndIsFasterWithAnAcid()
         {
             var bleach = DyeAfter(10, (Molecules.SodiumIon, 0.2f), (Molecules.Hypochlorite, 0.1f), (Molecules.Chloride, 0.1f));
-            Assert.Greater(bleach, 0.4f);
-            Assert.Less(bleach, 0.8f);
+            Assert.AreEqual(System.Math.Exp(-1.2 * 0.1 * 10), bleach, 0.02f);
             Assert.Less(DyeAfter(10, (Molecules.SodiumIon, 0.2f), (Molecules.Hypochlorite, 0.1f), (Molecules.Chloride, 0.1f),
                 (Molecules.AceticAcid, 0.1f)), 0.01f);
         }

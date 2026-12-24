@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using com.ethnicthv.chemlab.engine.mixture;
 
 namespace com.ethnicthv.chemlab.client.game
@@ -66,10 +67,13 @@ namespace com.ethnicthv.chemlab.client.game
         /// <summary>
         /// Keep the gas of this tick until <see cref="Deliver"/>, as the other bottle can be simulated at the same time.
         /// </summary>
+        /// <param name="gas"> Null if there is none. More of it can come in the same tick </param>
         public void Put(Mixture gas, float volume)
         {
-            _gas = gas;
-            _volume = volume;
+            if (gas == null || volume <= 0) return;
+            (_gas, _volume) = _gas == null
+                ? (gas, volume)
+                : Mixture.Mix(new Dictionary<Mixture, float> { { _gas, _volume }, { gas, volume } });
         }
 
         /// <returns> The gas that went through, null if there was none </returns>

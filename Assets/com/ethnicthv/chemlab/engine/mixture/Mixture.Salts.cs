@@ -5,8 +5,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
 {
     public partial class Mixture
     {
-        // The part of the way to the equilibrium that is done in a tick
-        private const double SaltSpeed = 0.1;
+        // The part of the way to the equilibrium that is left after a normal tick. Chosen: a fine salt dissolves in some
+        // seconds while it is stirred, and the size of its grains makes no difference yet
+        private const double SaltRest = 0.9;
 
         // Smaller changes, compared to what is there, are only rounding errors
         private const double SmallestChange = 0.000001;
@@ -23,7 +24,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// <summary>
         /// Dissolve the solid salts and make solids of the ions that the water cannot hold.
         /// </summary>
-        private void RunSalts()
+        /// <param name="part"> Which part of the way to the equilibrium to do </param>
+        private void RunSalts(double part)
         {
             if (_check.Salts.Count == 0) return;
 
@@ -36,7 +38,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
             foreach (var salt in _check.Salts)
             {
-                if (SaltEquilibria.IsThinHydroxide(salt) && RunHydroxide(salt, waterVolume)) continue;
+                if (SaltEquilibria.IsThinHydroxide(salt) && RunHydroxide(salt, waterVolume, part)) continue;
 
                 var moles = salt.FindMoles(this, waterVolume);
                 var dissolved = salt.GetPossibleMolesBack(this);
@@ -44,7 +46,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
                 var isLastPart = moles > 0 && moles >= salt.GetPossibleMoles(this) &&
                                  moles < Math.Max(SmallestSolid, SmallestSolidPart * dissolved);
-                React(salt, isLastPart ? moles : moles * SaltSpeed);
+                React(salt, isLastPart ? moles : moles * part);
             }
 
             foreach (var exchange in _check.SaltExchanges)
@@ -56,7 +58,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 var (solid, count) = exchange.Reactants[0];
                 if (moles * count <= SmallestChange * GetMoles(solid)) continue;
 
-                React(exchange, moles * count < SmallestSolid ? moles : moles * SaltSpeed);
+                React(exchange, moles * count < SmallestSolid ? moles : moles * part);
             }
         }
 
@@ -78,8 +80,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         private void Change(Equilibrium equilibrium, double moles)
         {
-            foreach (var (molecule, count) in equilibrium.Reactants) AddMoles(molecule, (float)(-moles * count), out _);
-            foreach (var (molecule, count) in equilibrium.Products) AddMoles(molecule, (float)(moles * count), out _);
+            foreach (var (molecule, count) in equilibrium.Reactants) AddMoles(molecule, (float)(-moles * count), NewGrainPart, out _);
+            foreach (var (molecule, count) in equilibrium.Products) AddMoles(molecule, (float)(moles * count), NewGrainPart, out _);
         }
 
         /// <summary>

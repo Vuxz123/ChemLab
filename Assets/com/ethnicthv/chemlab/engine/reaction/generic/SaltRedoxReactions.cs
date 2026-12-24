@@ -17,8 +17,8 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
         // In moles for a liter of water. Salts that dissolve better give enough ions
         private const double MaxSolubility = 0.01;
 
-        // Of two solids that touch each other, in moles for a liter and a second
-        private const double Rate = 0.1;
+        // Of two solids that touch each other, in moles for a cm² and a second. Estimated
+        private const double Rate = 1E-7;
         private const double ActivationEnergy = 40;
 
         public IEnumerable<WaterReaction> FindReactions(WaterReactionContext context)
@@ -73,7 +73,7 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
                     temperature => Math.Pow(RedoxReactions.GetConstant(energy, temperature), count) *
                                    Math.Pow(solid.GetSolubilityProduct(temperature), ions),
                     count * energy.Enthalpy + ions * salt.Enthalpy),
-                Rate, ActivationEnergy);
+                Rate, ActivationEnergy, isOnSurface: true);
         }
     }
 }

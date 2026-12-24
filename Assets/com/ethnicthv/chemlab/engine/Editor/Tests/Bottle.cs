@@ -37,12 +37,13 @@ namespace com.ethnicthv.chemlab.engine.tests
             Mixture.DisturbEquilibrium();
         }
 
-        public Bottle Wait(float seconds)
+        /// <param name="step"> The seconds of a tick. Reactions that take hours do not need the normal ones </param>
+        public Bottle Wait(float seconds, float step = TickClock.SecondsPerTick)
         {
-            for (var i = 0; i < seconds * 20; i++)
+            for (var i = 0; i < seconds / step; i++)
             {
                 if (!KeepsHeat) Mixture.SetTemperature(Temperature);
-                Mixture.Tick(out var shouldUpdate);
+                Mixture.Tick(out var shouldUpdate, step);
                 if (!shouldUpdate) continue;
 
                 var gas = Mixture.ReleaseGas(ref _volume, out var gasVolume);
@@ -53,6 +54,8 @@ namespace com.ethnicthv.chemlab.engine.tests
 
             return this;
         }
+
+        public Bottle WaitHours(float hours) => Wait(hours * 3600, 30);
 
         public float Moles(Molecule molecule) => Mixture.GetMoles(molecule) * _volume;
 

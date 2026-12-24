@@ -34,9 +34,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
             _equilibrium = false;
         }
 
-        private float CalculateReactionRate(IReactingReaction reaction)
+        private float CalculateReactionRate(IReactingReaction reaction, float seconds)
         {
-            var rate = reaction.GetRateConstant(_temperature) / TicksPerSecond;
+            var rate = reaction.GetRateConstant(_temperature) * seconds;
             foreach (var (molecule, order) in reaction.GetOrders())
             {
                 rate *= (float)Math.Pow(GetMoles(molecule), order);
@@ -148,7 +148,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             }
         }
 
-        private void RunReactions()
+        private void RunReactions(float seconds)
         {
             _equilibrium = true; // Start by assuming we have reached equilibrium
 
@@ -171,7 +171,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                     continue; // Check all Reactions have the necessary Item catalysts
 
                 _reactionRates[possibleReaction] =
-                    CalculateReactionRate(possibleReaction); // Calculate the Reaction data for this sub-tick
+                    CalculateReactionRate(possibleReaction, seconds); // Calculate the Reaction data for this sub-tick
                 _orderedReactions.Add(
                     possibleReaction); // Add the Reaction to the rate-ordered list, which is currently not sorted
             }
@@ -211,9 +211,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
             RunAcids();
             RunComplexes();
-            RunWaterReactions();
-            RunSalts();
-            RunFastReactions();
+            RunWaterReactions(seconds);
+            var saltPart = 1 - Math.Pow(SaltRest, seconds / TickClock.SecondsPerTick);
+            RunSalts(saltPart);
+            RunFastReactions(saltPart);
             DissolveGases();
 
             // Check now if we have actually reached equilibrium or if that was a false assumption at the start
@@ -227,7 +228,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 }
             }
 
-            BleachIndicators();
+            //Note: it can be too slow to notice, or only change solids
+            if (_isReacting) _equilibrium = false;
+            BleachIndicators(seconds);
         }
 
         private bool HasAll(IReadOnlyList<Molecule> molecules)
@@ -255,7 +258,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             {
                 var product = products[i];
                 AddMoles(product, molesPerLiter * reaction.GetProductMolarRatio(product),
-                    out _);
+                    NewGrainPart, out _);
             }
 
             Heat(-reaction.GetEnthalpyChange() * 1000.0F * molesPerLiter);

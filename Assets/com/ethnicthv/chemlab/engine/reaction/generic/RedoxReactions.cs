@@ -13,7 +13,7 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
     /// </summary>
     public sealed class RedoxReactions : IWaterReactionSource
     {
-        // The speed is not known from the energy. These values look right: zinc takes some seconds in a strong acid
+        // Chosen, for the ones without a metal. The others are in MetalSpeed
         private const double SlowestRate = 0.02;
 
         // There is nearly nothing left of the reactants, so it never goes back
@@ -94,6 +94,15 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
             var energy = ReactionEnergy.Find(reactants, products).Value;
             var equilibrium = new Equilibrium(Replace(reactants), Replace(products),
                 temperature => GetConstant(energy, temperature), energy.Enthalpy);
+
+            if (giver.Reduced.IsSolid())
+            {
+                var speed = MetalSpeed.Find(taker, giver);
+                //Note: ions are counted themselves, as they decide how fast it is
+                var counted = taker == RedoxCouple.Hydrogen || taker == RedoxCouple.Water ? giver.Reduced : taker.Oxidized;
+                return new WaterReaction(equilibrium, speed.Rate / reactants.First(entry => entry.Molecule == counted).Count,
+                    speed.ActivationEnergy, molecule => molecule == taker.Oxidized ? speed.Order : 1, GetSlowing(taker, giver), true);
+            }
 
             return new WaterReaction(equilibrium,
                 SlowestRate * Math.Pow(10, taker.Potential - giver.Potential) * taker.Speed * giver.Speed,

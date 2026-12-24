@@ -30,6 +30,34 @@ namespace com.ethnicthv.chemlab.engine.tests
             Assert.AreEqual(0, clock.Advance(0.01f), "the rest of the long frame is not made up for later");
         }
 
+        [TearDown]
+        public void TearDown()
+        {
+            TickClock.Reset();
+        }
+
+        [TestCase(1, 1)]
+        [TestCase(60, 1)]
+        [TestCase(3600, 18)]
+        public void FasterTime_IsDoneInSteps(float speed, int expected)
+        {
+            TickClock.Speed = speed;
+            Assert.AreEqual(expected, TickClock.GetSteps(out var seconds));
+            Assert.AreEqual(speed * TickClock.SecondsPerTick, expected * seconds, 0.001f);
+
+            TickClock.CountTick();
+            Assert.AreEqual(speed * TickClock.SecondsPerTick, TickClock.LabTime, 0.001);
+        }
+
+        [Test]
+        public void Speed_StaysInItsLimits()
+        {
+            TickClock.Speed = 0;
+            Assert.AreEqual(1, TickClock.Speed);
+            TickClock.Speed = 1E6f;
+            Assert.AreEqual(TickClock.FastestSpeed, TickClock.Speed);
+        }
+
         [Test]
         public void Advance_NoTime_DoesNotTick()
         {

@@ -11,12 +11,18 @@ namespace com.ethnicthv.chemlab.engine.mixture
         // A little more than the water holds is only a rounding error
         private const double GasPrecision = 0.0001;
 
-        // In moles for a liter and a second, for a gas that is as strong in the water as the pure gas above it. Soda water is
-        // flat after some minutes, but ammonia smells for days
-        private const double SurfaceRate = 0.0001;
+        // In cm for a second: how fast a gas goes through the surface of water that nobody stirs. Measured on a lake without wind
+        // (0.168 cm for an hour, Crusius and Wanninkhof 2003), and taken for all gases but ammonia
+        private const double SurfaceSpeed = 0.168 / 3600;
 
-        // Compared to the pure gas. The air above the water has about this much of it
-        private const double AirPart = 0.01;
+        // Measured in a tank: https://sjst.psu.ac.th/index.php/article/216/PaperPDFw-Links/download
+        private const double AmmoniaSurfaceSpeed = 0.00036;
+
+        // In cm. A Mixture does not know the shape of its glass
+        private const double Depth = 5;
+
+        // Compared to the pure gas. The air has this much carbon dioxide, and less of the others
+        private const double AirPart = 0.0004;
 
         /// <summary>
         /// Lead a gas into this Mixture. What the water cannot hold leaves again with the next tick.
@@ -59,8 +65,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
                 var most = molecule.GetGasSolubility(_temperature) * waterVolume;
                 if (moles <= most * AirPart) continue;
-                var strength = most > 0 ? Math.Min(1, moles / most) : 1;
-                _lostGas.Add((molecule, (float)Math.Min(moles, SurfaceRate * seconds * (strength - AirPart))));
+                var speed = molecule == Molecules.Ammonia ? AmmoniaSurfaceSpeed : SurfaceSpeed;
+                var part = 1 - Math.Exp(-speed / Depth * seconds);
+                //Note: what the water cannot hold leaves as bubbles, see SetGasStates
+                _lostGas.Add((molecule, (float)((Math.Min(moles, most) - most * AirPart) * part)));
             }
 
             foreach (var (molecule, moles) in _lostGas)
