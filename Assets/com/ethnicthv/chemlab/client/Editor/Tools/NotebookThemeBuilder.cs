@@ -29,6 +29,7 @@ namespace com.ethnicthv.chemlab.client.editor
         [MenuItem("Tools/Chemlab/Build Notebook Theme")]
         public static void Build()
         {
+            NotebookImages.Build();
             var symbols = GetFont(SymbolFontPath, "NotoSansMath-Regular.ttf", Symbols, null);
             GetFont(HandFontPath, "PatrickHand-Regular.ttf", GetLetters(), symbols);
             GetFont(BodyFontPath, "Inter-Regular.otf", GetLetters() + SmallNumbers, symbols);

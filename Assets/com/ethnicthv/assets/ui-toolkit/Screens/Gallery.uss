@@ -1,0 +1,35 @@
+.gallery {
+    width: 1840px;
+    padding: var(--space-5);
+}
+
+.gallery__page {
+    min-height: 940px;
+}
+
+.gallery__columns {
+    flex-direction: row;
+}
+
+.gallery__column {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-right: var(--space-6);
+}
+
+.gallery__first {
+    margin-top: 0;
+}
+
+.gallery__line {
+    flex-direction: row;
+    margin-bottom: var(--space-3);
+}
+
+.gallery__line > * {
+    margin-right: var(--space-3);
+}
+
+.gallery__window {
+    flex-grow: 1;
+}

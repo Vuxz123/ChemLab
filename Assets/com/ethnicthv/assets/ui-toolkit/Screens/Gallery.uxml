@@ -1,0 +1,91 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:lab="com.ethnicthv.chemlab.client.ui.notebook">
+    <Style src="Gallery.uss" />
+    <ui:VisualElement name="gallery" class="gallery">
+        <ui:VisualElement class="lab-tabs">
+            <ui:Button text="Selected" class="lab-tab lab-tab--on" />
+            <ui:Button text="Usual" class="lab-tab" />
+            <ui:Button text="Hover" class="lab-tab is-hover" />
+            <ui:Button text="Focus" class="lab-tab is-focus" />
+            <ui:Button text="Disabled" class="lab-tab" enabled="false" />
+        </ui:VisualElement>
+        <ui:VisualElement class="lab-page gallery__page">
+            <ui:VisualElement class="lab-page__binding" />
+            <ui:VisualElement class="lab-page__content gallery__columns">
+                <ui:VisualElement class="gallery__column">
+                    <ui:Label text="Title, written by hand" class="lab-title" />
+                    <ui:Label text="Body text for names, numbers and formulas" />
+                    <ui:Label text="Small text for units and advice" class="lab-small" />
+                    <ui:Label text="Buttons" class="lab-section" />
+                    <ui:VisualElement class="gallery__line">
+                        <ui:Button text="Usual" class="lab-button" />
+                        <ui:Button text="Hover" class="lab-button is-hover" />
+                        <ui:Button text="Pressed" class="lab-button is-active" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="gallery__line">
+                        <ui:Button text="Focus" class="lab-button is-focus" />
+                        <ui:Button text="Disabled" class="lab-button" enabled="false" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="gallery__line">
+                        <ui:Button text="Primary" class="lab-button lab-button--primary" />
+                        <ui:Button text="Hover" class="lab-button lab-button--primary is-hover" />
+                        <ui:Button text="Focus" class="lab-button lab-button--primary is-focus" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="gallery__line">
+                        <ui:Button text="Danger" class="lab-button lab-button--danger" />
+                        <ui:Button text="Disabled" class="lab-button lab-button--primary" enabled="false" />
+                    </ui:VisualElement>
+                    <ui:Label text="Toggles" class="lab-section" />
+                    <ui:VisualElement class="gallery__line">
+                        <ui:Toggle text="Off" class="lab-toggle" />
+                        <ui:Toggle text="On" value="true" class="lab-toggle" />
+                        <ui:Toggle text="Focus" class="lab-toggle is-focus" />
+                        <ui:Toggle text="Disabled" class="lab-toggle" enabled="false" />
+                    </ui:VisualElement>
+                    <ui:DropdownField choices="Celsius,Kelvin" index="0" class="lab-dropdown" />
+                </ui:VisualElement>
+                <ui:VisualElement class="gallery__column">
+                    <ui:Label text="Fields" class="lab-section gallery__first" />
+                    <lab:LabField placeholder="Name or formula" class="lab-search" />
+                    <lab:LabField label="Usual" value="1.84" unit="g/cm³" />
+                    <lab:LabField label="Focus" value="98.08" unit="g/mol" class="is-focus" />
+                    <lab:LabField label="Error" value="12,x" unit="°C" error="This is not a number" />
+                    <lab:LabField label="Disabled" value="Water" enabled="false" />
+                    <ui:Label text="Tags" class="lab-section" />
+                    <ui:VisualElement class="gallery__line">
+                        <ui:Label text="Acid" class="lab-tag" />
+                        <ui:Label text="Oxidizer" class="lab-tag" />
+                        <ui:Label text="Solvent" class="lab-tag" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="gallery__column">
+                    <ui:Label text="List" class="lab-section gallery__first" />
+                    <ui:VisualElement class="lab-row lab-row--on">
+                        <ui:Label text="Sulfuric Acid" class="lab-row__text" />
+                        <ui:Label text="H&lt;sub&gt;2&lt;/sub&gt;SO&lt;sub&gt;4&lt;/sub&gt;" class="lab-row__detail" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="lab-row is-hover">
+                        <ui:Label text="Hover" class="lab-row__text" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="lab-row">
+                        <ui:Label text="Tetraamminecopper(II) Sulfate Monohydrate, a very long name" class="lab-row__text" />
+                    </ui:VisualElement>
+                    <ui:Label text="Properties" class="lab-section" />
+                    <lab:PropertyRow label="Molar mass" value="98.08" unit="g/mol" />
+                    <lab:PropertyRow label="Boiling point" value="337.00" unit="°C" />
+                    <ui:Label text="Window, menu and message" class="lab-section" />
+                    <ui:VisualElement class="gallery__line">
+                        <ui:VisualElement class="lab-window gallery__window">
+                            <ui:Label text="Pour" class="lab-title" />
+                            <ui:Label text="How much?" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="lab-menu">
+                            <ui:VisualElement class="lab-row is-hover"><ui:Label text="Rename" class="lab-row__text" /></ui:VisualElement>
+                            <ui:VisualElement class="lab-row"><ui:Label text="Empty" class="lab-row__text" /></ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:Label text="The counter is full" class="lab-toast" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
