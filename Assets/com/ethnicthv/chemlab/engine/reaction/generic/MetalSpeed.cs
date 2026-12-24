@@ -39,9 +39,9 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
         // Estimated: a piece of calcium of some millimeters is gone after a few minutes in water
         private static readonly MetalSpeed InWater = new(1E-5, 40);
 
-        // An ion that takes the place of the metal reacts as soon as it gets there. Calculated: twice the speed at which ions
-        // move in water (7E-6 cm² for a second) divided by the size of a grain
-        private static readonly MetalSpeed WithIon = new(1.4E-6, 20);
+        // An ion that takes the place of the metal reacts as soon as it gets there, so this one is for a centimeter of the way,
+        // see Mixture.GetReach. Calculated from the speed at which ions move in water, 7E-6 cm² for a second
+        private static readonly MetalSpeed WithIon = new(7E-9, 20);
 
         // Estimated: concentrated nitric acid dissolves a copper coin in some minutes. The energy and the speeds of the couples
         // give the others

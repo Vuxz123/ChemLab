@@ -100,8 +100,12 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
                 var speed = MetalSpeed.Find(taker, giver);
                 //Note: ions are counted themselves, as they decide how fast it is
                 var counted = taker == RedoxCouple.Hydrogen || taker == RedoxCouple.Water ? giver.Reduced : taker.Oxidized;
+                var slowing = GetSlowing(taker, giver);
+                var hasToGetThere = counted == taker.Oxidized && !taker.GivesGas;
+                var metal = findSame(giver.Reduced);
                 return new WaterReaction(equilibrium, speed.Rate / reactants.First(entry => entry.Molecule == counted).Count,
-                    speed.ActivationEnergy, molecule => molecule == taker.Oxidized ? speed.Order : 1, GetSlowing(taker, giver), true);
+                    speed.ActivationEnergy, molecule => molecule == taker.Oxidized ? speed.Order : 1,
+                    hasToGetThere ? mixture => (slowing?.Invoke(mixture) ?? 1) / mixture.GetReach(metal) : slowing, true);
             }
 
             return new WaterReaction(equilibrium,

@@ -90,7 +90,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var lower = isOilAbove ? water : oil;
             var lowerVolume = isOilAbove ? waterVolume : oilVolume;
             foreach (var (solid, moles) in _solidMolecules) Add(lower, solid, moles, lowerVolume);
-            lower.CopyGrains(this);
+            lower.CopyPieces(this);
             //Note: for a liter, so there is as much of them in both layers together as before
             foreach (var (result, moles) in _reactionResults)
             {

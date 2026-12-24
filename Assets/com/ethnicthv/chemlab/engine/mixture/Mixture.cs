@@ -109,7 +109,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             foreach (var (molecule, moles) in _solidMolecules) copy._solidMolecules[molecule] = moles;
             foreach (var (result, moles) in _reactionResults) copy._reactionResults[result] = moles;
             copy.AddIndicatorsOf(this, 1);
-            copy.CopyGrains(this);
+            copy.CopyPieces(this);
             copy._check = _check;
             copy._recentChecks = _recentChecks;
             copy._novelMolecules.AddRange(_novelMolecules);
@@ -193,7 +193,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 if (molecule.IsSolid())
                 {
                     _solidMolecules.Remove(molecule);
-                    _grainParts?.Remove(molecule);
+                    _pieces?.Remove(molecule);
                     continue;
                 }
                 _mixtureComposition.Remove(molecule);
@@ -240,14 +240,14 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         public float AddMoles(Molecule molecule, float moles, out bool isMutating)
         {
-            return AddMoles(molecule, moles, 1, out isMutating);
+            return AddMoles(molecule, moles, SolidForm.Powder, out isMutating);
         }
 
-        /// <param name="grainPart"> See <see cref="GetGrainPart"/>, only needed for a solid </param>
-        private float AddMoles(Molecule molecule, float moles, float grainPart, out bool isMutating)
+        /// <param name="form"> Only needed for a solid </param>
+        private float AddMoles(Molecule molecule, float moles, SolidForm form, out bool isMutating)
         {
             var isSolid = molecule.IsSolid();
-            if (isSolid) ChangeGrains(molecule, GetMoles(molecule), moles, grainPart);
+            if (isSolid) ChangePieces(molecule, GetMoles(molecule), moles, form);
             isMutating = false;
             
             var t = Util.AddMoles(molecule, moles, _temperature,
@@ -273,7 +273,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         {
             _mixtureComposition.Clear();
             _solidMolecules.Clear();
-            _grainParts = null;
+            _pieces = null;
             _indicators = null;
             _isMixtureChecked = false;
         }

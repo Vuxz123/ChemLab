@@ -258,7 +258,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             {
                 var product = products[i];
                 AddMoles(product, molesPerLiter * reaction.GetProductMolarRatio(product),
-                    NewGrainPart, out _);
+                    SolidForm.Precipitate, out _);
             }
 
             Heat(-reaction.GetEnthalpyChange() * 1000.0F * molesPerLiter);

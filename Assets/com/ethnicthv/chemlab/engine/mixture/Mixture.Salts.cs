@@ -80,8 +80,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         private void Change(Equilibrium equilibrium, double moles)
         {
-            foreach (var (molecule, count) in equilibrium.Reactants) AddMoles(molecule, (float)(-moles * count), NewGrainPart, out _);
-            foreach (var (molecule, count) in equilibrium.Products) AddMoles(molecule, (float)(moles * count), NewGrainPart, out _);
+            foreach (var (molecule, count) in equilibrium.Reactants) AddMoles(molecule, (float)(-moles * count), SolidForm.Precipitate, out _);
+            foreach (var (molecule, count) in equilibrium.Products) AddMoles(molecule, (float)(moles * count), SolidForm.Precipitate, out _);
         }
 
         /// <summary>

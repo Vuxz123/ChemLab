@@ -44,7 +44,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var resultMixture = new Mixture();
             Dictionary<Molecule, float> moleculesAndMoles = new();
             Dictionary<ReactionResult, float> reactionResultsAndMoles = new();
-            Dictionary<Molecule, float> grains = new();
+            Dictionary<Molecule, Pieces> pieces = new();
             var totalAmount = 0.0f;
             var totalEnergy = 0.0F;
 
@@ -55,10 +55,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 foreach (var molecule in mixture.GetMolecules())
                 {
                     var concentration = mixture.GetMoles(molecule);
-                    moleculesAndMoles[molecule] = moleculesAndMoles.GetValueOrDefault(molecule, 0)
-                                                  + concentration * amount;
-                    if (molecule.IsSolid())
-                        grains[molecule] = grains.GetValueOrDefault(molecule) + concentration * amount / mixture.GetGrainPart(molecule);
+                    var before = moleculesAndMoles.GetValueOrDefault(molecule, 0);
+                    moleculesAndMoles[molecule] = before + concentration * amount;
+                    if (molecule.IsSolid() && concentration * amount > 0)
+                        pieces[molecule] = Join(before, pieces.GetValueOrDefault(molecule), concentration * amount, mixture.GetPieces(molecule));
                     //Note: a dissolved gas does not need to boil again
                     var gasPart = molecule.IsSolubleGas && Equilibrium.IsGas(molecule, mixture)
                         ? 1
@@ -83,7 +83,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                         resultMixture._states,
                         resultMixture._novelMolecules,
                         out _);
-                    if (value > 0) resultMixture.SetGrainPart(molecule, value / grains[molecule]);
+                    if (value > 0) resultMixture.SetPieces(molecule, pieces[molecule]);
                     continue;
                 }
 
@@ -168,7 +168,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 liquidMixture.AddMoles(molecule, solidMoles / newLiquidVolume, out _);
             }
 
-            liquidMixture.CopyGrains(this);
+            liquidMixture.CopyPieces(this);
 
             foreach (var entry in _reactionResults)
             {

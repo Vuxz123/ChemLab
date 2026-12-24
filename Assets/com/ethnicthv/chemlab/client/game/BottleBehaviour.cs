@@ -566,6 +566,11 @@ namespace com.ethnicthv.chemlab.client.game
 
         public void AddSolidMolecule(Molecule solidMolecule, float moles)
         {
+            AddSolidMolecule(solidMolecule, moles, SolidForm.Powder);
+        }
+
+        public void AddSolidMolecule(Molecule solidMolecule, float moles, SolidForm form)
+        {
             if (!solidMolecule.IsSolid())
             {
                 this.LogError("Trying to add non-solid molecule to solid container");
@@ -584,7 +589,7 @@ namespace com.ethnicthv.chemlab.client.game
                 return;
             }
 
-            _contents.AddMoles(solidMolecule, moles / _volume, out _);
+            _contents.AddSolid(solidMolecule, moles / _volume, form);
             _sediment.Stir();
         }
 

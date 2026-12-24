@@ -21,9 +21,9 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
         private const double GasRate = 3.5E-8;
         private const double GasEnergy = 41.7;
 
-        // Compared to a free proton. A weak acid brings its protons to the surface too: calculated from how fast it moves in
-        // water (1E-5 cm² for a second) to a grain
-        private const double WeakAcidPart = 0.02;
+        // Compared to a free proton, for a centimeter of the way (see Mixture.GetReach). A weak acid brings its protons to the
+        // surface too: calculated from how fast it moves in water, 1E-5 cm² for a second
+        private const double WeakAcidPart = 0.0001;
 
         private static readonly Molecule[] WeakAcids =
             { Molecules.AceticAcid, Molecules.BenzoicAcid, Molecules.Hydrogensulfate };
@@ -60,7 +60,8 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
                         yield return Create(salt, ion, count, new[] { (Molecules.Proton, 2) },
                             new[] { (gas, 1), (Molecules.Water, 1) },
                             temperature => 1 / (first.GetConstant(temperature) * second.GetConstant(temperature) *
-                                                GetSolubility(gas, temperature)), AcidRate, AcidEnergy, GetWeakAcidSlowing);
+                                                GetSolubility(gas, temperature)), AcidRate, AcidEnergy,
+                            mixture => GetWeakAcidSlowing(mixture, salt.Reactants[0].Molecule));
                     }
 
                     if (hasGas)
@@ -75,11 +76,11 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
         }
 
         //Note: less than 1, as the weak acids make it faster
-        private static double GetWeakAcidSlowing(Mixture mixture)
+        private static double GetWeakAcidSlowing(Mixture mixture, Molecule solid)
         {
             double protons = mixture.GetMoles(Molecules.Proton), weak = 0;
             foreach (var acid in WeakAcids) weak += mixture.GetMoles(acid);
-            return protons <= 0 || weak <= 0 ? 1 : protons / (protons + WeakAcidPart * weak);
+            return protons <= 0 || weak <= 0 ? 1 : protons / (protons + WeakAcidPart * mixture.GetReach(solid) * weak);
         }
 
         private static AcidPair FindPair(Molecule acid)

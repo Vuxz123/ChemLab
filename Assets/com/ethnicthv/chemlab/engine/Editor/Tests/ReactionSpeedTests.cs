@@ -69,16 +69,18 @@ namespace com.ethnicthv.chemlab.engine.tests
         public void Grains_StayTheSameInAnotherVolume()
         {
             var bottle = new Bottle((Molecules.Magnesium, 0.1f), (Molecules.Proton, 1), (Molecules.Chloride, 1)).Wait(5);
-            var part = bottle.Mixture.GetGrainPart(Molecules.Magnesium);
+            double OfAMole(Mixture mixture) => mixture.GetSurface(Molecules.Magnesium) / mixture.GetMoles(Molecules.Magnesium);
+            var surface = OfAMole(bottle.Mixture);
+            var part = bottle.Moles(Molecules.Magnesium) / 0.1f;
             Assert.That(part, Is.GreaterThan(0.05f).And.LessThan(0.95f));
-            Assert.AreEqual(part, bottle.Moles(Molecules.Magnesium) / 0.1f, 0.001f);
+            Assert.AreEqual(Math.Pow(part, -1 / 3.0), surface / SolidForm.Powder.GetSurface(Molecules.Magnesium), 0.001);
 
-            Assert.AreEqual(part, bottle.Mixture.Copy().GetGrainPart(Molecules.Magnesium));
-            Assert.AreEqual(part, bottle.Mixture.SeparatePhases(1).LiquidMixture.GetGrainPart(Molecules.Magnesium));
+            Assert.AreEqual(surface, OfAMole(bottle.Mixture.Copy()), surface * 0.0001);
+            Assert.AreEqual(surface, OfAMole(bottle.Mixture.SeparatePhases(1).LiquidMixture), surface * 0.0001);
 
             var water = Mixture.Pure(Molecules.Water);
             var (mixed, _) = Mixture.Mix(new Dictionary<Mixture, float> { { bottle.Mixture, 1 }, { water, 3 } });
-            Assert.AreEqual(part, mixed.GetGrainPart(Molecules.Magnesium), 0.0001f);
+            Assert.AreEqual(surface, OfAMole(mixed), surface * 0.0001);
         }
 
         [Test]

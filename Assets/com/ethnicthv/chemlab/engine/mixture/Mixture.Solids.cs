@@ -51,7 +51,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var copy = Copy();
             foreach (var solid in _solidMolecules.Keys) copy._moleculesToRemove.Remove(solid);
             copy._solidMolecules.Clear();
-            copy._grainParts = null;
+            copy._pieces = null;
             copy.OnMoleculesChanged();
             return copy;
         }
@@ -75,7 +75,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             else
             {
                 _solidMolecules.Remove(solid);
-                _grainParts?.Remove(solid);
+                _pieces?.Remove(solid);
                 _moleculesToRemove.Remove(solid);
                 OnMoleculesChanged();
             }
