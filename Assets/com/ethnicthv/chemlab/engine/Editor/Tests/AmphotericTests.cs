@@ -95,6 +95,53 @@ namespace com.ethnicthv.chemlab.engine.tests
             Assert.AreEqual(0.05f, aluminum.Moles(AluminumHydroxide), 0.002f);
         }
 
+        private static readonly Molecule Aluminum = Bottle.Read("linear:Al");
+
+        private static Bottle MetalInLye(Molecule metal, float moles, float lye) =>
+            new((metal, moles), (Molecules.SodiumIon, lye), (Molecules.Hydroxide, lye));
+
+        [Test]
+        public void Aluminum_InLye_GivesHydrogen()
+        {
+            var bottle = MetalInLye(Aluminum, 0.05f, 2).Wait(300);
+            Assert.AreEqual(0, bottle.Moles(Aluminum), 0.001f);
+            Assert.AreEqual(0.05f, bottle.Moles(Molecules.Aluminate), 0.001f);
+            Assert.AreEqual(0.075f, bottle.Gas(Molecules.Hydrogen), 0.002f);
+            Assert.AreEqual(1.95f, bottle.Moles(Molecules.Hydroxide), 0.01f);
+            Assert.AreEqual(0, bottle.TotalCharge(), 0.001f);
+        }
+
+        [Test]
+        public void Zinc_InLye_IsSlowerThanAluminum()
+        {
+            var zinc = MetalInLye(Molecules.Zinc, 0.05f, 2).Wait(30);
+            var gas = zinc.Gas(Molecules.Hydrogen);
+            Assert.Greater(gas, 0.0005f);
+            Assert.AreEqual(gas, zinc.Moles(Molecules.Zincate), 0.0002f);
+            Assert.Less(gas, MetalInLye(Aluminum, 0.05f, 2).Wait(30).Gas(Molecules.Hydrogen) / 3);
+        }
+
+        [Test]
+        public void OtherMetals_StayInLye()
+        {
+            foreach (var metal in new[] { Molecules.Iron, Molecules.Copper, Molecules.Silver })
+            {
+                var bottle = MetalInLye(metal, 0.05f, 2).Wait(60);
+                Assert.AreEqual(0.05f, bottle.Moles(metal), 0.00001f, metal.GetFullID());
+                Assert.AreEqual(0, bottle.Gas(Molecules.Hydrogen));
+            }
+        }
+
+        [Test]
+        public void ZincAndAluminum_StayInPlainWater()
+        {
+            foreach (var metal in new[] { Molecules.Zinc, Aluminum })
+            {
+                var bottle = new Bottle((metal, 0.05f)).Wait(60);
+                Assert.AreEqual(0.05f, bottle.Moles(metal), 0.00001f, metal.GetFullID());
+            }
+        }
+
         [Test]
         public void Nickel_WithMuchAmmonia_IsBlue()
         {

@@ -50,6 +50,9 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 ("Br^-1", -121.41, -103.85), ("I^-1", -56.78, -51.72), ("S^-2", 41.8, 83.7),
                 (Sulfate, -909.34, -744.00), ("OS(=O)(=O)O^-1", -886.90, -755.32), (Nitrate, -206.85, -110.79),
                 ("OCl", -120.9, -79.9), ("ClO^-1", -107.1, -36.8),
+                //Note: calculated from the constants in AmphotericReactions. The enthalpies are only estimated, as if the solid
+                //hydroxides dissolved in a base without any heat
+                ("OZn^-2(O)(O)O", -1101.9, -863.4), ("OAl^-1(O)(O)O", -1506, -1309.0),
                 (Carbonate, -675.23, -527.90), ("OC(=O)O^-1", -689.93, -586.85),
                 // It becomes two hydroxides at once, so this is their energy without the one of the water that it takes
                 ("O^-2", 2 * -230.01 + 285.83, 2 * -157.22 + 237.14),

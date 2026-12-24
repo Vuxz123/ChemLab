@@ -23,6 +23,10 @@ namespace com.ethnicthv.chemlab.engine.reaction
         // Compared to a metal without a layer of oxide, which an acid has to dissolve first
         private const double OxideLayerSpeed = 0.02;
 
+        // Chosen: aluminum foil takes some minutes in lye, and zinc much longer
+        private const double BaseSpeed = 0.02;
+        private const double BaseEnergy = 50;
+
         public static readonly RedoxCouple Hydrogen = Balance(Molecules.Proton, Molecules.Hydrogen);
 
         /// <summary> Water that becomes hydrogen, without an acid </summary>
@@ -40,7 +44,7 @@ namespace com.ethnicthv.chemlab.engine.reaction
             //Note: the same for this one, which is very slow when it is cold
             new RedoxCouple(Molecules.SulfuricAcid, Molecules.SulfurDioxide, 2, new[] { (Molecules.SulfuricAcid, 2) },
                 new[] { (Molecules.SulfurDioxide, 1), (Molecules.Sulfate, 1), (Molecules.Water, 2) }, 1E-6, 1, 80)
-        }.Concat(FindMetals()).ToList();
+        }.Concat(FindMetals()).Append(CreateInBase("Zn", Molecules.Zincate)).Append(CreateInBase("Al", Molecules.Aluminate)).ToList();
 
         /// <summary> The one that takes the electrons </summary>
         public readonly Molecule Oxidized;
@@ -92,6 +96,9 @@ namespace com.ethnicthv.chemlab.engine.reaction
         /// <summary> A metal that reacts with water before anything that is dissolved in it </summary>
         public bool IsWaterMetal => Reduced.IsSolid() && Potential < WaterMetalPotential;
 
+        /// <summary> A metal that becomes a complex with the hydroxide of a strong base, and takes it from the water </summary>
+        public bool NeedsBase => Oxidized == Molecules.Zincate || Oxidized == Molecules.Aluminate;
+
         /// <summary> A metal that a cold concentrated acid covers with a layer of oxide </summary>
         public bool IsPassiveMetal => Reduced.IsSolid() && Reduced.GetAtoms()[0].GetElement() is
             Element.Iron or Element.Aluminum or Element.Chromium or Element.Nickel or Element.Cobalt;
@@ -116,6 +123,14 @@ namespace com.ethnicthv.chemlab.engine.reaction
             return new RedoxCouple(oxidized, reduced, electrons,
                 new[] { (oxidized, count), (Molecules.Proton, protons) }.Where(entry => entry.Item2 > 0).ToArray(),
                 new[] { (reduced, reducedCount), (Molecules.Water, water) }.Where(entry => entry.Item2 > 0).ToArray(), speed, order);
+        }
+
+        private static RedoxCouple CreateInBase(string symbol, Molecule complex)
+        {
+            var metal = Read(Formula.Deserialize("linear:" + symbol));
+            var hydroxides = complex.GetMolecularFormula()[Element.Oxygen];
+            return new RedoxCouple(complex, metal, hydroxides + complex.GetCharge(), new[] { (complex, 1) },
+                new[] { (metal, 1), (Molecules.Hydroxide, hydroxides) }, BaseSpeed, 1, BaseEnergy);
         }
 
         /// <summary>

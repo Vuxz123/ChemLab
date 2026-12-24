@@ -81,6 +81,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
             if (taker.Reduced == giver.Reduced) return false;
             //Note: the reaction of sodium is registered on its own
             if (giver.Reduced == Molecules.Sodium) return false;
+            //Note: lye dissolves the oxide of these, so that the water can take their electrons
+            if (giver.NeedsBase) return taker == RedoxCouple.Water;
+            if (taker.NeedsBase) return false;
             return giver.IsWaterMetal == (taker == RedoxCouple.Water);
         }
 
