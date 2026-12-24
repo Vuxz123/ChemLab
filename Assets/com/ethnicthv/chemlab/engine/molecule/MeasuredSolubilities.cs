@@ -9,7 +9,8 @@ namespace com.ethnicthv.chemlab.engine.molecule
     /// Measured solubilities of the salts that are not registered, but that a player can make: at each temperature in
     /// degrees, the grams for 100 ml of water.
     /// <para>
-    /// From the solubility table of Wikipedia, without the few values that do not fit the published energies.
+    /// From the solubility table of Wikipedia, without the few values that do not fit the published energies. The ones of
+    /// zinc and nickel hydroxide are calculated from their published solubility products, 3E-17 and 5.5E-16.
     /// </para>
     /// </summary>
     internal static class MeasuredSolubilities
@@ -136,6 +137,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 ("Ni^2." + Carbonate, "20:0.0009643"),
                 ("Ni^2.Cl^-1.Cl^-1", "0:53.4 10:56.3 20:66.8 30:70.6 40:73.2 60:81.2 80:86.6 100:87.6"),
                 ("Ni^2.F^-1.F^-1", "10:2.55 20:2.56 60:2.56 90:2.59"),
+                ("Ni^2." + Hydroxide + "." + Hydroxide, "20:4.78E-05"),
                 ("Ni^2.I^-1.I^-1", "0:124 10:135 20:148 30:161 40:174 60:184 80:187 90:188"),
                 ("Ni^2." + Nitrate + "." + Nitrate, "0:79.2 20:94.2 30:105 40:119 60:158 80:187 90:188"),
                 ("Ni^2." + Sulfate, "20:44.4 30:46.6 40:49.2 60:55.6 80:64.5 90:70.1 100:76.7"),
@@ -185,6 +187,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 ("Zn^2." + Carbonate, "20:4.692E-05"),
                 ("Zn^2.Cl^-1.Cl^-1", "0:342 10:363 20:395 30:437 40:452 60:488 80:541 100:614"),
                 ("Zn^2.F^-1.F^-1", "20:1.6"),
+                ("Zn^2." + Hydroxide + "." + Hydroxide, "20:1.945E-05"),
                 ("Zn^2.I^-1.I^-1", "0:430 20:432 40:445 60:467 80:490 100:510"),
                 ("Zn^2." + Nitrate + "." + Nitrate, "0:98 30:138 40:211")
             }.ToDictionary(entry => Formula.Deserialize("linear:" + entry.Code).Serialize(),

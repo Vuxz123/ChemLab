@@ -1,0 +1,39 @@
+using System.Collections.Generic;
+using com.ethnicthv.chemlab.engine.molecule;
+
+namespace com.ethnicthv.chemlab.engine.mixture
+{
+    /// <summary>
+    /// Finds the solid hydroxides that a strong base dissolves, as the ones of zinc and aluminum. An acid takes the hydroxide
+    /// away, so it makes the solid again. Ammonia is too weak for it.
+    /// </summary>
+    internal static class AmphotericReactions
+    {
+        //Note: the constants are the ones of the whole complex, made from the metal ion. The one of zinc is from appendix K of
+        //OpenStax Chemistry 2e, the one of aluminum is the usual value of textbooks, but it was not compared to a source
+        private static readonly (Molecule Metal, Molecule Complex, int Count, double Constant)[] Complexes =
+        {
+            (Molecules.ZincIon, Molecules.Zincate, 4, 2E15),
+            (Molecules.AluminumIon, Molecules.Aluminate, 4, 1.1E33)
+        };
+
+        public static IEnumerable<Equilibrium> FindAll(ICollection<Molecule> fluids, ICollection<Molecule> solids)
+        {
+            foreach (var (metal, complex, count, constant) in Complexes)
+            {
+                var hasComplex = fluids.Contains(complex);
+                if (!hasComplex && !fluids.Contains(Molecules.Hydroxide)) continue;
+
+                var solid = SaltCatalog.Get(metal, Molecules.Hydroxide);
+                if (hasComplex || solids.Contains(solid)) yield return Create(solid, metal, complex, count, constant);
+            }
+        }
+
+        private static Equilibrium Create(Molecule solid, Molecule metal, Molecule complex, int count, double constant)
+        {
+            //Note: the solid has the rest of the hydroxide already. The heat is small, and it is not counted
+            return new Equilibrium(new[] { (solid, 1), (Molecules.Hydroxide, count - metal.GetCharge()) }, new[] { (complex, 1) },
+                temperature => solid.GetSolubilityProduct(temperature) * constant, 0);
+        }
+    }
+}

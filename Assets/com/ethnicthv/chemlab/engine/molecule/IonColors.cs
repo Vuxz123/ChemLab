@@ -21,7 +21,6 @@ namespace com.ethnicthv.chemlab.engine.molecule
             if (ion.GetAtoms().Count != 1) return null;
             return (ion.GetAtoms()[0].GetElement(), ion.GetCharge()) switch
             {
-                (Element.Nickel, 2) => unchecked((int)0x8050C070),
                 (Element.Cobalt, 2) => unchecked((int)0x80E06080),
                 (Element.Manganese, 2) => 0x30F0C0D0,
                 (Element.Chromium, 3) => unchecked((int)0x80407860),

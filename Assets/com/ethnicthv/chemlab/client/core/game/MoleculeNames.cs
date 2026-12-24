@@ -39,7 +39,8 @@ namespace com.ethnicthv.chemlab.client.core.game
             // Positive ions
             { "sodium_ion", "Sodium Ion" }, { "potassium_ion", "Potassium Ion" }, { "magnesium_ion", "Magnesium Ion" },
             { "calcium_ion", "Calcium Ion" }, { "barium_ion", "Barium Ion" }, { "silver_ion", "Silver Ion" },
-            { "lithium_ion", "Lithium Ion" }, { "strontium_ion", "Strontium Ion" }, { "zinc_ion", "Zinc Ion" }, { "copper_II_ion", "Copper(II) Ion" }, { "iron_II_ion", "Iron(II) Ion" },
+            { "lithium_ion", "Lithium Ion" }, { "strontium_ion", "Strontium Ion" }, { "zinc_ion", "Zinc Ion" },
+            { "aluminum_ion", "Aluminum Ion" }, { "nickel_II_ion", "Nickel(II) Ion" }, { "copper_II_ion", "Copper(II) Ion" }, { "iron_II_ion", "Iron(II) Ion" },
             { "iron_III_ion", "Iron(III) Ion" }, { "ammonium", "Ammonium Ion" }, { "anilinium", "Anilinium Ion" },
 
             // Negative ions
@@ -52,6 +53,8 @@ namespace com.ethnicthv.chemlab.client.core.game
 
             // Complexes
             { "tetraamminecopper_II_ion", "Tetraamminecopper(II) Ion" }, { "diamminesilver_ion", "Diamminesilver Ion" },
+            { "tetraamminezinc_ion", "Tetraamminezinc Ion" }, { "hexaamminenickel_II_ion", "Hexaamminenickel(II) Ion" },
+            { "zincate", "Zincate" }, { "aluminate", "Aluminate" },
 
             // Metals
             { "sodium", "Sodium" }, { "magnesium", "Magnesium" }, { "zinc", "Zinc" }, { "iron", "Iron" },

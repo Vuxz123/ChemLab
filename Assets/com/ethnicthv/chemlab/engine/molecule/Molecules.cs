@@ -280,6 +280,27 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule ZincIon = Builder().ID("zinc_ion")
             .Structure(Formula.Deserialize("linear:Zn^2")).Density(900.0F).Build();
 
+        public static readonly Molecule AluminumIon = Builder().ID("aluminum_ion")
+            .Structure(Formula.Deserialize("linear:Al^3")).Density(900.0F).Build();
+
+        public static readonly Molecule NickelIon = Builder().ID("nickel_II_ion")
+            .Structure(Formula.Deserialize("linear:Ni^2")).Density(900.0F)
+            .Color(unchecked((int)0x8050C070)).Build();
+
+        public static readonly Molecule TetraamminezincIon = Builder().ID("tetraamminezinc_ion")
+            .Structure(Formula.Deserialize("linear:N^1Zn^-2(N^1)(N^1)N^1")).MolarHeatCapacity(420F).Build();
+
+        public static readonly Molecule HexaamminenickelIon = Builder().ID("hexaamminenickel_II_ion")
+            .Structure(Formula.Deserialize("linear:N^1Ni^-4(N^1)(N^1)(N^1)(N^1)N^1")).MolarHeatCapacity(580F)
+            .Color(unchecked((int)0xB05A5AD0)).Build();
+
+        // Metal ions that hold hydroxide
+        public static readonly Molecule Zincate = Builder().ID("zincate")
+            .Structure(Formula.Deserialize("linear:OZn^-2(O)(O)O")).MolarHeatCapacity(300F).Build();
+
+        public static readonly Molecule Aluminate = Builder().ID("aluminate")
+            .Structure(Formula.Deserialize("linear:OAl^-1(O)(O)O")).MolarHeatCapacity(300F).Build();
+
         public static readonly Molecule Iron2Ion = Builder().ID("iron_II_ion")
             .Structure(Formula.Deserialize("linear:Fe^2")).Density(900.0F)
             .Color(unchecked((int)0x60B8E0B0)).Build();

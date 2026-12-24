@@ -16,7 +16,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
         private static readonly MetalComplex[] All =
         {
             new(Molecules.Copper2Ion, 4, Molecules.TetraamminecopperIon, 1.7E13, -92),
-            new(Molecules.SilverIon, 2, Molecules.DiamminesilverIon, 1.7E7, -56)
+            new(Molecules.SilverIon, 2, Molecules.DiamminesilverIon, 1.7E7, -56),
+            new(Molecules.NickelIon, 6, Molecules.HexaamminenickelIon, 2E8, -109),
+            //Note: this one is the usual value of textbooks, but it was not compared to a source
+            new(Molecules.ZincIon, 4, Molecules.TetraamminezincIon, 2.9E9, -62)
         };
 
         public readonly Molecule Metal;

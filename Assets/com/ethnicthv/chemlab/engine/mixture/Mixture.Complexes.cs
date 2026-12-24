@@ -59,15 +59,15 @@ namespace com.ethnicthv.chemlab.engine.mixture
         }
 
         /// <summary>
-        /// Dissolve the solids that ammonia takes the metal of, or make them when there is not enough of it.
+        /// Dissolve the solids that ammonia or a strong base takes the metal of, or make them when there is not enough of it.
         /// </summary>
-        private void RunAmmonia()
+        private void RunComplexReactions()
         {
-            if (_check.AmmoniaReactions.Count == 0) return;
+            if (_check.ComplexReactions.Count == 0) return;
             var waterVolume = GetWaterVolume();
             if (waterVolume <= 0) return;
 
-            foreach (var reaction in _check.AmmoniaReactions)
+            foreach (var reaction in _check.ComplexReactions)
             {
                 var moles = reaction.FindMoles(this, waterVolume);
                 var most = Math.Max(reaction.GetPossibleMoles(this), reaction.GetPossibleMolesBack(this));

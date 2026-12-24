@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using com.ethnicthv.chemlab.engine.api;
 using com.ethnicthv.chemlab.engine.api.element;
 
 namespace com.ethnicthv.chemlab.engine.molecule
@@ -24,6 +25,9 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 or Element.Cesium) return VerySoluble;
 
             var atoms = negative.GetMolecularFormula();
+            //Note: a metal that holds hydroxide, as in sodium zincate
+            if (atoms.Keys.Any(element => ElementProperty.GetElementProperty(element).Group == ElementGroup.Metals)) return Soluble;
+
             var isHalide = atoms.Count == 1 &&
                            atoms.Keys.First() is Element.Chlorine or Element.Bromine or Element.Iodine;
             if (isHalide) return metal is Element.Silver or Element.Lead or Element.Mercury ? Insoluble : VerySoluble;
