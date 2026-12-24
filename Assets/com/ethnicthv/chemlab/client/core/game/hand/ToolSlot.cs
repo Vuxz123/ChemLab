@@ -14,7 +14,9 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
             Any,
             Container,
             Dish,
-            Burner
+            Burner,
+            /// <summary> Flasks and crucibles </summary>
+            Heatable
         }
 
         [SerializeField] private ToolKind kind;
@@ -73,6 +75,7 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
                 ToolKind.Container => tool.GetComponentInChildren<IMixtureContainer>() != null,
                 ToolKind.Dish => tool.GetComponentInChildren<IMixtureContainer>() == null &&
                                  tool.GetComponentInChildren<ISolidContainer>() != null,
+                ToolKind.Heatable => tool.GetComponentInChildren<IHeatable>() != null,
                 ToolKind.Burner => tool.GetComponentInChildren<IFlame>() != null,
                 _ => true
             };

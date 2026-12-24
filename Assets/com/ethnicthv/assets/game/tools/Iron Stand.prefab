@@ -225,8 +225,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 755c07a8d329e434383591ebd49d40a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.core.game.hand.ToolSlot
-  kind: 1
+  kind: 4
   width: 3
+  height: 100
 --- !u!1 &2248519686989326413
 GameObject:
   m_ObjectHideFlags: 0
@@ -273,6 +274,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.core.game.hand.ToolSlot
   kind: 3
   width: 3
+  height: 100
 --- !u!1 &2774234041282218735
 GameObject:
   m_ObjectHideFlags: 0

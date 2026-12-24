@@ -57,7 +57,9 @@ namespace com.ethnicthv.chemlab.client.game.room
             Molecules.Sodium, Molecules.Magnesium, Molecules.Zinc, Molecules.Iron, Molecules.Copper, Molecules.Silver,
             Molecules.SodiumChloride, Molecules.SodiumHydroxide, Molecules.SodiumCarbonate, Molecules.CalciumCarbonate,
             Molecules.CalciumHydroxide, Molecules.CopperSulfate, Molecules.SilverNitrate, Molecules.BariumChloride,
-            Molecules.IronTrichloride, Molecules.PotassiumNitrate
+            Molecules.IronTrichloride, Molecules.PotassiumNitrate, Molecules.CopperSulfatePentahydrate,
+            Molecules.CopperCarbonate, Molecules.SodiumHydrogencarbonate, Molecules.LithiumChloride,
+            Molecules.StrontiumChloride
         };
 
         /// <summary>

@@ -75,7 +75,7 @@ namespace com.ethnicthv.chemlab.client.tests
         public void Common_FillsTheCabinetsWithDifferentJars()
         {
             var common = GetAll().Take(SubstanceCatalog.CommonCount).ToList();
-            Assert.That(common.Count(substance => substance.IsSolid), Is.InRange(10, 20));
+            Assert.That(common.Count(substance => substance.IsSolid), Is.InRange(10, 25));
             Assert.That(common.Count(substance => !substance.IsSolid), Is.InRange(8, 20));
             Assert.That(common.Select(substance => substance.Name), Is.Unique);
         }

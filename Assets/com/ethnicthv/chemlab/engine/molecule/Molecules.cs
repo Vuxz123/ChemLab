@@ -60,6 +60,11 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .BurnColor(new Color(0.4f, 0.6f, 1.0f), 0.3f)
             .Build();
 
+        public static readonly Molecule Oxygen = Builder().ID("oxygen")
+            .Structure(Formula.Deserialize("linear:O=O"))
+            .BoilingPointInKelvins(90.19f).UnsolvableGas().Density(1141f).MolarHeatCapacity(29.4f)
+            .Build();
+
         public static readonly Molecule NitricOxide = Builder().ID("nitric_oxide")
             .Structure(Formula.Deserialize("linear:N*=O"))
             .BoilingPoint(-151.8f).UnsolvableGas().Density(1269f).MolarHeatCapacity(29.8f)
@@ -257,6 +262,23 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule Hydrogencarbonate = Builder().ID("hydrogencarbonate")
             .Structure(Formula.Deserialize("linear:OC(=O)O^-1")).Build();
 
+        public static readonly Molecule LithiumIon = Builder().ID("lithium_ion")
+            .Structure(Formula.Deserialize("linear:Li^1")).Density(900.0F).Build();
+
+        public static readonly Molecule StrontiumIon = Builder().ID("strontium_ion")
+            .Structure(Formula.Deserialize("linear:Sr^2")).Density(900.0F).Build();
+
+        public static readonly Molecule Nitrite = Builder().ID("nitrite")
+            .Structure(Formula.Deserialize("linear:O=NO^-1")).Build();
+
+        // Water turns these into hydroxide at once, so they are only in solids
+
+        public static readonly Molecule Oxide = Builder().ID("oxide")
+            .Structure(Formula.Deserialize("linear:O^-2")).Build();
+
+        public static readonly Molecule Peroxide = Builder().ID("peroxide")
+            .Structure(Formula.Deserialize("linear:O^-1O^-1")).Build();
+
         // Metals
 
         public static readonly Molecule Magnesium = Builder().ID("magnesium")
@@ -317,6 +339,22 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .Structure(Formula.Deserialize("linear:Fe^3.Cl^-1.Cl^-1.Cl^-1")).Density(2900f)
             .Solubility(91.2).SolubilityAt((0, 74.4), (30, 107)).Color(unchecked((int)0xFF5A4A1E)).Build();
 
+        public static readonly Molecule CopperSulfatePentahydrate = Builder().ID("copper_II_sulfate_pentahydrate")
+            .Structure(Formula.Deserialize("linear:Cu^2.O^-1S(=O)(=O)O^-1.HOH.HOH.HOH.HOH.HOH")).Density(2286f)
+            .Solubility(34.4).SolubilityAt((0, 23.2), (60, 61.8), (100, 114)).Color(unchecked((int)0xFF2878D8)).Build();
+
+        public static readonly Molecule SodiumHydrogencarbonate = Builder().ID("sodium_hydrogencarbonate")
+            .Structure(Formula.Deserialize("linear:Na^1.OC(=O)O^-1")).Density(2200f)
+            .Solubility(10.3).SolubilityAt((0, 6.9), (40, 12.7), (60, 16.4)).Build();
+
+        public static readonly Molecule LithiumChloride = Builder().ID("lithium_chloride")
+            .Structure(Formula.Deserialize("linear:Li^1.Cl^-1")).Density(2070f)
+            .Solubility(84.5).SolubilityAt((0, 69.2), (60, 98.4), (100, 128)).Build();
+
+        public static readonly Molecule StrontiumChloride = Builder().ID("strontium_chloride")
+            .Structure(Formula.Deserialize("linear:Sr^2.Cl^-1.Cl^-1")).Density(3052f)
+            .Solubility(54.7).SolubilityAt((0, 43.5), (60, 81.8), (100, 101)).Build();
+
         // Salts that nearly do not dissolve
 
         public static readonly Molecule SilverChloride = Builder().ID("silver_chloride")
@@ -350,5 +388,36 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule IronTrihydroxide = Builder().ID("iron_III_hydroxide")
             .Structure(Formula.Deserialize("linear:Fe^3.O^-1.O^-1.O^-1")).Density(4250f)
             .SolubilityProduct(2.8E-39).Color(unchecked((int)0xFFA0501E)).Build();
+
+        public static readonly Molecule CopperCarbonate = Builder().ID("copper_II_carbonate")
+            .Structure(Formula.Deserialize("linear:Cu^2.O^-1C(=O)O^-1")).Density(3900f)
+            .SolubilityProduct(1.4E-10).Color(unchecked((int)0xFF5FB58A)).Build();
+
+        // Oxides
+
+        public static readonly Molecule MagnesiumOxide = Builder().ID("magnesium_oxide")
+            .Structure(Formula.Deserialize("linear:Mg^2.O^-2")).Density(3600f).Build();
+
+        public static readonly Molecule CalciumOxide = Builder().ID("calcium_oxide")
+            .Structure(Formula.Deserialize("linear:Ca^2.O^-2")).Density(3340f).Build();
+
+        public static readonly Molecule ZincOxide = Builder().ID("zinc_oxide")
+            .Structure(Formula.Deserialize("linear:Zn^2.O^-2")).Density(5600f).Build();
+
+        public static readonly Molecule CopperOxide = Builder().ID("copper_II_oxide")
+            .Structure(Formula.Deserialize("linear:Cu^2.O^-2")).Density(6315f)
+            .Color(unchecked((int)0xFF282828)).Build();
+
+        public static readonly Molecule IronTrioxide = Builder().ID("iron_III_oxide")
+            .Structure(Formula.Deserialize("linear:Fe^3.Fe^3.O^-2.O^-2.O^-2")).Density(5250f)
+            .Color(unchecked((int)0xFF96321E)).Build();
+
+        public static readonly Molecule Magnetite = Builder().ID("iron_II_III_oxide")
+            .Structure(Formula.Deserialize("linear:Fe^2.Fe^3.Fe^3.O^-2.O^-2.O^-2.O^-2")).Density(5170f)
+            .Color(unchecked((int)0xFF302E30)).Build();
+
+        public static readonly Molecule SodiumPeroxide = Builder().ID("sodium_peroxide")
+            .Structure(Formula.Deserialize("linear:Na^1.Na^1.O^-1O^-1")).Density(2805f)
+            .Color(unchecked((int)0xFFF4EEC0)).Build();
     }
 }

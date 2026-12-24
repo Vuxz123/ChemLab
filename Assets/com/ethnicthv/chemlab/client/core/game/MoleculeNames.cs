@@ -23,7 +23,7 @@ namespace com.ethnicthv.chemlab.client.core.game
             { "bromine", "Bromine" }, { "ammonia", "Ammonia" },
 
             // Oxides
-            { "nitric_oxide", "Nitric Oxide" }, { "nitrogen_dioxide", "Nitrogen Dioxide" },
+            { "oxygen", "Oxygen" }, { "nitric_oxide", "Nitric Oxide" }, { "nitrogen_dioxide", "Nitrogen Dioxide" },
             { "sulfur_dioxide", "Sulfur Dioxide" }, { "carbon_dioxide", "Carbon Dioxide" },
 
             // Acids
@@ -38,12 +38,13 @@ namespace com.ethnicthv.chemlab.client.core.game
             // Positive ions
             { "sodium_ion", "Sodium Ion" }, { "potassium_ion", "Potassium Ion" }, { "magnesium_ion", "Magnesium Ion" },
             { "calcium_ion", "Calcium Ion" }, { "barium_ion", "Barium Ion" }, { "silver_ion", "Silver Ion" },
-            { "zinc_ion", "Zinc Ion" }, { "copper_II_ion", "Copper(II) Ion" }, { "iron_II_ion", "Iron(II) Ion" },
+            { "lithium_ion", "Lithium Ion" }, { "strontium_ion", "Strontium Ion" }, { "zinc_ion", "Zinc Ion" }, { "copper_II_ion", "Copper(II) Ion" }, { "iron_II_ion", "Iron(II) Ion" },
             { "iron_III_ion", "Iron(III) Ion" }, { "ammonium", "Ammonium Ion" }, { "anilinium", "Anilinium Ion" },
 
             // Negative ions
             { "chloride", "Chloride" }, { "bromide", "Bromide" }, { "sulfate", "Sulfate" },
-            { "hydrogensulfate", "Hydrogen Sulfate" }, { "nitrate", "Nitrate" }, { "carbonate", "Carbonate" },
+            { "hydrogensulfate", "Hydrogen Sulfate" }, { "nitrate", "Nitrate" }, { "nitrite", "Nitrite" },
+            { "oxide", "Oxide" }, { "peroxide", "Peroxide" }, { "carbonate", "Carbonate" },
             { "hydrogencarbonate", "Hydrogen Carbonate" }, { "sulfite", "Sulfite" },
             { "hydrogensulfite", "Hydrogen Sulfite" },
             { "acetate", "Acetate" }, { "benzoate", "Benzoate" }, { "phenolate", "Phenolate" },
@@ -63,7 +64,13 @@ namespace com.ethnicthv.chemlab.client.core.game
             { "barium_sulfate", "Barium Sulfate" }, { "calcium_carbonate", "Calcium Carbonate" },
             { "calcium_hydroxide", "Calcium Hydroxide" },
             { "magnesium_hydroxide", "Magnesium Hydroxide" }, { "copper_II_hydroxide", "Copper(II) Hydroxide" },
-            { "iron_III_hydroxide", "Iron(III) Hydroxide" }
+            { "iron_III_hydroxide", "Iron(III) Hydroxide" }, { "copper_II_carbonate", "Copper(II) Carbonate" },
+            { "copper_II_sulfate_pentahydrate", "Copper(II) Sulfate Pentahydrate" },
+            { "sodium_hydrogencarbonate", "Sodium Hydrogen Carbonate" }, { "lithium_chloride", "Lithium Chloride" },
+            { "strontium_chloride", "Strontium Chloride" }, { "magnesium_oxide", "Magnesium Oxide" },
+            { "calcium_oxide", "Calcium Oxide" }, { "zinc_oxide", "Zinc Oxide" }, { "copper_II_oxide", "Copper(II) Oxide" },
+            { "iron_III_oxide", "Iron(III) Oxide" }, { "iron_II_III_oxide", "Iron(II,III) Oxide" },
+            { "sodium_peroxide", "Sodium Peroxide" }
         };
 
         // Of single atoms with a negative charge

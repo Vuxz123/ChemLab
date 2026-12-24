@@ -1,0 +1,118 @@
+using com.ethnicthv.chemlab.client.api.core.game;
+using com.ethnicthv.chemlab.client.core.game;
+using com.ethnicthv.chemlab.client.game.effect;
+using com.ethnicthv.chemlab.engine;
+using com.ethnicthv.chemlab.engine.api;
+using UnityEngine;
+using UnityEngine.VFX;
+
+namespace com.ethnicthv.chemlab.client.game.tool
+{
+    /// <summary>
+    /// Holds a piece of a metal in a flame. A burning piece goes on by itself.
+    /// </summary>
+    public class Tongs : HandheldTool, IGauge, IChemicalTicker
+    {
+        // In J/K and W/K, of the tips
+        private const float HeatCapacity = 2;
+        private const float Conductance = 0.08f;
+
+        // In watts and kelvins
+        private const float FlamePower = 350;
+        private const float FlameTemperature = 1300;
+
+        private const float SecondsPerTick = 0.05f;
+
+        [Tooltip("In grams")]
+        [SerializeField] private float pieceMass = 1;
+        [SerializeField] private Renderer piece;
+        [SerializeField] private VisualEffect flame;
+
+        private HeatDisplay _display;
+        private Vector3 _pieceSize;
+        private bool _isInFlame;
+        private float _given;
+
+        public HeatedSolids Content { get; } = new();
+
+        private void Awake()
+        {
+            _pieceSize = piece.transform.localScale;
+            _display = new HeatDisplay(transform, flame, new[] { piece });
+        }
+
+        private void OnEnable() => ChemicalTickerHandler.AddTicker(this);
+        private void OnDisable() => ChemicalTickerHandler.RemoveTicker(this);
+        private void OnDestroy() => _display?.Dispose();
+
+        public void Tick()
+        {
+            Content.Sample.Step(SecondsPerTick, _isInFlame ? FlamePower : 0, _isInFlame ? FlameTemperature : 0,
+                Environment.Instance.Temperature, HeatCapacity, Conductance);
+            _display.Follow(Content.Sample, SecondsPerTick);
+        }
+
+        private void Update()
+        {
+            piece.enabled = !Content.IsEmpty;
+            if (Content.Solid is { } solid)
+            {
+                piece.transform.localScale = _pieceSize * Mathf.Pow(Mathf.Clamp(Content.Sample.Grams / pieceMass, 0.1f, 1.5f), 1 / 3f);
+                _display.SetColor(piece, SolidDisplayManager.Instance.GetSolidColor(solid));
+            }
+
+            _display.Update((float)Content.Sample.Temperature, _pieceSize.x);
+        }
+
+        public string GetReading() => Content.Describe();
+
+        public override string GetUse(GameObject target, out HandPose pose)
+        {
+            pose = HandPose.Dip;
+            if (Content.IsEmpty) return CanTake(target) ? "Take a piece" : null;
+            return target.GetComponentInParent<IFlame>() is { IsLit: true }
+                ? "Hold in the flame"
+                : SolidTransfer.GetUse(Content, target);
+        }
+
+        public override string Use(GameObject target, float seconds, float usedSeconds)
+        {
+            if (usedSeconds <= 0)
+            {
+                _given = 0;
+                if (Content.IsEmpty)
+                {
+                    TakePiece(target.GetComponentInParent<ISolidSource>());
+                    return Content.Describe();
+                }
+            }
+
+            _isInFlame = target.GetComponentInParent<IFlame>() is { IsLit: true };
+            if (_isInFlame) return Content.Describe();
+            //Note: the button is still down after a piece was taken
+            return target.GetComponentInParent<ISolidReceiver>() == null && target.GetComponentInParent<Sink>() == null
+                ? null
+                : SolidTransfer.Put(Content, target, seconds, usedSeconds, ref _given);
+        }
+
+        public override void EndUse() => _isInFlame = false;
+
+        //Note: a powder would fall through
+        private static bool CanTake(GameObject target)
+        {
+            return target.GetComponentInParent<ISolidSource>()?.FindSolid() is { IsSalt: false };
+        }
+
+        private void TakePiece(ISolidSource source)
+        {
+            var solid = source?.FindSolid();
+            if (solid == null || solid.IsSalt) return;
+            //Note: the tips are cold again until the next piece, or it would burn in the jar
+            Content.Sample.Cool();
+            Content.Sample.Add(solid, source.TakeSolid(pieceMass, out var water) / solid.GetMass(), water);
+            LabSound.Play(EffectAssets.Instance.click, transform.position, 0.4f);
+        }
+
+        public override float GetMass() => base.GetMass() + Content.Mass;
+    }
+}

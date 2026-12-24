@@ -49,6 +49,8 @@ namespace com.ethnicthv.chemlab.client.editor
             { "machine_electronic_scale", PaintElectronicScale },
             { "machine_desiccator", face => face.Part.Contains("mesh") ? "LabSteel" : "LabGlass" },
             { "heating_equipment_clay_triangle", _ => "LabPorcelain" },
+            { "heating_equipment_crucible", _ => "LabPorcelain" },
+            { "heating_equipment_forceps", _ => "LabSteel" },
             { "clamp_ring_clamp", _ => "LabSteel" },
             { "clamp_titration_clamp_004", _ => "LabSteel" },
             { "funnel_buret", face => face.Part.EndsWith("knob") ? "LabAccent" : "LabGlass" },

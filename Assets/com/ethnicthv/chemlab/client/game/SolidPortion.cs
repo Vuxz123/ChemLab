@@ -6,7 +6,7 @@ namespace com.ethnicthv.chemlab.client.game
     /// <summary>
     /// Some of one solid, on a dish or a spoon. It is wet if it was taken out of a liquid.
     /// </summary>
-    public class SolidPortion
+    public class SolidPortion : ISolidPile
     {
         // In grams, less than this is only the rounding
         private const float Smallest = 1E-4f;

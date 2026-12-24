@@ -30,9 +30,29 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 }
             }
 
-            return salts.OrderBy(salt => salt.GetSolubility()).Select(salt => new Equilibrium(new[] { (salt, 1) },
-                salt.Ions.Select(entry => (FindSame(entry.Ion, fluids), entry.Count)).ToArray(),
-                salt.GetSolubilityProduct, salt.DissolutionEnthalpy)).ToList();
+            return salts.OrderBy(salt => salt.GetSolubility()).Select(salt => CreateDissolution(salt, fluids)).ToList();
+        }
+
+        private static Equilibrium CreateDissolution(Molecule salt, ICollection<Molecule> fluids)
+        {
+            var oxides = salt.Ions.FirstOrDefault(entry => entry.Ion == Molecules.Oxide).Count;
+            var reactants = new List<(Molecule, int)> { (salt, 1) };
+            var products = salt.Ions.Where(entry => entry.Ion != Molecules.Oxide)
+                .Select(entry => (FindSame(entry.Ion, fluids), entry.Count)).ToList();
+            //Note: an oxide ion takes a proton from the water, so quicklime gives calcium and hydroxide ions
+            if (oxides > 0)
+            {
+                reactants.Add((Molecules.Water, oxides));
+                products.Add((Molecules.Hydroxide, 2 * oxides));
+            }
+
+            return new Equilibrium(reactants.ToArray(), products.ToArray(), salt.GetSolubilityProduct, salt.DissolutionEnthalpy);
+        }
+
+        /// <summary> Whether it takes water to dissolve this salt </summary>
+        public static bool NeedsWater(Equilibrium dissolution)
+        {
+            return dissolution.Reactants.Length > 1;
         }
 
         //Note: a Molecule that is not registered can be there as another object
@@ -49,7 +69,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         public static List<Equilibrium> FindExchanges(List<Equilibrium> dissolutions)
         {
             var slow = dissolutions.Where(salt =>
-                salt.Products.Length == 2 && salt.Reactants[0].Molecule.GetSolubility() < MaxExchangeSolubility).ToList();
+                salt.Products.Length == 2 && !NeedsWater(salt) && salt.Reactants[0].Molecule.GetSolubility() < MaxExchangeSolubility).ToList();
             return (from old in slow
                 from other in slow
                 where old != other

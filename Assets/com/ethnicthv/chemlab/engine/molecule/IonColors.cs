@@ -32,7 +32,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static int FindForSalt(Molecule salt)
         {
             var ions = salt.Ions.Select(entry => entry.Ion).ToList();
-            if (ions.Any(IsSulfide) && ions.Any(IsHeavyMetal)) return Black;
+            if (ions.Any(ion => IsSulfide(ion) || ion == Molecules.Oxide) && ions.Any(IsHeavyMetal)) return Black;
 
             var colored = ions.FirstOrDefault(ion => ion.GetAtoms().Count == 1 && ion.GetCharge() > 0 && HasColor(ion));
             if (colored == null) return White;

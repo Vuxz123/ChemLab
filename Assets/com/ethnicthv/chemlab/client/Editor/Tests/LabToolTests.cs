@@ -21,7 +21,7 @@ namespace com.ethnicthv.chemlab.client.tests
 
         private static IEnumerable<string> ToolNames =>
             ContainerNames.Concat(new[] { "Hot Plate", "Bunsen Burner", "Evaporating Dish", "Watch Glass", "Spoon", "Thermometer", "Test Tube Rack", "Iron Stand",
-                "Titration Stand", "Pipet", "Dropper", "pH Meter", "Litmus Paper" });
+                "Titration Stand", "Pipet", "Dropper", "pH Meter", "Litmus Paper", "Crucible", "Crucible Tongs", "Flame Test Wire" });
 
         [TestCaseSource(nameof(ToolNames))]
         public void Tool_IsSolidAndCanBeTaken(string name)

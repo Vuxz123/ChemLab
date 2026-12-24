@@ -24,22 +24,22 @@ namespace com.ethnicthv.chemlab.client.game.tool
         }
 
         /// <returns> What would happen, null if the target takes no solids </returns>
-        public static string GetUse(SolidPortion portion, GameObject target)
+        public static string GetUse(ISolidPile pile, GameObject target)
         {
-            if (portion.IsEmpty) return null;
+            if (pile.Solid == null) return null;
             if (target.GetComponentInParent<ISolidReceiver>() != null) return "Add solid";
             return target.GetComponentInParent<Sink>() != null ? "Throw away" : null;
         }
 
         /// <returns> What to tell the player </returns>
-        public static string Put(SolidPortion portion, GameObject target, float seconds, float usedSeconds, ref float total)
+        public static string Put(ISolidPile pile, GameObject target, float seconds, float usedSeconds, ref float total)
         {
-            if (portion.IsEmpty) return total > 0 ? $"Added {total:0.0} g" : null;
+            if (pile.Solid == null) return total > 0 ? $"Added {total:0.0} g" : null;
 
             var receiver = target.GetComponentInParent<ISolidReceiver>();
-            if (receiver != null && !receiver.CanReceive(portion.Solid, out var problem)) return problem;
+            if (receiver != null && !receiver.CanReceive(pile.Solid, out var problem)) return problem;
 
-            var part = portion.Take(GetGrams(seconds, usedSeconds));
+            var part = pile.Take(GetGrams(seconds, usedSeconds));
             PlaySound(target.transform.position);
             receiver?.Receive(part.Solid, part.Moles, part.Water);
             total += part.Grams;

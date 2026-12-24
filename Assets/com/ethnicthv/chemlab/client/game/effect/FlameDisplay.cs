@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.VFX;
 
 namespace com.ethnicthv.chemlab.client.game.effect
 {
@@ -10,6 +11,9 @@ namespace com.ethnicthv.chemlab.client.game.effect
         private const float Brightness = 14;
         private const float Range = 14;
         private const float LightHeight = 1;
+
+        // The picture of the flame is orange, this makes it white
+        private static readonly Vector4 Whitening = new(0.9f, 1.5f, 4, 1);
 
         private readonly Transform _owner;
         private readonly Vector3 _place;
@@ -42,6 +46,11 @@ namespace com.ethnicthv.chemlab.client.game.effect
             _light.enabled = true;
             _light.color = color;
             _light.intensity = Brightness * size * (0.85f + 0.3f * Mathf.PerlinNoise1D(8 * Time.time));
+        }
+
+        public static void SetColor(VisualEffect flame, Color color)
+        {
+            flame.SetVector4("Color", Vector4.Scale(color, Whitening));
         }
 
         public void Hide()

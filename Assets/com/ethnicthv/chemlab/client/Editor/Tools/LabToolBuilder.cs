@@ -91,6 +91,9 @@ namespace com.ethnicthv.chemlab.client.editor
             tools["Pipet"] = visual => AddPipet(visual, "bottle_pipet", 0.01f, false, 1, 2, 5, 10);
             tools["Dropper"] = visual => AddPipet(visual, "bottle_dropper", 0.002f, true);
             tools["Titration Stand"] = AddTitrationStand;
+            tools["Crucible"] = AddCrucible;
+            tools["Crucible Tongs"] = AddTongs;
+            tools["Flame Test Wire"] = AddFlameWire;
             tools["Test Tube Rack"] = AddTubeRack;
             tools["Iron Stand"] = AddIronStand;
             tools["Hot Plate"] = AddHotPlate;
@@ -175,7 +178,7 @@ namespace com.ethnicthv.chemlab.client.editor
             Set(cooler, "number", 2);
 
             var bounds = visual.GetComponent<BoxCollider>();
-            var plate = AddSlot(visual, "Plate", new Vector3(0, FindTop(visual, body), 0), ToolSlot.ToolKind.Container, bounds.size.z);
+            var plate = AddSlot(visual, "Plate", new Vector3(0, FindTop(visual, body), 0), ToolSlot.ToolKind.Heatable, bounds.size.z);
             visual.AddComponent<SlotGroup>();
 
             var text = AddText(visual, "Temperature", 3.4f);
@@ -489,7 +492,7 @@ namespace com.ethnicthv.chemlab.client.editor
             visual.AddComponent<SlotGroup>();
             var iron = visual.AddComponent<IronStand>();
             Set(iron, "plate", AddSlot(visual, "Plate", Scale * new Vector3(0, plateTop, ringMiddle), ToolSlot.ToolKind.Burner, 3));
-            Set(iron, "ring", AddSlot(visual, "Place", Scale * new Vector3(0, ringHeight + 1.6f, ringMiddle), ToolSlot.ToolKind.Container, 3));
+            Set(iron, "ring", AddSlot(visual, "Place", Scale * new Vector3(0, ringHeight + 1.6f, ringMiddle), ToolSlot.ToolKind.Heatable, 3));
             Set(visual.AddComponent<ToolRack>(), "mass", 1800f);
 
             void AddBox(string name, Vector3 center, Vector3 size)
@@ -535,16 +538,94 @@ namespace com.ethnicthv.chemlab.client.editor
 
         private static void AddDish(GameObject visual, MeshRenderer body)
         {
-            var shape = Bake(visual, body);
+            var heap = AddHeap(visual, Bake(visual, body), LiquidOrder);
+            Set(visual.AddComponent<SolidHolderBehaviour>(), "solidRenderer", heap);
+            AddName(visual);
+        }
+
+        private static Renderer AddHeap(GameObject visual, VesselShape shape, int order)
+        {
             var heap = AddChild(visual, "Solid");
             heap.AddComponent<MeshFilter>().sharedMesh = GetHeap();
-            AddRenderer(heap, LiquidOrder, LabMaterials.Get("LabPowder"));
             var radius = 0.75f * shape.GetSmallestRadius(shape.Top);
             heap.transform.localPosition = Vector3.up * (shape.Bottom + 0.35f * (shape.Top - shape.Bottom));
             heap.transform.localScale = new Vector3(radius, 0.8f * radius, radius);
+            return AddRenderer(heap, order, LabMaterials.Get("LabPowder"));
+        }
 
-            Set(visual.AddComponent<SolidHolderBehaviour>(), "solidRenderer", heap.GetComponent<Renderer>());
-            AddName(visual);
+        private static void AddCrucible(GameObject visual)
+        {
+            const string model = "heating_equipment_crucible";
+            //Note: the real ones are smaller, but it should be easy to look into it
+            var body = AddPaintedModel(visual, model, name => name == model, null, 0.6f * Scale);
+            var shape = Bake(visual, body);
+            var crucible = visual.AddComponent<Crucible>();
+            Set(crucible, "body", body);
+            Set(crucible, "heap", AddHeap(visual, shape, GlassOrder + 1));
+            var flame = AddEffect(visual, "BurnGas", FlameOrder);
+            PlaceFlame(flame, shape.Top, 2);
+            Set(crucible, "flame", flame);
+        }
+
+        // They lie on the table with the tips away from the player
+        private static void AddTongs(GameObject visual)
+        {
+            AddPaintedModel(visual, "heating_equipment_forceps", null, Quaternion.Euler(90, 0, 0), 0.7f * Scale);
+            var bounds = GetSolidBounds(visual);
+            var place = new Vector3(0, bounds.center.y, bounds.max.z);
+            var tongs = visual.AddComponent<Tongs>();
+            var piece = AddTip(visual, "Piece", place, new Vector3(0.16f, 0.05f, 0.6f), "Cube.fbx", "LabPowder");
+            Set(tongs, "piece", piece);
+            Set(tongs, "mass", 80f);
+            var flame = AddEffect(visual, "BurnGas", FlameOrder);
+            PlaceFlame(flame, 0, 1.5f);
+            flame.transform.localPosition += place;
+            Set(tongs, "flame", flame);
+            Widen(visual);
+        }
+
+        // It lies on the table with the loop away from the player
+        private static void AddFlameWire(GameObject visual)
+        {
+            const float length = 0.9f, thickness = 0.035f, loop = 0.13f;
+            AddModel(visual, "heating_equipment_stirring_stick", _ => true, _ => LabMaterials.Get("LabGlass"), 0.45f * Scale);
+            var stick = visual.transform.GetChild(0);
+            stick.localRotation = Quaternion.Euler(90, 0, 0);
+            UnityEngine.Object.DestroyImmediate(visual.GetComponent<BoxCollider>());
+            var end = GetBounds(stick.GetComponentsInChildren<MeshRenderer>().ToList());
+            stick.localPosition += new Vector3(-end.center.x, -end.min.y, -end.center.z);
+            var (height, start) = (end.extents.y, end.extents.z);
+
+            var wire = AddTip(visual, "Wire", new Vector3(0, height, start + length / 2), new Vector3(thickness, length / 2, thickness), "Cylinder.fbx", "LabSteel");
+            wire.transform.localRotation = Quaternion.Euler(90, 0, 0);
+            const int parts = 10;
+            var middle = new Vector3(0, height, start + length + loop);
+            for (var i = 0; i < parts; i++)
+            {
+                var turn = Quaternion.Euler(0, 360f * i / parts, 0);
+                var part = AddTip(visual, "Loop", middle + turn * Vector3.forward * loop,
+                    new Vector3(1.15f * loop * Mathf.PI / parts, thickness, thickness) * 2, "Cube.fbx", "LabSteel");
+                part.transform.localRotation = turn;
+                part.transform.localScale = new Vector3(2.2f * loop * Mathf.PI / parts, thickness, thickness);
+            }
+
+            var box = visual.AddComponent<BoxCollider>();
+            var farthest = middle.z + loop;
+            box.size = new Vector3(2 * loop, 2 * height, start + farthest);
+            box.center = new Vector3(0, height, (farthest - start) / 2);
+            var tool = visual.AddComponent<FlameWire>();
+            Set(tool, "tip", AddTip(visual, "Salt", middle, new Vector3(0.7f * loop, 0.05f, 0.7f * loop), "Sphere.fbx", "LabPowder"));
+            Set(tool, "mass", 12f);
+            Widen(visual);
+        }
+
+        private static MeshRenderer AddTip(GameObject visual, string name, Vector3 place, Vector3 size, string mesh, string material)
+        {
+            var part = AddChild(visual, name);
+            part.transform.localPosition = place;
+            part.transform.localScale = size;
+            part.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>(mesh);
+            return AddRenderer(part, GlassOrder, LabMaterials.Get(material));
         }
 
         /// <summary>
@@ -574,14 +655,14 @@ namespace com.ethnicthv.chemlab.client.editor
         }
 
         private static MeshRenderer AddPaintedModel(GameObject visual, string modelName, Predicate<string> isWanted = null,
-            Quaternion? rotation = null)
+            Quaternion? rotation = null, float scale = Scale)
         {
             var (mesh, materials) = LabModelPainter.Paint(modelName, modelName, isWanted ?? (_ => true), Vector3.zero);
             var model = AddChild(visual, "Model");
             model.transform.localRotation = rotation ?? Quaternion.identity;
             model.AddComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = AddRenderer(model, GlassOrder, materials);
-            StandOnTable(visual, model.transform, new List<MeshRenderer> { renderer }, Scale);
+            StandOnTable(visual, model.transform, new List<MeshRenderer> { renderer }, scale);
             return renderer;
         }
 

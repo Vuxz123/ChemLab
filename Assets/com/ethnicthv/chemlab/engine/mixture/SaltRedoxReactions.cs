@@ -25,7 +25,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             foreach (var salt in dissolutions)
             {
                 var solid = salt.Reactants[0].Molecule;
-                if (!solids.Contains(solid) || solid.GetSolubility() >= MaxSolubility) continue;
+                if (!solids.Contains(solid) || SaltEquilibria.NeedsWater(salt) || solid.GetSolubility() >= MaxSolubility) continue;
 
                 foreach (var taker in RedoxCouple.All.Where(couple => couple.Reduced.IsSolid()))
                 {

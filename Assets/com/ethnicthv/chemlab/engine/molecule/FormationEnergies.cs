@@ -34,6 +34,8 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 ("O=C=O", -393.51, -394.36), ("HON^1(=O)O^-1", -174.1, -80.7), ("OS(=O)(=O)O", -813.99, -690.00),
                 ("ClH", -92.31, -95.30), ("HBr", -36.3, -53.43), ("N", -45.9, -16.5),
 
+                ("O=O", 0, 0),
+
                 // Positive ions
                 ("H^1", 0, 0), ("Li^1", -278.47, -292.92), ("Na^1", -240.34, -261.95), ("K^1", -252.14, -282.51),
                 ("Rb^1", -251.12, -284.01), ("Cs^1", -258.00, -291.46), ("Ag^1", 105.79, 77.10),
@@ -48,6 +50,10 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 ("Br^-1", -121.41, -103.85), ("I^-1", -56.78, -51.72), ("S^-2", 41.8, 83.7),
                 (Sulfate, -909.34, -744.00), ("OS(=O)(=O)O^-1", -886.90, -755.32), (Nitrate, -206.85, -110.79),
                 (Carbonate, -675.23, -527.90), ("OC(=O)O^-1", -689.93, -586.85),
+                // It becomes two hydroxides at once, so this is their energy without the one of the water that it takes
+                ("O^-2", 2 * -230.01 + 285.83, 2 * -157.22 + 237.14),
+                //Note: only estimated, so that its salts dissolve and the heat of sodium peroxide in water is right
+                ("O^-1O^-1", -30.2, 56),
                 ("O^-1S(=O)O^-1", -635.5, -486.5), ("OS(=O)O^-1", -626.2, -527.7),
 
                 // Salts. When the solubility is known, only the enthalpy is used
@@ -75,7 +81,19 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 ("Al^3.Cl^-1.Cl^-1.Cl^-1", -704.2, null), ("Cu^2." + Nitrate + "." + Nitrate, -302.9, null),
                 ("Pb^2." + Nitrate + "." + Nitrate, -451.9, null), ("Fe^2." + Sulfate, -929, null),
                 ("Pb^2." + Sulfate, -919.97, null), ("K^1.K^1." + Carbonate, -1150, null),
-                ("Na^1.OC(=O)O^-1", -950.8, null)
+                ("Na^1.OC(=O)O^-1", -950.8, null), ("Cu^2." + Carbonate, -595.0, -518.0),
+                ("K^1.O=NO^-1", -369.8, -306.6), ("Na^1.O=NO^-1", -358.65, -284.55),
+                ("Cu^2." + Sulfate + ".HOH.HOH.HOH.HOH.HOH", -2279.65, null),
+
+                // Oxides, from the CRC Handbook
+                ("Na^1.Na^1.O^-2", -414.2, -375.5), ("Li^1.Li^1.O^-2", -597.9, -561.2),
+                ("Ag^1.Ag^1.O^-2", -31.1, -11.2), ("Mg^2.O^-2", -601.6, -569.3), ("Ca^2.O^-2", -634.9, -603.3),
+                ("Sr^2.O^-2", -592.0, -561.9), ("Ba^2.O^-2", -548.0, -520.3), ("Mn^2.O^-2", -385.2, -362.9),
+                ("Fe^2.O^-2", -272.0, -251.4), ("Co^2.O^-2", -237.9, -214.2), ("Ni^2.O^-2", -239.7, -211.7),
+                ("Cu^2.O^-2", -157.3, -129.7), ("Zn^2.O^-2", -350.5, -320.5), ("Cd^2.O^-2", -258.4, -228.7),
+                ("Pb^2.O^-2", -217.3, -187.9), ("Fe^3.Fe^3.O^-2.O^-2.O^-2", -824.2, -742.2),
+                ("Al^3.Al^3.O^-2.O^-2.O^-2", -1675.7, -1582.3),
+                ("Fe^2.Fe^3.Fe^3.O^-2.O^-2.O^-2.O^-2", -1118.4, -1015.4), ("Na^1.Na^1.O^-1O^-1", -510.9, -447.7)
             }.ToDictionary(entry => Formula.Deserialize("linear:" + entry.Code).Serialize(),
                 entry => (entry.Enthalpy, entry.Gibbs));
 

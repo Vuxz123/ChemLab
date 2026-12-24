@@ -8,6 +8,8 @@ namespace com.ethnicthv.chemlab.engine.reaction
         
         public static readonly ReactingReaction SodiumDissolution;
 
+        public static readonly ReactingReaction PeroxideDecomposition;
+
         static StaticReactions()
         {
             AcidBaseNeutralization = ReactingReaction.CreateBuilder()
@@ -31,6 +33,18 @@ namespace com.ethnicthv.chemlab.engine.reaction
                 .EnthalpyChange(-369f)
                 .Build();
             
+            //Note: sodium peroxide makes oxygen as soon as it is wet
+            PeroxideDecomposition = ReactingReaction.CreateBuilder()
+                .ID("peroxide_decomposition")
+                .AddReactant(Molecules.Peroxide, 2, 1)
+                .AddReactant(Molecules.Water, 2, 0)
+                .AddProduct(Molecules.Hydroxide, 4)
+                .AddProduct(Molecules.Oxygen)
+                .PreexponentialFactor(1.0F)
+                .ActivationEnergy(1f)
+                .EnthalpyChange(-288f)
+                .Build();
+
             ReactingReaction.CreateBuilder().Acid(Molecules.AceticAcid, Molecules.Acetate, 4.76f, -0.4f);
             ReactingReaction.CreateBuilder().Acid(Molecules.Ammonium, Molecules.Ammonia, 9.25f);
             ReactingReaction.CreateBuilder().Acid(Molecules.HydrochloricAcid, Molecules.Chloride, -6.3f);

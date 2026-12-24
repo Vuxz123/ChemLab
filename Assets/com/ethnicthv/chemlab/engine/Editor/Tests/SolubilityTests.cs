@@ -368,6 +368,8 @@ namespace com.ethnicthv.chemlab.engine.tests
             {
                 Assert.IsTrue(salt.Ions.All(entry => !entry.Ion.IsNovel()), salt.GetFullID());
                 Assert.AreEqual(0, salt.Ions.Sum(entry => entry.Ion.GetCharge() * entry.Count));
+                //Note: a hydrate and an oxide with two kinds of iron cannot be found by two ions
+                if (salt.Ions.Count > 2) continue;
                 Assert.AreSame(salt, SaltCatalog.Get(salt.Ions.First(entry => entry.Ion.GetCharge() > 0).Ion,
                     salt.Ions.First(entry => entry.Ion.GetCharge() < 0).Ion));
             }
