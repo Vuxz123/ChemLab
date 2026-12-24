@@ -1,0 +1,32 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:lab="com.ethnicthv.chemlab.client.ui.notebook">
+    <Style src="Compounds.uss" />
+    <ui:VisualElement name="compounds" class="compounds">
+        <ui:VisualElement class="compounds__list">
+            <lab:LabField name="search" placeholder="Name or formula" class="lab-search" />
+            <ui:Label name="empty-message" class="lab-small" />
+            <ui:ListView name="list" fixed-item-height="44" selection-type="Single" class="compounds__items" />
+        </ui:VisualElement>
+        <ui:VisualElement class="compounds__view">
+            <ui:Label name="name" class="lab-title compounds__name" />
+            <lab:MoleculeView name="molecule" class="compounds__molecule" />
+            <ui:Label text="Drag to turn, use the wheel to come closer" class="lab-small compounds__advice" />
+        </ui:VisualElement>
+        <ui:VisualElement class="compounds__details">
+            <ui:ScrollView class="compounds__properties">
+                <ui:Label text="Properties" class="lab-section compounds__first" />
+                <lab:PropertyRow name="formula" label="Formula" />
+                <lab:PropertyRow name="charge" label="Charge" />
+                <lab:PropertyRow name="mass" label="Molar mass" unit="g/mol" />
+                <lab:PropertyRow name="density" label="Density" unit="g/L" />
+                <lab:PropertyRow name="boiling-celsius" label="Boiling point" unit="°C" />
+                <lab:PropertyRow name="boiling-kelvin" label="" unit="K" />
+                <lab:PropertyRow name="solid" label="Solid" />
+                <ui:Label text="Structure" class="lab-section" />
+                <lab:PropertyRow name="structure" label="FROWNS" />
+                <ui:Label text="Tags" class="lab-section" />
+                <ui:VisualElement name="tags" class="compounds__tags" />
+            </ui:ScrollView>
+            <ui:Button name="add-button" text="Add to bottle" class="lab-button lab-button--primary" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

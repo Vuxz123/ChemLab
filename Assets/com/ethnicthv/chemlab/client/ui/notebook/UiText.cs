@@ -8,7 +8,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public const string NotAvailable = "N/A";
         public const string NothingFound = "Nothing found";
         public const string NoTags = "None";
-        public const string Solid = "Solid";
-        public const string NotSolid = "Liquid or gas";
+        public const string Yes = "Yes";
+        public const string No = "No";
     }
 }

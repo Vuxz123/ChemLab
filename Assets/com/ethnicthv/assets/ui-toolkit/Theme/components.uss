@@ -482,3 +482,15 @@
 .unity-scroller--vertical .unity-base-slider__dragger:hover {
     background-color: var(--accent);
 }
+
+/* Molecule: a drawing pasted on the page */
+
+.lab-molecule {
+    background-color: var(--paper-raised);
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    border-width: 1px;
+    border-color: var(--line);
+    border-radius: var(--radius-1);
+}
