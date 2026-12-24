@@ -27,6 +27,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// <summary> The ones that are as fast as salts dissolve, see <see cref="WaterReaction.HasSpeed"/> </summary>
         public readonly List<Equilibrium> FastReactions;
 
+        /// <summary> The ones that need the oxygen of the air </summary>
+        public readonly List<AirReaction> AirReactions;
+
         private readonly Molecule[] _fluids;
         private readonly Molecule[] _solids;
         private readonly int _version;
@@ -48,6 +51,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             if (Complexes.Count > 0) acids.Add(Molecules.Ammonia);
             foreach (var reaction in reactions) acids.UnionWith(reaction.GetProducts());
             Acids = AcidFamily.FindAll(acids);
+            AirReactions = AirReaction.FindAll(fluids.Keys, solids.Keys);
             _fluids = GetKeys(fluids);
             _solids = GetKeys(solids);
             _version = ReactionProgram.Version;

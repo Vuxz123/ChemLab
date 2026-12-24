@@ -11,13 +11,16 @@ namespace com.ethnicthv.chemlab.engine.api.atom
         public readonly float FormalCharge;
 
         /// <summary> One of its electrons is alone, as in NO. It takes the place of a bond </summary>
-        public readonly bool HasSingleElectron;
+        public bool HasSingleElectron => FreeElectrons == 1;
 
-        public Atom(Element element, float formalCharge = 0.0f, bool hasSingleElectron = false)
+        /// <summary> How many electrons take the place of a bond, two for an atom of sulfur alone </summary>
+        public readonly int FreeElectrons;
+
+        public Atom(Element element, float formalCharge = 0.0f, int freeElectrons = 0)
         {
             _element = element;
             FormalCharge = formalCharge;
-            HasSingleElectron = hasSingleElectron;
+            FreeElectrons = freeElectrons;
         }
         
         public ElementProperty GetProperty()

@@ -33,7 +33,7 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
                 var solid = salt.Reactants[0].Molecule;
                 if (!solids.Contains(solid) || SaltEquilibria.NeedsWater(salt) || solid.GetSolubility() >= MaxSolubility) continue;
 
-                foreach (var taker in RedoxCouple.All.Where(couple => couple.Reduced.IsSolid()))
+                foreach (var taker in RedoxCouple.All.Where(couple => couple.Reduced.IsMetal))
                 {
                     var ion = FindSame(taker.Oxidized);
                     var count = salt.Products.FirstOrDefault(part => part.Molecule == ion).Count;
@@ -41,7 +41,7 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
 
                     foreach (var giver in RedoxCouple.All)
                     {
-                        if (!giver.Reduced.IsSolid() || !solids.Contains(FindSame(giver.Reduced))) continue;
+                        if (!giver.Reduced.IsMetal || !solids.Contains(FindSame(giver.Reduced))) continue;
                         if (taker.Potential <= giver.Potential || !RedoxReactions.CanReact(taker, giver)) continue;
                         yield return Create(salt, ion, count, taker, giver, FindSame);
                     }

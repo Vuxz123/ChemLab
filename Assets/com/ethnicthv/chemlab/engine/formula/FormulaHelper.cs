@@ -45,7 +45,7 @@ namespace com.ethnicthv.chemlab.engine.formula
                                                                               ? 1.5f
                                                                               : (float) bond.GetBondType()));
             connections += atom.FormalCharge;
-            if (atom.HasSingleElectron) connections--;
+            connections -= atom.FreeElectrons;
             return connections;
         }
 

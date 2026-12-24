@@ -29,6 +29,7 @@ namespace com.ethnicthv.chemlab.client.tests
         [TestCase("Manganese(IV) Oxide", "Manganese(IV) Oxide")]
         [TestCase("FeS", "Iron(II) Sulfide")]
         [TestCase("Iodoform", "Iodoform")]
+        [TestCase("Sulfur", "Sulfur")]
         [TestCase("Lead(II) Nitrate", "Lead(II) Nitrate")]
         public void Solid_CanBeFound(string text, string name)
         {

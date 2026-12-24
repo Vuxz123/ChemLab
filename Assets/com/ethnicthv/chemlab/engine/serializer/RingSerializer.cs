@@ -63,7 +63,7 @@ namespace com.ethnicthv.chemlab.engine.serializer
             var text = ElementProperty.GetElementProperty(atom.GetElement()).Symbol;
             //Note: the first number of an R-Group is always its own
             if (atom.GetElement() == Element.RGroup) text += atom.RGroupNumber;
-            text += WriteRingNumbers(atom) + (atom.HasSingleElectron ? "*" : "") + WriteCharge(atom);
+            text += WriteRingNumbers(atom) + new string('*', atom.FreeElectrons) + WriteCharge(atom);
 
             var nextBonds = _nextBonds[atom];
             if (nextBonds.Count == 0) return text;

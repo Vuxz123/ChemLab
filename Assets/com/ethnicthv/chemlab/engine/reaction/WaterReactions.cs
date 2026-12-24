@@ -24,6 +24,7 @@ namespace com.ethnicthv.chemlab.engine.reaction
             program.RegisterReaction(new SulfideReactions());
             program.RegisterReaction(new ThiocyanateReaction());
             program.RegisterReaction(new Copper1Reaction());
+            program.RegisterReaction(new SulfurReactions());
         }
     }
 }

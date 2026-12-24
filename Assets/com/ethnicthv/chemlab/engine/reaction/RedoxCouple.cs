@@ -55,7 +55,9 @@ namespace com.ethnicthv.chemlab.engine.reaction
                 RedoxWay.OnlyGives),
             Balance(Molecules.ManganeseDioxide, Molecules.ManganeseIon, 0.001, activationEnergy: 60),
             Balance(Molecules.Sulfate, Molecules.Hydrogensulfite, way: RedoxWay.OnlyGives),
-            Balance(Molecules.Sulfate, Molecules.Sulfite, way: RedoxWay.OnlyGives)
+            Balance(Molecules.Sulfate, Molecules.Sulfite, way: RedoxWay.OnlyGives),
+            Balance(Molecules.Sulfur, Molecules.HydrogenSulfide, way: RedoxWay.OnlyGives),
+            Balance(Molecules.SulfurDioxide, Molecules.Sulfur, way: RedoxWay.OnlyTakes)
         }.Concat(FindMetals()).Append(CreateInBase("Zn", Molecules.Zincate)).Append(CreateInBase("Al", Molecules.Aluminate)).ToList();
 
         /// <summary> The one that takes the electrons </summary>
@@ -107,17 +109,17 @@ namespace com.ethnicthv.chemlab.engine.reaction
 
         internal (Molecule Molecule, int Count)[] ReducedSide => _reducedSide;
 
-        /// <summary> The reduced one leaves the water </summary>
-        public bool GivesGas => Reduced.GetBoilingPoint() < ReactionEnergy.StandardTemperature;
+        /// <summary> The reduced one leaves the water, before it could give its electrons back </summary>
+        public bool GivesGas => Way != RedoxWay.OnlyGives && Reduced.GetBoilingPoint() < ReactionEnergy.StandardTemperature;
 
         /// <summary> A metal that reacts with water before anything that is dissolved in it </summary>
-        public bool IsWaterMetal => Reduced.IsSolid() && Potential < WaterMetalPotential;
+        public bool IsWaterMetal => Reduced.IsMetal && Potential < WaterMetalPotential;
 
         /// <summary> A metal that becomes a complex with the hydroxide of a strong base, and takes it from the water </summary>
         public bool NeedsBase => Oxidized == Molecules.Zincate || Oxidized == Molecules.Aluminate;
 
         /// <summary> A metal that a cold concentrated acid covers with a layer of oxide </summary>
-        public bool IsPassiveMetal => Reduced.IsSolid() && Reduced.GetAtoms()[0].GetElement() is
+        public bool IsPassiveMetal => Reduced.IsMetal && Reduced.GetAtoms()[0].GetElement() is
             Element.Iron or Element.Aluminum or Element.Chromium or Element.Nickel or Element.Cobalt;
 
         /// <summary>

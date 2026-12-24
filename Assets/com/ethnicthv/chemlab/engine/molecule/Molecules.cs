@@ -691,6 +691,11 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .Structure(Formula.Deserialize("linear:Cu^2.O^-1C(=O)O^-1")).Density(3900f)
             .SolubilityProduct(1.4E-10).Color(unchecked((int)0xFF5FB58A)).Build();
 
+        //Note: its crystals are rings of eight atoms, but equations count single ones
+        public static readonly Molecule Sulfur = Builder().ID("sulfur")
+            .Structure(Formula.Deserialize("linear:S**")).BoilingPoint(444.6f).Density(2070f).MolarHeatCapacity(22.6f).Solid()
+            .Color(unchecked((int)0xFFF4E23A)).Build();
+
         // Yellow crystals that are not made of ions
         public static readonly Molecule Iodoform = Builder().ID("iodoform")
             .Structure(Formula.Deserialize("linear:IC(I)I")).BoilingPoint(218f).Density(4008f).Solid()

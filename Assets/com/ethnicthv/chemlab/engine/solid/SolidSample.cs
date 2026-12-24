@@ -131,7 +131,7 @@ namespace com.ethnicthv.chemlab.engine.solid
             var solids = _solids.Keys.ToList();
             foreach (var metal in solids.Where(solid => solid.IsMetal))
             {
-                foreach (var oxide in solids.Where(solid => solid.IsSalt)) React(HeatReactions.Find(metal, oxide), seconds, capacity);
+                foreach (var other in solids.Where(solid => !solid.IsMetal)) React(HeatReactions.Find(metal, other), seconds, capacity);
             }
 
             foreach (var solid in solids) React(HeatReactions.Find(solid), seconds, capacity);
@@ -149,11 +149,11 @@ namespace com.ethnicthv.chemlab.engine.solid
         private void React(HeatReaction reaction, double seconds, double capacity)
         {
             if (reaction == null || !_solids.TryGetValue(reaction.Solid, out var present)) return;
-            var (solid, oxide) = (reaction.Solid, reaction.Oxide);
+            var (solid, other) = (reaction.Solid, reaction.Other);
             //Note: the melted slag of a thermite covers the metal, so that it does not burn
-            if (oxide == null && reaction.Combustion != null && _solids.ContainsKey(HeatReactions.Slag)) return;
-            var others = 0f;
-            if (oxide != null && !_solids.TryGetValue(oxide, out others)) return;
+            if (other == null && reaction.Combustion != null && _solids.ContainsKey(HeatReactions.Slag)) return;
+            var otherMoles = 0f;
+            if (other != null && !_solids.TryGetValue(other, out otherMoles)) return;
 
             var moles = reaction.GetSpeed(Temperature, present) * seconds;
             if (moles <= 0) return;
@@ -162,10 +162,10 @@ namespace com.ethnicthv.chemlab.engine.solid
                 moles = Math.Min(moles, (Temperature - reaction.LowestTemperature) * capacity / (1000 * reaction.Enthalpy));
             if (moles >= present - Smallest || present < 100 * Smallest) moles = present;
 
-            if (oxide != null) moles = Math.Min(moles, others / reaction.OxideCount);
+            if (other != null) moles = Math.Min(moles, otherMoles / reaction.OtherCount);
             Journal?.Add(reaction, moles);
             Take(solid, (float)moles);
-            if (oxide != null) Take(oxide, (float)(moles * reaction.OxideCount));
+            if (other != null) Take(other, (float)(moles * reaction.OtherCount));
             foreach (var (molecule, count) in reaction.Products)
             {
                 if (molecule.IsSolid()) Put(molecule, (float)(moles * count));
@@ -174,7 +174,7 @@ namespace com.ethnicthv.chemlab.engine.solid
 
             var heat = -1000 * reaction.Enthalpy * moles;
             //Note: nothing leaves with the hot air when the oxygen comes from an oxide
-            if (reaction.Combustion != null && oxide == null) heat *= KeptHeat;
+            if (reaction.Combustion != null && other == null) heat *= KeptHeat;
             var warmer = Temperature + heat / capacity;
             Temperature = heat > 0 ? Math.Max(Temperature, Math.Min(warmer, HottestFlame)) : warmer;
             if (reaction.Combustion is { HasFlame: true } flame && (Flame == null || Flame.Brightness < flame.Brightness))

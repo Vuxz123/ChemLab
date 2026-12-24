@@ -106,7 +106,7 @@ namespace com.ethnicthv.chemlab.client.core.game
             { "chromium_III_chloride", "Chromium(III) Chloride" }, { "chromium_III_hydroxide", "Chromium(III) Hydroxide" },
             { "thiocyanate", "Thiocyanate" }, { "iron_III_thiocyanate_ion", "Iron(III) Thiocyanate Ion" },
             { "potassium_thiocyanate", "Potassium Thiocyanate" }, { "ammonium_chloride", "Ammonium Chloride" },
-            { "copper_I_oxide", "Copper(I) Oxide" }, { "iodoform", "Iodoform" }, { "chloroform", "Chloroform" }
+            { "copper_I_oxide", "Copper(I) Oxide" }, { "iodoform", "Iodoform" }, { "sulfur", "Sulfur" }, { "chloroform", "Chloroform" }
         };
 
         // Of single atoms with a negative charge

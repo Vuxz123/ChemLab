@@ -94,6 +94,12 @@ namespace com.ethnicthv.chemlab.engine.equation
             Add(complex, moles, new[] { (complex.Metal, 1), (Molecules.Ammonia, complex.Count) }, new[] { (complex.Complex, 1) });
         }
 
+        internal void Add(AirReaction reaction, double moles)
+        {
+            if (!AddMoles(reaction, moles))
+                Add(reaction, moles, reaction.Reactants.Append((Molecules.Oxygen, reaction.Oxygen)), reaction.Products);
+        }
+
         internal void Add(HeatReaction reaction, double moles)
         {
             var (reactants, products) = reaction.Equation;

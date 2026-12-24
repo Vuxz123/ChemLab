@@ -34,7 +34,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 ("O=C=O", -393.51, -394.36), ("HON^1(=O)O^-1", -174.1, -80.7), ("OS(=O)(=O)O", -813.99, -690.00),
                 ("ClH", -92.31, -95.30), ("HBr", -36.3, -53.43), ("N", -45.9, -16.5),
 
-                ("O=O", 0, 0),
+                ("O=O", 0, 0), ("S**", 0, 0),
 
                 // Read from the tables of the NBS, technical notes 270-3 and 270-4. Iodine is the one in water, as it is never a
                 // crystal here. These are not from there, and were not compared to a source: bromate, the chromium ion, and the

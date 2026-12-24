@@ -117,6 +117,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             copy.AddIndicatorsOf(this, 1);
             copy.CopyPieces(this);
             copy._check = _check;
+            copy._missingOxygen = _missingOxygen;
             copy._recentChecks = _recentChecks;
             copy._novelMolecules.AddRange(_novelMolecules);
             foreach (var (molecule, ticks) in _moleculesToRemove) copy._moleculesToRemove[molecule] = ticks;

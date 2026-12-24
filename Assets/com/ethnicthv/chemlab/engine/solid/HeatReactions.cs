@@ -50,7 +50,16 @@ namespace com.ethnicthv.chemlab.engine.solid
 
         private static readonly Combustion Thermite = new(0, 3, new Color(1, 0.85f, 0.6f), true);
 
+        private static readonly (Molecule Metal, Molecule Ion)[] SulfideIons =
+        {
+            (Molecules.Iron, Molecules.Iron2Ion), (Molecules.Zinc, Molecules.ZincIon), (Molecules.Copper, Molecules.Copper2Ion),
+            (Molecules.Silver, Molecules.SilverIon)
+        };
+
+        private static readonly Combustion Glow = new(0, 0.6f, new Color(1, 0.35f, 0.1f));
+
         // In kelvins. Estimated
+        private const double Sulfide = 480;
         private const double AmmoniumSalt = 330;
         private const double Permanganate = 470;
 
@@ -68,14 +77,15 @@ namespace com.ethnicthv.chemlab.engine.solid
         /// <summary>
         /// A metal that becomes an oxide with the oxygen of another one, as aluminum with rust. The energy of both oxides decides.
         /// </summary>
+        /// <param name="oxide"> Or sulfur, which becomes a sulfide with the metal </param>
         /// <returns> null if nothing happens </returns>
         public static HeatReaction Find(Molecule metal, Molecule oxide)
         {
-            if (!metal.IsMetal || !oxide.IsSalt) return null;
+            if (!metal.IsMetal || !oxide.IsSalt && oxide != Molecules.Sulfur) return null;
             lock (Reactions)
             {
                 if (!Displacements.TryGetValue((metal, oxide), out var reaction))
-                    Displacements[(metal, oxide)] = reaction = FindDisplacement(metal, oxide);
+                    Displacements[(metal, oxide)] = reaction = oxide == Molecules.Sulfur ? FindSulfide(metal) : FindDisplacement(metal, oxide);
                 return reaction;
             }
         }
@@ -105,6 +115,18 @@ namespace com.ethnicthv.chemlab.engine.solid
                 Thermite, oxide, used);
         }
 
+        private static HeatReaction FindSulfide(Molecule metal)
+        {
+            var ion = SulfideIons.FirstOrDefault(entry => entry.Metal == metal).Ion;
+            if (ion == null) return null;
+            var sulfide = SaltCatalog.Get(ion, Molecules.Sulfide);
+            var energy = FormationEnergies.Find(sulfide.GetFormula().Serialize());
+            var count = sulfide.Ions.First(entry => entry.Ion == ion).Count;
+            //Note: all of these have a known energy
+            return new HeatReaction(metal, new[] { (sulfide, 1.0 / count) }, energy.Enthalpy.Value / count, energy.Gibbs.Value / count,
+                Sulfide, Glow, Molecules.Sulfur, 1.0 / count);
+        }
+
         private static Molecule GetMetal(Element element)
         {
             return Molecule.Builder.Create(true)
@@ -113,6 +135,8 @@ namespace com.ethnicthv.chemlab.engine.solid
 
         private static HeatReaction FindCombustion(Molecule metal)
         {
+            if (metal == Molecules.Sulfur)
+                return Burn(metal, Molecules.SulfurDioxide, 1, 505, new Combustion(0.1, 0.4f, new Color(0.25f, 0.35f, 1)));
             if (metal == Molecules.Magnesium)
                 return Burn(metal, Molecules.MagnesiumOxide, 1, 745, new Combustion(0.25, 5, new Color(0.95f, 0.97f, 1)));
             if (metal == Molecules.Sodium)

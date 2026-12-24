@@ -87,7 +87,7 @@ namespace com.ethnicthv.chemlab.engine.serializer
             {
                 atom == _start ? 0 : 1, _neighbors[i].Count, _inRing[i] ? 1 : 0, (int)atom.GetElement(), atom.RGroupNumber,
                 BitConverter.SingleToInt32Bits(atom.FormalCharge), _hasSharedDoubleBond[i] ? 1 : 0,
-                atom.HasSingleElectron ? 1 : 0
+                atom.FreeElectrons
             }).ToArray());
         }
 

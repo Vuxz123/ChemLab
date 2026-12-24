@@ -12,6 +12,8 @@ namespace com.ethnicthv.chemlab.engine.tests
         [TestCase("linear:N=O", 1)]
         [TestCase("linear:C*C", 5)]
         [TestCase("linear:HO*", 1)]
+        [TestCase("linear:S**", 0)]
+        [TestCase("linear:S", 2)]
         public void SingleElectron_TakesThePlaceOfAHydrogen(string code, int hydrogens)
         {
             var formula = Formula.Deserialize(code);

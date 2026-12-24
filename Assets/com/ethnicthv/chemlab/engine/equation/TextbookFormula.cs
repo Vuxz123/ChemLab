@@ -79,6 +79,7 @@ namespace com.ethnicthv.chemlab.engine.equation
             [Molecules.Thiocyanate] = "SCN",
             [Molecules.IronThiocyanateIon] = "[Fe(SCN)]",
             [Molecules.Iodoform] = "CHI3",
+            [Molecules.Sulfur] = "S",
             [Molecules.Chloroform] = "CHCl3",
             [Molecules.Methanol] = "CH3OH",
             [Molecules.Isopropanol] = "(CH3)2CHOH",

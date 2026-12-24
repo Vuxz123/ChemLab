@@ -64,7 +64,14 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
             { (Molecules.Bromine, Molecules.Hydrogensulfite), new KnownRate(Mixed) }, { (Molecules.Bromine, Molecules.Sulfite), new KnownRate(Mixed) },
             { (Molecules.Iodine, Molecules.Hydrogensulfite), new KnownRate(Mixed) }, { (Molecules.Iodine, Molecules.Sulfite), new KnownRate(Mixed) },
             { (Molecules.Permanganate, Molecules.Hydrogensulfite), new KnownRate(1E4) },
-            { (Molecules.Dichromate, Molecules.Hydrogensulfite), new KnownRate(1E3) }
+            { (Molecules.Dichromate, Molecules.Hydrogensulfite), new KnownRate(1E3) },
+
+            // Estimated: hydrogen sulfide makes yellow sulfur with all of these within seconds, and slower with peroxide
+            { (Molecules.Chlorine, Molecules.HydrogenSulfide), new KnownRate(1E3) }, { (Molecules.Bromine, Molecules.HydrogenSulfide), new KnownRate(1E3) },
+            { (Molecules.Iodine, Molecules.HydrogenSulfide), new KnownRate(1E2) }, { (Molecules.HypochlorousAcid, Molecules.HydrogenSulfide), new KnownRate(1E3) },
+            { (Molecules.Permanganate, Molecules.HydrogenSulfide), new KnownRate(1E3) }, { (Molecules.Dichromate, Molecules.HydrogenSulfide), new KnownRate(10) },
+            { (Molecules.Iron3Ion, Molecules.HydrogenSulfide), new KnownRate(5) }, { (Molecules.SulfurDioxide, Molecules.HydrogenSulfide), new KnownRate(10) },
+            { (Molecules.HydrogenPeroxide, Molecules.HydrogenSulfide), new KnownRate(0.1, protonOrder: 0) }
         };
 
         private readonly struct KnownRate
@@ -145,7 +152,9 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
             if (giver.Reduced == Molecules.Hydrogen) return false;
             if (taker.Way == RedoxWay.OnlyGives || giver.Way == RedoxWay.OnlyTakes) return false;
             //Note: these would be far too slow with an ion of a metal that becomes the metal, or with an acid
-            if (giver.Way == RedoxWay.OnlyGives && (taker.Reduced.IsSolid() || taker.Reduced == Molecules.Hydrogen)) return false;
+            if (giver.Way == RedoxWay.OnlyGives && (taker.Reduced.IsMetal || taker.Reduced == Molecules.Hydrogen)) return false;
+            //Note: sulfur dioxide does this with hydrogen sulfide, but not with metals
+            if (taker.Reduced == Molecules.Sulfur && giver.Reduced != Molecules.HydrogenSulfide) return false;
             //Note: this one is in PeroxideReactions
             if (taker.Oxidized == giver.Reduced) return false;
             //Note: two solids nearly do not touch
@@ -168,7 +177,7 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
             var equilibrium = new Equilibrium(Replace(reactants), Replace(products),
                 temperature => GetConstant(energy, temperature), energy.Enthalpy);
 
-            if (giver.Reduced.IsSolid())
+            if (giver.Reduced.IsMetal)
             {
                 var speed = MetalSpeed.Find(taker, giver);
                 //Note: ions are counted themselves, as they decide how fast it is

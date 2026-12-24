@@ -50,13 +50,14 @@ namespace com.ethnicthv.chemlab.engine.mixture
         }
 
         /// <summary>
-        /// Let some of the dissolved gas go into the air above the water, without bubbles.
+        /// Let some of the dissolved gas go into the air above the water, without bubbles, and take oxygen from it.
         /// </summary>
         public void LoseGas(float seconds)
         {
             var waterVolume = GetWaterVolume();
             if (waterVolume <= 0) return;
 
+            MeetAir(seconds, waterVolume);
             _lostGas ??= new List<(Molecule, float)>();
             _lostGas.Clear();
             foreach (var (molecule, moles) in _mixtureComposition)
