@@ -10,11 +10,15 @@ namespace com.ethnicthv.chemlab.client.ui.hand
     /// </summary>
     public class HandHud : MonoBehaviour
     {
+        [Tooltip("Beside the point, around the name")]
+        [SerializeField] private RectTransform tooltip;
         [SerializeField] private TextMeshProUGUI nameText;
         [SerializeField] private TextMeshProUGUI hintText;
         [SerializeField] private TextMeshProUGUI messageText;
         [SerializeField] private Image point;
 
+        private static readonly Vector2 TooltipBorder = new(12, 7);
+        private const float WidestTooltip = 640;
         private const float ActiveSize = 1.7f;
         private const float PointSpeed = 18;
         private static readonly Color ActiveColor = new(1, 0.83f, 0.37f, 1);
@@ -46,12 +50,32 @@ namespace com.ethnicthv.chemlab.client.ui.hand
             return $"<color=#FFD45E>[{key}]</color> {action}";
         }
 
-        public void Show(string target, IEnumerable<string> hints, string message)
+        /// <param name="target"> What is in the middle of the view, null if nothing </param>
+        /// <param name="hints"> What the player can do </param>
+        /// <param name="message"> What has just happened </param>
+        /// <param name="labels"> What the player has written on it </param>
+        public void Show(string target, IEnumerable<string> hints, string message, string labels = null)
         {
             gameObject.SetActive(true);
-            nameText.text = target;
+            ShowTooltip(target, labels);
             hintText.text = string.Join("    ", hints);
             messageText.text = message;
+        }
+
+        private void ShowTooltip(string target, string labels)
+        {
+            if (!string.IsNullOrEmpty(labels))
+            {
+                labels = $"<color=#FFD45E><noparse>{labels}</noparse></color>";
+                target = string.IsNullOrEmpty(target) ? labels : $"{target}\n{labels}";
+            }
+
+            var isShown = !string.IsNullOrEmpty(target);
+            tooltip.gameObject.SetActive(isShown);
+            if (!isShown || nameText.text == target) return;
+            nameText.text = target;
+            var size = nameText.GetPreferredValues(target, WidestTooltip, 0);
+            tooltip.sizeDelta = new Vector2(Mathf.Min(size.x, WidestTooltip), size.y) + 2 * TooltipBorder;
         }
 
         public void Hide()

@@ -26,10 +26,10 @@ namespace com.ethnicthv.chemlab.client.editor
 
         private const float BoardThickness = 0.5f;
         private const float PostWidth = 0.6f;
-        private const float JarDistance = 2.5f;
+        private const float JarDistance = 1.8f;
 
         // The tops of the boards. The player looks from a height of about 13.
-        private static readonly float[] JarBoards = { -4, 2, 8, 14 };
+        private static readonly float[] JarBoards = { -9.8f, -4, 2, 8, 14 };
         private static readonly float[] ToolBoards = { -7.5f, -0.5f, 6.5f, 13.5f };
 
         private static void AddFrontWall(GameObject parent)
@@ -68,7 +68,7 @@ namespace com.ethnicthv.chemlab.client.editor
             const float depth = 6;
             var jars = AddRack(storeroom, new Vector3(middle, 0, StoreBack + depth / 2), 180, new Vector2(34, depth), JarBoards);
             AddJarSpots(room.GetComponentInChildren<SubstanceStore>(), jars, 34);
-            AddSign(storeroom, "MORE SUBSTANCES", new Vector3(middle, 18, StoreBack + 0.1f), 180);
+            AddSign(storeroom, "MORE SUBSTANCES", new Vector3(middle, 21, StoreBack + 0.1f), 180);
 
             const float toolDepth = 7;
             var size = new Vector2(20, toolDepth);
@@ -169,12 +169,13 @@ namespace com.ethnicthv.chemlab.client.editor
         {
             var spots = LabToolBuilder.AddChild(store.gameObject, "Store Spots");
             var count = Mathf.FloorToInt((width - 1) / JarDistance);
-            //Note: the uppermost board only covers the jars, and the names go on from the left to the right
-            foreach (var top in JarBoards.SkipLast(1).Reverse())
+            //Note: the names go on from the left to the right
+            foreach (var top in JarBoards.Reverse())
             for (var i = 0; i < count; i++)
             {
-                var place = new Vector3((i - (count - 1) / 2f) * JarDistance, top, -1);
-                LabToolBuilder.AddChild(spots, "Spot").transform.position = rack.TransformPoint(place);
+                //Note: near the edge, so that the lower ones can be seen too
+                var place = new Vector3((i - (count - 1) / 2f) * JarDistance, top, -1.8f);
+                LabToolBuilder.AddChild(spots, "Spot").transform.SetPositionAndRotation(rack.TransformPoint(place), rack.rotation);
             }
 
             Set(store, "storeSpots", spots.transform.Cast<Transform>().ToArray());

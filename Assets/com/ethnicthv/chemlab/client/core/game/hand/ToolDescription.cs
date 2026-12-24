@@ -1,11 +1,14 @@
-using com.ethnicthv.chemlab.client.api.core.game;
+using System.Linq;
 using UnityEngine;
+using com.ethnicthv.chemlab.client.api.core.game;
+using com.ethnicthv.chemlab.client.core.game;
+using com.ethnicthv.chemlab.client.game.label;
 
 namespace com.ethnicthv.chemlab.client.core.game.hand
 {
     public static class ToolDescription
     {
-        /// <returns> What the player sees there, null if it is only furniture </returns>
+        /// <returns> What the player sees there, but not what is in it, null if it is only furniture </returns>
         public static string Get(GameObject target)
         {
             var tool = target.GetComponentInParent<IInteractable>();
@@ -13,12 +16,19 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
 
             var name = GetName(tool);
             if (((Component)tool).TryGetComponent<IGauge>(out var gauge)) return $"{name}, {gauge.GetReading()}";
-            var liquid = target.GetComponentInParent<IMixtureContainer>();
-            if (liquid == null) return name;
-            var content = liquid.IsEmpty() ? $"{name}, empty" : $"{name}, {FormatVolume(liquid.GetVolume())} of {FormatVolume(liquid.GetMaxVolume())}";
+            if (target.GetComponentInParent<IMixtureContainer>() == null) return name;
             //Note: the player looks at the flask during a titration, not at the scale above it
             var above = target.GetComponentInParent<IGauge>();
-            return above == null ? content : $"{content} | {above.GetReading()}";
+            return above == null ? name : $"{name} | {above.GetReading()}";
+        }
+
+        /// <returns> The texts of the labels that the player has stuck on the tool, or on the furniture there </returns>
+        public static string GetLabels(GameObject target)
+        {
+            var labels = target.GetComponentInParent<IInteractable>() is Component tool
+                ? Sticker.FindOn(tool).Where(label => label.IsFree)
+                : new[] { Sticker.FindAt(target.GetComponent<Collider>(), PointerRaycast.GetRay()) }.Where(label => label != null);
+            return string.Join("\n", labels.Select(label => label.Text));
         }
 
         /// <returns> The kind of the tool, after the name that the player gave it </returns>
@@ -27,12 +37,6 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
             var name = tool.GetMainTransform().name;
             var named = ((Component)tool).GetComponentInParent<IHasName>()?.GetName();
             return string.IsNullOrEmpty(named) ? name : $"{named} ({name})";
-        }
-
-        private static string FormatVolume(float liters)
-        {
-            var milliliters = 1000 * liters;
-            return milliliters < 20 ? $"{milliliters:0.0} mL" : $"{milliliters:0} mL";
         }
     }
 }

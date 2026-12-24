@@ -23,7 +23,7 @@ namespace com.ethnicthv.chemlab.client.game.tool
         public virtual float GetMass() => mass;
         public Transform GetMainTransform() => transform.parent;
         public virtual List<(string name, Action onClick)> GetOptions() => new();
-        public List<(string name, Action onClick)> GetDropOptions(GameObject other) => null;
+        public virtual List<(string name, Action onClick)> GetDropOptions(GameObject other) => null;
         public (GameObject panelObject, Action<GameObject> setupFunction) GetHoverPanel() => (null, null);
 
         public void OnInteract()

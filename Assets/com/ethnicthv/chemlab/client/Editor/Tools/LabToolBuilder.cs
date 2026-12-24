@@ -7,7 +7,7 @@ using com.ethnicthv.chemlab.client.game;
 using com.ethnicthv.chemlab.client.game.device;
 using com.ethnicthv.chemlab.client.game.plugin;
 using com.ethnicthv.chemlab.client.game.tool;
-using com.ethnicthv.chemlab.client.game.util;
+using com.ethnicthv.chemlab.client.game.label;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -55,6 +55,11 @@ namespace com.ethnicthv.chemlab.client.editor
         /// <summary> It is made smaller, so that it fits into the centrifuge </summary>
         public const string CentrifugeTube = "Centrifuge Tube";
 
+        private const string LabelPath = "Assets/com/ethnicthv/assets/game/label/Label.prefab";
+
+        // Of the label with the name, as parts of the height of a tool. The first with enough room is taken
+        private static readonly float[] LabelHeights = { 0.4f, 0.3f, 0.5f, 0.6f, 0.7f };
+
         // Handles are thin, this is still easy to look at
         private const float SmallestSide = 0.7f;
 
@@ -98,6 +103,7 @@ namespace com.ethnicthv.chemlab.client.editor
             tools["Crucible Tongs"] = AddTongs;
             tools["Flame Test Wire"] = AddFlameWire;
             tools["Chalk"] = AddChalk;
+            tools["Label Roll"] = AddLabelRoll;
             tools["Test Tube Rack"] = AddTubeRack;
             tools["Iron Stand"] = AddIronStand;
             tools["Hot Plate"] = AddHotPlate;
@@ -158,7 +164,7 @@ namespace com.ethnicthv.chemlab.client.editor
             var burner = visual.AddComponent<ChemicalTubeBurnerPlugin>();
             Set(burner, "bottleBehaviour", bottle);
             Set(burner, "fireEffect", fire);
-            AddName(visual);
+            AddName(visual, glass);
         }
 
         private static Vessel AddLiquid(GameObject visual, VesselShape shape)
@@ -185,9 +191,7 @@ namespace com.ethnicthv.chemlab.client.editor
             var plate = AddSlot(visual, "Plate", new Vector3(0, FindTop(visual, body), 0), ToolSlot.ToolKind.Heatable, bounds.size.z);
             visual.AddComponent<SlotGroup>();
 
-            var text = AddText(visual, "Temperature", 3.4f);
-            text.color = Color.black;
-            text.transform.localPosition = new Vector3(-0.2f * bounds.size.x, 0.34f * bounds.size.y, bounds.center.z - bounds.size.z / 2 - 0.05f);
+            var text = AddScreen(visual, body, new Vector2(-6.4f, 5.2f) * Scale, new Vector2(10.6f, 3.6f) * Scale);
 
             var heater = visual.AddComponent<HeaterBehaviour>();
             Set(heater, "heatModeText", text);
@@ -198,6 +202,32 @@ namespace com.ethnicthv.chemlab.client.editor
             SetAll(heater, "knobs", new[] { cooler.transform, warmer.transform });
 
             bool IsBody(string name) => name == model;
+        }
+
+        /// <summary>
+        /// A dark display that lies on the front of a machine.
+        /// </summary>
+        /// <param name="visual"> The machine </param>
+        /// <param name="body"> What the display is on </param>
+        /// <param name="place"> The middle, seen from the front of the model </param>
+        /// <param name="size"> Of the display </param>
+        private static TextMeshPro AddScreen(GameObject visual, MeshRenderer body, Vector2 place, Vector2 size)
+        {
+            const float thickness = 0.04f;
+            var surface = LabelSurface.Of(visual.transform, new[] { body.GetComponent<MeshFilter>() });
+            var start = (Vector3)(place + (Vector2)body.transform.localPosition) + 10 * Vector3.back;
+            if (!surface.TryHit(new Ray(start, Vector3.forward), 20, out var point, out var normal))
+                throw new ArgumentException("There is no front at this place", nameof(place));
+
+            var turn = Quaternion.LookRotation(-normal);
+            var screen = AddTip(visual, "Screen", point, new Vector3(size.x, size.y, 2 * thickness), "Cube.fbx", "LabRubber");
+            screen.transform.localRotation = turn;
+            var text = AddText(visual, "Temperature", 4);
+            text.rectTransform.sizeDelta = size;
+            text.color = new Color(0.45f, 1, 0.55f);
+            text.transform.localPosition = point + (thickness + 0.01f) * normal;
+            text.transform.localRotation = turn;
+            return text;
         }
 
         private static Control AddControl(GameObject visual, Transform body, string model, (string Name, Vector3 Pivot) part)
@@ -704,7 +734,7 @@ namespace com.ethnicthv.chemlab.client.editor
         {
             var heap = AddHeap(visual, Bake(visual, body), LiquidOrder);
             Set(visual.AddComponent<SolidHolderBehaviour>(), "solidRenderer", heap);
-            AddName(visual);
+            AddName(visual, body);
         }
 
         private static Renderer AddHeap(GameObject visual, VesselShape shape, int order)
@@ -795,7 +825,77 @@ namespace com.ethnicthv.chemlab.client.editor
             Widen(visual);
         }
 
-        private static MeshRenderer AddTip(GameObject visual, string name, Vector3 place, Vector3 size, string mesh, string material)
+        // It stands on its edge, with the end of the paper to the player
+        private static void AddLabelRoll(GameObject visual)
+        {
+            const float radius = 0.55f, width = 0.6f;
+            AddRing("Paper", radius, width, "LabPaper");
+            AddRing("Core", 0.45f * radius, width + 0.04f, "LabAccent");
+            var end = AddTip(visual, "End", new Vector3(0, 0.02f, -0.7f * radius), new Vector3(width, 0.02f, 1.4f * radius), "Cube.fbx", "LabPaper");
+            end.transform.localRotation = Quaternion.Euler(-3, 0, 0);
+            var box = visual.AddComponent<BoxCollider>();
+            box.size = new Vector3(width + 0.04f, 2 * radius, 2.4f * radius);
+            box.center = new Vector3(0, radius, -0.2f * radius);
+            var roll = visual.AddComponent<LabelRoll>();
+            Set(roll, "mass", 60f);
+            Set(roll, "labelPrefab", SaveLabel());
+            Widen(visual);
+
+            void AddRing(string name, float size, float length, string material)
+            {
+                var ring = AddTip(visual, name, Vector3.up * radius, new Vector3(2 * size, length / 2, 2 * size), "New-Cylinder.fbx", material);
+                ring.transform.localRotation = Quaternion.Euler(0, 0, 90);
+            }
+        }
+
+        /// <summary> A label without a place, the player writes on it </summary>
+        private static Sticker SaveLabel()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(LabelPath)!);
+            SavePrefab(LabelPath, "Label", root => Set(AddLabelParts(root), "isFree", true));
+            return AssetDatabase.LoadAssetAtPath<GameObject>(LabelPath).GetComponent<Sticker>();
+        }
+
+        private static Sticker AddLabelParts(GameObject label)
+        {
+            var paper = AddChild(label, "Paper");
+            var filter = paper.AddComponent<MeshFilter>();
+            AddRenderer(paper, GlassOrder, LabMaterials.Get("LabPaper"));
+            var text = AddText(paper, "Text", 3);
+            text.text = "";
+            text.color = new Color(0.1f, 0.1f, 0.14f);
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 0.5f;
+            text.fontSizeMax = 3;
+            var sticker = label.AddComponent<Sticker>();
+            Set(sticker, "paper", filter);
+            Set(sticker, "text", text);
+            return sticker;
+        }
+
+        /// <summary>
+        /// A label at the front of a tool.
+        /// </summary>
+        /// <param name="visual"> The tool </param>
+        /// <param name="parts"> What the label is on </param>
+        /// <param name="height"> Of its middle, as a part of the height of the tool </param>
+        /// <param name="size"> It is made smaller if there is no room </param>
+        /// <returns> Null if there is no room at all </returns>
+        internal static Sticker AddSticker(GameObject visual, IEnumerable<MeshFilter> parts, float height, Vector2 size)
+        {
+            var box = visual.GetComponent<BoxCollider>();
+            var surface = LabelSurface.Of(visual.transform, parts);
+            var start = new Vector3(0, height * box.size.y, box.center.z - box.size.z);
+            if (!surface.TryHit(new Ray(start, Vector3.forward), 2 * box.size.z, out var point, out var normal) ||
+                !surface.TryCover(point, normal, Vector3.up, size, out var shape)) return null;
+
+            var sticker = AddLabelParts(AddChild(visual, "Label"));
+            sticker.transform.SetPositionAndRotation(shape.Pose.position, shape.Pose.rotation);
+            Set(sticker, "shape", shape);
+            return sticker;
+        }
+
+        internal static MeshRenderer AddTip(GameObject visual, string name, Vector3 place, Vector3 size, string mesh, string material)
         {
             var part = AddChild(visual, name);
             part.transform.localPosition = place;
@@ -813,6 +913,7 @@ namespace com.ethnicthv.chemlab.client.editor
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(LabModelPainter.ModelFolder + modelName + ".fbx");
             if (asset == null) throw new FileNotFoundException("There is no model with this name", modelName);
 
+            MakeReadable(asset);
             var model = AddChild(visual, "Model").transform;
             var parts = new List<MeshRenderer>();
             foreach (var filter in asset.GetComponentsInChildren<MeshFilter>())
@@ -828,6 +929,14 @@ namespace com.ethnicthv.chemlab.client.editor
 
             StandOnTable(visual, model, parts, scale);
             return parts;
+        }
+
+        //Note: the player can stick labels on it, and they follow its surface
+        private static void MakeReadable(GameObject model)
+        {
+            if (AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(model)) is not ModelImporter { isReadable: false } importer) return;
+            importer.isReadable = true;
+            importer.SaveAndReimport();
         }
 
         private static MeshRenderer AddPaintedModel(GameObject visual, string modelName, Predicate<string> isWanted = null,
@@ -908,14 +1017,12 @@ namespace com.ethnicthv.chemlab.client.editor
             return effect;
         }
 
-        private static void AddName(GameObject visual)
+        private static void AddName(GameObject visual, MeshRenderer body)
         {
-            var text = AddText(visual, "Name", 5);
-            text.color = Color.white;
-            var collider = visual.GetComponent<BoxCollider>();
-            text.transform.localPosition = Vector3.up * (collider.size.y + 0.4f);
-            text.gameObject.AddComponent<AwayFaceCameraSprite>();
-            Set(visual.AddComponent<NamePlugin>(), "nameText", text);
+            var parts = new[] { body.GetComponent<MeshFilter>() };
+            var label = LabelHeights.Select(height => AddSticker(visual, parts, height, new Vector2(1.7f, 0.75f)))
+                .FirstOrDefault(sticker => sticker != null);
+            Set(visual.AddComponent<NamePlugin>(), "label", label);
         }
 
         internal static TextMeshPro AddText(GameObject visual, string name, float size)

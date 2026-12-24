@@ -182,7 +182,8 @@ namespace com.ethnicthv.chemlab.client.editor
 
         private static string PaintHotPlate(Face face)
         {
-            if (face.IsLight) return "LabLight";
+            //Note: the display covers the lamps at the left
+            if (face.IsLight) return face.Piece.center.x < 0 ? null : "LabLight";
             if (face.Part != "machine_hot_plate" || face.Piece.size.x < 5) return "LabPlastic";
             if (face.Piece.max.y < 0) return "LabRubber";
             return face.Piece.min.y > 9 ? "LabSteel" : "LabMachine";

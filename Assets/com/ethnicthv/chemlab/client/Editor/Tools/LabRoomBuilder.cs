@@ -24,7 +24,7 @@ namespace com.ethnicthv.chemlab.client.editor
         public const string RoomFolder = "Assets/com/ethnicthv/assets/game/room/";
         public const string RoomPath = RoomFolder + "Lab Room.prefab";
 
-        private const string JarPath = RoomFolder + "Substance Jar.prefab";
+        public const string JarPath = RoomFolder + "Substance Jar.prefab";
         private const string TableLayer = "Table";
         private const float Scale = LabToolBuilder.Scale;
         private const float UnitsPerMeter = 100 * Scale;
@@ -95,6 +95,7 @@ namespace com.ethnicthv.chemlab.client.editor
             AddEntrance(furniture);
             AddStoreroom(room);
             AddChalkboard(room);
+            AddClock(room);
             //Note: static things cannot move
             foreach (var renderer in room.GetComponentsInChildren<MeshRenderer>().Where(renderer =>
                          renderer.GetComponentInParent<MovingSurface>() == null && renderer.GetComponentInParent<IControlPanel>() == null &&
@@ -548,25 +549,14 @@ namespace com.ethnicthv.chemlab.client.editor
             vessel.Setup(LabToolBuilder.Bake(visual, glass), content, LabMaterials.Get("GasTube"));
 
             var box = visual.GetComponent<BoxCollider>();
-            var paper = LabToolBuilder.AddChild(visual, "Label");
-            paper.transform.localPosition = new Vector3(0, 0.3f * box.size.y, -box.size.z / 2 - 0.02f);
-            paper.AddComponent<MeshFilter>().sharedMesh = CreateBox(new Vector3(1.4f, 0.75f, 0.02f));
-            LabToolBuilder.AddRenderer(paper, LabToolBuilder.GlassOrder, LabMaterials.Get("LabPaper"));
-
-            var text = LabToolBuilder.AddText(paper, "Text", 2.4f);
-            text.rectTransform.sizeDelta = new Vector2(1.3f, 0.7f);
-            text.transform.localPosition = Vector3.back * 0.03f;
-            text.color = Color.black;
-            text.enableAutoSizing = true;
-            text.fontSizeMin = 0.8f;
-            text.fontSizeMax = 2.4f;
+            var label = LabToolBuilder.AddSticker(visual, new[] { glass.GetComponent<MeshFilter>() }, 0.36f, new Vector2(1.5f, 0.8f));
 
             visual.AddComponent<PouringTool>();
             var jar = visual.AddComponent<SubstanceJar>();
             Set(jar, "vessel", vessel);
             Set(jar, "content", content.GetComponent<Renderer>());
             Set(jar, "powder", LabMaterials.Get("LabPowder"));
-            Set(jar, "label", text);
+            Set(jar, "label", label);
             Set(jar, "cap", parts.Find(part => part != glass));
             root.AddComponent<SortingGroup>();
             foreach (var part in root.GetComponentsInChildren<Transform>(true))

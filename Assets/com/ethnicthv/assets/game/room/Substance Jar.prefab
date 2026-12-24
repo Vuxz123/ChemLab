@@ -252,16 +252,16 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3172392907119208303}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0.03}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1553661997699833174}
+  m_Father: {fileID: 5563908411660629120}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1.3, y: 0.7}
+  m_SizeDelta: {x: 10, y: 1}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!23 &5206697981326150146
 MeshRenderer:
@@ -342,7 +342,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+  m_fontColor: {r: 0.1, g: 0.1, b: 0.14, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -359,12 +359,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 2.4
-  m_fontSizeBase: 2.4
+  m_fontSize: 3
+  m_fontSizeBase: 3
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 0.8
-  m_fontSizeMax: 2.4
+  m_fontSizeMin: 0.5
+  m_fontSizeMax: 3
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -416,8 +416,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1553661997699833174}
-  - component: {fileID: 5537794783148441924}
-  - component: {fileID: 2363908678666024329}
+  - component: {fileID: 2657481626806263296}
   m_Layer: 8
   m_Name: Label
   m_TagString: Untagged
@@ -433,29 +432,146 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3463729168556537530}
   serializedVersion: 2
+  m_LocalRotation: {x: -0.0030406076, y: -0.19508936, z: -0.00060481427, w: 0.9807806}
+  m_LocalPosition: {x: 0, y: 0.85437906, z: -0.71042275}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5563908411660629120}
+  m_Father: {fileID: 9066853630859210481}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2657481626806263296
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3463729168556537530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a9268b7cb0baa349825de826405e23a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.label.Sticker
+  paper: {fileID: 2813489214912087857}
+  text: {fileID: 7396917080528832249}
+  shape:
+    size: {x: 0.97499996, y: 0.52}
+    points:
+    - {x: -0.376669, y: -0.25928348, z: 0.3603513}
+    - {x: -0.31921545, y: -0.25943103, z: 0.30290017}
+    - {x: -0.2617619, y: -0.25957862, z: 0.24544904}
+    - {x: -0.20430836, y: -0.25972617, z: 0.1879979}
+    - {x: -0.14685483, y: -0.25987375, z: 0.13054678}
+    - {x: -0.08940126, y: -0.2600213, z: 0.073095635}
+    - {x: -0.008318183, y: -0.2600216, z: -0.0079845935}
+    - {x: 0.08124999, y: -0.25999996, z: -0.011999991}
+    - {x: 0.16249995, y: -0.25999996, z: -0.012}
+    - {x: 0.24374995, y: -0.25999996, z: -0.011999959}
+    - {x: 0.32499993, y: -0.25999996, z: -0.011999974}
+    - {x: 0.40624988, y: -0.25999996, z: -0.011999988}
+    - {x: 0.48749995, y: -0.25999996, z: -0.01199997}
+    - {x: -0.37683588, y: -0.1292837, z: 0.36018434}
+    - {x: -0.31938237, y: -0.12943126, z: 0.3027332}
+    - {x: -0.26192883, y: -0.12957883, z: 0.2452821}
+    - {x: -0.20447531, y: -0.1297264, z: 0.18783097}
+    - {x: -0.14702176, y: -0.12987396, z: 0.13037984}
+    - {x: -0.08956819, y: -0.13002153, z: 0.0729287}
+    - {x: -0.008485099, y: -0.13002181, z: -0.008151538}
+    - {x: 0.081249975, y: -0.12999998, z: -0.012000003}
+    - {x: 0.16249996, y: -0.12999998, z: -0.011999956}
+    - {x: 0.24374993, y: -0.12999998, z: -0.011999971}
+    - {x: 0.3249999, y: -0.12999998, z: -0.011999985}
+    - {x: 0.4062499, y: -0.12999998, z: -0.012000011}
+    - {x: 0.48749992, y: -0.12999998, z: -0.011999982}
+    - {x: -0.3770028, y: 0.0007160736, z: 0.36001742}
+    - {x: -0.3195493, y: 0.0005685079, z: 0.3025663}
+    - {x: -0.26209575, y: 0.00042094215, z: 0.24511516}
+    - {x: -0.20464224, y: 0.00027337638, z: 0.18766403}
+    - {x: -0.14718866, y: 0.00012581074, z: 0.13021289}
+    - {x: -0.089735106, y: -0.000021754951, z: 0.07276176}
+    - {x: -0.0000000012202335, y: 0.000000017302725, z: -0.012000003}
+    - {x: 0.08124997, y: 0.000000017350965, z: -0.012000015}
+    - {x: 0.16249995, y: 0.000000017037882, z: -0.011999968}
+    - {x: 0.24374993, y: 0.000000017136948, z: -0.011999989}
+    - {x: 0.3249999, y: 0.000000017165302, z: -0.011999997}
+    - {x: 0.4062499, y: 0.000000016887574, z: -0.011999956}
+    - {x: 0.4874999, y: 0.000000017021998, z: -0.011999982}
+    - {x: -0.3771697, y: 0.13071585, z: 0.35985047}
+    - {x: -0.31971622, y: 0.13056828, z: 0.30239934}
+    - {x: -0.26226267, y: 0.13042071, z: 0.24494827}
+    - {x: -0.20480916, y: 0.13027315, z: 0.1874971}
+    - {x: -0.1473556, y: 0.13012558, z: 0.13004597}
+    - {x: -0.08990205, y: 0.12997802, z: 0.07259482}
+    - {x: 0.00000002010957, y: 0.13000001, z: -0.011999963}
+    - {x: 0.08124998, y: 0.13000001, z: -0.011999971}
+    - {x: 0.16249992, y: 0.13000001, z: -0.011999974}
+    - {x: 0.24374992, y: 0.13000001, z: -0.0119999945}
+    - {x: 0.32499987, y: 0.13000001, z: -0.011999997}
+    - {x: 0.40624988, y: 0.13000001, z: -0.011999968}
+    - {x: 0.48749992, y: 0.13000001, z: -0.012000006}
+    - {x: -0.37733662, y: 0.26071563, z: 0.3596835}
+    - {x: -0.3198831, y: 0.26056805, z: 0.30223247}
+    - {x: -0.26242962, y: 0.2604205, z: 0.24478129}
+    - {x: -0.20497608, y: 0.26027292, z: 0.18733016}
+    - {x: -0.14752254, y: 0.26012537, z: 0.12987903}
+    - {x: -0.09006899, y: 0.2599778, z: 0.072427884}
+    - {x: 0.0000000031419263, y: 0.26, z: -0.011999972}
+    - {x: 0.08124996, y: 0.26, z: -0.011999981}
+    - {x: 0.1624999, y: 0.26, z: -0.011999981}
+    - {x: 0.24374987, y: 0.26, z: -0.0119999945}
+    - {x: 0.3249998, y: 0.26, z: -0.011999998}
+    - {x: 0.40624988, y: 0.26, z: -0.01199998}
+    - {x: 0.48749992, y: 0.26, z: -0.011999962}
+  isFree: 0
+--- !u!1 &7755034013358801610
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5563908411660629120}
+  - component: {fileID: 2813489214912087857}
+  - component: {fileID: 2900207621129443332}
+  m_Layer: 8
+  m_Name: Paper
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5563908411660629120
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7755034013358801610}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.71198255, z: -0.7339303}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3350862356737161835}
-  m_Father: {fileID: 9066853630859210481}
+  m_Father: {fileID: 1553661997699833174}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &5537794783148441924
+--- !u!33 &2813489214912087857
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3463729168556537530}
-  m_Mesh: {fileID: 4300000, guid: d33a86af650ff21498d1a3e9425df44f, type: 2}
---- !u!23 &2363908678666024329
+  m_GameObject: {fileID: 7755034013358801610}
+  m_Mesh: {fileID: 0}
+--- !u!23 &2900207621129443332
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3463729168556537530}
+  m_GameObject: {fileID: 7755034013358801610}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -1009,7 +1125,7 @@ MonoBehaviour:
   vessel: {fileID: 4788835767550908187}
   content: {fileID: 5778279285370109842}
   powder: {fileID: 2100000, guid: ee4fa67927f6e4745bd8e821386bfba8, type: 2}
-  label: {fileID: 7396917080528832249}
+  label: {fileID: 2657481626806263296}
   cap: {fileID: 3468667695947480758}
 --- !u!1 &8384696143694533449
 GameObject:

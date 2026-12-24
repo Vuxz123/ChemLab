@@ -142,6 +142,7 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
             return hit.collider.GetComponentInParent<IOperable>() switch
             {
                 Door door when door.GetOperation() != null => door.transform,
+                WallClock clock => clock.VisiblePart,
                 Control control when control.GetOperation() != null => control.VisiblePart,
                 _ => null
             };
@@ -275,7 +276,8 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
             if (_finder != null && (_finder.IsTracking || hints.Count == 0 && Hand.IsEmpty))
                 hints.Add(HandHud.Hint("Q", _finder.IsTracking ? "Stop finding" : "Find"));
             hud.Point(target != null && _used == null && FindVisibleTarget(hit) != null);
-            hud.Show(target == null ? null : ToolDescription.Get(target), hints, _messageSeconds > 0 ? _message : null);
+            hud.Show(target == null ? null : ToolDescription.Get(target), hints, _messageSeconds > 0 ? _message : null,
+                target == null ? null : ToolDescription.GetLabels(target));
         }
     }
 }

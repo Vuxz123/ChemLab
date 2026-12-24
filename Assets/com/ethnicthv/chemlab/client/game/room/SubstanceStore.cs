@@ -25,9 +25,9 @@ namespace com.ethnicthv.chemlab.client.game.room
         private void Start()
         {
             var substances = GetSubstances();
-            for (var i = 0; i < SubstanceCatalog.CommonCount; i++) CreateJar(substances[i], spots[i].position, false);
+            for (var i = 0; i < SubstanceCatalog.CommonCount; i++) CreateJar(substances[i], spots[i], false);
             var others = substances.Skip(SubstanceCatalog.CommonCount).Zip(storeSpots, (substance, spot) => (substance, spot));
-            foreach (var (substance, spot) in others) CreateJar(substance, spot.position, false);
+            foreach (var (substance, spot) in others) CreateJar(substance, spot, false);
         }
 
         //Note: substances can be added while the game runs
@@ -43,7 +43,7 @@ namespace com.ethnicthv.chemlab.client.game.room
         public bool TryHandOut(Substance substance)
         {
             //Note: away from everything, until its place is known
-            var jar = CreateJar(substance, Vector3.down * 1000, true);
+            var jar = CreateJar(substance, new Pose(Vector3.down * 1000, Quaternion.identity), true);
             var box = jar.GetComponent<BoxCollider>();
             foreach (var counter in counters)
             {
@@ -54,9 +54,15 @@ namespace com.ethnicthv.chemlab.client.game.room
             return false;
         }
 
-        private SubstanceJar CreateJar(Substance substance, Vector3 position, bool isExtra)
+        //Note: the label is at the front of the spot
+        private SubstanceJar CreateJar(Substance substance, Transform spot, bool isExtra)
         {
-            var jar = Instantiate(jarPrefab, position, Quaternion.identity, transform).GetComponentInChildren<SubstanceJar>();
+            return CreateJar(substance, new Pose(spot.position, spot.rotation), isExtra);
+        }
+
+        private SubstanceJar CreateJar(Substance substance, Pose place, bool isExtra)
+        {
+            var jar = Instantiate(jarPrefab, place.position, place.rotation, transform).GetComponentInChildren<SubstanceJar>();
             jar.Setup(substance, isExtra);
             return jar;
         }

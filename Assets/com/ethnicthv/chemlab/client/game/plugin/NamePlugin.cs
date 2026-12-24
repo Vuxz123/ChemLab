@@ -1,10 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using com.ethnicthv.chemlab.client.api.core.game;
+using com.ethnicthv.chemlab.client.game.label;
 using com.ethnicthv.chemlab.client.ui;
-using TMPro;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace com.ethnicthv.chemlab.client.game.plugin
 {
@@ -12,7 +11,8 @@ namespace com.ethnicthv.chemlab.client.game.plugin
     {
         [SerializeField] private string interactableName;
         
-        [SerializeField] private TextMeshPro nameText;
+        [Tooltip("The name is written on it, it can be missing on flat things")]
+        [SerializeField] private Sticker label;
 
         public void OnGetOptions(ref List<(string name, Action onClick)> options)
         {
@@ -27,7 +27,7 @@ namespace com.ethnicthv.chemlab.client.game.plugin
         public void SetName(string newName)
         {
             interactableName = newName;
-            nameText.text = newName;
+            if (label != null) label.Text = newName;
         }
 
         private void Rename()

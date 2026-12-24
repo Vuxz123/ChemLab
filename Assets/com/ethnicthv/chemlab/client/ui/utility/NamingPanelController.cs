@@ -44,13 +44,8 @@ namespace com.ethnicthv.chemlab.client.ui.utility
                 return;
             }
                 
-            if (string.IsNullOrEmpty(nameInputField.text))
-            {
-                this.LogError("Invalid name");
-                return;
-            }
-                
-            _target.SetName(nameInputField.text);
+            //Note: an empty name takes the label off
+            _target.SetName(nameInputField.text.Trim());
                 
             ClosePanel();
         }

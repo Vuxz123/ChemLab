@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game;
+using com.ethnicthv.chemlab.client.game.label;
 using com.ethnicthv.chemlab.engine.molecule;
-using TMPro;
 using UnityEngine;
 
 namespace com.ethnicthv.chemlab.client.game.room
@@ -25,17 +25,17 @@ namespace com.ethnicthv.chemlab.client.game.room
         [SerializeField] private Vessel vessel;
         [SerializeField] private Renderer content;
         [SerializeField] private Material powder;
-        [SerializeField] private TextMeshPro label;
+        [SerializeField] private Sticker label;
         [SerializeField] private Renderer cap;
 
         private Substance _substance;
         private SubstanceSupply _supply;
-        private Vector3 _home;
+        private Pose _home;
         private bool _isExtra;
         private float _openUntil;
 
         /// <summary> Null while the player has to find out what is in it </summary>
-        public string Formula => _substance.Secret != null && label.text != _substance.Secret ? null : _substance.Formula;
+        public string Formula => _substance.Secret != null && label.Text != _substance.Secret ? null : _substance.Formula;
 
         /// <param name="substance">What is in the jar</param>
         /// <param name="isExtra">Whether the jar has no place of its own in the cabinets</param>
@@ -44,9 +44,9 @@ namespace com.ethnicthv.chemlab.client.game.room
             _substance = substance;
             _supply = new SubstanceSupply(substance);
             _isExtra = isExtra;
-            _home = transform.parent.position;
+            _home = new Pose(transform.parent.position, transform.parent.rotation);
             transform.parent.name = substance.Name;
-            label.text = substance.Name;
+            label.Text = substance.Name;
 
             if (substance.IsSolid) content.sharedMaterial = powder;
             vessel.ShowLiquid(Fill, substance.IsSolid
@@ -54,20 +54,9 @@ namespace com.ethnicthv.chemlab.client.game.room
                 : _supply.GetMixture().GetLiquidColor());
         }
 
-        //Note: the jar is round, so its label can always be read
         private void LateUpdate()
         {
             cap.enabled = Time.time > _openUntil && Vector3.Angle(transform.up, Vector3.up) < LargestClosedTilt;
-            //Note: in the hand it can be tilted
-            if (!GetComponent<Collider>().enabled)
-            {
-                transform.localRotation = Quaternion.identity;
-                return;
-            }
-
-            var view = transform.position - ClientManager.Instance.mainCamera.transform.position;
-            view.y = 0;
-            if (view != Vector3.zero) transform.rotation = Quaternion.LookRotation(view);
         }
 
         public IMixtureContainer GetLiquid()
@@ -100,15 +89,16 @@ namespace com.ethnicthv.chemlab.client.game.room
         public List<(string name, Action onClick)> GetOptions()
         {
             var options = new List<(string name, Action onClick)>();
-            if (_substance.Secret != null && label.text != _substance.Secret) options.Add(("Show the answer", ShowSecret));
+            if (_substance.Secret != null && label.Text != _substance.Secret) options.Add(("Show the answer", ShowSecret));
             if (_isExtra) options.Add(("Remove", () => Destroy(transform.parent.gameObject)));
-            else if (transform.parent.position != _home) options.Add(("Put back", () => transform.parent.position = _home));
+            else if (transform.parent.position != _home.position)
+                options.Add(("Put back", () => transform.parent.SetPositionAndRotation(_home.position, _home.rotation)));
             return options;
         }
 
         private void ShowSecret()
         {
-            label.text = transform.parent.name = _substance.Secret;
+            label.Text = transform.parent.name = _substance.Secret;
         }
 
         public List<(string name, Action onClick)> GetDropOptions(GameObject other)
