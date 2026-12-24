@@ -153,6 +153,8 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
             if (taker.Way == RedoxWay.OnlyGives || giver.Way == RedoxWay.OnlyTakes) return false;
             //Note: these would be far too slow with an ion of a metal that becomes the metal, or with an acid
             if (giver.Way == RedoxWay.OnlyGives && (taker.Reduced.IsMetal || taker.Reduced == Molecules.Hydrogen)) return false;
+            //Note: thiosulfate holds these ions instead, and gives them no electrons
+            if (giver.Reduced == Molecules.Thiosulfate && taker.Reduced.IsMetal) return false;
             //Note: sulfur dioxide does this with hydrogen sulfide, but not with metals
             if (taker.Reduced == Molecules.Sulfur && giver.Reduced != Molecules.HydrogenSulfide) return false;
             //Note: this one is in PeroxideReactions

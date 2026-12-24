@@ -22,7 +22,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var ids = new HashSet<string>(salts.Select(salt => salt.GetFullID()));
             //Note: a proton stays in the water, or in an acid
             foreach (var positive in fluids.Where(ion => ion.GetCharge() > 0 && ion != Molecules.Proton)
-                         .Union(MetalComplex.FindHeldIons(fluids)))
+                         .Union(MetalComplex.FindHeldIons(fluids)).Union(IonComplex.FindHeldIons(fluids)))
             {
                 foreach (var negative in fluids.Where(ion => ion.GetCharge() < 0))
                 {

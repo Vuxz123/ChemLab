@@ -108,6 +108,8 @@ namespace com.ethnicthv.chemlab.client.core.game
             { "carbon_monoxide", "Carbon Monoxide" }, { "nitrogen", "Nitrogen" }, { "nitrous_oxide", "Nitrous Oxide" },
             { "ammonium_nitrate", "Ammonium Nitrate" }, { "ammonium_dichromate", "Ammonium Dichromate" },
             { "chromium_III_oxide", "Chromium(III) Oxide" },
+            { "silver_thiosulfate_ion", "Silver Thiosulfate Ion" }, { "tartrate", "Tartrate" },
+            { "copper_II_tartrate_ion", "Copper(II) Tartrate Ion" }, { "potassium_sodium_tartrate", "Potassium Sodium Tartrate" },
             { "potassium_thiocyanate", "Potassium Thiocyanate" }, { "ammonium_chloride", "Ammonium Chloride" },
             { "copper_I_oxide", "Copper(I) Oxide" }, { "iodoform", "Iodoform" }, { "sulfur", "Sulfur" }, { "charcoal", "Charcoal (Carbon)" }, { "chloroform", "Chloroform" }
         };

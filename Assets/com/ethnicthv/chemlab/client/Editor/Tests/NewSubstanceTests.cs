@@ -35,6 +35,7 @@ namespace com.ethnicthv.chemlab.client.tests
         [TestCase("Ammonium Dichromate", "Ammonium Dichromate")]
         [TestCase("Cr2O3", "Chromium(III) Oxide")]
         [TestCase("Lead(II) Nitrate", "Lead(II) Nitrate")]
+        [TestCase("Potassium Sodium Tartrate", "Potassium Sodium Tartrate")]
         public void Solid_CanBeFound(string text, string name)
         {
             var substance = Find(text);
