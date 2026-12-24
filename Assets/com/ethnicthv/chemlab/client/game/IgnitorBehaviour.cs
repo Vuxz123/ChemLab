@@ -5,6 +5,7 @@ using com.ethnicthv.chemlab.client.core.game;
 using UnityEngine;
 using com.ethnicthv.chemlab.client.core.game.hand;
 using com.ethnicthv.chemlab.client.game.device;
+using com.ethnicthv.chemlab.client.game.effect;
 using UnityEngine.VFX;
 
 namespace com.ethnicthv.chemlab.client.game
@@ -16,7 +17,11 @@ namespace com.ethnicthv.chemlab.client.game
         private const float Mass = 500;
         private const float FlameHeight = 1.2f;
 
+        private static readonly Color LightColor = new(1, 0.72f, 0.4f);
+
         [SerializeField] private VisualEffect flame;
+
+        private FlameDisplay _display;
 
         public bool IsLit { get; private set; }
 
@@ -32,6 +37,13 @@ namespace com.ethnicthv.chemlab.client.game
         private void Start()
         {
             flame.gameObject.SetActive(IsLit);
+            _display = new FlameDisplay(transform, flame.transform);
+        }
+
+        private void Update()
+        {
+            if (IsLit) _display.Show(LightColor);
+            else _display.Hide();
         }
 
         public string GetOperation(int control)
@@ -43,7 +55,9 @@ namespace com.ethnicthv.chemlab.client.game
         {
             IsLit = !IsLit;
             flame.gameObject.SetActive(IsLit);
-            if (IsLit) flame.Play();
+            if (!IsLit) return;
+            flame.Play();
+            LabSound.Play(EffectAssets.Instance.ignite, transform.position);
         }
 
         public Vector3 GetUsePoint(HandPose pose)

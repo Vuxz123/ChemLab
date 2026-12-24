@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using com.ethnicthv.assets.input;
 using com.ethnicthv.chemlab.client.api.core.game;
+using com.ethnicthv.chemlab.client.game;
+using com.ethnicthv.chemlab.client.game.effect;
 using com.ethnicthv.chemlab.client.ui;
 using com.ethnicthv.chemlab.client.ui.hand;
 using UnityEngine;
@@ -103,12 +105,21 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
         {
             if (!Hand.IsEmpty)
             {
-                if (!Hand.TryPut(hit, _eyes.eulerAngles.y, out var problem)) Say(problem);
+                var tool = Hand.Held;
+                if (Hand.TryPut(hit, _eyes.eulerAngles.y, out var problem)) PlaySound(tool, 0.7f);
+                else Say(problem);
                 return;
             }
 
             //Note: with an empty hand, doors and switches can be clicked too
-            if (!Hand.TryTake(hit)) FindOperable(hit.collider.gameObject)?.Operate();
+            if (Hand.TryTake(hit)) PlaySound(Hand.Held, 0.3f);
+            else FindOperable(hit.collider.gameObject)?.Operate();
+        }
+
+        private static void PlaySound(Transform tool, float volume)
+        {
+            var isGlass = tool.GetComponentInChildren<Vessel>() != null;
+            LabSound.Play(isGlass ? EffectAssets.Instance.glass : EffectAssets.Instance.thud, tool.position, volume);
         }
 
         private void BeginUse(GameObject target)

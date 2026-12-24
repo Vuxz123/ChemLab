@@ -1,4 +1,5 @@
 using com.ethnicthv.chemlab.client.api.core.game;
+using com.ethnicthv.chemlab.client.game.effect;
 using UnityEngine;
 
 namespace com.ethnicthv.chemlab.client.game.device
@@ -23,6 +24,11 @@ namespace com.ethnicthv.chemlab.client.game.device
         private IControlPanel Panel => _panel ??= GetComponentInParent<IControlPanel>();
 
         public string GetOperation() => Panel.GetOperation(number);
-        public void Operate() => Panel.Operate(number);
+
+        public void Operate()
+        {
+            LabSound.Play(EffectAssets.Instance.click, transform.position, 0.6f);
+            Panel.Operate(number);
+        }
     }
 }

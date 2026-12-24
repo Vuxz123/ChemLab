@@ -11,21 +11,68 @@ namespace com.ethnicthv.chemlab.client.game
         public const float FullPart = 0.9f;
 
         private const float SmallestChange = 0.0005f;
+        private const float SmallestDensity = 0.02f;
+        private const float SmallestLayer = 0.005f;
         private const float TubeEnd = 0.15f;
-        private const float BubbleRoom = 0.6f;
+        private const float BubbleRoom = 0.8f;
 
         [SerializeField] private VesselShape shape;
         [SerializeField] private MeshFilter liquid;
         [SerializeField] private Material tubeMaterial;
 
-        private Mesh _mesh;
-        private Material _material;
-        private float _fill = -1;
-        private MeshFilter _sediment;
-        private float _sedimentFill = -1;
+        /// <summary>
+        /// Something that fills a part of the vessel.
+        /// </summary>
+        private class Body
+        {
+            private readonly MeshFilter _filter;
+            private readonly Mesh _mesh;
+            private readonly Material _material;
+            private float _floor = -1;
+            private float _level = -1;
+
+            public Body(MeshFilter filter, string name)
+            {
+                _filter = filter;
+                _filter.name = name;
+                _mesh = new Mesh { name = name };
+                _mesh.MarkDynamic();
+                _filter.sharedMesh = _mesh;
+                _material = _filter.GetComponent<Renderer>().material;
+            }
+
+            public void Show(VesselShape shape, float floor, float level, Color color)
+            {
+                if (Mathf.Abs(level - _level) > SmallestChange || Mathf.Abs(floor - _floor) > SmallestChange)
+                {
+                    (_floor, _level) = (floor, level);
+                    LiquidMesh.Build(_mesh, shape, floor, level);
+                }
+
+                _material.color = color;
+                _filter.gameObject.SetActive(true);
+            }
+
+            public void Hide()
+            {
+                _filter.gameObject.SetActive(false);
+            }
+
+            public void Destroy()
+            {
+                Object.Destroy(_mesh);
+                Object.Destroy(_material);
+            }
+        }
+
+        private Body _liquid;
+        private Body _clearLiquid;
+        private Body _sediment;
+        private Body _gas;
 
         public VesselShape Shape => shape;
         public Material TubeMaterial => tubeMaterial;
+        public float MouthRadius => shape.GetSmallestRadius(shape.Top);
         public Vector3 Mouth => transform.TransformPoint(Vector3.up * shape.Top);
 
         /// <summary>
@@ -42,22 +89,33 @@ namespace com.ethnicthv.chemlab.client.game
 
         public void ShowLiquid(float fill, Color color)
         {
-            if (_mesh == null)
+            _liquid ??= new Body(liquid, "Liquid");
+            _liquid.Show(shape, shape.Bottom, GetLevel(fill), color);
+        }
+
+        /// <summary>
+        /// Show a liquid whose solids sink: it becomes clear from the top.
+        /// </summary>
+        /// <param name="cloudyFill"> How far up it is still cloudy </param>
+        public void ShowLiquid(float fill, Color clearColor, float cloudyFill, Color cloudyColor)
+        {
+            if (fill - cloudyFill < SmallestLayer)
             {
-                _mesh = new Mesh { name = "Liquid" };
-                _mesh.MarkDynamic();
-                liquid.sharedMesh = _mesh;
-                _material = liquid.GetComponent<Renderer>().material;
+                ShowLiquid(fill, cloudyColor);
+                _clearLiquid?.Hide();
+                return;
             }
 
-            if (Mathf.Abs(fill - _fill) > SmallestChange)
+            _clearLiquid ??= CreateBody("Clear Liquid", 0);
+            if (cloudyFill < SmallestLayer)
             {
-                _fill = fill;
-                LiquidMesh.Build(_mesh, shape, GetLevel(fill));
+                HideCloudyLiquid();
+                _clearLiquid.Show(shape, shape.Bottom, GetLevel(fill), clearColor);
+                return;
             }
 
-            _material.color = color;
-            liquid.gameObject.SetActive(true);
+            ShowLiquid(cloudyFill, cloudyColor);
+            _clearLiquid.Show(shape, GetLevel(cloudyFill), GetLevel(fill), clearColor);
         }
 
         /// <summary>
@@ -65,28 +123,46 @@ namespace com.ethnicthv.chemlab.client.game
         /// </summary>
         public void ShowSediment(float fill, Color color)
         {
-            if (_sediment == null)
-            {
-                _sediment = Instantiate(liquid, liquid.transform.parent);
-                _sediment.name = "Sediment";
-                _sediment.sharedMesh = new Mesh { name = "Sediment" };
-                _sediment.GetComponent<Renderer>().sortingOrder++;
-            }
-
-            if (Mathf.Abs(fill - _sedimentFill) > SmallestChange)
-            {
-                _sedimentFill = fill;
-                LiquidMesh.Build(_sediment.sharedMesh, shape, GetLevel(fill));
-            }
-
+            _sediment ??= CreateBody("Sediment", 1);
             color.a = 1;
-            _sediment.GetComponent<Renderer>().material.color = color;
-            _sediment.gameObject.SetActive(true);
+            _sediment.Show(shape, shape.Bottom, GetLevel(fill), color);
         }
 
         public void HideSediment()
         {
-            if (_sediment != null) _sediment.gameObject.SetActive(false);
+            _sediment?.Hide();
+        }
+
+        /// <summary>
+        /// Show the gas between the liquid and the rim.
+        /// </summary>
+        /// <param name="fill"> How full the vessel is with liquid </param>
+        /// <param name="color"> The color of the gas </param>
+        /// <param name="density"> How much of what is behind it is hidden, from 0 to 1 </param>
+        public void ShowGas(float fill, Color color, float density)
+        {
+            var level = GetLevel(fill);
+            if (density < SmallestDensity || shape.Top - level < SmallestChange)
+            {
+                HideGas();
+                return;
+            }
+
+            _gas ??= CreateBody("Gas", 0);
+            color.a = density;
+            _gas.Show(shape, level, shape.Top, color);
+        }
+
+        public void HideGas()
+        {
+            _gas?.Hide();
+        }
+
+        private Body CreateBody(string bodyName, int order)
+        {
+            var filter = Instantiate(liquid, liquid.transform.parent);
+            filter.GetComponent<Renderer>().sortingOrder += order;
+            return new Body(filter, bodyName);
         }
 
         /// <summary>
@@ -106,6 +182,12 @@ namespace com.ethnicthv.chemlab.client.game
         }
 
         public void HideLiquid()
+        {
+            HideCloudyLiquid();
+            _clearLiquid?.Hide();
+        }
+
+        private void HideCloudyLiquid()
         {
             liquid.gameObject.SetActive(false);
         }
@@ -128,9 +210,10 @@ namespace com.ethnicthv.chemlab.client.game
 
         private void OnDestroy()
         {
-            Destroy(_mesh);
-            Destroy(_material);
-            if (_sediment != null) Destroy(_sediment.sharedMesh);
+            _liquid?.Destroy();
+            _clearLiquid?.Destroy();
+            _sediment?.Destroy();
+            _gas?.Destroy();
         }
     }
 }

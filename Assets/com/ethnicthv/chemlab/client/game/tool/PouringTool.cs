@@ -1,5 +1,6 @@
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game.hand;
+using com.ethnicthv.chemlab.client.game.effect;
 using UnityEngine;
 
 namespace com.ethnicthv.chemlab.client.game.tool
@@ -22,6 +23,7 @@ namespace com.ethnicthv.chemlab.client.game.tool
 
         private Vessel _vessel;
         private LineRenderer _stream;
+        private LoopSound _sound;
         private float _wait;
         private float _total;
         private bool _isHeated;
@@ -136,7 +138,13 @@ namespace com.ethnicthv.chemlab.client.game.tool
 
         private void ShowStream(GameObject target, Color color, float rate)
         {
-            if (_stream == null) _stream = Stream.Create(transform, _vessel.TubeMaterial);
+            if (_stream == null)
+            {
+                _stream = Stream.Create(transform, _vessel.TubeMaterial);
+                _sound = LoopSound.Create(transform, EffectAssets.Instance.pour);
+            }
+
+            _sound.Volume = Mathf.Lerp(0.15f, 0.8f, Mathf.Sqrt(rate / LitersPerSecondOfThickStream));
             color.a = Mathf.Max(color.a, 0.6f);
             var width = Mathf.Lerp(0.04f, 0.22f, Mathf.Sqrt(rate / LitersPerSecondOfThickStream));
             Stream.Show(_stream, _vessel.FindLowestOfRim(), FindSurface(target), color, width);
@@ -154,7 +162,9 @@ namespace com.ethnicthv.chemlab.client.game.tool
 
         private void HideStream()
         {
-            if (_stream != null) _stream.enabled = false;
+            if (_stream == null) return;
+            _stream.enabled = false;
+            _sound.Volume = 0;
         }
 
         private void OnDisable()

@@ -33,7 +33,6 @@ namespace com.ethnicthv.chemlab.client.editor
         private const float CubicCentimetersPerLiter = 1000;
 
         internal const int LiquidOrder = 1;
-        private const int BubbleOrder = 2;
         internal const int GlassOrder = 3;
         private const int FlameOrder = 4;
         private const int TextOrder = 5;
@@ -66,6 +65,7 @@ namespace com.ethnicthv.chemlab.client.editor
         {
             Directory.CreateDirectory(ToolFolder);
             LabMaterials.BuildAll();
+            LabEffectBuilder.BuildAll();
             foreach (var (name, model) in Containers) Save(name, visual => AddContainer(visual, model));
             Save(CentrifugeTube, visual => AddContainer(visual, "bottle_glassware_centrifuge_tube", 0.66f * Scale));
             Save("Spoon", AddSpoon);
@@ -121,7 +121,6 @@ namespace com.ethnicthv.chemlab.client.editor
             var vessel = visual.AddComponent<Vessel>();
             vessel.Setup(shape, liquid, LabMaterials.Get("GasTube"));
 
-            var bubbles = AddEffect(visual, "Bubble", BubbleOrder);
             var fire = AddEffect(visual, "BurnGas", FlameOrder);
             PlaceFlame(fire, shape.Top, 8 * shape.GetSmallestRadius(shape.Top));
 
@@ -131,7 +130,6 @@ namespace com.ethnicthv.chemlab.client.editor
             Set(bottle, "emptyMass", Mathf.Round(GramsPerLiter * Mathf.Pow(GetCapacity(shape), 2 / 3f)));
             visual.AddComponent<PouringTool>();
             Set(bottle, "vessel", vessel);
-            Set(bottle, "bubbles", bubbles);
 
             var burner = visual.AddComponent<ChemicalTubeBurnerPlugin>();
             Set(burner, "bottleBehaviour", bottle);

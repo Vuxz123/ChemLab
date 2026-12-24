@@ -271,20 +271,20 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// The color without the gas, the same as the one of the liquid given by <see cref="SeparatePhases"/>. Salts that are
         /// not dissolved make it cloudy.
         /// </summary>
-        /// <param name="isCloudy"> Whether the salts float in the liquid, or lie on the bottom </param>
-        public Color GetLiquidColor(bool isCloudy = true)
+        /// <param name="floatingPart"> Which part of the salts floats in the liquid, the others lie on the bottom </param>
+        public Color GetLiquidColor(float floatingPart = 1)
         {
             foreach (var (molecule, moles) in _mixtureComposition)
             {
                 if (moles * (1.0F - _states[molecule]) <= 0.0F) continue;
                 var liquid = MixColors(_mixtureComposition, _states);
-                return isCloudy ? AddSalts(liquid) : liquid;
+                return AddSalts(liquid, floatingPart);
             }
 
             return MixColors(_solidMolecules, null);
         }
 
-        private Color AddSalts(Color liquid)
+        private Color AddSalts(Color liquid, float floatingPart)
         {
             var grams = 0.0F;
             var salts = Color.clear;
@@ -302,7 +302,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
             salts /= grams;
             salts.a = 1.0F;
-            return Color.Lerp(liquid, salts, MaxCloudiness * (1.0F - Mathf.Exp(-grams / CloudyGrams)));
+            return Color.Lerp(liquid, salts, MaxCloudiness * (1.0F - Mathf.Exp(-floatingPart * grams / CloudyGrams)));
         }
 
         private static Color MixColors(Dictionary<Molecule, float> content, Dictionary<Molecule, float> states)

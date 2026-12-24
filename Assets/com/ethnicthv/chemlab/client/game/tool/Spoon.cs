@@ -68,7 +68,11 @@ namespace com.ethnicthv.chemlab.client.game.tool
             var solid = source.FindSolid();
             grams = Mathf.Min(grams, capacity - Portion.Grams);
             if (grams > 0 && solid != null && Portion.CanAdd(solid))
+            {
                 Portion.AddGrams(solid, source.TakeSolid(grams, out var water), water);
+                SolidTransfer.PlaySound(target.transform.position);
+            }
+
             return $"{Portion.Grams:0.0} g on the spoon";
         }
 

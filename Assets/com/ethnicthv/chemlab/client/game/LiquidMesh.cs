@@ -4,7 +4,7 @@ using UnityEngine;
 namespace com.ethnicthv.chemlab.client.game
 {
     /// <summary>
-    /// Builds the body of the liquid in a vessel: the wall up to the level, a flat surface and a floor.
+    /// Builds the body of the liquid or the gas in a vessel: the wall up to the level, a flat surface and a floor.
     /// </summary>
     public static class LiquidMesh
     {
@@ -12,13 +12,18 @@ namespace com.ethnicthv.chemlab.client.game
 
         public static void Build(Mesh mesh, VesselShape shape, float level)
         {
+            Build(mesh, shape, shape.Bottom, level);
+        }
+
+        public static void Build(Mesh mesh, VesselShape shape, float floor, float level)
+        {
             var vertices = new List<Vector3>();
             var normals = new List<Vector3>();
             var triangles = new List<int>();
 
-            AddWall(shape, level, vertices, normals, triangles);
+            AddWall(shape, floor, level, vertices, normals, triangles);
             AddDisc(shape, level, Vector3.up, vertices, normals, triangles);
-            AddDisc(shape, shape.Bottom, Vector3.down, vertices, normals, triangles);
+            AddDisc(shape, floor, Vector3.down, vertices, normals, triangles);
 
             mesh.Clear();
             mesh.SetVertices(vertices);
@@ -27,12 +32,18 @@ namespace com.ethnicthv.chemlab.client.game
             mesh.RecalculateBounds();
         }
 
-        private static void AddWall(VesselShape shape, float level, List<Vector3> vertices, List<Vector3> normals,
-            List<int> triangles)
+        private static void AddWall(VesselShape shape, float floor, float level, List<Vector3> vertices,
+            List<Vector3> normals, List<int> triangles)
         {
-            var rings = 0;
-            for (var ring = 0; ring < shape.Rings && shape.GetRingHeight(ring) < level; ring++, rings++)
+            var rings = 1;
+            AddRing(shape, floor, vertices, normals);
+            for (var ring = 0; ring < shape.Rings && shape.GetRingHeight(ring) < level; ring++)
+            {
+                if (shape.GetRingHeight(ring) <= floor) continue;
                 AddRing(shape, shape.GetRingHeight(ring), vertices, normals);
+                rings++;
+            }
+
             AddRing(shape, level, vertices, normals);
 
             for (var ring = 0; ring < rings; ring++)

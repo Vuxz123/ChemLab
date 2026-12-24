@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using com.ethnicthv.chemlab.client.api.core.game;
+using com.ethnicthv.chemlab.client.game.effect;
 using com.ethnicthv.chemlab.engine;
 using com.ethnicthv.chemlab.engine.api;
 using com.ethnicthv.chemlab.engine.api.mixture;
@@ -18,6 +19,7 @@ namespace com.ethnicthv.chemlab.client.game.plugin
         [SerializeField] private VisualEffect fireEffect;
 
         private bool _isIgniting = false;
+        private FlameDisplay _flame;
 
         private void Start()
         {
@@ -96,21 +98,31 @@ namespace com.ethnicthv.chemlab.client.game.plugin
             {
                 if (CheckIfAnyGasBurnable(bottleBehaviour.GetGasMixture(), out var burnableGas))
                 {
+                    if (!fireEffect.gameObject.activeSelf)
+                        LabSound.Play(EffectAssets.Instance.pop, fireEffect.transform.position);
                     fireEffect.gameObject.SetActive(true);
-                    fireEffect.SetVector4("Color", GetBurnColor(burnableGas));
+                    var color = GetBurnColor(burnableGas);
+                    fireEffect.SetVector4("Color", color);
+                    _flame ??= new FlameDisplay(transform, fireEffect.transform);
+                    _flame.Show(color, 0.7f);
                     fireEffect.Play();
                 }
                 else
                 {
-                    fireEffect.gameObject.SetActive(false);
-                    _isIgniting = false;
+                    PutOut();
                 }
             }
             else
             {
-                fireEffect.gameObject.SetActive(false);
-                _isIgniting = false;
+                PutOut();
             }
+        }
+
+        private void PutOut()
+        {
+            fireEffect.gameObject.SetActive(false);
+            _flame?.Hide();
+            _isIgniting = false;
         }
 
         public void Ignite()

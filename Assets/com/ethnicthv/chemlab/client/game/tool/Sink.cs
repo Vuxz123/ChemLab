@@ -1,5 +1,6 @@
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.game.device;
+using com.ethnicthv.chemlab.client.game.effect;
 using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.engine.molecule;
 using UnityEngine;
@@ -24,6 +25,7 @@ namespace com.ethnicthv.chemlab.client.game.tool
         [SerializeField] private Material waterMaterial;
 
         private LineRenderer _stream;
+        private LoopSound _sound;
         private SubstanceSupply _water;
 
         public bool IsOpen { get; private set; }
@@ -41,7 +43,13 @@ namespace com.ethnicthv.chemlab.client.game.tool
         {
             IsOpen = !IsOpen;
             knob.localRotation = Quaternion.Euler(IsOpen ? 90 : 0, 0, 0);
-            if (_stream == null) _stream = Stream.Create(transform, waterMaterial);
+            if (_stream == null)
+            {
+                _stream = Stream.Create(transform, waterMaterial);
+                _sound = LoopSound.Create(drain, EffectAssets.Instance.tap);
+            }
+
+            _sound.Volume = IsOpen ? 0.6f : 0;
             Stream.Show(_stream, spout.position, drain.position, WaterColor, StreamWidth);
             _stream.enabled = IsOpen;
         }

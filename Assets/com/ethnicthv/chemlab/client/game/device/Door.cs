@@ -1,5 +1,6 @@
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game.hand;
+using com.ethnicthv.chemlab.client.game.effect;
 using UnityEngine;
 
 namespace com.ethnicthv.chemlab.client.game.device
@@ -37,7 +38,9 @@ namespace com.ethnicthv.chemlab.client.game.device
 
         public void Operate()
         {
-            if (!IsLocked) IsOpen = !IsOpen;
+            if (IsLocked) return;
+            IsOpen = !IsOpen;
+            LabSound.Play(EffectAssets.Instance.door, transform.position, 0.6f);
         }
 
         private void Update()

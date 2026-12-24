@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a8118d081a740e48b6d2c5212fd501a, type: 3}
+  m_Name: LabEffects
+  m_EditorClassIdentifier: Chemlab.Client::com.ethnicthv.chemlab.client.game.effect.EffectAssets
+  cloud: {fileID: 2100000, guid: 718c3955e4395f149a3e1470bb2250b5, type: 2}
+  bubble: {fileID: 2100000, guid: 6a9db274d8e33ed41b39cc02a49c218e, type: 2}
+  fizz: {fileID: 8300000, guid: 9962b2fbf5de5b440ab65521d3d6f1e5, type: 3}
+  boil: {fileID: 8300000, guid: edabb0fcf0a24eb46b49b17cbbb5fb73, type: 3}
+  flame: {fileID: 8300000, guid: b8338dc7389558941897b18bce209c3e, type: 3}
+  pour: {fileID: 8300000, guid: 7a4c7a93fe5c5e34c86b824ff16fa384, type: 3}
+  tap: {fileID: 8300000, guid: 1e7b77a0bbaf5e44289486de123c01be, type: 3}
+  centrifuge: {fileID: 8300000, guid: 8cac69cb9b2507e4483f42227b4e9feb, type: 3}
+  pop: {fileID: 8300000, guid: 5fd2f4a8845e9ac489eaf7beeb68eea8, type: 3}
+  ignite: {fileID: 8300000, guid: 3b8fc23920a539f43a881be4da52cf57, type: 3}
+  glass: {fileID: 8300000, guid: 2a18f2a6876dc6b408269be52ab12d96, type: 3}
+  thud: {fileID: 8300000, guid: c69195f378da70b4e95f9b8f225f95e9, type: 3}
+  click: {fileID: 8300000, guid: 08721d0da4b7cf14f851a330d10798b6, type: 3}
+  door: {fileID: 8300000, guid: 17af248b3559b2d46964290dfefae18b, type: 3}
+  beep: {fileID: 8300000, guid: e1bd1510c7e30614485ac34d85a877d2, type: 3}
+  grains: {fileID: 8300000, guid: 044764c856c84c8479bdff6977126d00, type: 3}

@@ -69,7 +69,7 @@ namespace com.ethnicthv.chemlab.client.editor
             AssetDatabase.SaveAssets();
         }
 
-        private static Material Save(string name, string shader, Color color)
+        internal static Material Save(string name, string shader, Color color)
         {
             var path = MaterialFolder + name + ".mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);

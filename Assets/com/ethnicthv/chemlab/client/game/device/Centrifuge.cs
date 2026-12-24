@@ -1,5 +1,6 @@
 using System.Linq;
 using com.ethnicthv.chemlab.client.core.game.hand;
+using com.ethnicthv.chemlab.client.game.effect;
 using UnityEngine;
 
 namespace com.ethnicthv.chemlab.client.game.device
@@ -17,6 +18,7 @@ namespace com.ethnicthv.chemlab.client.game.device
         [SerializeField] private float speed = 1800;
 
         private float _rest;
+        private LoopSound _sound;
 
         public bool IsRunning => _rest > 0;
 
@@ -36,6 +38,7 @@ namespace com.ethnicthv.chemlab.client.game.device
             }
 
             _rest = duration;
+            if (_sound == null) _sound = LoopSound.Create(transform, EffectAssets.Instance.centrifuge);
             lid.IsLocked = true;
         }
 
@@ -46,8 +49,11 @@ namespace com.ethnicthv.chemlab.client.game.device
             //Note: it starts and stops slowly
             var part = Mathf.Min(1, 2 * (duration - _rest) / duration, 2 * _rest / duration);
             rotor.Rotate(0, Mathf.Max(0, part) * speed * Time.deltaTime, 0, Space.Self);
+            _sound.Volume = 0.7f * Mathf.Max(0, part);
+            _sound.Pitch = Mathf.Lerp(0.5f, 1.3f, part);
             if (IsRunning) return;
 
+            LabSound.Play(EffectAssets.Instance.beep, transform.position, 0.7f);
             rotor.localRotation = Quaternion.identity;
             lid.IsLocked = false;
             var tubes = rotor.GetComponentsInChildren<ToolSlot>().Where(slot => !slot.IsFree)
