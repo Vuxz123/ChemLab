@@ -67,7 +67,7 @@ Số đo được tính ở màn hình 1920x1080 và tự co theo màn hình. C�
 2. Viết lớp C# thường cài đặt `IScreen`, nhận `VisualElement` gốc qua constructor. Chỉ `UIManager` hoặc scene thử mới là MonoBehaviour.
 3. Mở và đóng qua `ScreenStack`, để Esc đóng đúng thứ tự.
 4. Chuỗi do code viết ra đặt trong `UiText`, bằng tiếng Anh. Số dùng `CultureInfo.InvariantCulture`.
-5. Công thức dùng `CompoundDetails.WriteFormula`, tên chất dùng `MoleculeNames.Get`.
+5. Công thức dùng `CompoundDetails.WriteFormula`, tên chất dùng `MoleculeNames.Get`. Tên có thể do người chơi đặt, nên label hiện tên phải có `enableRichText = false`.
 6. Thêm màn vào `NotebookPreview` và `NotebookShotTests`, rồi chụp ảnh và xem từng ảnh.
 
 ## Không được
@@ -87,5 +87,6 @@ Chạy với Unity không mở project này. Đổi `NAME` thành tên lớp tes
 ```
 
 - `UiStyleTests`: màu, cỡ chữ, tương phản, code bị cấm, và trang này có đủ token và thành phần không.
+- `NotebookPlayTests`: trạng thái thật (trỏ, nhấn, focus) phải giống trạng thái giả lập trong gallery. Theme của Unity tô xám các trạng thái này bằng selector mạnh, nên thành phần mới phải có mặt trong test này.
 - `NotebookShotTests`: chụp các màn ở ba độ phân giải vào `Logs/shots` và tìm chữ tràn ra ngoài. Không thêm `-nographics`. Test qua chưa có nghĩa là đẹp, phải mở ảnh ra xem.
 - Font hoặc ảnh cần tạo lại: xóa asset đó rồi chạy `Tools/Chemlab/Build Notebook Theme`.

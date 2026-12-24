@@ -18,6 +18,8 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         // The program knows the bounds of a molecule only after it was drawn
         private const long FrameDelay = 100;
 
+        private static MoleculeView _owner;
+
         private Transform _cameraBox;
         private Camera _camera;
         private RenderTexture _texture;
@@ -31,7 +33,8 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             RegisterCallback<PointerUpEvent>(pointer => this.ReleasePointer(pointer.pointerId));
             RegisterCallback<WheelEvent>(OnWheel);
             RegisterCallback<GeometryChangedEvent>(_ => FitTexture());
-            RegisterCallback<DetachFromPanelEvent>(_ => ReleaseTexture());
+            RegisterCallback<AttachToPanelEvent>(_ => OnAttached());
+            RegisterCallback<DetachFromPanelEvent>(_ => OnDetached());
         }
 
         /// <param name="cameraBox"> What the camera turns around </param>
@@ -43,51 +46,88 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             FitTexture();
         }
 
-        // The camera draws exactly as many pixels as the view has, on the same paper
+        // The picture has exactly as many pixels as the view
         private void FitTexture()
         {
             var size = Vector2Int.RoundToInt(contentRect.size * scaledPixelsPerPoint);
             if (_camera == null || panel == null || size.x <= 0 || size.y <= 0) return;
-            _camera.backgroundColor = resolvedStyle.backgroundColor;
-            if (_texture != null && _texture.width == size.x && _texture.height == size.y) return;
+            if (_texture == null || _texture.width != size.x || _texture.height != size.y)
+            {
+                var old = _texture;
+                _texture = new RenderTexture(size.x, size.y, 32) { name = "Molecule View" };
+                style.backgroundImage = Background.FromRenderTexture(_texture);
+                if (_owner == this) TakeCamera();
+                if (old != null) Delete(old);
+            }
 
-            var texture = new RenderTexture(size.x, size.y, 32) { name = "Molecule View" };
-            _camera.targetTexture = texture;
-            _camera.ResetAspect();
-            style.backgroundImage = Background.FromRenderTexture(texture);
-            if (_texture != null) ReleaseOld(_texture);
-            _texture = texture;
-            if (_shown != null) schedule.Execute(() => Frame(_shown)).StartingIn(FrameDelay);
+            if (_owner == this) TakeCamera();
         }
 
-        private void ReleaseTexture()
+        // All views share one camera, and the last one that shows a molecule has it
+        private void TakeCamera()
         {
+            _owner = this;
+            if (_camera == null || _texture == null) return;
+            var isNew = _camera.targetTexture != _texture;
+            _camera.backgroundColor = resolvedStyle.backgroundColor;
+            _camera.targetTexture = _texture;
+            _camera.enabled = true;
+            if (!isNew) return;
+            _camera.ResetAspect();
+            FrameSoon();
+        }
+
+        private void OnAttached()
+        {
+            //Note: its size is known after the next layout, and may be the old one, which raises no event
+            schedule.Execute(() =>
+            {
+                if (_shown != null && _owner == null) Show(_shown);
+                else FitTexture();
+            });
+        }
+
+        private void OnDetached()
+        {
+            if (_owner == this)
+            {
+                _owner = null;
+                //Note: without a texture it would draw on the screen
+                if (_camera != null)
+                {
+                    _camera.enabled = false;
+                    _camera.targetTexture = null;
+                }
+            }
+
             if (_texture == null) return;
-            if (_camera != null && _camera.targetTexture == _texture) _camera.targetTexture = null;
             style.backgroundImage = StyleKeyword.Null;
-            ReleaseOld(_texture);
+            Delete(_texture);
             _texture = null;
         }
 
-        private static void ReleaseOld(RenderTexture texture)
+        private static void Delete(RenderTexture texture)
         {
             texture.Release();
-            Object.Destroy(texture);
+            if (Application.isPlaying) Object.Destroy(texture);
+            else Object.DestroyImmediate(texture);
         }
 
         public void Show(IFormula formula)
         {
             _shown = formula;
+            _owner = this;
+            FitTexture();
             if (RenderProgram.Instance == null) return;
             RenderProgram.Instance.ClearRenderEntity();
             RenderProgram.Instance.RegisterRenderEntity(formula, Vector3.zero);
-            schedule.Execute(() => Frame(formula)).StartingIn(FrameDelay);
+            FrameSoon();
         }
 
         public void ClearMolecule()
         {
             _shown = null;
-            RenderProgram.Instance?.ClearRenderEntity();
+            if (_owner == this) RenderProgram.Instance?.ClearRenderEntity();
         }
 
         /// <summary>
@@ -98,9 +138,16 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             return pointerDelta * speed;
         }
 
+        private void FrameSoon()
+        {
+            var formula = _shown;
+            if (formula != null) schedule.Execute(() => Frame(formula)).StartingIn(FrameDelay);
+        }
+
         private void Frame(IFormula formula)
         {
-            if (_shown != formula || _cameraBox == null || !RenderProgram.Instance.HasAnyRenderEntity()) return;
+            if (_owner != this || _shown != formula || _cameraBox == null) return;
+            if (RenderProgram.Instance == null || !RenderProgram.Instance.HasAnyRenderEntity()) return;
             MoleculeCamera.Frame(_cameraBox, RenderProgram.Instance.GetBound(0));
         }
 

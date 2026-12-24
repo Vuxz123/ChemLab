@@ -48,6 +48,8 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             View = root.Q<MoleculeView>();
             _emptyMessage = root.Q<Label>("empty-message");
             _emptyMessage.text = UiText.NothingFound;
+            //Note: players name their own compounds
+            root.Q<Label>("name").enableRichText = false;
             _addButton = root.Q<Button>("add-button");
             _addButton.SetEnabled(false);
             _addButton.clicked += () => addToBottle(Selected);
@@ -73,7 +75,11 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         {
             _all = _getMolecules().OrderBy(molecule => molecule.GetFullID(), StringComparer.Ordinal).ToList();
             Search(_search.Value);
-            if (Selected != null) View.Show(Selected.GetFormula());
+            if (Selected != null)
+            {
+                View.Show(Selected.GetFormula());
+                ScrollTo(_shown.IndexOf(Selected));
+            }
             else if (_shown.Count > 0) Select(_shown[0]);
         }
 
@@ -88,6 +94,8 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
                 ? _all
                 : NameSearch.Find(_all, text, GetName, TextbookFormula.Write);
             ShowList();
+            //Note: the best results are the first ones
+            ScrollTo(0);
         }
 
         public void Select(Molecule molecule)
@@ -98,6 +106,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             View.Show(molecule.GetFormula());
             _addButton.SetEnabled(true);
             MarkSelected();
+            ScrollTo(_shown.IndexOf(molecule));
         }
 
         private void ShowList()
@@ -112,16 +121,19 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         {
             var index = Selected == null ? -1 : _shown.IndexOf(Selected);
             _list.SetSelectionWithoutNotify(index < 0 ? Array.Empty<int>() : new[] { index });
+        }
+
+        private void ScrollTo(int index)
+        {
             //Note: the list knows its size only after the next layout, and the last choice counts
             _scrolling?.Pause();
-            if (index >= 0) _scrolling = _list.schedule.Execute(() => _list.ScrollToItem(index)).StartingIn(ScrollDelay);
+            if (index >= 0 && index < _shown.Count) _scrolling = _list.schedule.Execute(() => _list.ScrollToItem(index)).StartingIn(ScrollDelay);
         }
 
         private void ShowDetails(CompoundDetails details)
         {
             var name = Root.Q<Label>("name");
             name.text = GetName(Selected);
-            name.tooltip = name.text;
             SetRow("formula", details.Formula);
             SetRow("structure", details.Structure);
             SetRow("charge", details.Charge);
@@ -161,7 +173,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         {
             var row = new VisualElement();
             row.AddToClassList("lab-row");
-            var text = new Label { name = "text" };
+            var text = new Label { name = "text", enableRichText = false };
             text.AddToClassList("lab-row__text");
             var detail = new Label { name = "detail" };
             detail.AddToClassList("lab-row__detail");

@@ -97,6 +97,13 @@
     translate: 0 2px;
 }
 
+/* The long selectors are stronger than those of Unity, which paint buttons grey in these states */
+.unity-text-element.unity-button.lab-tab:enabled:hover, .unity-text-element.unity-button.lab-tab:enabled:active,
+.unity-text-element.unity-button.lab-tab:enabled:focus {
+    background-color: transparent;
+    border-color: transparent;
+}
+
 .lab-tab--on, .lab-tab--on:hover {
     translate: 0 0;
     color: var(--accent);
@@ -125,8 +132,14 @@
     transition: background-color var(--time), translate var(--time);
 }
 
-.lab-button:hover, .lab-button.is-hover {
+.unity-text-element.unity-button.lab-button:enabled:active {
+    background-color: var(--paper-raised);
+    border-color: var(--ink-soft);
+}
+
+.unity-text-element.unity-button.lab-button:enabled:hover, .lab-button.is-hover {
     background-color: var(--paper-shade);
+    border-color: var(--ink-soft);
 }
 
 .lab-button:active, .lab-button.is-active {
@@ -145,8 +158,18 @@
     border-color: var(--danger);
 }
 
-.lab-button--primary:hover, .lab-button--primary.is-hover,
-.lab-button--danger:hover, .lab-button--danger.is-hover {
+.unity-text-element.unity-button.lab-button--primary:enabled:active {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+.unity-text-element.unity-button.lab-button--danger:enabled:active {
+    background-color: var(--danger);
+    border-color: var(--danger);
+}
+
+.unity-text-element.unity-button.lab-button--primary:enabled:hover, .lab-button--primary.is-hover,
+.unity-text-element.unity-button.lab-button--danger:enabled:hover, .lab-button--danger.is-hover {
     background-color: var(--ink);
     border-color: var(--ink);
 }
@@ -165,8 +188,8 @@
 
 /* Focus: always the same ring, so that it differs from hover */
 
-.lab-button:focus, .lab-button.is-focus,
-.lab-tab:focus, .lab-tab.is-focus {
+.unity-text-element.unity-button.lab-button:enabled:focus, .lab-button.is-focus,
+.unity-text-element.unity-button.lab-tab:enabled:focus, .lab-tab.is-focus {
     border-color: var(--accent);
 }
 
@@ -175,8 +198,8 @@
     border-top-right-radius: 14px;
 }
 
-.lab-button--primary:focus, .lab-button--primary.is-focus,
-.lab-button--danger:focus, .lab-button--danger.is-focus {
+.unity-text-element.unity-button.lab-button--primary:enabled:focus, .lab-button--primary.is-focus,
+.unity-text-element.unity-button.lab-button--danger:enabled:focus, .lab-button--danger.is-focus {
     border-color: var(--hud-key);
 }
 
@@ -232,14 +255,15 @@
     --unity-selection-color: var(--paper-shade);
 }
 
-.lab-field .unity-base-text-field__input:hover, .lab-field.is-hover .unity-base-text-field__input,
-.lab-dropdown:hover .unity-base-popup-field__input {
+.lab-field .unity-base-field.unity-base-text-field:enabled .unity-base-field__input.unity-base-text-field__input:hover, .lab-field.is-hover .unity-base-text-field__input,
+.lab-dropdown.unity-base-field.unity-base-popup-field:enabled:hover .unity-base-field__input.unity-base-popup-field__input:enabled, .lab-dropdown.is-hover .unity-base-field__input.unity-base-popup-field__input {
+    background-color: var(--paper-raised);
     border-color: var(--ink-soft);
 }
 
-.lab-field .unity-base-text-field:focus .unity-base-text-field__input,
-.lab-field.is-focus .unity-base-text-field__input,
-.lab-dropdown:focus .unity-base-popup-field__input {
+.lab-field .unity-base-field.unity-base-text-field:enabled:focus .unity-base-field__input.unity-base-text-field__input:enabled, .lab-field.is-focus .unity-base-text-field__input,
+.lab-dropdown.unity-base-field.unity-base-popup-field:enabled:focus .unity-base-field__input.unity-base-popup-field__input:enabled, .lab-dropdown.is-focus .unity-base-field__input.unity-base-popup-field__input {
+    background-color: var(--paper-raised);
     border-color: var(--accent);
 }
 
@@ -248,7 +272,11 @@
     color: var(--ink-soft);
 }
 
-.lab-field--error .unity-base-text-field__input {
+.lab-field--error .unity-base-text-field__input,
+.lab-field--error.lab-field .unity-base-field.unity-base-text-field:enabled .unity-base-field__input.unity-base-text-field__input:hover,
+.lab-field--error.is-hover .unity-base-text-field__input,
+.lab-field--error.lab-field .unity-base-field.unity-base-text-field:enabled:focus .unity-base-field__input.unity-base-text-field__input:enabled,
+.lab-field--error.is-focus .unity-base-text-field__input {
     border-color: var(--danger);
 }
 
@@ -388,7 +416,8 @@
     -unity-background-image-tint-color: var(--accent);
 }
 
-.lab-toggle:hover .unity-toggle__checkmark, .lab-toggle.is-hover .unity-toggle__checkmark {
+.lab-toggle.unity-base-field.unity-toggle:enabled:hover .unity-toggle__input .unity-toggle__checkmark,
+.lab-toggle.is-hover .unity-toggle__checkmark {
     background-color: var(--paper-shade);
 }
 
@@ -396,7 +425,8 @@
     background-image: url("../Images/Check.png");
 }
 
-.lab-toggle:focus .unity-toggle__checkmark, .lab-toggle.is-focus .unity-toggle__checkmark {
+.lab-toggle.unity-base-field.unity-toggle:enabled:focus .unity-toggle__input .unity-toggle__checkmark,
+.lab-toggle.is-focus .unity-toggle__checkmark {
     border-color: var(--accent);
 }
 

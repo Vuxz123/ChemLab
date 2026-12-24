@@ -78,6 +78,15 @@ namespace com.ethnicthv.chemlab.client.tests
         }
 
         [Test]
+        public void Names_AreNotRichText()
+        {
+            Assert.IsFalse(_screen.Root.Q<Label>("name").enableRichText);
+            var row = _screen.Root.Q<ListView>("list").makeItem();
+            Assert.IsFalse(row.Q<Label>("text").enableRichText);
+            Assert.IsTrue(row.Q<Label>("detail").enableRichText, "formulas need small numbers");
+        }
+
+        [Test]
         public void Tags_AreWrittenInWords()
         {
             CollectionAssert.AreEqual(new[] { "Acutely toxic" }, CompoundDetails.Of(Molecules.SulfuricAcid).Tags);
