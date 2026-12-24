@@ -46,3 +46,8 @@
     flex-basis: 0;
     margin-top: var(--space-3);
 }
+
+.dialog__problem {
+    font-size: var(--size-body);
+    color: var(--danger);
+}

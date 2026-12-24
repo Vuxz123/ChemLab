@@ -185,6 +185,14 @@ namespace com.ethnicthv.chemlab.client.tests
         }
 
         [Test]
+        public void Marker_KeepsLongNamesOnTheScreen([Values(-2, 3)] float x)
+        {
+            var text = MarkerView.Place(new Vector3(x, 0.5f, 5), new Vector2(1920, 1080), 480).Text;
+            Assert.GreaterOrEqual(text.x - 240, 0);
+            Assert.LessOrEqual(text.x + 240, 1920);
+        }
+
+        [Test]
         public void Marker_CanBeHidden()
         {
             var marker = new MarkerView(_root);

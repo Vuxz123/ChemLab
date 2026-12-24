@@ -125,7 +125,7 @@ namespace com.ethnicthv.chemlab.client.tests
         [TestCase("abc", "number")]
         [TestCase("", "number")]
         [TestCase("-5", "number")]
-        [TestCase("600", "only 500 mL")]
+        [TestCase("600", "room for 300 mL")]
         [TestCase("400", "room for 300 mL")]
         public void Pour_TellsWhatIsWrong(string amount, string message)
         {
@@ -137,6 +137,15 @@ namespace com.ethnicthv.chemlab.client.tests
             Assert.AreEqual(0.5f, source.GetVolume());
             Assert.AreEqual(0.1f, target.GetVolume());
             Assert.IsTrue(_stack.IsViewOpen);
+        }
+
+        [Test]
+        public void Pour_TellsTheSmallerLimit()
+        {
+            var dialog = OpenPour(new Vessel(1, 0.1f), new Vessel(1, 0.5f));
+            Write("amount", "600");
+            dialog.Pour();
+            StringAssert.Contains("only 100 mL", _root.Q<LabField>("amount").Error);
         }
 
         [Test]

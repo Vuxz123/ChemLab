@@ -153,6 +153,9 @@ namespace com.ethnicthv.chemlab.client.tests
             dialog.ChooseFirst();
             Assert.AreEqual(dialog, _stack.Top);
             Assert.AreEqual("The counter is full, remove a jar first", Message);
+            Assert.IsTrue(_root.Q("message").ClassListContains("dialog__problem"));
+            dialog.Search("");
+            Assert.IsFalse(_root.Q("message").ClassListContains("dialog__problem"));
         }
 
         [Test]

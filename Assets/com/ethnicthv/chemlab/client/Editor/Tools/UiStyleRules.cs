@@ -16,7 +16,7 @@ namespace com.ethnicthv.chemlab.client.editor
         private static readonly Regex InlineStyle = new(@"\sstyle\s*=\s*""");
         private static readonly Regex OldInterface = new(@"\bTMPro\b|\bUnityEngine\.UI\b");
         private static readonly Regex NewColor = new(@"\bnew\s+(UnityEngine\.)?Color(32)?\s*\(");
-        private static readonly Regex Token = new(@"--([\w-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;");
+        private static readonly Regex Token = new(@"--([\w-]+)\s*:\s*(#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?)\s*;");
 
         public static IReadOnlyList<string> CheckUss(string text)
         {

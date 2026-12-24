@@ -137,8 +137,10 @@
 /* Its middle is at the place that the code gives */
 .hud__marker-place {
     position: absolute;
-    width: 0;
-    height: 0;
+    left: -240px;
+    top: -18px;
+    width: 480px;
+    height: 36px;
     align-items: center;
     justify-content: center;
 }
@@ -161,4 +163,15 @@
 .hud__marker-distance {
     flex-shrink: 0;
     color: var(--hud-key);
+}
+
+/* Behind the HUD in the preview, as bright and as dark as things in the laboratory */
+.preview__bright {
+    flex-grow: 1;
+    background-color: var(--hud-ink);
+}
+
+.preview__dark {
+    flex-grow: 1;
+    background-color: var(--ink);
 }

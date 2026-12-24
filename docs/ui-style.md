@@ -35,6 +35,7 @@ Mọi thành phần và trạng thái: `Tools/Chemlab/UI Style Gallery`, hoặc 
 | `--line` | dòng kẻ, viền ô nhập |
 | `--accent` | nút chính, mục đang chọn, focus |
 | `--danger` | lỗi, xóa |
+| `--selection` | vệt chọn chữ, phải trong suốt vì nó nằm đè lên chữ |
 | `--hud-ink`, `--hud-key`, `--hud-fast` | chữ HUD; phím bấm trên HUD, focus trên nền đậm; thời gian đang tua nhanh |
 | `--size-small`, `--size-body`, `--size-section`, `--size-title` | 18, 22, 28, 40 px |
 | `--space-1` đến `--space-6` (`--space-2`, `--space-3`, `--space-4`, `--space-5`) | 4, 8, 12, 16, 24, 32 px |
@@ -60,6 +61,7 @@ Số đo được tính ở màn hình 1920x1080 và tự co theo màn hình. C�
 | Lớp tối chặn click sau hộp thoại | `lab-shade` |
 | Menu tùy chọn, thông báo ngắn | `lab-menu`, `lab-toast` |
 | Phím bấm, chữ đè lên phòng lab | `lab-key`, `lab-hud-text` |
+| Hàng bấm được | `LabRow.MakeChoice`, nhận cả chuột và Enter |
 | Mô hình phân tử 3D | `<lab:MoleculeView>` (`lab-molecule`) |
 
 ## Thêm một màn
@@ -70,6 +72,14 @@ Số đo được tính ở màn hình 1920x1080 và tự co theo màn hình. C�
 4. Chuỗi do code viết ra đặt trong `UiText`, bằng tiếng Anh. Số dùng `CultureInfo.InvariantCulture`.
 5. Công thức dùng `CompoundDetails.WriteFormula`, tên chất dùng `MoleculeNames.Get`. Tên có thể do người chơi đặt, nên label hiện tên phải có `enableRichText = false`.
 6. Thêm màn vào `NotebookPreview` và `NotebookShotTests`, rồi chụp ảnh và xem từng ảnh.
+
+## Hộp thoại và HUD
+
+- Hộp thoại kế thừa `Dialog`: tự đặt focus vào `First`, giữ phím Tab bên trong, có nút `cancel-button` và `lab-shade`. Hộp thoại có tìm kiếm kế thừa `SearchDialog<T>`.
+- Dữ liệu và việc cần làm truyền vào bằng delegate hoặc interface của game, để test không cần scene.
+- Đọc số bằng `Amount.TryRead` (nhận cả `1.5` và `1,5`). Người chơi viết mL, game tính bằng lít: dùng `Amount.ToLiters` và `Amount.WriteVolume`.
+- Nhập sai thì đặt `Error` của ô, nói rõ giới hạn, giữ hộp thoại mở. Vật có thể đã bị xóa trong lúc hộp thoại mở: kiểm tra bằng `IsGone`.
+- Chữ trên HUD luôn có nền `--ink`, không che giữa màn hình, và không nhận click (`picking-mode="Ignore"`).
 
 ## Không được
 

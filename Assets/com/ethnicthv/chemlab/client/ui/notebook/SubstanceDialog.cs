@@ -35,7 +35,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         protected override void Choose(Substance substance)
         {
             if (_tryHandOut(substance)) ClosePanel();
-            else Say(UiText.CounterIsFull);
+            else Say(UiText.CounterIsFull, true);
         }
     }
 }

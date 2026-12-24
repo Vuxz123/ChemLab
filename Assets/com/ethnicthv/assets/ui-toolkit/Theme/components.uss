@@ -252,7 +252,7 @@
     border-color: var(--line);
     border-radius: var(--radius-1);
     --unity-cursor-color: var(--ink);
-    --unity-selection-color: var(--paper-shade);
+    --unity-selection-color: var(--selection);
 }
 
 .lab-field .unity-base-field.unity-base-text-field:enabled .unity-base-field__input.unity-base-text-field__input:hover, .lab-field.is-hover .unity-base-text-field__input,

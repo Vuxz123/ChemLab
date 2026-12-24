@@ -66,6 +66,13 @@ namespace com.ethnicthv.chemlab.client.tests
         }
 
         [Test]
+        public void SelectedText_CanBeSeen()
+        {
+            //Note: the selection is drawn over the text
+            Assert.Less(UiStyleRules.ReadColors(File.ReadAllText(Tokens))["selection"].a, 0.5f);
+        }
+
+        [Test]
         public void ButtonTokens_AreReadable([Values("accent", "danger")] string background)
         {
             AssertReadable("paper-raised", background);

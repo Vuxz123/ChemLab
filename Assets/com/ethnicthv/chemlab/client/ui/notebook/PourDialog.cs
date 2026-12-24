@@ -63,8 +63,10 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             if (IsGone(_source) || IsGone(_target)) return UiText.IsGone;
             if (!Amount.TryRead(_amount.Value, out var amount)) return UiText.NotAnAmount;
             liters = Amount.ToLiters(amount, Math.Min(Available, Room));
-            if (liters > Available) return UiText.OnlyThere(Amount.WriteVolume(Available));
-            return liters > Room ? UiText.OnlyRoomFor(Amount.WriteVolume(Room)) : null;
+            if (liters <= Math.Min(Available, Room)) return null;
+            return Available < Room
+                ? UiText.OnlyThere(Amount.WriteVolume(Available))
+                : UiText.OnlyRoomFor(Amount.WriteVolume(Room));
         }
     }
 }

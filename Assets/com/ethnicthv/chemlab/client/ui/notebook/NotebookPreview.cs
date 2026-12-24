@@ -24,12 +24,35 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         [SerializeField] private VisualTreeAsset menu;
         [SerializeField] private VisualTreeAsset compounds;
         [SerializeField] private VisualTreeAsset gallery;
+        [SerializeField] private VisualTreeAsset hud;
+        [SerializeField] private VisualTreeAsset pour;
+        [SerializeField] private VisualTreeAsset label;
+        [SerializeField] private VisualTreeAsset addToBottle;
+        [SerializeField] private VisualTreeAsset search;
         [SerializeField] private Transform cameraBox;
         [SerializeField] private Camera moleculeCamera;
 
         private readonly ScreenStack _stack = new();
         private VisualElement _gallery;
         private VisualElement _menu;
+        private VisualElement _backdrop;
+        private MarkerView _marker;
+        private ToolbarView _toolbar;
+        private readonly BottleChoice[] _bottles =
+        {
+            new("Beaker", new PreviewVessel("Beaker", 0.25f, 0), null),
+            new("Erlenmeyer Flask with a long label for the waste of last week", new PreviewVessel("Flask", 0.5f, 0), null),
+            new("Test Tube", new PreviewVessel("Test Tube", 0.02f, 0), null)
+        };
+
+        public HudView Hud { get; private set; }
+        public OptionsMenu Options { get; private set; }
+        public PourDialog Pour { get; private set; }
+        public NameDialog Label { get; private set; }
+        public AddToBottleDialog AddToBottle { get; private set; }
+        public FindDialog Find { get; private set; }
+        public SubstanceDialog Substances { get; private set; }
+        public ReactionDialog Reactions { get; private set; }
 
         public CompoundsScreen Compounds { get; private set; }
 
@@ -41,6 +64,9 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         {
             MoleculeNames.AddTo(Translator);
             var root = GetComponent<UIDocument>().rootVisualElement;
+            _backdrop = MakeBackdrop();
+            foreach (var sheet in hud.stylesheets) _backdrop.styleSheets.Add(sheet);
+            root.Add(_backdrop);
             _menu = Add(root, menu);
             _gallery = new ScrollView();
             gallery.CloneTree(_gallery);
@@ -48,27 +74,93 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             root.Add(_gallery);
 
             var page = Add(_menu.Q("content"), compounds);
-            Compounds = new CompoundsScreen(page, Translator, Molecule.GetAllMolecules, _ => { });
+            Compounds = new CompoundsScreen(page, Translator, Molecule.GetAllMolecules, OpenAddToBottle);
             Compounds.View.Setup(cameraBox, moleculeCamera);
+            AddHud(root);
+            Pour = new PourDialog(Add(root, pour), _stack);
+            Label = new NameDialog(Add(root, label), _stack);
+            AddToBottle = new AddToBottleDialog(Add(root, addToBottle), _stack, _ => _bottles,
+                molecule => MoleculeNames.Get(Translator, molecule));
+            Find = new FindDialog(Add(root, search), _stack);
+            Substances = new SubstanceDialog(Add(root, search), _stack);
+            Reactions = new ReactionDialog(Add(root, search), _stack);
+            var options = new VisualElement();
+            root.Add(options);
+            Options = new OptionsMenu(options, _stack);
             ShowMenu();
+        }
+
+        private void AddHud(VisualElement root)
+        {
+            var element = Add(root, hud);
+            element.StretchToParentSize();
+            element.pickingMode = PickingMode.Ignore;
+            Hud = new HudView(element);
+            _marker = new MarkerView(element);
+            new TimeView(element).Show("Day 1, 08:05", "Normal time", false);
+            var toolbar = new ToolbarView(element, () => ViewMotion.IsOn, isOn => ViewMotion.IsOn = isOn);
+            toolbar.MenuChosen += ShowMenu;
+            toolbar.LaboratoryChosen += ShowLaboratory;
+            _toolbar = toolbar;
         }
 
         public void ShowMenu()
         {
-            Show(_menu, _gallery);
+            CloseAll();
+            _menu.style.display = DisplayStyle.Flex;
+            _toolbar.SetMenuOpen(true);
             _stack.Open(Compounds);
+        }
+
+        /// <summary>
+        /// Something bright and something dark, instead of the laboratory.
+        /// </summary>
+        public void ShowLaboratory()
+        {
+            CloseAll();
+            _backdrop.style.display = DisplayStyle.Flex;
+            _toolbar.SetMenuOpen(false);
+            Hud.Show(null, new[] { new KeyHint("Q", "Find") }, null);
+        }
+
+        public void ShowMarker(Vector3 viewportPoint, string title)
+        {
+            _marker.Show(viewportPoint, title, 3.2f);
+        }
+
+        private void CloseAll()
+        {
+            _stack.CloseAll();
+            foreach (var element in new[] { _menu, _gallery, _backdrop }) element.style.display = DisplayStyle.None;
+            Hud.Hide();
+            _marker.Hide();
+        }
+
+        private void OpenAddToBottle(Molecule molecule)
+        {
+            AddToBottle.SetupPanel(molecule);
+            AddToBottle.OpenPanel();
         }
 
         public void ShowGallery()
         {
-            _stack.CloseAll();
-            Show(_gallery, _menu);
+            CloseAll();
+            _gallery.style.display = DisplayStyle.Flex;
         }
 
-        private static void Show(VisualElement shown, VisualElement hidden)
+        private static VisualElement MakeBackdrop()
         {
-            shown.style.display = DisplayStyle.Flex;
-            hidden.style.display = DisplayStyle.None;
+            var backdrop = new VisualElement();
+            backdrop.StretchToParentSize();
+            backdrop.style.flexDirection = FlexDirection.Row;
+            foreach (var className in new[] { "preview__bright", "preview__dark" })
+            {
+                var half = new VisualElement();
+                half.AddToClassList(className);
+                backdrop.Add(half);
+            }
+
+            return backdrop;
         }
 
         private static VisualElement Add(VisualElement parent, VisualTreeAsset asset)

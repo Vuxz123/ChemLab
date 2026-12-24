@@ -15,11 +15,15 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         private const float Height = 32;
         private const float TextDistance = 45;
 
+        // Between the text and the edge of the screen
+        private const float TextMargin = 16;
+
         private readonly VisualElement _root;
         private readonly VisualElement _arrow;
         private readonly VisualElement _text;
         private readonly Label _title;
         private readonly Label _distance;
+        private Vector3 _viewportPoint;
 
         public MarkerView(VisualElement root)
         {
@@ -31,6 +35,8 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             //Note: players name their things
             _title.enableRichText = false;
             _arrow.generateVisualContent += DrawArrow;
+            _root.RegisterCallback<GeometryChangedEvent>(_ => MoveParts());
+            _text[0].RegisterCallback<GeometryChangedEvent>(_ => MoveParts());
             Hide();
         }
 
@@ -42,10 +48,16 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             _root.style.display = DisplayStyle.Flex;
             _title.text = title;
             _distance.text = meters.ToString("0.0", CultureInfo.InvariantCulture) + " m";
+            _viewportPoint = viewportPoint;
+            MoveParts();
+        }
+
+        private void MoveParts()
+        {
             var size = _root.layout.size;
             //Note: the size is not known before the first layout
             if (float.IsNaN(size.x) || size.x <= 0 || size.y <= 0) return;
-            var (arrow, text, angle) = Place(viewportPoint, size);
+            var (arrow, text, angle) = Place(_viewportPoint, size, _text[0].layout.width);
             _arrow.style.translate = new Translate(arrow.x, arrow.y);
             _arrow.style.rotate = new Rotate(angle);
             _text.style.translate = new Translate(text.x, text.y);
@@ -58,7 +70,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
 
         /// <returns> The middle of the arrow and of the text from the upper left corner, and the clockwise angle of an arrow
         /// that points to the right </returns>
-        public static (Vector2 Arrow, Vector2 Text, float Angle) Place(Vector3 viewportPoint, Vector2 size)
+        public static (Vector2 Arrow, Vector2 Text, float Angle) Place(Vector3 viewportPoint, Vector2 size, float textWidth = 0)
         {
             var place = MarkerPlace.Find(viewportPoint, size, Margin);
             //Note: over the thing, it points down to it
@@ -67,7 +79,10 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             //Note: always on the side of the middle, where there is room
             var isBelow = place.IsOutside && place.Position.y > 0;
             var text = arrow + (isBelow ? Vector2.down : Vector2.up) * TextDistance;
-            return (ToPanel(arrow, size), ToPanel(text, size), -Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
+            var middle = ToPanel(text, size);
+            var room = float.IsNaN(textWidth) ? 0 : textWidth / 2 + TextMargin;
+            middle.x = Mathf.Clamp(middle.x, room, size.x - room);
+            return (ToPanel(arrow, size), middle, -Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
         }
 
         // In a panel, down is positive

@@ -5,6 +5,9 @@ using System.IO;
 using System.Linq;
 using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.editor;
+using com.ethnicthv.chemlab.client.game.find;
+using com.ethnicthv.chemlab.client.game.reaction;
+using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.client.ui.notebook;
 using com.ethnicthv.chemlab.engine.molecule;
 using NUnit.Framework;
@@ -53,10 +56,10 @@ namespace com.ethnicthv.chemlab.client.tests
                 var texture = new RenderTexture(size.x, size.y, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
                 settings.targetTexture = texture;
                 var widths = new Dictionary<string, float>();
-                foreach (var (name, show) in GetShots(preview, longest))
+                foreach (var (name, show) in GetShots(preview, longest, size))
                 {
                     show();
-                    var end = Time.realtimeSinceStartup + 0.6f;
+                    var end = Time.realtimeSinceStartup + 0.4f;
                     for (var i = 0; i < FramesToSettle || Time.realtimeSinceStartup < end; i++) yield return null;
                     preview.MoleculeCamera.Render();
                     yield return null;
@@ -103,12 +106,85 @@ namespace com.ethnicthv.chemlab.client.tests
             if (CountColors(preview.MoleculeCamera.targetTexture) < 8) problems.Add(shot + ": there is no molecule");
         }
 
-        private static IEnumerable<(string, Action)> GetShots(NotebookPreview preview, Molecule longest)
+        private static IEnumerable<(string, Action)> GetShots(NotebookPreview preview, Molecule longest, Vector2Int size)
         {
             yield return ("gallery", preview.ShowGallery);
+            yield return ("hud", () => ShowHud(preview, "Beaker", "Waste", null, 2));
+            yield return ("hud-long", () =>
+            {
+                ShowHud(preview, LongName, "Waste of last week, do not drink\n<b>HCl</b> 0.1 M\nThird label", "There is no room for it here", 5);
+                preview.ShowMarker(new Vector3(0.3f, 0.7f, 5), LongName);
+            });
+            yield return ("hud-marker", () =>
+            {
+                ShowHud(preview, null, null, null, 1);
+                preview.ShowMarker(new Vector3(3, 0.5f, 5), LongName);
+            });
+            yield return ("options", () =>
+            {
+                preview.ShowLaboratory();
+                var names = new[] { "Pour 10 mL", "Pour 100 mL", "Pour another amount", "Write a label", "Look at what is in it", "Empty it" };
+                preview.Options.SetupOptions(names.Select(option => (option, (Action)null)).ToList(),
+                    //Note: the middle of the picture, which is not as large as the screen
+                    new Vector2(size.x / 2f, Screen.height - size.y / 2f));
+                preview.Options.OpenPanel();
+            });
+            yield return ("pour", () => ShowPour(preview, null));
+            yield return ("pour-error", () => ShowPour(preview, "900"));
+            yield return ("name", () =>
+            {
+                preview.ShowLaboratory();
+                preview.Label.SetupPanel(new PreviewVessel("<b>Acid</b>", 1, 0));
+                preview.Label.OpenPanel();
+            });
+            yield return ("add-to-bottle", () =>
+            {
+                preview.ShowLaboratory();
+                preview.AddToBottle.SetupPanel(longest.IsSolid() ? Molecules.Water : longest);
+                preview.AddToBottle.OpenPanel();
+            });
+            yield return ("find", () =>
+            {
+                preview.ShowLaboratory();
+                var place = preview.transform;
+                var items = new[] { ("Beaker", null), ("Hot Plate", null), (LongName, "K3CrC6O12"), ("Sulfuric Acid", "H2SO4") }
+                    .Select(item => new FoundItem(item.Item1, item.Item2, place, true));
+                preview.Find.OpenPanel(() => FoundItem.KeepNearest(items, 40 * Vector3.one), _ => { });
+            });
+            yield return ("substances", () =>
+            {
+                preview.ShowLaboratory();
+                preview.Substances.SetupPanel(() => SubstanceCatalog.GetAll(preview.Translator, Molecule.GetAllMolecules()), _ => false);
+                preview.Substances.OpenPanel();
+                preview.Substances.ChooseFirst();
+            });
+            yield return ("reactions-empty", () =>
+            {
+                preview.ShowLaboratory();
+                preview.Reactions.OpenPanel(() => new List<ReactionSpot>(), _ => { });
+            });
             yield return ("compounds", () => ShowCompounds(preview, "", Molecules.SulfuricAcid));
             yield return ("compounds-empty", () => ShowCompounds(preview, "zzzz", Molecules.SulfuricAcid));
             yield return ("compounds-long", () => ShowCompounds(preview, "", longest));
+        }
+
+        private static void ShowHud(NotebookPreview preview, string target, string labels, string message, int hintCount)
+        {
+            preview.ShowLaboratory();
+            var hints = new[] { new KeyHint("Left", "Take"), new KeyHint("F", "More"), new KeyHint("Hold right", "Pour into it"),
+                new KeyHint("E", "Open the valve"), new KeyHint("Q", "Stop finding") };
+            preview.Hud.Point(target != null);
+            preview.Hud.Show(target, hints.Take(hintCount), message, labels);
+        }
+
+        private static void ShowPour(NotebookPreview preview, string wrong)
+        {
+            preview.ShowLaboratory();
+            preview.Pour.SetupPanel(new PreviewVessel("A", 1, 0.5f), new PreviewVessel("B", 0.25f, 0.1f));
+            preview.Pour.OpenPanel();
+            if (wrong == null) return;
+            preview.Pour.Root.Q<LabField>("amount").Value = wrong;
+            preview.Pour.Pour();
         }
 
         private static void ShowCompounds(NotebookPreview preview, string search, Molecule molecule)
@@ -157,7 +233,9 @@ namespace com.ethnicthv.chemlab.client.tests
         // An ellipsis shows that a text goes on, and players can scroll in what they write
         private static IEnumerable<string> FindOutside(VisualElement root)
         {
-            foreach (var page in root.Query(className: "lab-page").ToList().Where(IsShown))
+            var pages = new[] { "lab-page", "lab-window", "lab-menu", "hud" }
+                .SelectMany(part => root.Query(className: part).ToList()).Where(IsShown);
+            foreach (var page in pages)
             foreach (var text in page.Query<TextElement>().ToList().Where(IsShown))
             {
                 if (string.IsNullOrEmpty(text.text) || text.GetFirstAncestorOfType<TextField>() != null) continue;

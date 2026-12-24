@@ -45,6 +45,11 @@ namespace com.ethnicthv.chemlab.client.editor
             Set(serialized, "menu", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Screens + "Menu.uxml"));
             Set(serialized, "compounds", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Screens + "Compounds.uxml"));
             Set(serialized, "gallery", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UiStyleGallery.ScreenPath));
+            Set(serialized, "hud", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Screens + "Hud.uxml"));
+            Set(serialized, "pour", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Screens + "PourDialog.uxml"));
+            Set(serialized, "label", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Screens + "NameDialog.uxml"));
+            Set(serialized, "addToBottle", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Screens + "AddToBottleDialog.uxml"));
+            Set(serialized, "search", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Screens + "SearchDialog.uxml"));
             Set(serialized, "cameraBox", cameraBox.transform);
             Set(serialized, "moleculeCamera", cameraBox.GetComponentInChildren<Camera>(true));
             serialized.ApplyModifiedPropertiesWithoutUndo();

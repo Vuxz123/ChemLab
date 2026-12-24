@@ -8,6 +8,7 @@
     --line: #B9C3CF;
     --accent: #1B636B;
     --danger: #A8322D;
+    --selection: #1B636B40;
     --hud-ink: #F5F7ED;
     --hud-key: #FFD45E;
     --hud-fast: #FF9E40;

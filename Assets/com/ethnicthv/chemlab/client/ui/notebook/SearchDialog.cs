@@ -80,9 +80,11 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             if (_shown.Count > 0) Choose(_shown[0]);
         }
 
-        protected void Say(string message)
+        /// <param name="isProblem"> Whether something did not work </param>
+        protected void Say(string message, bool isProblem = false)
         {
             _message.text = message;
+            _message.EnableInClassList("dialog__problem", isProblem);
         }
 
         private void ShowResults(string text)
