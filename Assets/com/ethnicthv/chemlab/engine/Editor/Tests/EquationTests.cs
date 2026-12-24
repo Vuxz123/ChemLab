@@ -70,6 +70,7 @@ namespace com.ethnicthv.chemlab.engine.tests
             new object[] { "10FeSO4 + 2KMnO4 + 8H2SO4 → 5Fe2(SO4)3 + K2SO4 + 2MnSO4 + 8H2O", 25,
                 new[] { (Permanganate, .02f), (PotassiumIon, .02f), (Iron2Ion, .2f), (Sulfate, .2f), (SulfuricAcid, .5f) } },
             new object[] { "Na2S2O3 + 2HCl → S↓ + 2NaCl + SO2↑ + H2O", 25, new[] { (SodiumIon, .4f), (Thiosulfate, .2f), (Proton, 1f), (Chloride, 1f) } },
+            new object[] { "AgBr + 2Na2S2O3 → Na3[Ag(S2O3)2] + NaBr", 25, new[] { (SilverBromide, .05f), (SodiumIon, 1f), (Thiosulfate, .5f) } },
             new object[] { "2H2O2 → O2↑ + 2H2O", 25, new[] { (HydrogenPeroxide, 1f), (ManganeseDioxide, .1f) } },
             new object[] { "2KMnO4 + 3MnSO4 + 2H2O → 5MnO2↓ + K2SO4 + 2H2SO4", 25, new[] { (Permanganate, .02f), (PotassiumIon, .02f), (ManganeseIon, .03f), (Sulfate, .03f) } },
             new object[] { "2NaOH + I2 → NaI + NaIO + H2O", 25, new[] { (Iodine, .05f), (SodiumIon, .5f), (Hydroxide, .5f) } },
