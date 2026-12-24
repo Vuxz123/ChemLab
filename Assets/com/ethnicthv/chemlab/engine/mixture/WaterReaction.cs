@@ -19,6 +19,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// <summary> Whether it has a speed. Without one, it is as fast as salts dissolve </summary>
         public readonly bool HasSpeed;
 
+        /// <summary> Whether even the last bit has to wait. Otherwise it reacts at once </summary>
+        public readonly bool KeepsTraces;
+
         // In cm² for a liter. A solid that is not there yet starts to grow on the glass
         private const double GlassSurface = 100;
 
@@ -37,11 +40,15 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// Whether the rate is the one of a cm² of the solid. Otherwise it is the one of a liter, with any solid
         /// </param>
         /// <param name="getSlowing"> How many times slower other Molecules make the reaction, null if they do not </param>
+        /// <param name="keepsTraces">
+        /// For something that breaks down slowly, or another reaction that makes it little by little would lose all of it
+        /// </param>
         public WaterReaction(Equilibrium equilibrium, double rate, double activationEnergy,
-            Func<Molecule, double> getOrder = null, Func<Mixture, double> getSlowing = null, bool isOnSurface = false)
+            Func<Molecule, double> getOrder = null, Func<Mixture, double> getSlowing = null, bool isOnSurface = false, bool keepsTraces = false)
         {
             Equilibrium = equilibrium;
             HasSpeed = true;
+            KeepsTraces = keepsTraces;
             _rate = rate;
             _activationEnergy = activationEnergy;
             _isOnSurface = isOnSurface;

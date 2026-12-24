@@ -47,7 +47,8 @@ namespace com.ethnicthv.chemlab.engine.tests
         private static float DyeAfter(float seconds, params (Molecule, float)[] content)
         {
             var bottle = new Bottle(content).Wait(10);
-            Assert.IsTrue(bottle.Mixture.IsAtEquilibrium());
+            //Note: bleach never stops, as it slowly breaks down
+            Assert.IsTrue(bottle.Mixture.IsAtEquilibrium() || Bleach(bottle) > 0.05f);
             bottle.Mixture.AddIndicator(Indicator.Litmus, 0.02f);
             return bottle.Wait(seconds).Mixture.GetIndicator(Indicator.Litmus) / 0.02f;
         }
