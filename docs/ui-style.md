@@ -57,6 +57,7 @@ Số đo được tính ở màn hình 1920x1080 và tự co theo màn hình. C�
 | Tên, giá trị, đơn vị | `<lab:PropertyRow>` (`lab-property`) |
 | Tag, công tắc, lựa chọn | `lab-tag`, `lab-toggle`, `lab-dropdown` |
 | Hộp thoại, bảng nổi | `lab-window` |
+| Lớp tối chặn click sau hộp thoại | `lab-shade` |
 | Menu tùy chọn, thông báo ngắn | `lab-menu`, `lab-toast` |
 | Phím bấm, chữ đè lên phòng lab | `lab-key`, `lab-hud-text` |
 | Mô hình phân tử 3D | `<lab:MoleculeView>` (`lab-molecule`) |

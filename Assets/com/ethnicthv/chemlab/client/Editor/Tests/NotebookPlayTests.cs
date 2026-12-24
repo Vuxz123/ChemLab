@@ -3,11 +3,13 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.renderer;
 using com.ethnicthv.chemlab.client.editor;
 using com.ethnicthv.chemlab.client.ui.notebook;
 using com.ethnicthv.chemlab.engine.molecule;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -44,6 +46,7 @@ namespace com.ethnicthv.chemlab.client.tests
             foreach (var state in new[] { "Hover", "Active", "Focus" }) yield return Tab_HasNoBackgroundOfAButton(state);
 
             yield return Options_AreWhereTheyLook();
+            yield return Dialog_KeepsTheFocus();
             foreach (var kind in new[] { "lab-button", "lab-button--primary", "lab-button--danger", "lab-tab" })
             foreach (var state in new[] { "Hover", "Active", "Focus" })
                 yield return Button_LooksLikeInTheGallery(kind, state);
@@ -175,6 +178,51 @@ namespace com.ethnicthv.chemlab.client.tests
             Check(chosen == "Pour" && !menu.IsOpen, "the enter key does not choose the option");
             Check(!menu.Contains(middle), "closed options are still found");
             layer.RemoveFromHierarchy();
+        }
+
+        private IEnumerator Dialog_KeepsTheFocus()
+        {
+            var layer = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(
+                "Assets/com/ethnicthv/assets/ui-toolkit/Screens/NameDialog.uxml").Instantiate();
+            Root.Add(layer);
+            var stack = new ScreenStack();
+            var dialog = new NameDialog(layer, stack);
+            var thing = new Thing();
+            dialog.SetupPanel(thing);
+            dialog.OpenPanel();
+            yield return Settle();
+            var focus = layer.focusController;
+            Check(focus.focusedElement is VisualElement field && layer.Q("name").Contains(field), "the field does not have the focus");
+
+            for (var i = 0; i < 5; i++)
+            {
+                using var move = NavigationMoveEvent.GetPooled(NavigationMoveEvent.Direction.Next);
+                var focused = focus.focusedElement as VisualElement ?? layer;
+                move.target = focused;
+                focused.SendEvent(move);
+                yield return null;
+                Check(focus.focusedElement is VisualElement next && layer.Contains(next), "the focus left the dialog");
+            }
+
+            dialog.OnShown();
+            layer.Q<LabField>("name").Value = "New";
+            var input = focus.focusedElement as VisualElement ?? layer;
+            using (var enter = KeyDownEvent.GetPooled('\n', KeyCode.Return, EventModifiers.None))
+            {
+                enter.target = input;
+                input.SendEvent(enter);
+            }
+
+            yield return Settle();
+            Check(thing.GetName() == "New" && !stack.IsViewOpen, "the enter key does not finish the dialog");
+            layer.RemoveFromHierarchy();
+        }
+
+        private class Thing : IHasName
+        {
+            private string _name = "Old";
+            public string GetName() => _name;
+            public void SetName(string newName) => _name = newName;
         }
 
         // The gallery shows a state with a class, players see the real one

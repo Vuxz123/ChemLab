@@ -470,6 +470,17 @@
 
 /* Window and menu that float over the laboratory */
 
+/* Between a dialog and the laboratory, takes the clicks */
+.lab-shade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: var(--ink);
+    opacity: 0.35;
+}
+
 .lab-window {
     background-color: var(--paper);
     border-width: 2px;
@@ -499,7 +510,7 @@
     flex-basis: auto;
 }
 
-.lab-menu .lab-row:focus {
+.lab-row:focus {
     border-left-color: var(--accent);
 }
 

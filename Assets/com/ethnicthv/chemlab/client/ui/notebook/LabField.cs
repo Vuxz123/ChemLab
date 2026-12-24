@@ -26,6 +26,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public LabField()
         {
             AddToClassList("lab-field");
+            focusable = true;
             delegatesFocus = true;
             _label.AddToClassList("lab-field__label");
             _input.AddToClassList("lab-field__input");
