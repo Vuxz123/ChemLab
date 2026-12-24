@@ -15,7 +15,7 @@ namespace com.ethnicthv.chemlab.engine.reaction
     public sealed class RedoxCouple
     {
         // In kJ for a mole of electrons and a volt
-        private const double Faraday = 96.485;
+        public const double Faraday = 96.485;
 
         // Metals below it take the oxygen of water instead of the place of another metal
         private const double WaterMetalPotential = -2.5;
@@ -31,7 +31,7 @@ namespace com.ethnicthv.chemlab.engine.reaction
 
         public static readonly IReadOnlyList<RedoxCouple> All = new[]
         {
-            Hydrogen, Water, Balance(Molecules.Bromine, Molecules.Bromide),
+            Hydrogen, Water, Balance(Molecules.Bromine, Molecules.Bromide), Balance(Molecules.Chlorine, Molecules.Chloride, 300),
             Balance(Molecules.Nitrate, Molecules.NitricOxide, 0.01),
             //Note: only the molecules that did not lose their proton give this gas, and there are many of them only in a
             //concentrated acid. The two gases are the same at about 6 moles for a liter
@@ -79,6 +79,11 @@ namespace com.ethnicthv.chemlab.engine.reaction
                          throw new ArgumentException("The energy of " + oxidized.GetFullID() + " is not known");
             Potential = -energy.Gibbs / (electrons * Faraday);
         }
+
+        /// <summary> Everything that takes the electrons, with the protons </summary>
+        internal (Molecule Molecule, int Count)[] OxidizedSide => _oxidizedSide;
+
+        internal (Molecule Molecule, int Count)[] ReducedSide => _reducedSide;
 
         /// <summary> The reduced one leaves the water </summary>
         public bool GivesGas => Reduced.GetBoilingPoint() < ReactionEnergy.StandardTemperature;

@@ -20,7 +20,7 @@ namespace com.ethnicthv.chemlab.client.core.game
         private static readonly Dictionary<string, string> Names = new()
         {
             { "water", "Water" }, { "proton", "Hydrogen Ion" }, { "hydroxide", "Hydroxide" }, { "hydrogen", "Hydrogen" },
-            { "bromine", "Bromine" }, { "ammonia", "Ammonia" },
+            { "bromine", "Bromine" }, { "chlorine", "Chlorine" }, { "ammonia", "Ammonia" },
 
             // Oxides
             { "oxygen", "Oxygen" }, { "nitric_oxide", "Nitric Oxide" }, { "nitrogen_dioxide", "Nitrogen Dioxide" },

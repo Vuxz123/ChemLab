@@ -27,7 +27,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
             new (string Code, double? Enthalpy, double? Gibbs)[]
             {
                 // Elements that are not metals, and water
-                ("HH", 0, 0), ("BrBr", 0, 0), ("HOH", -285.83, -237.14),
+                ("HH", 0, 0), ("BrBr", 0, 0), ("ClCl", 0, 0), ("HOH", -285.83, -237.14),
 
                 // Gases, and acids that did not lose a proton yet
                 ("N*=O", 90.25, 87.60), ("O=N*=O", 33.20, 51.30), ("O=S=O", -296.81, -300.1),

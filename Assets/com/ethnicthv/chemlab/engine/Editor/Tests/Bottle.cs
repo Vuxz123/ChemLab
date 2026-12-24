@@ -18,6 +18,8 @@ namespace com.ethnicthv.chemlab.engine.tests
         private readonly Dictionary<Molecule, float> _gas = new();
         private float _volume = 1;
 
+        public float Volume => _volume;
+
         /// <summary> With nearly a liter of water </summary>
         public Bottle(params (Molecule Molecule, float Moles)[] content) : this(55, content)
         {
