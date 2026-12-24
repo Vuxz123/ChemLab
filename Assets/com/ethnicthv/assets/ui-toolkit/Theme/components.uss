@@ -473,6 +473,31 @@
     align-self: flex-start;
 }
 
+/* On top of the laboratory */
+
+.lab-key {
+    color: var(--ink);
+    background-color: var(--hud-key);
+    border-width: 1px;
+    border-bottom-width: 3px;
+    border-color: var(--ink);
+    border-radius: var(--radius-1);
+    font-size: var(--size-small);
+    -unity-text-align: middle-center;
+    min-width: 32px;
+    margin: 0;
+    padding: 2px var(--space-2);
+}
+
+.lab-hud-text {
+    color: var(--hud-ink);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: var(--ink);
+    text-shadow: 0 1px 3px var(--ink);
+    margin: 0;
+    padding: 0;
+}
+
 /* Scroll bar */
 
 .unity-scroller--vertical {

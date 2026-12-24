@@ -53,7 +53,7 @@ namespace com.ethnicthv.chemlab.client.tests
         [Test]
         public void Gallery_ShowsEveryComponent([Values("lab-page", "lab-tab", "lab-tab--on", "lab-button",
             "lab-button--primary", "lab-button--danger", "lab-field", "lab-search", "lab-row", "lab-row--on", "lab-tag",
-            "lab-toggle", "lab-dropdown", "lab-window", "lab-menu", "lab-toast", "lab-title", "lab-section", "lab-small")]
+            "lab-toggle", "lab-dropdown", "lab-window", "lab-menu", "lab-toast", "lab-key", "lab-hud-text", "lab-title", "lab-section", "lab-small")]
             string className)
         {
             var gallery = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UiStyleGallery.ScreenPath).CloneTree();

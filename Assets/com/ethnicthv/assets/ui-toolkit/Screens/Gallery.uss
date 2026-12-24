@@ -34,3 +34,14 @@
 .gallery__window {
     flex-grow: 1;
 }
+
+.gallery__hud {
+    align-items: center;
+    align-self: flex-start;
+    background-color: var(--ink-soft);
+    padding: var(--space-2);
+}
+
+.gallery__hud > .lab-hud-text {
+    margin: 0 var(--space-4) 0 var(--space-2);
+}

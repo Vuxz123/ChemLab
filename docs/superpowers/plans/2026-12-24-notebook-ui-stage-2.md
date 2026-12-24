@@ -106,7 +106,7 @@
   - `AddToBottle_WithoutAnEmptyBottle_TellsIt`
   - `AddToBottle_RemovesABottleThatWasFilled`
   - `Reopening_ForgetsTheOldTextAndError`
-- [ ] **Step 2:** see them fail. **Step 3:** implement. Units on the fields come from what the game uses today (check the volume unit in `Vessel` and the old panel before writing it).
+- [ ] **Step 2:** see them fail. **Step 3:** implement. Volumes are typed in mL, as everywhere else in the game, while containers count in liters: divide by 1000 (the old panels took liters without saying so). Solids are typed in mol.
 - [ ] **Step 4:** run `DialogTests|UiStyleTests`. Commit.
 
 ### Task 5: Dialogs with a search: Find, Substances, Reactions

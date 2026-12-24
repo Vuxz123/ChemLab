@@ -84,6 +84,13 @@
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:Label text="The counter is full" class="lab-toast" />
+                    <ui:Label text="On top of the laboratory" class="lab-section" />
+                    <ui:VisualElement class="gallery__line gallery__hud">
+                        <ui:Label text="F" class="lab-key" />
+                        <ui:Label text="More" class="lab-hud-text" />
+                        <ui:Label text="Hold right" class="lab-key" />
+                        <ui:Label text="Pour" class="lab-hud-text" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
