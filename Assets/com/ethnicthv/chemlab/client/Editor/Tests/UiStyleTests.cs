@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using com.ethnicthv.chemlab.client.editor;
 using NUnit.Framework;
 
@@ -13,6 +14,7 @@ namespace com.ethnicthv.chemlab.client.tests
     {
         private const string Assets = "Assets/com/ethnicthv/assets/ui-toolkit";
         private const string Code = "Assets/com/ethnicthv/chemlab/client/ui/notebook";
+        private const string Guide = "docs/ui-style.md";
         private const string Tokens = Assets + "/Theme/tokens.uss";
 
         [TestCase(".a { color: #FFF; }")]
@@ -70,6 +72,18 @@ namespace com.ethnicthv.chemlab.client.tests
                 .Concat(Find(Assets, "*.uxml").SelectMany(path => Check(path, UiStyleRules.CheckUxml)))
                 .Concat(Find(Code, "*.cs").SelectMany(path => Check(path, UiStyleRules.CheckCode)));
             Assert.IsEmpty(string.Join("\n", violations));
+        }
+
+        [Test]
+        public void Guide_NamesEveryTokenAndComponent()
+        {
+            Assert.IsTrue(File.Exists(Guide), Guide);
+            var guide = File.ReadAllText(Guide);
+            var tokens = Regex.Matches(File.ReadAllText(Tokens), @"^\s*(--[\w-]+)\s*:", RegexOptions.Multiline)
+                .Select(match => match.Groups[1].Value);
+            var components = Regex.Matches(File.ReadAllText(Assets + "/Theme/components.uss"), @"\.(lab-[a-z]+)\b")
+                .Select(match => match.Groups[1].Value);
+            Assert.IsEmpty(string.Join(", ", tokens.Concat(components).Distinct().Where(name => !guide.Contains(name))));
         }
 
         private static void AssertReadable(string text, string background)
