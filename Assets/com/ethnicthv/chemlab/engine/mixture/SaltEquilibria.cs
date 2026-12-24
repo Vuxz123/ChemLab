@@ -56,6 +56,20 @@ namespace com.ethnicthv.chemlab.engine.mixture
             return dissolution.Reactants.Length > 1;
         }
 
+        /// <summary>
+        /// Whether there is so little hydroxide in water full of this salt that the acids decide how much dissolves.
+        /// </summary>
+        public static bool IsThinHydroxide(Equilibrium dissolution)
+        {
+            if (dissolution.Reactants[0].Molecule.GetSolubility() > MaxExchangeSolubility) return false;
+            foreach (var (molecule, _) in dissolution.Products)
+            {
+                if (molecule == Molecules.Hydroxide) return true;
+            }
+
+            return false;
+        }
+
         //Note: a Molecule that is not registered can be there as another object
         private static Molecule FindSame(Molecule ion, ICollection<Molecule> fluids)
         {

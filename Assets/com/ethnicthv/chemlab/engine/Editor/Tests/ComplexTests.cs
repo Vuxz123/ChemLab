@@ -95,14 +95,11 @@ namespace com.ethnicthv.chemlab.engine.tests
                 bottle.Add(Molecules.Proton, 1);
                 bottle.Add(Molecules.Chloride, 1);
             }
-            else bottle.Add(Molecules.AceticAcid, 1);
+            else bottle.Add(Molecules.AceticAcid, 3);
 
             bottle.Wait(10);
             Assert.Less(bottle.Moles(Molecules.TetraamminecopperIon), 0.001f);
-            //Note: a weak acid takes much longer to dissolve the solid that was there before
-            var solid = isStrong ? 0 : bottle.Moles(Molecules.CopperHydroxide);
-            Assert.AreEqual(0.1f, bottle.Moles(Molecules.Copper2Ion) + solid, 0.001f);
-            Assert.Less(solid, 0.02f);
+            Assert.AreEqual(0.1f, bottle.Moles(Molecules.Copper2Ion), 0.001f);
         }
 
         [Test]

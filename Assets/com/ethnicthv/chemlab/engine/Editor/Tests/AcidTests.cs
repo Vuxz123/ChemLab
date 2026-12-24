@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 using NUnit.Framework;
@@ -54,6 +55,45 @@ namespace com.ethnicthv.chemlab.engine.tests
         {
             var bottle = new Bottle((Molecules.Ammonium, 0.5f), (Molecules.Chloride, 0.5f), (Molecules.SodiumIon, 1), (Molecules.Hydroxide, 1)).Wait(5);
             Assert.AreEqual(0.5f, bottle.Moles(Molecules.Ammonia), 0.005f);
+        }
+
+        [TestCase("linear:Cu^2.HO^-1.HO^-1", 0.05f)]
+        [TestCase("linear:Mg^2.HO^-1.HO^-1", 0.05f)]
+        [TestCase("linear:Cu^2.O^-2", 0.05f)]
+        public void WeakAcid_DissolvesASolidBase(string code, float moles)
+        {
+            var solid = Bottle.Read(code);
+            var bottle = new Bottle((solid, moles), (Molecules.AceticAcid, 1)).Wait(20);
+            Assert.Less(bottle.Moles(solid), 0.0005f);
+            Assert.AreEqual(2 * moles, bottle.Moles(Molecules.Acetate), 0.01f);
+            Assert.AreEqual(0, bottle.TotalCharge(), 0.001f);
+        }
+
+        [Test]
+        public void WeakAcid_DoesNotDissolveIronHydroxide()
+        {
+            var bottle = new Bottle((Molecules.IronTrihydroxide, 0.05f), (Molecules.AceticAcid, 0.1f)).Wait(20);
+            Assert.Greater(bottle.Moles(Molecules.IronTrihydroxide), 0.04f);
+        }
+
+        //Note: the published values of water, and of ammonium
+        [TestCase(273.15f, 14.94f, 10.08f)]
+        [TestCase(298.15f, 14, 9.25f)]
+        [TestCase(323.15f, 13.26f, 8.54f)]
+        public void Constants_ChangeWithTheTemperature(float temperature, float water, float ammonium)
+        {
+            Assert.AreEqual(water, -Math.Log10(Mixture.GetWaterProduct(temperature)), 0.05);
+            var pair = reaction.AcidPair.All.First(acid => acid.Acid == Molecules.Ammonium);
+            Assert.AreEqual(ammonium, -Math.Log10(pair.GetConstant(temperature)), 0.05);
+        }
+
+        [Test]
+        public void HotWater_IsNeutralAtALowerPH()
+        {
+            var mixture = Mixture.Pure(Molecules.Water);
+            mixture.SetTemperature(363.15f);
+            Assert.IsTrue(mixture.TryGetPH(out var ph));
+            Assert.AreEqual(6.2f, ph, 0.1f);
         }
 
         [Test]

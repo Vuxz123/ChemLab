@@ -473,6 +473,8 @@ namespace com.ethnicthv.chemlab.client.game
                     _contents.DisturbEquilibrium();
                 }
 
+                //Note: with a tube, the bottle is closed
+                if (!_gasTube.IsConnected) _contents.LoseGas(SecondsPerTick);
                 _contents.Tick(out var shouldUpdateFluidMixture);
 
                 if (shouldUpdateFluidMixture)

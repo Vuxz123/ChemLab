@@ -24,6 +24,22 @@ namespace com.ethnicthv.chemlab.engine.reaction
             Gibbs = gibbs;
         }
 
+        // Of liquid water, in kelvins
+        private const double MinWaterTemperature = 250;
+        private const double MaxWaterTemperature = 400;
+
+        /// <summary>
+        /// What an equilibrium constant in water becomes at another temperature.
+        /// </summary>
+        /// <param name="constant"> At 25 degrees </param>
+        /// <param name="enthalpy"> In kJ for a mole of the reaction </param>
+        /// <param name="temperature"> in kelvins </param>
+        public static double ChangeConstant(double constant, double enthalpy, double temperature)
+        {
+            temperature = Math.Clamp(temperature, MinWaterTemperature, MaxWaterTemperature);
+            return constant * Math.Exp(enthalpy / GasConstant * (1 / StandardTemperature - 1 / temperature));
+        }
+
         /// <returns> null if the energy of one of the substances is not known </returns>
         public static ReactionEnergy? Find(IEnumerable<(Molecule Molecule, int Count)> reactants,
             IEnumerable<(Molecule Molecule, int Count)> products)

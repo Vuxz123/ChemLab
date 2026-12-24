@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using com.ethnicthv.chemlab.engine.molecule;
@@ -14,20 +15,23 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// <summary> Each one has a proton more than the one before </summary>
         public readonly Molecule[] Members;
 
+        /// <summary> The most members that a family can have </summary>
+        public const int MaxMembers = 4;
+
+        private readonly List<AcidPair> _pairs;
+
         // To make each member from the first one and protons
-        private readonly double[] _constants;
         private readonly double[] _enthalpies;
         private readonly int[] _waters;
 
         private AcidFamily(List<AcidPair> pairs)
         {
             Members = pairs.Select(pair => pair.Base).Append(pairs[^1].Acid).ToArray();
-            _constants = new double[Members.Length];
+            _pairs = pairs;
             _enthalpies = new double[Members.Length];
             _waters = new int[Members.Length];
             for (var i = 1; i < Members.Length; i++)
             {
-                _constants[i] = pairs[i - 1].Constant;
                 _enthalpies[i] = _enthalpies[i - 1] - pairs[i - 1].Enthalpy;
                 _waters[i] = _waters[i - 1] + pairs[i - 1].Water;
             }
@@ -56,6 +60,15 @@ namespace com.ethnicthv.chemlab.engine.mixture
             return families;
         }
 
+        /// <summary>
+        /// Write the constant of each member, the first one has none.
+        /// </summary>
+        /// <param name="temperature"> in kelvins </param>
+        public void FindConstants(double temperature, Span<double> constants)
+        {
+            for (var i = 1; i < Members.Length; i++) constants[i] = _pairs[i - 1].GetConstant(temperature);
+        }
+
         /// <summary> In kJ for a mole, compared to the first member with free protons </summary>
         public double GetEnthalpy(int member) => _enthalpies[member];
 
@@ -65,13 +78,14 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// <summary>
         /// The part of the family that is this member.
         /// </summary>
+        /// <param name="constants"> See <see cref="FindConstants"/> </param>
         /// <param name="smallestPart"> It is 0 for the members with less than that, and the others share their part </param>
-        public double GetPart(int member, double acidity, double smallestPart)
+        public double GetPart(int member, double acidity, ReadOnlySpan<double> constants, double smallestPart)
         {
             var (weight, total, own) = (1.0, 1.0, 1.0);
             for (var i = 1; i < Members.Length; i++)
             {
-                weight *= acidity / _constants[i];
+                weight *= acidity / constants[i];
                 total += weight;
                 if (i == member) own = weight;
             }
@@ -83,7 +97,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var kept = weight < smallest ? 0 : weight;
             for (var i = 1; i < Members.Length; i++)
             {
-                weight *= acidity / _constants[i];
+                weight *= acidity / constants[i];
                 if (weight >= smallest) kept += weight;
             }
 
@@ -93,12 +107,12 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// <summary>
         /// How many protons a mole of the family holds.
         /// </summary>
-        public double GetProtons(double acidity)
+        public double GetProtons(double acidity, ReadOnlySpan<double> constants)
         {
             var (weight, total, protons) = (1.0, 1.0, 0.0);
             for (var i = 1; i < Members.Length; i++)
             {
-                weight *= acidity / _constants[i];
+                weight *= acidity / constants[i];
                 total += weight;
                 protons += i * weight;
             }

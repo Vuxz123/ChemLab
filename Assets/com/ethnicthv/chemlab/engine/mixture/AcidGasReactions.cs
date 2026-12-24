@@ -44,7 +44,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 if (!hasAcid && !hasGas) continue;
 
                 //Note: these are the ones of the other acids too, or both would work against each other in hot water
-                var (first, second) = (FindAcidity(gas), FindAcidity(otherIon));
+                var (first, second) = (FindPair(gas), FindPair(otherIon));
 
                 foreach (var salt in dissolutions)
                 {
@@ -55,22 +55,24 @@ namespace com.ethnicthv.chemlab.engine.mixture
                     {
                         yield return Create(salt, ion, count, new[] { (Molecules.Proton, 2) },
                             new[] { (gas, 1), (Molecules.Water, 1) },
-                            temperature => 1 / (first * second * GetSolubility(gas, temperature)), SolidRate, ActivationEnergy);
+                            temperature => 1 / (first.GetConstant(temperature) * second.GetConstant(temperature) *
+                                                GetSolubility(gas, temperature)), SolidRate, ActivationEnergy);
                     }
 
                     if (hasGas)
                     {
                         yield return Create(salt, ion, count, new[] { (gas, 1), (Molecules.Water, 1) },
                             new[] { (otherIon, 2) },
-                            temperature => first * GetSolubility(gas, temperature) / second, GasRate, 0);
+                            temperature => first.GetConstant(temperature) * GetSolubility(gas, temperature) /
+                                           second.GetConstant(temperature), GasRate, 0);
                     }
                 }
             }
         }
 
-        private static double FindAcidity(Molecule acid)
+        private static AcidPair FindPair(Molecule acid)
         {
-            return AcidPair.All.First(pair => pair.Acid == acid).Constant;
+            return AcidPair.All.First(pair => pair.Acid == acid);
         }
 
         private static double GetSolubility(Molecule gas, double temperature)

@@ -50,6 +50,32 @@ namespace com.ethnicthv.chemlab.engine.tests
             Assert.Greater(bottle.Gas(Molecules.Ammonia), 0.9f);
         }
 
+        private static float LoseGas(Molecule gas, float moles, float minutes, float temperature = 298.15f)
+        {
+            var mixture = Mixture.CreateMixture();
+            mixture.AddMoles(Molecules.Water, 55, out _);
+            mixture.AddMoles(gas, moles, out _);
+            mixture.SetTemperature(temperature);
+            for (var i = 0; i < minutes * 60; i++) mixture.LoseGas(1);
+            return mixture.GetMoles(gas);
+        }
+
+        [Test]
+        public void SodaWater_GoesFlatInSomeMinutes()
+        {
+            Assert.AreEqual(0.015f, LoseGas(Molecules.CarbonDioxide, 0.03f, 4), 0.004f);
+            var flat = LoseGas(Molecules.CarbonDioxide, 0.03f, 60);
+            Assert.Less(flat, 0.001f);
+            Assert.Greater(flat, 0);
+            Assert.AreEqual(flat, LoseGas(Molecules.CarbonDioxide, 0.03f, 120), 0.0001f);
+        }
+
+        [Test]
+        public void Ammonia_StaysInTheWaterMuchLonger()
+        {
+            Assert.Greater(LoseGas(Molecules.Ammonia, 1, 60), 0.95f);
+        }
+
         [Test]
         public void SulfurDioxide_MakesAnAcid()
         {

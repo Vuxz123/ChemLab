@@ -132,6 +132,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 var isHydroxide = molecule == Molecules.Hydroxide;
                 parts[length++] = new Part(mixture.GetMoles(molecule), count, isHydroxide,
                     isHydroxide ? mixture.GetMoles(Molecules.Proton) / waterVolume : 0,
+                    isHydroxide ? Mixture.GetWaterProduct(mixture.GetTemperature()) : 0,
                     isGas, isGas ? molecule.GetGasSolubility(mixture.GetTemperature()) : 0);
             }
 
@@ -172,14 +173,18 @@ namespace com.ethnicthv.chemlab.engine.mixture
             private readonly double _moles;
             private readonly bool _isHydroxide;
             private readonly double _protons;
+            private readonly double _waterProduct;
 
             /// <param name="protons"> The concentration of the protons, only needed for hydroxide </param>
-            public Part(double moles, int count, bool isHydroxide, double protons, bool isGas, double gasSolubility)
+            /// <param name="waterProduct"> See <see cref="Mixture.GetWaterProduct"/>, only needed for hydroxide </param>
+            public Part(double moles, int count, bool isHydroxide, double protons, double waterProduct,
+                bool isGas, double gasSolubility)
             {
                 _moles = moles;
                 Count = count;
                 _isHydroxide = isHydroxide;
                 _protons = protons;
+                _waterProduct = waterProduct;
                 IsGas = isGas;
                 GasSolubility = gasSolubility;
             }
@@ -191,8 +196,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
                 //Note: an acid takes the hydroxide away, so a hydroxide dissolves in it
                 var free = concentration - _protons;
-                var root = Math.Sqrt(free * free + 4 * Mixture.WaterProduct);
-                return free > 0 ? (free + root) / 2 : 2 * Mixture.WaterProduct / (root - free);
+                var root = Math.Sqrt(free * free + 4 * _waterProduct);
+                return free > 0 ? (free + root) / 2 : 2 * _waterProduct / (root - free);
             }
         }
     }

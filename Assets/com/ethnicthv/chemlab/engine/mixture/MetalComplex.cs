@@ -67,8 +67,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// <param name="temperature"> in kelvins </param>
         public double GetConstant(double temperature)
         {
-            return _constant * Math.Exp(Enthalpy / ReactionEnergy.GasConstant *
-                                        (1 / ReactionEnergy.StandardTemperature - 1 / temperature));
+            return ReactionEnergy.ChangeConstant(_constant, Enthalpy, temperature);
         }
     }
 }

@@ -53,7 +53,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             bool IsTooMuch(double added)
             {
                 _familyMoles[family] = ammonia - complex.Count * added;
-                var free = _familyMoles[family] * _check.Acids[family].GetPart(0, FindAcidity(protons, water), 0) / waterVolume;
+                var free = _familyMoles[family] * _check.Acids[family].GetPart(0, FindAcidity(protons, water), GetConstants(family), 0) / waterVolume;
                 return held + added > constant * (metal - added) * Math.Pow(free, complex.Count);
             }
         }

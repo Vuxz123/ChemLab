@@ -19,8 +19,8 @@ namespace com.ethnicthv.chemlab.engine.reaction
         public readonly Molecule Acid;
         public readonly Molecule Base;
 
-        /// <summary> The concentration of protons at which there is as much of the acid as of the base </summary>
-        public readonly double Constant;
+        // At 25 degrees
+        private readonly double _constant;
 
         /// <summary> In kJ for a mole of the acid that loses its proton </summary>
         public readonly double Enthalpy;
@@ -32,7 +32,7 @@ namespace com.ethnicthv.chemlab.engine.reaction
         {
             Acid = acid;
             Base = conjugateBase;
-            Constant = Math.Pow(10, -pKa);
+            _constant = Math.Pow(10, -pKa);
             Water = conjugateBase.GetMolecularFormula().GetValueOrDefault(Element.Oxygen) -
                     acid.GetMolecularFormula().GetValueOrDefault(Element.Oxygen);
             Enthalpy = enthalpy ?? ReactionEnergy.Find(new[] { (acid, 1), (Molecules.Water, Water) },
@@ -40,6 +40,16 @@ namespace com.ethnicthv.chemlab.engine.reaction
                        //Note: the published energies are the ones of the gas, but here it is in the water
                        + conjugateBase.GasDissolutionEnthalpy - acid.GasDissolutionEnthalpy ??
                        throw new ArgumentException("The heat of " + acid.GetFullID() + " is not known");
+        }
+
+        /// <summary>
+        /// The concentration of protons at which there is as much of the acid as of the base.
+        /// </summary>
+        /// <param name="temperature"> in kelvins </param>
+        public double GetConstant(double temperature)
+        {
+            //Note: the heat of a strong acid is mostly the one of mixing it with water, and it is strong at any temperature
+            return _constant >= 1 ? _constant : ReactionEnergy.ChangeConstant(_constant, Enthalpy, temperature);
         }
 
         internal static AcidPair Register(Molecule acid, Molecule conjugateBase, double pKa, double? enthalpy)

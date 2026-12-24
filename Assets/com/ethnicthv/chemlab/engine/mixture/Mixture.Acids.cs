@@ -1,5 +1,6 @@
 using System;
 using com.ethnicthv.chemlab.engine.molecule;
+using com.ethnicthv.chemlab.engine.reaction;
 
 namespace com.ethnicthv.chemlab.engine.mixture
 {
@@ -9,13 +10,11 @@ namespace com.ethnicthv.chemlab.engine.mixture
         private const double LowestAcidity = 1E-20;
         private const double HighestAcidity = 1E12;
 
-        private const float NeutralPH = 7;
-
         // In moles per liter
         private const double LeastWaterForPH = 5;
 
-        // [H+][OH-] in water
-        internal const double WaterProduct = 1E-14;
+        // [H+][OH-] in water at 25 degrees
+        private const double WaterProduct = 1E-14;
 
         // In kJ for a mole of water that becomes a proton and a hydroxide
         internal const double WaterEnthalpy = 55.8;
@@ -32,6 +31,24 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         //Note: how many moles there are of each family. One for each thread, as Mixtures are simulated in parallel
         [ThreadStatic] private static double[] _familyMoles;
+
+        // Of each family at the temperature of the Mixture
+        [ThreadStatic] private static double[] _familyConstants;
+        [ThreadStatic] private static double _waterProduct;
+
+        /// <summary>
+        /// [H+][OH-] in water. Hot water has more of both, so it is neutral at a lower pH.
+        /// </summary>
+        /// <param name="temperature"> in kelvins </param>
+        public static double GetWaterProduct(double temperature)
+        {
+            return ReactionEnergy.ChangeConstant(WaterProduct, WaterEnthalpy, temperature);
+        }
+
+        private static ReadOnlySpan<double> GetConstants(int family)
+        {
+            return new ReadOnlySpan<double>(_familyConstants, family * AcidFamily.MaxMembers, AcidFamily.MaxMembers);
+        }
 
         /// <summary>
         /// Give the protons to the bases that hold them best. That is done at once, as it takes much less than a tick.
@@ -51,7 +68,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         }
 
         /// <summary>
-        /// Find how many moles there are of each family.
+        /// Find how many moles there are of each family, and how strong they are at this temperature.
         /// </summary>
         /// <returns> The protons that all of them hold, with the free ones and without the ones that hydroxide takes </returns>
         private double CountAcids(out bool hasIons)
@@ -61,10 +78,14 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var protons = proton - hydroxide;
             hasIons = proton > 0 || hydroxide > 0;
             if (_familyMoles == null || _familyMoles.Length < families.Count) _familyMoles = new double[families.Count + 8];
+            if (_familyConstants == null || _familyConstants.Length < families.Count * AcidFamily.MaxMembers)
+                _familyConstants = new double[(families.Count + 8) * AcidFamily.MaxMembers];
+            _waterProduct = GetWaterProduct(_temperature);
             for (var f = 0; f < families.Count; f++)
             {
                 var family = families[f];
                 _familyMoles[f] = 0;
+                family.FindConstants(_temperature, new Span<double>(_familyConstants, f * AcidFamily.MaxMembers, AcidFamily.MaxMembers));
                 for (var i = 0; i < family.Members.Length; i++)
                 {
                     var moles = GetMoles(family.Members[i]);
@@ -98,7 +119,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 var family = families[f];
                 for (var i = 0; i < family.Members.Length; i++)
                 {
-                    var moles = _familyMoles[f] * family.GetPart(i, acidity, smallestPart);
+                    var moles = _familyMoles[f] * family.GetPart(i, acidity, GetConstants(f), smallestPart);
                     free -= i * moles;
                     hasChanged |= Math.Abs(moles - GetMoles(family.Members[i])) > smallestChange;
                 }
@@ -117,7 +138,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// <returns> Whether there is enough water for a pH </returns>
         public bool TryGetPH(out float ph)
         {
-            ph = NeutralPH;
+            ph = (float)(-Math.Log10(GetWaterProduct(_temperature)) / 2);
             var water = GetWaterVolume() * Molecules.Water.GetPureConcentration();
             if (water < LeastWaterForPH) return false;
             if (!_isMixtureChecked) CheckMixture();
@@ -139,7 +160,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 var family = _check.Acids[f];
                 for (var i = 0; i < family.Members.Length; i++)
                 {
-                    var added = _familyMoles[f] * family.GetPart(i, acidity, smallestPart) - GetMoles(family.Members[i]);
+                    var added = _familyMoles[f] * family.GetPart(i, acidity, GetConstants(f), smallestPart) - GetMoles(family.Members[i]);
                     SetFluid(family.Members[i], added);
                     water += added * family.GetWater(i);
                     enthalpy += added * family.GetEnthalpy(i);
@@ -177,8 +198,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
         {
             var pureWater = (double)Molecules.Water.GetPureConcentration();
             //Note: each free proton needs a molecule of water, so a concentrated acid keeps the most of them
-            var protons = water * acidity / (pureWater + acidity) - water / pureWater * WaterProduct / acidity;
-            for (var f = 0; f < _check.Acids.Count; f++) protons += _familyMoles[f] * _check.Acids[f].GetProtons(acidity);
+            var protons = water * acidity / (pureWater + acidity) - water / pureWater * _waterProduct / acidity;
+            for (var f = 0; f < _check.Acids.Count; f++) protons += _familyMoles[f] * _check.Acids[f].GetProtons(acidity, GetConstants(f));
             return protons;
         }
 

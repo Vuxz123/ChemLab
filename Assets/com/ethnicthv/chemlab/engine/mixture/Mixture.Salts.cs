@@ -36,6 +36,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
             foreach (var salt in _check.Salts)
             {
+                if (SaltEquilibria.IsThinHydroxide(salt) && RunHydroxide(salt, waterVolume)) continue;
+
                 var moles = salt.FindMoles(this, waterVolume);
                 var dissolved = salt.GetPossibleMolesBack(this);
                 if (Math.Abs(moles) <= SmallestChange * dissolved) continue;
