@@ -21,6 +21,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         private const int MaxRecentChecks = 4;
 
+        // For each of the reactions of the check, in seconds. See SmallestStep
+        private double[] _reactionWaiting;
+        private List<IReactingReaction> _slowReactions;
+
         private ContentCheck _check;
         private ContentCheck[] _recentChecks = Array.Empty<ContentCheck>();
 
@@ -75,8 +79,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         private ContentCheck CreateCheck()
         {
-            var check = new ContentCheck(_mixtureComposition, _solidMolecules, FindGroups(), new List<IReactingReaction>());
-            FindPossibleReactions(check.Groups, check.Reactions);
+            var (groups, reactions) = (FindGroups(), new List<IReactingReaction>());
+            FindPossibleReactions(groups, reactions);
+            var check = new ContentCheck(_mixtureComposition, _solidMolecules, groups, reactions);
             if (!CanReuseChecks()) return check;
 
             //Note: always a new array, as the old one can be shared with another Mixture
@@ -165,13 +170,32 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 _oldContents.Add((molecule, moles));
             }
 
-            foreach (var possibleReaction in _check.Reactions)
+            if (_slowReactions != _check.Reactions)
             {
+                _slowReactions = _check.Reactions;
+                _reactionWaiting = new double[_slowReactions.Count];
+            }
+
+            var isWaiting = false;
+            for (var i = 0; i < _slowReactions.Count; i++)
+            {
+                var possibleReaction = _slowReactions[i];
                 if (!HasAll(possibleReaction.GetSolidReactantsAndCatalysts()))
                     continue; // Check all Reactions have the necessary Item catalysts
 
-                _reactionRates[possibleReaction] =
-                    CalculateReactionRate(possibleReaction, seconds); // Calculate the Reaction data for this sub-tick
+                //Note: a slow reaction waits until it changes enough to be noticed, or it would never happen
+                double speed = CalculateReactionRate(possibleReaction, 1);
+                var smallest = GetSmallestStep(possibleReaction);
+                if (speed * LongestWait < smallest) continue;
+                _reactionWaiting[i] += seconds;
+                if (speed * _reactionWaiting[i] < smallest)
+                {
+                    isWaiting = true;
+                    continue;
+                }
+
+                _reactionRates[possibleReaction] = (float)(speed * _reactionWaiting[i]);
+                _reactionWaiting[i] = 0;
                 _orderedReactions.Add(
                     possibleReaction); // Add the Reaction to the rate-ordered list, which is currently not sorted
             }
@@ -229,8 +253,24 @@ namespace com.ethnicthv.chemlab.engine.mixture
             }
 
             //Note: it can be too slow to notice, or only change solids
-            if (_isReacting) _equilibrium = false;
+            if (_isReacting || isWaiting) _equilibrium = false;
             BleachIndicators(seconds);
+        }
+
+        private double GetSmallestStep(IReactingReaction reaction)
+        {
+            return SmallestStep * Math.Max(FindMost(reaction.GetReactants()), FindMost(reaction.GetProducts()));
+
+            double FindMost(IReadOnlyList<Molecule> molecules)
+            {
+                var most = 0f;
+                for (var i = 0; i < molecules.Count; i++)
+                {
+                    if (molecules[i] != Molecules.Water) most = Math.Max(most, GetMoles(molecules[i]));
+                }
+
+                return most;
+            }
         }
 
         private bool HasAll(IReadOnlyList<Molecule> molecules)

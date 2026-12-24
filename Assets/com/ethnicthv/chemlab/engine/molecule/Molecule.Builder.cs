@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using com.ethnicthv.chemlab.engine.api;
@@ -232,8 +233,18 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 return this;
             }
 
+            // Molecules that are not registered, but have only what their formula gives. The same one is used everywhere, as
+            // mixtures are simulated in parallel and the reactions are kept for each molecule
+            private static readonly ConcurrentDictionary<string, Molecule> Generated = new();
+
+            private bool HasOnlyAFormula => _novel && _molecule._id == null && _translationKey == null && _molecule._color == 0 &&
+                                            _molecule._tags.Count == 0 && !_hasForcedDensity && !_hasForcedBoilingPoint &&
+                                            !_hasForcedDipoleMoment && !_hasForcedMolarHeatCapacity && !_hasForcedLatentHeat &&
+                                            !_solubilityProduct.HasValue && !_solubility.HasValue;
+
             public Molecule Build()
             {
+                var isGenerated = HasOnlyAFormula;
                 _molecule._mass = CalculateMass();
                 _molecule._translationKey = _translationKey;
                 if (_molecule._formula == null)
@@ -252,6 +263,8 @@ namespace com.ethnicthv.chemlab.engine.molecule
                     if (equivalentMolecule != _molecule) {
                         return equivalentMolecule;
                     }
+
+                    if (isGenerated && Generated.TryGetValue(_molecule._formula.Serialize(), out var known)) return known;
                 }
 
                 var charge = _molecule.GetAtoms().Aggregate(0.0f, (current, atom) => current + atom.FormalCharge);
@@ -320,7 +333,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
                     if (_molecule.IsSalt) ReactionProgram.OnRegistryChanged();
                 }
 
-                return _molecule;
+                return isGenerated ? Generated.GetOrAdd(_molecule._formula.Serialize(), _molecule) : _molecule;
             }
 
             private void SetupEnergy()

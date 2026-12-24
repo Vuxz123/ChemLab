@@ -25,6 +25,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
             { Molecules.Benzene, 2.13f }, { Molecules.Toluene, 2.73f }, { Molecules.Phenol, 1.46f },
             { Molecules.Aniline, 0.9f }, { Molecules.BenzoicAcid, 1.87f }, { Molecules.Nitrobenzene, 1.85f },
             { Molecules.Bromobenzene, 2.99f }, { Molecules.AceticAcid, -0.17f }, { Molecules.Ethanol, -0.31f },
+            { Molecules.EthylAcetate, 0.73f },
             //Note: from its solubility in water
             { Molecules.Bromine, 1.95f }
         };

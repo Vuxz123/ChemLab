@@ -42,8 +42,12 @@ namespace com.ethnicthv.chemlab.engine.mixture
             WaterReactions = waterReactions.Where(reaction => reaction.HasSpeed).ToList();
             FastReactions = waterReactions.Where(reaction => !reaction.HasSpeed).Select(reaction => reaction.Equilibrium).ToList();
             Complexes = MetalComplex.FindAll(fluids.Keys);
-            //Note: a complex can give ammonia, even if there is none yet
-            Acids = AcidFamily.FindAll(Complexes.Count == 0 ? fluids.Keys : fluids.Keys.Append(Molecules.Ammonia).ToList());
+            //Note: a complex can give ammonia, even if there is none yet. The same for the reactions: hydrogen chloride has to
+            //dissolve as soon as it is made, or it would leave as a gas
+            var acids = new HashSet<Molecule>(fluids.Keys);
+            if (Complexes.Count > 0) acids.Add(Molecules.Ammonia);
+            foreach (var reaction in reactions) acids.UnionWith(reaction.GetProducts());
+            Acids = AcidFamily.FindAll(acids);
             _fluids = GetKeys(fluids);
             _solids = GetKeys(solids);
             _version = ReactionProgram.Version;

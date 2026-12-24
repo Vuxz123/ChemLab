@@ -209,6 +209,12 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .Tag(MoleculeTag.Solvent)
             .Build();
 
+        public static readonly Molecule EthylAcetate = Builder().ID("ethyl_acetate")
+            .Structure(Formula.Deserialize("linear:CC(=O)OCC"))
+            .BoilingPoint(77.1f).Density(902f).MolarHeatCapacity(170f).LatentHeat(31900f)
+            .Tag(MoleculeTag.Solvent).Tag(MoleculeTag.Smelly)
+            .Build();
+
         public static readonly Molecule Phenol = Builder().ID("phenol")
             .Structure(Formula.Deserialize("benzene:OH"))
             .BoilingPoint(181.7f).Density(1070f).MolarHeatCapacity(220.9f)

@@ -52,6 +52,12 @@ namespace com.ethnicthv.chemlab.engine.reaction
             return _constant >= 1 ? _constant : ReactionEnergy.ChangeConstant(_constant, Enthalpy, temperature);
         }
 
+        /// <summary> One that is only used by those who ask for it, see <see cref="OrganicAcids"/> </summary>
+        internal static AcidPair Create(Molecule acid, Molecule conjugateBase, double pKa, double enthalpy)
+        {
+            return new AcidPair(acid, conjugateBase, pKa, enthalpy);
+        }
+
         internal static AcidPair Register(Molecule acid, Molecule conjugateBase, double pKa, double? enthalpy)
         {
             var pair = new AcidPair(acid, conjugateBase, pKa, enthalpy);

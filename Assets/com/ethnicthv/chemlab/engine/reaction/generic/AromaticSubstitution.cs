@@ -107,7 +107,8 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
         {
             if (Products.TryGetValue(code, out var product)) return product;
 
-            product = Molecule.Builder.Create(true).Structure(formula).Build();
+            //Note: read again to have atoms of its own, as it can react with the molecule that it was made from
+            product = Molecule.Builder.Create(true).Structure(Formula.Deserialize(formula.Serialize())).Build();
             Products.Add(code, product);
             return product;
         }

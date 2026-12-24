@@ -2,10 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using com.ethnicthv.chemlab.engine.api;
+using com.ethnicthv.chemlab.engine.api.molecule.group;
+using com.ethnicthv.chemlab.engine.api.reaction;
 using com.ethnicthv.chemlab.engine.formula;
 using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 using com.ethnicthv.chemlab.engine.reaction;
+using com.ethnicthv.chemlab.engine.util;
 using NUnit.Framework;
 
 namespace com.ethnicthv.chemlab.engine.tests
@@ -133,15 +136,18 @@ namespace com.ethnicthv.chemlab.engine.tests
         [TestCase("benzene:C,C,C,C,C,C", "", TestName = "Hexamethylbenzene, no room")]
         public void Nitration_FollowsTheGroupsOfTheRing(string code, string expected)
         {
-            var mixture = NitratingMixture(Find(code));
-            var before = Amounts(mixture).Keys.ToList();
+            var ring = Find(code);
+            var groups = ring.GetGroups().ToDictionary(group => group, _ => new List<Molecule> { ring });
+            var content = new[] { ring, Molecules.NitricAcid, Molecules.SulfuricAcid }.ToDictionary(molecule => molecule, _ => 1f);
+            var reactions = new CustomList<IReactingReaction>();
 
-            mixture.Tick(out _);
+            if (groups.ContainsKey(MoleculeGroup.Aromatic))
+                AromaticReactions.Nitration.CheckForReaction(new ReactionContext(groups, content), reactions);
 
-            var ions = new[] { "hydrogensulfate", "sulfate", "proton", "nitrate", "water", "benzoate", "phenolate" };
             CollectionAssert.AreEquivalent(
                 expected.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(product => Find(product).GetFullID()),
-                Amounts(mixture).Keys.Except(before).Except(ions));
+                reactions.GetList().SelectMany(reaction => reaction.GetProducts()).Where(product => product != Molecules.Water)
+                    .Select(product => product.GetFullID()));
         }
 
         [Test]

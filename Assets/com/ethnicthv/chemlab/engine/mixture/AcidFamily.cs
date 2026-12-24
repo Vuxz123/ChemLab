@@ -43,12 +43,13 @@ namespace com.ethnicthv.chemlab.engine.mixture
         public static List<AcidFamily> FindAll(ICollection<Molecule> fluids)
         {
             var families = new List<AcidFamily>();
-            foreach (var first in AcidPair.All)
+            var all = OrganicAcids.AddTo(AcidPair.All, fluids);
+            foreach (var first in all)
             {
-                if (AcidPair.All.Any(pair => pair.Acid == first.Base)) continue;
+                if (all.Any(pair => pair.Acid == first.Base)) continue;
 
                 var pairs = new List<AcidPair>();
-                for (var next = first; next != null; next = AcidPair.All.FirstOrDefault(pair => pair.Base == next.Acid))
+                for (var next = first; next != null; next = all.FirstOrDefault(pair => pair.Base == next.Acid))
                 {
                     pairs.Add(next);
                 }
