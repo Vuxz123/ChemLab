@@ -119,7 +119,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void Metal_KeepsTheValuesThatAreGiven()
         {
-            var metal = Molecule.Builder.Create(true).Structure(Formula.Deserialize("linear:Ni")).Density(5000f)
+            var metal = Molecule.Builder.Create(true).Structure(Formula.Deserialize("linear:Co")).Density(5000f)
                 .BoilingPointInKelvins(900f).MolarHeatCapacity(30f).Build();
 
             Assert.AreEqual(5000f, metal.GetDensity());

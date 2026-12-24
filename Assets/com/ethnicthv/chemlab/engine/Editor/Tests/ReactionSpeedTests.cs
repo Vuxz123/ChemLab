@@ -13,7 +13,7 @@ namespace com.ethnicthv.chemlab.engine.tests
     /// </summary>
     public class ReactionSpeedTests
     {
-        private static readonly Molecule Aluminum = Bottle.Read("linear:Al");
+        private static readonly Molecule Aluminum = Molecules.Aluminum;
 
         private static IEnumerable<TestCaseData> Measurements()
         {

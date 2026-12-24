@@ -95,7 +95,7 @@ namespace com.ethnicthv.chemlab.engine.tests
             Assert.AreEqual(0.05f, aluminum.Moles(AluminumHydroxide), 0.002f);
         }
 
-        private static readonly Molecule Aluminum = Bottle.Read("linear:Al");
+        private static readonly Molecule Aluminum = Molecules.Aluminum;
 
         private static Bottle MetalInLye(Molecule metal, float moles, float lye) =>
             new((metal, moles), (Molecules.SodiumIon, lye), (Molecules.Hydroxide, lye));

@@ -346,6 +346,12 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule Silver = Builder().ID("silver")
             .Structure(Formula.Deserialize("linear:Ag")).Build();
 
+        public static readonly Molecule Aluminum = Builder().ID("aluminum")
+            .Structure(Formula.Deserialize("linear:Al")).Build();
+
+        public static readonly Molecule Nickel = Builder().ID("nickel")
+            .Structure(Formula.Deserialize("linear:Ni")).Build();
+
         // Salts that dissolve, in grams for 100 ml of water, without the water of the crystals
 
         public static readonly Molecule SodiumChloride = Builder().ID("sodium_chloride")
@@ -407,6 +413,25 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule StrontiumChloride = Builder().ID("strontium_chloride")
             .Structure(Formula.Deserialize("linear:Sr^2.Cl^-1.Cl^-1")).Density(3052f)
             .Solubility(54.7).SolubilityAt((0, 43.5), (60, 81.8), (100, 101)).Build();
+
+        //Note: how well the next ones dissolve is in MeasuredSolubilities
+
+        public static readonly Molecule AluminumSulfate = Builder().ID("aluminum_sulfate")
+            .Structure(Formula.Deserialize("linear:Al^3.Al^3.O^-1S(=O)(=O)O^-1.O^-1S(=O)(=O)O^-1.O^-1S(=O)(=O)O^-1")).Density(2672f).Build();
+
+        public static readonly Molecule AluminumTrichloride = Builder().ID("aluminum_chloride")
+            .Structure(Formula.Deserialize("linear:Al^3.Cl^-1.Cl^-1.Cl^-1")).Density(2480f).Build();
+
+        public static readonly Molecule NickelSulfate = Builder().ID("nickel_II_sulfate")
+            .Structure(Formula.Deserialize("linear:Ni^2.O^-1S(=O)(=O)O^-1")).Density(4010f).Build();
+
+        public static readonly Molecule PotassiumBromide = Builder().ID("potassium_bromide")
+            .Structure(Formula.Deserialize("linear:K^1.Br^-1")).Density(2740f).Build();
+
+        //Note: bleach, once it is dissolved. The dry salt breaks down in reality, so there is no jar of it. It is only known how
+        //well it dissolves at 0 degrees
+        public static readonly Molecule SodiumHypochlorite = Builder().ID("sodium_hypochlorite")
+            .Structure(Formula.Deserialize("linear:Na^1.ClO^-1")).Solubility(29.3).Build();
 
         // Salts that nearly do not dissolve
 

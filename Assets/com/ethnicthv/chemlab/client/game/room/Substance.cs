@@ -31,10 +31,23 @@ namespace com.ethnicthv.chemlab.client.game.room
         // In moles per liter
         private readonly (Molecule Molecule, float Moles)[] _dissolved;
 
+        // Household bleach: about 5% of sodium hypochlorite, with the salt that is made together with it, and a little lye that
+        // keeps it from giving chlorine
+        private static readonly (Molecule, float)[] Bleach =
+        {
+            (Molecules.SodiumIon, 1.42f), (Molecules.Hypochlorite, 0.7f), (Molecules.Chloride, 0.7f), (Molecules.Hydroxide, 0.02f)
+        };
+
         public Substance(string name, Molecule molecule)
         {
             Name = name;
             Molecule = molecule;
+            if (molecule == Molecules.SodiumHypochlorite)
+            {
+                Name = $"Bleach ({name})";
+                _dissolved = Bleach;
+            }
+
             Formula = molecule.GetSerlializedMolecularFormula(false);
         }
 

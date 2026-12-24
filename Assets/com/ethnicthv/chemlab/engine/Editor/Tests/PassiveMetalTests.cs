@@ -5,7 +5,7 @@ namespace com.ethnicthv.chemlab.engine.tests
 {
     public class PassiveMetalTests
     {
-        private static Molecule Aluminum => Bottle.Read("linear:Al");
+        private static Molecule Aluminum => Molecules.Aluminum;
 
         private static Bottle In(Molecule metal, Molecule acid, float moles, float water, float celsius = 25)
         {

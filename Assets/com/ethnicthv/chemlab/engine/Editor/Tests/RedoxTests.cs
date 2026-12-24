@@ -183,10 +183,10 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void UnknownMetals_FollowTheSameSeries()
         {
-            var nickel = InAcid(Bottle.Read("linear:Ni"), 0.2f).WaitHours(96);
+            var nickel = InAcid(Molecules.Nickel, 0.2f).WaitHours(96);
             Assert.AreEqual(0.2f, nickel.Gas(Molecules.Hydrogen), 0.005f);
 
-            var aluminum = InAcid(Bottle.Read("linear:Al"), 0.2f).WaitHours(96);
+            var aluminum = InAcid(Molecules.Aluminum, 0.2f).WaitHours(96);
             Assert.AreEqual(0.3f, aluminum.Gas(Molecules.Hydrogen), 0.005f);
         }
 
@@ -248,7 +248,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void ParallelBottles_GiveTheSameResult()
         {
-            string Run() => string.Join(",", new Bottle((Molecules.Zinc, 0.2f), (Bottle.Read("linear:Ni"), 0.3f), (Molecules.CopperSulfate, 0.3f),
+            string Run() => string.Join(",", new Bottle((Molecules.Zinc, 0.2f), (Molecules.Nickel, 0.3f), (Molecules.CopperSulfate, 0.3f),
                 (Molecules.Proton, 0.4f), (Molecules.Chloride, 0.4f)).Wait(5) is var bottle
                 ? bottle.Mixture.GetMolecules().Select(molecule => molecule.GetFullID() + "=" + bottle.Moles(molecule).ToString("R"))
                 : null);

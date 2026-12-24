@@ -58,7 +58,7 @@ namespace com.ethnicthv.chemlab.client.core.game
 
             // Metals
             { "sodium", "Sodium" }, { "magnesium", "Magnesium" }, { "zinc", "Zinc" }, { "iron", "Iron" },
-            { "copper", "Copper" }, { "silver", "Silver" },
+            { "copper", "Copper" }, { "silver", "Silver" }, { "aluminum", "Aluminum" }, { "nickel", "Nickel" },
 
             // Salts
             { "sodium_chloride", "Sodium Chloride" }, { "potassium_chloride", "Potassium Chloride" },
@@ -77,7 +77,9 @@ namespace com.ethnicthv.chemlab.client.core.game
             { "strontium_chloride", "Strontium Chloride" }, { "magnesium_oxide", "Magnesium Oxide" },
             { "calcium_oxide", "Calcium Oxide" }, { "zinc_oxide", "Zinc Oxide" }, { "copper_II_oxide", "Copper(II) Oxide" },
             { "iron_III_oxide", "Iron(III) Oxide" }, { "iron_II_III_oxide", "Iron(II,III) Oxide" },
-            { "sodium_peroxide", "Sodium Peroxide" }
+            { "sodium_peroxide", "Sodium Peroxide" }, { "aluminum_sulfate", "Aluminum Sulfate" },
+            { "aluminum_chloride", "Aluminum Chloride" }, { "nickel_II_sulfate", "Nickel(II) Sulfate" },
+            { "potassium_bromide", "Potassium Bromide" }, { "sodium_hypochlorite", "Sodium Hypochlorite" }
         };
 
         // Of single atoms with a negative charge

@@ -8,7 +8,7 @@ namespace com.ethnicthv.chemlab.engine.tests
 {
     public class SolidFormTests
     {
-        private static readonly Molecule Aluminum = Bottle.Read("linear:Al");
+        private static readonly Molecule Aluminum = Molecules.Aluminum;
 
         private static Bottle InLye(SolidForm form, float moles = 0.01f)
         {
