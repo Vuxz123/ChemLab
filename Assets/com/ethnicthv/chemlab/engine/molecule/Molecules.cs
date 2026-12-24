@@ -270,6 +270,18 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .Structure(Formula.Deserialize("linear:Fe^2N=C=S")).MolarHeatCapacity(150F)
             .Color(unchecked((int)0xFFA00C0C)).Build();
 
+        // What fixer makes of the silver salts of a photo
+        public static readonly Molecule SilverThiosulfateIon = Builder().ID("silver_thiosulfate_ion")
+            .Structure(Formula.Deserialize("linear:O^-1S(=O)(=O)SAg^-1SS(=O)(=O)O^-1")).MolarHeatCapacity(300F).Build();
+
+        public static readonly Molecule Tartrate = Builder().ID("tartrate")
+            .Structure(Formula.Deserialize("linear:O^-1C(=O)C(O)C(O)C(=O)O^-1")).Build();
+
+        // The deep blue of Fehling's solution
+        public static readonly Molecule CopperTartrateIon = Builder().ID("copper_II_tartrate_ion")
+            .Structure(Formula.Deserialize("linear:OCu^-1(O)O^1C(C(=O)O^-1)C(O)C(=O)O^-1")).MolarHeatCapacity(400F)
+            .Color(unchecked((int)0xF01838B0)).Build();
+
         // Always dissolved here, as it is only used as a catalyst
         public static readonly Molecule IronTribromide = Builder().ID("iron_III_bromide")
             .Structure(Formula.Deserialize("linear:BrFe(Br)Br"))
@@ -625,6 +637,11 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public static readonly Molecule PotassiumThiocyanate = Builder().ID("potassium_thiocyanate")
             .Structure(Formula.Deserialize("linear:K^1.N^-1=C=S")).Density(1886f).Solubility(217).Build();
+
+        // Rochelle salt
+        public static readonly Molecule PotassiumSodiumTartrate = Builder().ID("potassium_sodium_tartrate")
+            .Structure(Formula.Deserialize("linear:K^1.Na^1.O^-1C(=O)C(O)C(O)C(=O)O^-1.HOH.HOH.HOH.HOH")).Density(1790f)
+            .Solubility(66).SolubilityAt((0, 26)).Build();
 
         public static readonly Molecule SodiumSulfide = Builder().ID("sodium_sulfide")
             .Structure(Formula.Deserialize("linear:Na^1.Na^1.S^-2")).Density(1856f).Solubility(18.6)

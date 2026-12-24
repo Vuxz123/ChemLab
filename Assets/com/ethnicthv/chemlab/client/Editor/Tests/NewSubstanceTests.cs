@@ -31,6 +31,7 @@ namespace com.ethnicthv.chemlab.client.tests
         [TestCase("Iodoform", "Iodoform")]
         [TestCase("Sulfur", "Sulfur")]
         [TestCase("Lead(II) Nitrate", "Lead(II) Nitrate")]
+        [TestCase("Potassium Sodium Tartrate", "Potassium Sodium Tartrate")]
         public void Solid_CanBeFound(string text, string name)
         {
             var substance = Find(text);

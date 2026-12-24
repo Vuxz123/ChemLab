@@ -15,7 +15,7 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
     /// <summary>
     /// Primary alcohols become aldehydes and then acids, secondary ones become ketones, and tertiary ones stay. Dichromate and
     /// permanganate do it in an acid, bromine water only with aldehydes. Silver with ammonia makes a mirror with an aldehyde,
-    /// and blue copper hydroxide becomes the red oxide when it is hot.
+    /// and blue copper hydroxide becomes the red oxide when it is hot, also as the clear solution of Fehling.
     /// </summary>
     public sealed class OrganicOxidation : OrganicReaction
     {
@@ -34,7 +34,7 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
         private const double MirrorEnergy = 60;
         private const double MirrorHeat = -250;
 
-        // Estimated: nothing happens in the cold, and it takes about a minute near the boiling point
+        // Estimated: nothing happens in the cold, and it takes about a minute near the boiling point, with tartrate or without
         private const double CopperRate = 2.4E-4;
         private const double CopperEnergy = 100;
         private const double CopperHeat = -170;
@@ -52,20 +52,23 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
                 foreach (var molecule in molecules) yield return (molecule, reagent);
             }
 
-            if (!context.ContainsMolecule(Molecules.CopperHydroxide) || !context.ContainsMolecule(Molecules.Hydroxide)) yield break;
-            foreach (var aldehyde in GetMembers(context, MoleculeGroup.Aldehyde)) yield return (aldehyde, Molecules.CopperHydroxide);
+            if (!context.ContainsMolecule(Molecules.Hydroxide)) yield break;
+            foreach (var copper in new[] { Molecules.CopperHydroxide, Molecules.CopperTartrateIon }.Where(context.ContainsMolecule))
+            {
+                foreach (var aldehyde in GetMembers(context, MoleculeGroup.Aldehyde)) yield return (aldehyde, copper);
+            }
         }
 
         protected override IEnumerable<ReactingReaction> Create(Molecule molecule, Molecule reagent)
         {
             var aldehydes = molecule.GetAtomsInGroup(MoleculeGroup.Aldehyde).Cast<CarbonylFunctionalGroup>()
                 .Select(aldehyde => MakeAcid(molecule, aldehyde)).ToList();
-            if (reagent == Molecules.DiamminesilverIon || reagent == Molecules.CopperHydroxide)
+            if (reagent == Molecules.DiamminesilverIon || reagent == Molecules.CopperHydroxide || reagent == Molecules.CopperTartrateIon)
             {
                 foreach (var acid in aldehydes)
                 {
                     var ion = OrganicAcids.FindBase(acid);
-                    if (ion != null) yield return reagent == Molecules.CopperHydroxide ? CreateRedOxide(molecule, ion) : CreateMirror(molecule, ion);
+                    if (ion != null) yield return reagent == Molecules.DiamminesilverIon ? CreateMirror(molecule, ion) : CreateRedOxide(molecule, reagent, ion);
                 }
 
                 yield break;
@@ -121,11 +124,14 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
                 .AddProduct(Molecules.Silver, 2).AddProduct(Molecules.Ammonia, 4).AddProduct(Molecules.Water, 2).Build();
         }
 
-        private static ReactingReaction CreateRedOxide(Molecule aldehyde, Molecule ion)
+        /// <param name="copper"> The solid hydroxide, or the ion that tartrate makes of it </param>
+        private static ReactingReaction CreateRedOxide(Molecule aldehyde, Molecule copper, Molecule ion)
         {
-            return Start("copper_reduction", CopperRate, CopperEnergy, CopperHeat).AddReactant(aldehyde)
-                .AddReactant(Molecules.CopperHydroxide, 2, 1).AddReactant(Molecules.Hydroxide).AddProduct(ion)
-                .AddProduct(Molecules.Copper1Oxide).AddProduct(Molecules.Water, 3).Build();
+            var reaction = Start("copper_reduction", CopperRate, CopperEnergy, CopperHeat).AddReactant(aldehyde)
+                .AddReactant(copper, 2, 1).AddReactant(Molecules.Hydroxide).AddProduct(ion)
+                .AddProduct(Molecules.Copper1Oxide).AddProduct(Molecules.Water, 3);
+            if (copper == Molecules.CopperTartrateIon) reaction.AddProduct(Molecules.Tartrate, 2);
+            return reaction.Build();
         }
 
         internal static Molecule MakeCarbonyl(Molecule molecule, AlcoholFunctionalGroup alcohol, Atom hydrogen)

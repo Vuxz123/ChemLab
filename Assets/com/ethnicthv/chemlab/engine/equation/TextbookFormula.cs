@@ -78,6 +78,9 @@ namespace com.ethnicthv.chemlab.engine.equation
             [Molecules.Plumbite] = "[Pb(OH)3]",
             [Molecules.Thiocyanate] = "SCN",
             [Molecules.IronThiocyanateIon] = "[Fe(SCN)]",
+            [Molecules.SilverThiosulfateIon] = "[Ag(S2O3)2]",
+            [Molecules.Tartrate] = "C4H4O6",
+            [Molecules.CopperTartrateIon] = "[Cu(OH)2(C4H4O6)]",
             [Molecules.Iodoform] = "CHI3",
             [Molecules.Sulfur] = "S",
             [Molecules.Chloroform] = "CHCl3",
@@ -145,7 +148,7 @@ namespace com.ethnicthv.chemlab.engine.equation
         {
             var atoms = ion.GetMolecularFormula();
             return atoms.ContainsKey(Element.Carbon) && ion != Molecules.Carbonate && ion != Molecules.Hydrogencarbonate &&
-                   ion != Molecules.Thiocyanate && ion != Molecules.IronThiocyanateIon;
+                   ion != Molecules.Thiocyanate && ion != Molecules.IronThiocyanateIon && ion != Molecules.CopperTartrateIon;
         }
 
         private static string WritePart(Molecule ion, int count)

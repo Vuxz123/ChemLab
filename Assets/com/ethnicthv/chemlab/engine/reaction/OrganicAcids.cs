@@ -64,7 +64,9 @@ namespace com.ethnicthv.chemlab.engine.reaction
 
         private static bool CanHavePairs(Molecule molecule)
         {
-            return !molecule.IsSalt && !molecule.IsSolid() && molecule.GetMolecularFormula().ContainsKey(Element.Carbon);
+            //Note: what a metal holds breaks up in an acid instead
+            return !molecule.IsSalt && !molecule.IsSolid() && molecule.GetMolecularFormula().ContainsKey(Element.Carbon) &&
+                   molecule.GetAtoms().All(atom => atom.GetProperty().Group != ElementGroup.Metals);
         }
 
         private static AcidPair[] Find(Molecule molecule)
