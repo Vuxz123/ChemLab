@@ -7,14 +7,17 @@ namespace com.ethnicthv.chemlab.engine.mixture
 {
     /// <summary>
     /// A generated reaction in water: where it stops comes from the energy of the substances, and how fast it gets there
-    /// is chosen for each kind of reaction. It never changes once created.
+    /// is given for each kind of reaction. It never changes once created.
     /// </summary>
-    internal sealed class WaterReaction
+    public sealed class WaterReaction
     {
         //Note: only the surface of a solid reacts
         private const double SolidOrder = 2 / 3.0;
 
         public readonly Equilibrium Equilibrium;
+
+        /// <summary> Whether it has a speed. Without one, it is as fast as salts dissolve </summary>
+        public readonly bool HasSpeed;
 
         // Moles for a liter and a second at 25 degrees, with a mole of everything
         private readonly double _rate;
@@ -31,6 +34,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             Func<Molecule, double> getOrder = null, Func<Mixture, double> getSlowing = null)
         {
             Equilibrium = equilibrium;
+            HasSpeed = true;
             _rate = rate;
             _activationEnergy = activationEnergy;
             _orders = FindOrders(equilibrium.Reactants);
@@ -42,6 +46,14 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 return side.Where(entry => entry.Molecule != Molecules.Water).Select(entry =>
                     (entry.Molecule, entry.Molecule.IsSolid() ? SolidOrder : getOrder?.Invoke(entry.Molecule) ?? 1)).ToArray();
             }
+        }
+
+        /// <summary>
+        /// A reaction without a speed of its own.
+        /// </summary>
+        public WaterReaction(Equilibrium equilibrium)
+        {
+            Equilibrium = equilibrium;
         }
 
         /// <summary>

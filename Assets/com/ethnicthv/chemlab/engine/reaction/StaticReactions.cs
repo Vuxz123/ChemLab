@@ -65,6 +65,7 @@ namespace com.ethnicthv.chemlab.engine.reaction
             ReactingReaction.CreateBuilder().Acid(Molecules.Anilinium, Molecules.Aniline, 4.6f, 30.9f);
 
             AromaticReactions.Register();
+            WaterReactions.Register();
         }
     }
 }

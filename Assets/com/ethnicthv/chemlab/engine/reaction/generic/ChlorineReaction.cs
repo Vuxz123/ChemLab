@@ -1,16 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using com.ethnicthv.chemlab.engine.api.reaction;
+using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 using com.ethnicthv.chemlab.engine.reaction;
 
-namespace com.ethnicthv.chemlab.engine.mixture
+namespace com.ethnicthv.chemlab.engine.reaction.generic
 {
     /// <summary>
     /// Chlorine and water make two acids, hydrochloric and hypochlorous acid. Only a part of the chlorine does it, but a base
     /// takes the acids away until all of it is bleach. An acid makes chlorine again.
     /// </summary>
-    internal static class ChlorineReaction
+    public sealed class ChlorineReaction : IWaterReactionSource
     {
         // Published: about 20 for each second, and 16 times faster at 30 degrees than at 0
         private const double Rate = 20;
@@ -32,8 +34,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
         private static readonly WaterReaction InWater;
         private static readonly WaterReaction InBase;
 
-        public static IEnumerable<WaterReaction> FindAll(ICollection<Molecule> fluids)
+        public IEnumerable<WaterReaction> FindReactions(WaterReactionContext context)
         {
+            var fluids = context.Fluids;
             var goesBack = (fluids.Contains(Molecules.HypochlorousAcid) || fluids.Contains(Molecules.Hypochlorite)) &&
                            fluids.Contains(Molecules.Chloride);
             if (fluids.Contains(Molecules.Chlorine) || goesBack) yield return InWater;

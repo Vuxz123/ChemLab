@@ -24,10 +24,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
         public readonly List<AcidFamily> Acids;
         public readonly List<MetalComplex> Complexes;
 
-        /// <summary>
-        /// With solid salts, see <see cref="AmmoniaReactions"/> and <see cref="AmphotericReactions"/>
-        /// </summary>
-        public readonly List<Equilibrium> ComplexReactions;
+        /// <summary> The ones that are as fast as salts dissolve, see <see cref="WaterReaction.HasSpeed"/> </summary>
+        public readonly List<Equilibrium> FastReactions;
 
         private readonly Molecule[] _fluids;
         private readonly Molecule[] _solids;
@@ -40,14 +38,12 @@ namespace com.ethnicthv.chemlab.engine.mixture
             Reactions = reactions;
             Salts = SaltEquilibria.FindDissolutions(fluids.Keys, solids.Keys);
             SaltExchanges = SaltEquilibria.FindExchanges(Salts);
-            WaterReactions = RedoxReactions.FindAll(Salts, fluids.Keys, solids.Keys)
-                .Concat(AcidGasReactions.FindAll(Salts, fluids.Keys, solids.Keys))
-                .Concat(ChlorineReaction.FindAll(fluids.Keys)).ToList();
+            var waterReactions = ReactionProgram.Instance.FindWaterReactions(new WaterReactionContext(fluids.Keys, solids.Keys, Salts));
+            WaterReactions = waterReactions.Where(reaction => reaction.HasSpeed).ToList();
+            FastReactions = waterReactions.Where(reaction => !reaction.HasSpeed).Select(reaction => reaction.Equilibrium).ToList();
             Complexes = MetalComplex.FindAll(fluids.Keys);
             //Note: a complex can give ammonia, even if there is none yet
             Acids = AcidFamily.FindAll(Complexes.Count == 0 ? fluids.Keys : fluids.Keys.Append(Molecules.Ammonia).ToList());
-            ComplexReactions = AmmoniaReactions.FindAll(Salts, fluids.Keys, solids.Keys)
-                .Concat(AmphotericReactions.FindAll(fluids.Keys, solids.Keys)).ToList();
             _fluids = GetKeys(fluids);
             _solids = GetKeys(solids);
             _version = ReactionProgram.Version;

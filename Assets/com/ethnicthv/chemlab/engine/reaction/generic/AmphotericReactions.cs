@@ -1,13 +1,15 @@
 using System.Collections.Generic;
+using com.ethnicthv.chemlab.engine.api.reaction;
+using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 
-namespace com.ethnicthv.chemlab.engine.mixture
+namespace com.ethnicthv.chemlab.engine.reaction.generic
 {
     /// <summary>
     /// Finds the solid hydroxides that a strong base dissolves, as the ones of zinc and aluminum. An acid takes the hydroxide
     /// away, so it makes the solid again. Ammonia is too weak for it.
     /// </summary>
-    internal static class AmphotericReactions
+    public sealed class AmphotericReactions : IWaterReactionSource
     {
         //Note: the constants are the ones of the whole complex, made from the metal ion. The one of zinc is from appendix K of
         //OpenStax Chemistry 2e, the one of aluminum is the usual value of textbooks, but it was not compared to a source
@@ -17,15 +19,17 @@ namespace com.ethnicthv.chemlab.engine.mixture
             (Molecules.AluminumIon, Molecules.Aluminate, 4, 1.1E33)
         };
 
-        public static IEnumerable<Equilibrium> FindAll(ICollection<Molecule> fluids, ICollection<Molecule> solids)
+        public IEnumerable<WaterReaction> FindReactions(WaterReactionContext context)
         {
+            var (fluids, solids) = (context.Fluids, context.Solids);
             foreach (var (metal, complex, count, constant) in Complexes)
             {
                 var hasComplex = fluids.Contains(complex);
                 if (!hasComplex && !fluids.Contains(Molecules.Hydroxide)) continue;
 
                 var solid = SaltCatalog.Get(metal, Molecules.Hydroxide);
-                if (hasComplex || solids.Contains(solid)) yield return Create(solid, metal, complex, count, constant);
+                if (hasComplex || solids.Contains(solid)) 
+                    yield return new WaterReaction(Create(solid, metal, complex, count, constant));
             }
         }
 

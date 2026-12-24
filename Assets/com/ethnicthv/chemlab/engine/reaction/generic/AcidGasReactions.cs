@@ -1,16 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using com.ethnicthv.chemlab.engine.api.reaction;
+using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 using com.ethnicthv.chemlab.engine.reaction;
 
-namespace com.ethnicthv.chemlab.engine.mixture
+namespace com.ethnicthv.chemlab.engine.reaction.generic
 {
     /// <summary>
     /// Finds the solid salts that an acid turns into water and a gas, as marble, and the ones that the gas itself dissolves,
     /// as in lime water. The ions that are already in the water are done with the other acids, see <see cref="AcidFamily"/>.
     /// </summary>
-    internal static class AcidGasReactions
+    public sealed class AcidGasReactions : IWaterReactionSource
     {
         // Marble takes about a minute in a strong acid
         private const double SolidRate = 0.05;
@@ -33,10 +35,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
             (Molecules.Sulfite, Molecules.SulfurDioxide, Molecules.Hydrogensulfite)
         };
 
-        /// <param name="dissolutions"> See <see cref="SaltEquilibria.FindDissolutions"/> </param>
-        public static IEnumerable<WaterReaction> FindAll(List<Equilibrium> dissolutions, ICollection<Molecule> fluids,
-            ICollection<Molecule> solids)
+        public IEnumerable<WaterReaction> FindReactions(WaterReactionContext context)
         {
+            var (fluids, solids) = (context.Fluids, context.Solids);
             foreach (var (ion, gas, otherIon) in Gases)
             {
                 var hasAcid = fluids.Contains(Molecules.Proton);
@@ -46,7 +47,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 //Note: these are the ones of the other acids too, or both would work against each other in hot water
                 var (first, second) = (FindPair(gas), FindPair(otherIon));
 
-                foreach (var salt in dissolutions)
+                foreach (var salt in context.Dissolutions)
                 {
                     var count = salt.Products.FirstOrDefault(part => part.Molecule == ion).Count;
                     if (count == 0 || !solids.Contains(salt.Reactants[0].Molecule)) continue;

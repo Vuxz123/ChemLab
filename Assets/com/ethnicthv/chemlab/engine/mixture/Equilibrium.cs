@@ -8,7 +8,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
     /// A reaction in water that can go both ways, until the concentrations reach the equilibrium constant. The Molecules
     /// are the ones that a Mixture has. It never changes once created.
     /// </summary>
-    internal sealed class Equilibrium
+    public sealed class Equilibrium
     {
         private const int BisectionSteps = 60;
 

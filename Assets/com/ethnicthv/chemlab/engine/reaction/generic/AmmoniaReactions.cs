@@ -1,16 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using com.ethnicthv.chemlab.engine.api.reaction;
+using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 using com.ethnicthv.chemlab.engine.reaction;
 
-namespace com.ethnicthv.chemlab.engine.mixture
+namespace com.ethnicthv.chemlab.engine.reaction.generic
 {
     /// <summary>
     /// Finds the solid salts that ammonia dissolves by taking their metal, as silver chloride. There is so little of the
     /// metal ion in the water that it would take hours to go through it.
     /// </summary>
-    internal static class AmmoniaReactions
+    public sealed class AmmoniaReactions : IWaterReactionSource
     {
         // In moles for a liter. Boiling water holds none, but the equilibrium constant needs a number
         private const double SmallestGasSolubility = 1E-6;
@@ -18,15 +20,13 @@ namespace com.ethnicthv.chemlab.engine.mixture
         // In moles for a liter of water. Salts that dissolve better do not need this
         private const double MaxSolubility = 0.01;
 
-        /// <param name="dissolutions"> See <see cref="SaltEquilibria.FindDissolutions"/> </param>
-        public static List<Equilibrium> FindAll(List<Equilibrium> dissolutions, ICollection<Molecule> fluids,
-            ICollection<Molecule> solids)
+        public IEnumerable<WaterReaction> FindReactions(WaterReactionContext context)
         {
-            var reactions = new List<Equilibrium>();
+            var (fluids, solids) = (context.Fluids, context.Solids);
             var complexes = MetalComplex.FindAll(fluids);
-            if (complexes.Count == 0 && !fluids.Contains(Molecules.Ammonia) && !fluids.Contains(Molecules.Ammonium)) return reactions;
+            if (complexes.Count == 0 && !fluids.Contains(Molecules.Ammonia) && !fluids.Contains(Molecules.Ammonium)) yield break;
 
-            foreach (var salt in dissolutions)
+            foreach (var salt in context.Dissolutions)
             {
                 var solid = salt.Reactants[0].Molecule;
                 if (solid.GetSolubility() > MaxSolubility) continue;
@@ -35,11 +35,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 {
                     var complex = MetalComplex.Find(metal);
                     if (complex != null && (complexes.Contains(complex) || solids.Contains(solid)))
-                        reactions.Add(Create(salt, complex, count));
+                        yield return new WaterReaction(Create(salt, complex, count));
                 }
             }
-
-            return reactions;
         }
 
         private static int GetHydroxides(Equilibrium salt)

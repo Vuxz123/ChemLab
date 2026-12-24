@@ -213,7 +213,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             RunComplexes();
             RunWaterReactions();
             RunSalts();
-            RunComplexReactions();
+            RunFastReactions();
             DissolveGases();
 
             // Check now if we have actually reached equilibrium or if that was a false assumption at the start

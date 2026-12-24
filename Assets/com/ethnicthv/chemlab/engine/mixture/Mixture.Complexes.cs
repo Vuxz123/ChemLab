@@ -59,15 +59,16 @@ namespace com.ethnicthv.chemlab.engine.mixture
         }
 
         /// <summary>
-        /// Dissolve the solids that ammonia or a strong base takes the metal of, or make them when there is not enough of it.
+        /// Do the generated reactions without a speed of their own, as the solids that ammonia or a strong base takes the
+        /// metal of.
         /// </summary>
-        private void RunComplexReactions()
+        private void RunFastReactions()
         {
-            if (_check.ComplexReactions.Count == 0) return;
+            if (_check.FastReactions.Count == 0) return;
             var waterVolume = GetWaterVolume();
             if (waterVolume <= 0) return;
 
-            foreach (var reaction in _check.ComplexReactions)
+            foreach (var reaction in _check.FastReactions)
             {
                 var moles = reaction.FindMoles(this, waterVolume);
                 var most = Math.Max(reaction.GetPossibleMoles(this), reaction.GetPossibleMolesBack(this));

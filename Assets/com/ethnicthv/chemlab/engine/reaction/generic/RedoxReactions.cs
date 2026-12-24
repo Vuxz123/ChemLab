@@ -1,15 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using com.ethnicthv.chemlab.engine.api.reaction;
+using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 using com.ethnicthv.chemlab.engine.reaction;
 
-namespace com.ethnicthv.chemlab.engine.mixture
+namespace com.ethnicthv.chemlab.engine.reaction.generic
 {
     /// <summary>
     /// Finds how the electrons of a Mixture can go from one substance to another, as when iron takes the place of copper.
     /// </summary>
-    internal static class RedoxReactions
+    public sealed class RedoxReactions : IWaterReactionSource
     {
         // The speed is not known from the energy. These values look right: zinc takes some seconds in a strong acid
         private const double SlowestRate = 0.02;
@@ -30,21 +32,19 @@ namespace com.ethnicthv.chemlab.engine.mixture
         // Larger ones make no difference, but are too large to calculate with
         private const double LargestConstant = 1E200;
 
-        /// <param name="dissolutions"> See <see cref="SaltEquilibria.FindDissolutions"/> </param>
-        public static IEnumerable<WaterReaction> FindAll(List<Equilibrium> dissolutions, ICollection<Molecule> fluids,
-            ICollection<Molecule> solids)
+        public IEnumerable<WaterReaction> FindReactions(WaterReactionContext context)
         {
+            var (fluids, solids) = (context.Fluids, context.Solids);
             //Note: a Molecule that is not registered can be there as another object
             var novel = fluids.Concat(solids).Where(molecule => molecule.IsNovel())
                 .GroupBy(molecule => molecule.GetFullID()).ToDictionary(same => same.Key, same => same.First());
             var couples = RedoxCouple.All.Where(couple => Has(couple.Oxidized) || Has(couple.Reduced)).ToList();
 
-            var reactions = from taker in couples
+            return from taker in couples
                 from giver in couples
                 where taker.Potential > giver.Potential && CanReact(taker, giver)
                 where CanGo(taker, giver) || CanGoBack(taker, giver)
                 select Create(taker, giver, FindSame);
-            return reactions.Concat(SaltRedoxReactions.FindAll(dissolutions, solids, CanReact, FindSame));
 
             Molecule FindSame(Molecule molecule)
             {
@@ -70,7 +70,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             }
         }
 
-        private static bool CanReact(RedoxCouple taker, RedoxCouple giver)
+        internal static bool CanReact(RedoxCouple taker, RedoxCouple giver)
         {
             //Note: a gas leaves the water before it can give its electrons back
             if (taker.GivesGas && giver.GivesGas) return false;
