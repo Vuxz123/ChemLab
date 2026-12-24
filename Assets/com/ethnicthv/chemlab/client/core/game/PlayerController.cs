@@ -1,6 +1,7 @@
 using System.Linq;
 using com.ethnicthv.assets.input;
 using com.ethnicthv.chemlab.client.core.game.hand;
+using com.ethnicthv.chemlab.client.ui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -62,7 +63,13 @@ namespace com.ethnicthv.chemlab.client.core.game
         {
             var actions = _gameInteract.GameEnvironment;
             var isTyping = IsTyping();
-            _cursor.Update(blockingViews.Any(view => view.activeInHierarchy), actions.Cursor.WasPressedThisFrame() && !isTyping);
+            var isViewOpen = blockingViews.Any(view => view.activeInHierarchy);
+            var isBack = actions.Back.WasPressedThisFrame();
+            var isToggled = actions.Cursor.WasPressedThisFrame() && !isTyping;
+            //Note: with a view open, both keys lead back to the laboratory
+            if (isBack || isToggled && isViewOpen)
+                isToggled = !UIManager.Instance.TryCloseView() && !isViewOpen && !IsCaptured;
+            _cursor.Update(isViewOpen, isToggled);
             Cursor.lockState = IsCaptured ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !IsCaptured;
 

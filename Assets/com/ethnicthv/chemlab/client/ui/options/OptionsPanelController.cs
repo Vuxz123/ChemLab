@@ -22,6 +22,8 @@ namespace com.ethnicthv.chemlab.client.ui.options
         private IReadOnlyList<(string, Action)> _options;
         
         private bool _open = false;
+
+        public bool IsOpen => _open;
         
         private void Awake()
         {
@@ -57,6 +59,19 @@ namespace com.ethnicthv.chemlab.client.ui.options
             rectTransform.position = PointerPosition.OnCanvas(this, position);
         }
 
+        public bool Contains(Vector2 screenPoint)
+        {
+            return RectTransformUtility.RectangleContainsScreenPoint(optionsParent, screenPoint,
+                GetComponentInParent<Canvas>(true).rootCanvas.worldCamera);
+        }
+
+        private void Choose(Action action)
+        {
+            //Note: closed first, the action may open another panel
+            ClosePanel();
+            action?.Invoke();
+        }
+
         private void UpdateOptionsList()
         {
             while (_activeElementListItems.TryDequeue(out var item))
@@ -68,7 +83,7 @@ namespace com.ethnicthv.chemlab.client.ui.options
             foreach (var (option, action) in _options)
             {
                 var item = _elementListItemPool.Get();
-                item.Setup(option, action);
+                item.Setup(option, () => Choose(action));
                 height += item.GetHeight();
                 _activeElementListItems.Enqueue(item);
             }

@@ -26,7 +26,7 @@ namespace com.ethnicthv.chemlab.client.ui.element
         
         public override void ClosePanel()
         {
-            _onClose(_element);
+            _onClose?.Invoke(_element);
             base.ClosePanel();
         }
 

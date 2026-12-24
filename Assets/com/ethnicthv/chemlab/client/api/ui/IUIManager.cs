@@ -15,6 +15,12 @@ namespace com.ethnicthv.chemlab.client.api.ui
         public IOptionsPanelController OptionsPanelController { get; }
         public IContentPanelController ContentPanelController { get; }
         
+        /// <summary>
+        /// Close the uppermost view.
+        /// </summary>
+        /// <returns> false if none is open </returns>
+        public bool TryCloseView();
+
         public bool IsHoverPanelOpen();
         public GameObject OpenHoverPanel(GameObject hoverPanelPrefab);
         public void CloseHoverPanel();

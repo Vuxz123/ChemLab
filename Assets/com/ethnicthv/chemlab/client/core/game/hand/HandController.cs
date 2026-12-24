@@ -6,6 +6,7 @@ using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.ui;
 using com.ethnicthv.chemlab.client.ui.hand;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace com.ethnicthv.chemlab.client.core.game.hand
 {
@@ -62,16 +63,18 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
         private void Update()
         {
             _messageSeconds -= Time.deltaTime;
+            var actions = _gameInteract.GameEnvironment;
             if (!_player.IsCaptured)
             {
                 EndUse();
-                hud.Hide();
+                CloseOptions(actions);
+                if (UIManager.Instance.OptionsPanelController.IsOpen) hud.Show(null, new[] { HandHud.Hint("Esc", "Close") }, null);
+                else hud.Hide();
                 return;
             }
 
             var isHit = PointerRaycast.TryHit(out var hit);
             var target = isHit ? hit.collider.gameObject : null;
-            var actions = _gameInteract.GameEnvironment;
             if (actions.Interact.WasPressedThisFrame() && _used == null && target != null) TakeOrPut(hit);
             if (actions.Operate.WasPressedThisFrame()) FindOperable(target)?.Operate();
             if (actions.Options.WasPressedThisFrame() && _used == null) OpenOptions(target);
@@ -162,6 +165,14 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
             var middle = new Vector2(Screen.width, Screen.height) / 2;
             UIManager.Instance.OptionsPanelController.SetupOptions(options, middle);
             UIManager.Instance.OptionsPanelController.OpenPanel();
+        }
+
+        private static void CloseOptions(GameInteract.GameEnvironmentActions actions)
+        {
+            var panel = UIManager.Instance.OptionsPanelController;
+            if (!panel.IsOpen) return;
+            var isOutside = actions.Interact.WasPressedThisFrame() && !panel.Contains(Mouse.current.position.ReadValue());
+            if (isOutside || actions.Use.WasPressedThisFrame() || actions.Options.WasPressedThisFrame()) panel.ClosePanel();
         }
 
         private void Say(string text)

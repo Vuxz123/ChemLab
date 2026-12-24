@@ -156,6 +156,15 @@ namespace com.ethnicthv.assets.input
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Back"",
+                    ""type"": ""Button"",
+                    ""id"": ""b0a6a5a4-5f0e-4b53-9a53-0d5c2f3f7c11"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -334,6 +343,17 @@ namespace com.ethnicthv.assets.input
                     ""action"": ""Cursor"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""6d1f2c0e-77b2-4a43-8f0c-3a9f5f0f6e52"",
+                    ""path"": ""<Keyboard>/escape"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Back"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -349,6 +369,7 @@ namespace com.ethnicthv.assets.input
             m_GameEnvironment_Walk = m_GameEnvironment.FindAction("Walk", throwIfNotFound: true);
             m_GameEnvironment_Operate = m_GameEnvironment.FindAction("Operate", throwIfNotFound: true);
             m_GameEnvironment_Cursor = m_GameEnvironment.FindAction("Cursor", throwIfNotFound: true);
+            m_GameEnvironment_Back = m_GameEnvironment.FindAction("Back", throwIfNotFound: true);
         }
 
         ~@GameInteract()
@@ -436,6 +457,7 @@ namespace com.ethnicthv.assets.input
         private readonly InputAction m_GameEnvironment_Walk;
         private readonly InputAction m_GameEnvironment_Operate;
         private readonly InputAction m_GameEnvironment_Cursor;
+        private readonly InputAction m_GameEnvironment_Back;
         /// <summary>
         /// Provides access to input actions defined in input action map "GameEnvironment".
         /// </summary>
@@ -475,6 +497,10 @@ namespace com.ethnicthv.assets.input
             /// Provides access to the underlying input action "GameEnvironment/Cursor".
             /// </summary>
             public InputAction @Cursor => m_Wrapper.m_GameEnvironment_Cursor;
+            /// <summary>
+            /// Provides access to the underlying input action "GameEnvironment/Back".
+            /// </summary>
+            public InputAction @Back => m_Wrapper.m_GameEnvironment_Back;
             /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
@@ -522,6 +548,9 @@ namespace com.ethnicthv.assets.input
                 @Cursor.started += instance.OnCursor;
                 @Cursor.performed += instance.OnCursor;
                 @Cursor.canceled += instance.OnCursor;
+                @Back.started += instance.OnBack;
+                @Back.performed += instance.OnBack;
+                @Back.canceled += instance.OnBack;
             }
 
             /// <summary>
@@ -554,6 +583,9 @@ namespace com.ethnicthv.assets.input
                 @Cursor.started -= instance.OnCursor;
                 @Cursor.performed -= instance.OnCursor;
                 @Cursor.canceled -= instance.OnCursor;
+                @Back.started -= instance.OnBack;
+                @Back.performed -= instance.OnBack;
+                @Back.canceled -= instance.OnBack;
             }
 
             /// <summary>
@@ -643,6 +675,13 @@ namespace com.ethnicthv.assets.input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnCursor(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Back" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnBack(InputAction.CallbackContext context);
         }
     }
 }

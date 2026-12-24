@@ -11673,6 +11673,7 @@ MonoBehaviour:
   elementPanelManager: {fileID: 350345893}
   optionsPanelController: {fileID: 1189398576}
   contentPanelController: {fileID: 1542121858}
+  laboratoryTab: {fileID: 28828881}
   hoverPanelContainer: {fileID: 0}
 --- !u!114 &350345893
 MonoBehaviour:

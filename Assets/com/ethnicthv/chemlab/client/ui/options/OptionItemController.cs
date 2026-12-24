@@ -31,6 +31,9 @@ namespace com.ethnicthv.chemlab.client.ui.options
             gameObject.SetActive(true);
             transform.SetAsLastSibling();
             text.text = option;
+            //Note: the pointer may have been on it when the options closed
+            background.DOKill();
+            background.color = NormalColor;
             _action = action;
         }
 
