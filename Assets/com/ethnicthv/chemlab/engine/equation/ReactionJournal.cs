@@ -77,6 +77,13 @@ namespace com.ethnicthv.chemlab.engine.equation
         /// <param name="moles"> How much of the acid lost its proton </param>
         internal void Add(AcidPair pair, double moles)
         {
+            //Note: an equation has the metal ion itself. The ion that lost a proton counts as the metal ion and a hydroxide
+            if (pair.IsMetalIon)
+            {
+                AddWater(-moles);
+                return;
+            }
+
             if (AddMoles(pair, moles)) return;
             Add(pair, moles, new[] { (pair.Acid, 1), (Molecules.Water, pair.Water) }, new[] { (pair.Base, 1), (Molecules.Proton, 1) });
         }

@@ -71,6 +71,14 @@ namespace com.ethnicthv.chemlab.engine.reaction
             ReactingReaction.CreateBuilder().Acid(Molecules.HydrogenSulfide, Molecules.Hydrogensulfide, 6.99f);
             ReactingReaction.CreateBuilder().Acid(Molecules.Hydrogensulfide, Molecules.Sulfide, 12.55f);
 
+            // Small metal ions with three charges pull so much at the water around them that it loses a proton. The constants are from
+            // Brown and Ekberg, and Hummel and Thoenen, as in https://en.wikipedia.org/wiki/Hydrolysis_constant. The heats of iron and
+            // aluminum are from https://github.com/usgs-coupled/phreeqc3/blob/master/database/phreeqc.dat, and the one of chromium is
+            // the difference of two in minteq.v4.dat next to it
+            ReactingReaction.CreateBuilder().Acid(Molecules.Iron3Ion, Molecules.IronHydroxideIon, 2.2f, 43.5f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.AluminumIon, Molecules.AluminumHydroxideIon, 4.98f, 48.1f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.ChromiumIon, Molecules.ChromiumHydroxideIon, 3.6f, 51.7f);
+
             AromaticReactions.Register();
             OrganicReactions.Register();
             WaterReactions.Register();

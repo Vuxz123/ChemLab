@@ -46,7 +46,7 @@ namespace com.ethnicthv.chemlab.engine.tests
             var bottle = new Bottle((Molecules.HydrogenPeroxide, 0.5f), (Molecules.Iron3Ion, 0.05f), (Molecules.Chloride, 0.25f), (Molecules.Proton, 0.1f));
             bottle.Wait(7200, 0.2f);
             Assert.Greater(bottle.All(Molecules.Oxygen), 0.1f);
-            Assert.AreEqual(0.05f, bottle.Moles(Molecules.Iron3Ion) + bottle.Moles(Molecules.Iron2Ion), 0.001f);
+            Assert.AreEqual(0.05f, bottle.Moles(Molecules.Iron3Ion) + bottle.Moles(Molecules.IronHydroxideIon) + bottle.Moles(Molecules.Iron2Ion), 0.001f);
         }
 
         [Test]

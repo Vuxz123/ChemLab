@@ -54,8 +54,19 @@ namespace com.ethnicthv.chemlab.engine.equation
             var steps = journal.GetSteps();
             if (!steps.Any(step => Math.Abs(step.Moles) >= smallestSpeed)) return new List<ReactionEquation>();
 
+            //Note: iron(III) and aluminum hold the hydroxide that a base like carbonate makes, until it becomes a solid
+            var isHeld = mixture != null && mixture.GetMixtureComposition().Any(entry => entry.Value > 0 && AcidFamily.IsHeldIon(entry.Key));
+
             //Note: with zinc in sulfuric acid, both of its ions give the same equation
-            var equations = OverallReactions.Find(steps).Select(step => Create(step, mixture, temperature))
+            var overall = OverallReactions.Find(steps);
+            if (isHeld)
+            {
+                //Note: without a strong base, the solid is not made of free hydroxide either
+                var isWeak = overall.Any(step => step.Change.GetValueOrDefault(Molecules.Hydroxide) > 0 && step.Change.Count > 3);
+                overall = overall.Where(step => step.Change.GetValueOrDefault(Molecules.Hydroxide) is var made && made <= 0 && !(isWeak && made < 0)).ToList();
+            }
+
+            var equations = overall.Select(step => Create(step, mixture, temperature))
                 .Where(equation => equation != null).GroupBy(equation => equation.Plain)
                 .Select(same => (Equation: same.OrderByDescending(equation => equation.Speed).First(), Speed: same.Sum(equation => equation.Speed)))
                 .OrderByDescending(entry => entry.Speed).ToList();
@@ -269,6 +280,8 @@ namespace com.ethnicthv.chemlab.engine.equation
             foreach (var (molecule, amount) in mixture.GetMixtureComposition())
             {
                 var (part, protons) = StrongAcids.Split(molecule);
+                //Note: an equation has the metal ion itself, see ReactionJournal
+                part = AcidFamily.FindMetal(part) ?? part;
                 if (part.IsIon()) moles[part] = moles.GetValueOrDefault(part) + amount * Math.Abs(part.GetCharge());
                 if (protons > 0) moles[Molecules.Proton] = moles.GetValueOrDefault(Molecules.Proton) + protons * amount;
             }
@@ -290,6 +303,8 @@ namespace com.ethnicthv.chemlab.engine.equation
         //Note: these ions are only used as their salts of sodium and potassium
         private static bool IsUnusual(Molecule positive, Molecule negative)
         {
+            //Note: these ions make a gas and a hydroxide together
+            if (negative == Molecules.Hydrogencarbonate && positive.GetCharge() == 3) return true;
             return (negative == Molecules.Permanganate || negative == Molecules.Dichromate || negative == Molecules.Chromate ||
                     negative == Molecules.Thiosulfate) && positive != Molecules.SodiumIon && positive != Molecules.PotassiumIon;
         }

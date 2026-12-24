@@ -99,6 +99,15 @@ namespace com.ethnicthv.chemlab.engine.tests
             Assert.Contains("CuSO4 + 4NH3 → [Cu(NH3)4]SO4", names);
         }
 
+        //Note: at first the carbonate becomes hydrogencarbonate
+        [Test]
+        public void IronAndCarbonate_MakeTheHydroxide()
+        {
+            var names = Run(new Bottle((Iron3Ion, .2f), (Chloride, .6f), (SodiumIon, .6f), (Carbonate, .3f)), 4).Select(equation => equation.Plain).ToList();
+            Assert.Contains("2FeCl3 + 3Na2CO3 + 3H2O → 2Fe(OH)3↓ + 6NaCl + 3CO2↑", names, string.Join(" | ", names));
+            Assert.IsFalse(names.Any(name => name.Contains("NaOH")), string.Join(" | ", names));
+        }
+
         [Test]
         public void HotAmmonia_LeavesTheWater()
         {

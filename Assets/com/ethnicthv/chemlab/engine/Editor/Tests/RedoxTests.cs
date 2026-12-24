@@ -130,7 +130,7 @@ namespace com.ethnicthv.chemlab.engine.tests
             Assert.IsFalse(bottle.Mixture.ContainMolecule(Molecules.Copper));
             Assert.AreEqual(0.1f, bottle.Moles(Molecules.Copper2Ion), 0.002f);
             Assert.AreEqual(0.2f, bottle.Moles(Molecules.Iron2Ion), 0.002f);
-            Assert.AreEqual(0.3f, bottle.Moles(Molecules.Iron3Ion), 0.003f);
+            Assert.AreEqual(0.3f, bottle.Moles(Molecules.Iron3Ion) + bottle.Moles(Molecules.IronHydroxideIon), 0.003f);
         }
 
         [Test]
@@ -231,10 +231,11 @@ namespace com.ethnicthv.chemlab.engine.tests
             Assert.AreEqual(0, bottle.TotalCharge(), 0.005f);
         }
 
+        //Note: the sour salt also makes a little hydrogen, which takes two days
         [Test]
         public void FinishedReaction_IsAtEquilibrium()
         {
-            var bottle = new Bottle((Molecules.Iron, 0.5f), (Molecules.IronTrichloride, 0.4f)).WaitHours(12);
+            var bottle = new Bottle((Molecules.Iron, 0.5f), (Molecules.IronTrichloride, 0.4f)).WaitHours(72);
             Assert.IsTrue(bottle.Mixture.IsAtEquilibrium());
         }
 

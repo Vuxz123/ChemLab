@@ -288,6 +288,16 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .Structure(Formula.Deserialize("linear:Fe^2N=C=S")).MolarHeatCapacity(150F)
             .Color(unchecked((int)0xFFA00C0C)).Build();
 
+        // What is left of the dissolved metal ions when the water that they hold loses a proton
+        public static readonly Molecule IronHydroxideIon = Builder().ID("iron_III_hydroxide_ion")
+            .Structure(Formula.Deserialize("linear:Fe^2O")).MolarHeatCapacity(100F).Color(unchecked((int)0xE0D07818)).Build();
+
+        public static readonly Molecule AluminumHydroxideIon = Builder().ID("aluminum_hydroxide_ion")
+            .Structure(Formula.Deserialize("linear:Al^2O")).MolarHeatCapacity(100F).Build();
+
+        public static readonly Molecule ChromiumHydroxideIon = Builder().ID("chromium_III_hydroxide_ion")
+            .Structure(Formula.Deserialize("linear:Cr^2O")).MolarHeatCapacity(100F).Color(unchecked((int)0xA0206848)).Build();
+
         // What fixer makes of the silver salts of a photo
         public static readonly Molecule SilverThiosulfateIon = Builder().ID("silver_thiosulfate_ion")
             .Structure(Formula.Deserialize("linear:O^-1S(=O)(=O)SAg^-1SS(=O)(=O)O^-1")).MolarHeatCapacity(300F).Build();

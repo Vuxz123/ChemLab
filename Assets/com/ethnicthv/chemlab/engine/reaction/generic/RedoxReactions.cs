@@ -200,7 +200,8 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
                 SlowestRate * Math.Pow(10, taker.Potential - giver.Potential) * taker.Speed * giver.Speed,
                 Math.Max(taker.ActivationEnergy, giver.ActivationEnergy),
                 molecule => molecule == taker.Oxidized ? taker.Order : molecule == giver.Oxidized ? giver.Order : 1,
-                GetSlowing(taker, giver));
+                //Note: nitrate is slow in a thin acid, also when another reaction makes iron(II) little by little
+                GetSlowing(taker, giver), keepsTraces: taker.Oxidized == Molecules.Nitrate);
 
             (Molecule, int)[] Replace(List<(Molecule Molecule, int Count)> side)
             {

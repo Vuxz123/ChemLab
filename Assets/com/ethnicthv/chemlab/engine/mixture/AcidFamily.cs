@@ -18,6 +18,15 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// <summary> The most members that a family can have </summary>
         public const int MaxMembers = 4;
 
+        /// <summary> A metal ion that makes water sour, null for all other families </summary>
+        public readonly Molecule Metal;
+
+        /// <summary>
+        /// The member that a hydroxide of a metal leaves, when it takes all the protons that it can get from the water: the metal ion
+        /// itself, and hydrogencarbonate becomes carbon dioxide, but acetate stays
+        /// </summary>
+        public readonly int SourMember;
+
         private readonly List<AcidPair> _pairs;
 
         // To make each member from the first one and protons
@@ -28,6 +37,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
         {
             Members = pairs.Select(pair => pair.Base).Append(pairs[^1].Acid).ToArray();
             _pairs = pairs;
+            Metal = pairs[^1].IsMetalIon ? pairs[^1].Acid : null;
+            SourMember = Metal != null ? pairs.Count : pairs.Count(pair => pair.HasStrongBase);
             _enthalpies = new double[Members.Length];
             _waters = new int[Members.Length];
             for (var i = 1; i < Members.Length; i++)
@@ -59,6 +70,28 @@ namespace com.ethnicthv.chemlab.engine.mixture
             }
 
             return families;
+        }
+
+        /// <summary>
+        /// The metal ions that lost a proton. There can be nearly nothing left of the ion itself, but it can still make a solid.
+        /// </summary>
+        public static IEnumerable<Molecule> FindHeldIons(ICollection<Molecule> fluids)
+        {
+            return AcidPair.All.Where(pair => pair.IsMetalIon && fluids.Contains(pair.Base)).Select(pair => pair.Acid);
+        }
+
+        /// <summary> Whether a metal ion with a hydroxide, that makes no solids of its own </summary>
+        public static bool IsHeldIon(Molecule ion) => FindMetal(ion) != null;
+
+        /// <returns> The metal ion that this one is without a proton, null for all others </returns>
+        public static Molecule FindMetal(Molecule ion)
+        {
+            foreach (var pair in AcidPair.All)
+            {
+                if (pair.IsMetalIon && pair.Base == ion) return pair.Acid;
+            }
+
+            return null;
         }
 
         /// <summary>

@@ -21,14 +21,21 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var salts = solids.Where(solid => solid.IsSalt).ToList();
             var ids = new HashSet<string>(salts.Select(salt => salt.GetFullID()));
             //Note: a proton stays in the water, or in an acid
-            foreach (var positive in fluids.Where(ion => ion.GetCharge() > 0 && ion != Molecules.Proton)
-                         .Union(MetalComplex.FindHeldIons(fluids)).Union(IonComplex.FindHeldIons(fluids)))
+            foreach (var positive in fluids.Where(ion => ion.GetCharge() > 0 && ion != Molecules.Proton && !AcidFamily.IsHeldIon(ion))
+                         .Union(AcidFamily.FindHeldIons(fluids)).Union(MetalComplex.FindHeldIons(fluids)).Union(IonComplex.FindHeldIons(fluids)))
             {
                 foreach (var negative in fluids.Where(ion => ion.GetCharge() < 0))
                 {
                     var salt = SaltCatalog.Get(positive, negative);
                     if (salt != null && ids.Add(salt.GetFullID())) salts.Add(salt);
                 }
+            }
+
+            //Note: these ions already hold a hydroxide, so there does not have to be a free one
+            foreach (var metal in AcidFamily.FindHeldIons(fluids))
+            {
+                var hydroxide = SaltCatalog.Get(metal, Molecules.Hydroxide);
+                if (ids.Add(hydroxide.GetFullID())) salts.Add(hydroxide);
             }
 
             return salts.OrderBy(salt => salt.GetSolubility()).Select(salt => CreateDissolution(salt, fluids)).ToList();

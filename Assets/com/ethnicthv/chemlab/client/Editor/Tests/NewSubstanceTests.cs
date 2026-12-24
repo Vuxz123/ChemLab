@@ -95,7 +95,9 @@ namespace com.ethnicthv.chemlab.client.tests
                 mixture = Mixture.Pure(Molecules.Water);
                 mixture.AddMoles(salt, 0.1f, out _);
                 Wait(mixture, 20, out var volume);
-                return mixture.GetMoles(ion) * volume;
+                //Note: a part of the aluminum loses a proton
+                var others = ion == Molecules.AluminumIon ? mixture.GetMoles(Molecules.AluminumHydroxideIon) : 0;
+                return (mixture.GetMoles(ion) + others) * volume;
             }
 
             Assert.AreEqual(0.2f, Dissolve(Molecules.AluminumSulfate, Molecules.AluminumIon, out _), 0.005f);
