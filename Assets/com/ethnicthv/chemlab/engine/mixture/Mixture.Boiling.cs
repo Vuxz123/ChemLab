@@ -21,6 +21,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
         // Then the rest boils at once
         private const int MostBoilingSteps = 200;
         private const int MostNewtonSteps = 30;
+
+        // In J for a liter, enough to boil anything
+        private const double PlentyOfHeat = 1E9;
         private const double NewtonPrecision = 1E-5;
 
         // The last bit is only a rounding error
@@ -34,6 +37,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         // From this part of the mass on, hydrochloric acid gives more hydrogen chloride than steam and boils far below the water
         private const double FumingPart = 0.203;
+
+        // Pure sulfuric acid boils before the one with a little water, as it loses sulfur trioxide. In kelvins
+        private const float HotAcid = 500;
 
         // The lowest one of all liquids alone, so nothing has to be calculated far below it
         private float _lowestBoilingPoint = float.MaxValue;
@@ -51,22 +57,28 @@ namespace com.ethnicthv.chemlab.engine.mixture
             public AcidFumes Acid;
             public double AcidPart;
 
+            // Whether acids or lye hold it back, see FindHolders
+            public bool IsHeld;
+
             /// <returns> In atmospheres </returns>
             public double GetPressure(double temperature)
             {
-                return Activity * (Acid?.GetPressure(AcidPart, temperature) ?? Molecule.GetVaporPressure(temperature));
+                var pressure = Activity * (Acid?.GetPressure(AcidPart, temperature) ?? Molecule.GetVaporPressure(temperature));
+                return IsHeld ? pressure * GetHeldPart(temperature) : pressure;
             }
 
             /// <summary> See <see cref="Molecule.GetVaporSlope"/> </summary>
             public double GetSlope()
             {
-                return Acid != null ? Acid.GetEnthalpy(AcidPart) / ReactionEnergy.GasConstant : Molecule.GetVaporSlope();
+                if (Acid != null) return Acid.GetEnthalpy(AcidPart) / ReactionEnergy.GasConstant;
+                return Molecule.GetVaporSlope() + (IsHeld ? GetHoldingEnthalpy() / ReactionEnergy.GasConstant : 0);
             }
 
             /// <returns> In J for a mole </returns>
             public double GetLatentHeat()
             {
-                return Acid != null ? Acid.GetEnthalpy(AcidPart) * 1000 : Molecule.GetLatentHeat();
+                if (Acid != null) return Acid.GetEnthalpy(AcidPart) * 1000;
+                return Molecule.GetLatentHeat() + (IsHeld ? GetHoldingEnthalpy() * 1000 : 0);
             }
         }
 
@@ -90,7 +102,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         private bool CanBoilAt(float temperature)
         {
-            return temperature > _lowestBoilingPoint - MostEarlier || GetAcidPart(AcidFumes.All[0]) > FumingPart;
+            return temperature > _lowestBoilingPoint - MostEarlier || temperature > HotAcid || GetAcidPart(AcidFumes.All[0]) > FumingPart;
         }
 
         /// <summary>
@@ -124,13 +136,13 @@ namespace com.ethnicthv.chemlab.engine.mixture
             }
 
             var isOilAbove = IsOilAbove(organic, total);
-            if (layer == Layer.Both || isOilAbove) AddLayer(molecule => GetOrganicPart(molecule, organic, total - organic));
+            if (layer == Layer.Both || isOilAbove) AddLayer(molecule => GetOrganicPart(molecule, organic, total - organic), true);
             if (layer == Layer.Both || !isOilAbove) AddLayer(molecule => 1 - GetOrganicPart(molecule, organic, total - organic));
             if (layer == Layer.Both) JoinLayers();
             if (layer == Layer.Both || !isOilAbove) AddAcids();
         }
 
-        private void AddLayer(Func<Molecule, double> getPart)
+        private void AddLayer(Func<Molecule, double> getPart, bool isWetOil = false)
         {
             double liquid = 0, solutes = 0, sizes = 0, water = 0, repulsion = 0;
             foreach (var (molecule, all) in _mixtureComposition)
@@ -144,6 +156,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 }
 
                 liquid += moles;
+                if (isWetOil) solutes += moles * Attraction.GetWaterInOil(molecule);
                 var attraction = Attraction.Get(molecule);
                 sizes += moles * attraction.Size;
                 repulsion += moles * attraction.Size * attraction.Repulsion;
@@ -151,18 +164,20 @@ namespace com.ethnicthv.chemlab.engine.mixture
             }
 
             //Note: the strong acids are measured, so they are not counted with the others
-            double acids = 0, waterPart = 1;
+            var acids = 0.0;
+            FindHolders();
+            solutes -= 2 * Math.Max(0, GetMoles(Molecules.Hydroxide));
             foreach (var acid in AcidFumes.All)
             {
                 var ions = GetAcidIons(acid);
                 solutes -= 2 * ions;
+                //Note: acid that lost both protons is three ions
+                if (acid.Ion == Molecules.Hydrogensulfate) solutes -= Math.Min(ions, GetMoles(Molecules.Sulfate));
                 acids += ions + GetAcidMolecules(acid);
-                waterPart *= acid.GetWaterPart(GetAcidPart(acid));
             }
 
             solutes = Math.Max(0, solutes);
-            var acidWater = acids + GetWaterGrams() / Molecules.Water.GetMass();
-            _acidShare = acidWater <= 0 ? 0 : Math.Min(1, acidWater / (acids + liquid + solutes));
+            _layerMoles = acids + liquid + solutes;
             if (liquid <= 0) return;
 
             water /= sizes;
@@ -175,8 +190,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 if (moles <= 0 || !molecule.BoilsWithOthers || AcidFumes.Find(molecule) is { IsLiquid: true }) continue;
                 var attraction = Attraction.Get(molecule);
                 var activity = Math.Min(1, moles / particles * attraction.GetStrength(water, repulsion));
-                if (molecule == Molecules.Water) activity *= waterPart;
-                _liquids.Add(new LiquidPart { Molecule = molecule, Moles = moles, Activity = activity });
+                var isHeld = molecule == Molecules.Water && _holders.Count > 0;
+                _liquids.Add(new LiquidPart { Molecule = molecule, Moles = moles, Activity = activity, IsHeld = isHeld });
             }
         }
 
@@ -220,7 +235,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 if (alone > 0) start = Math.Min(start, alone);
             }
 
-            if (start == float.MaxValue || _liquids.Count == 1 && _liquids[0].Acid == null) return start;
+            if (start == float.MaxValue || _liquids.Count == 1 && _liquids[0].Acid == null && !_liquids[0].IsHeld) return start;
 
             double temperature = start;
             for (var i = 0; i < MostNewtonSteps; i++)
@@ -303,12 +318,32 @@ namespace com.ethnicthv.chemlab.engine.mixture
             return energy > smallest ? energy : 0;
         }
 
+        /// <summary>
+        /// Boil until the rest can be as hot as this, no matter how much heat it takes. Acid and lye keep some of their water.
+        /// </summary>
+        private void BoilAway(float temperature)
+        {
+            var step = 0.0;
+            for (var i = 0; i <= MostBoilingSteps; i++)
+            {
+                var boilingPoint = GetBoilingPoint();
+                if (boilingPoint >= temperature) break;
+                if (step == 0) step = GetBoilingStep();
+                _temperature = boilingPoint;
+                Boil(PlentyOfHeat, GetVolumetricHeatCapacity(), boilingPoint, i < MostBoilingSteps ? step : double.MaxValue);
+            }
+
+            _temperature = temperature;
+            _boiling = false;
+            UpdateNextBoilingPoints();
+        }
+
         // Alone, a liquid has the same boiling point until the end
         private double GetBoilingStep()
         {
             var moles = 0.0;
             foreach (var liquid in _liquids) moles += liquid.Moles;
-            return _liquids.Count == 1 && _liquids[0].Acid == null && _liquids[0].Activity > 1 - SmallestLiquid ? double.MaxValue : moles * BoilingStep;
+            return _liquids.Count == 1 && _liquids[0].Acid == null && !_liquids[0].IsHeld && _liquids[0].Activity > 1 - SmallestLiquid ? double.MaxValue : moles * BoilingStep;
         }
 
         /// <summary>

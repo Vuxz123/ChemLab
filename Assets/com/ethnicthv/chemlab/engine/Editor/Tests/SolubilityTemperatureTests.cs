@@ -126,7 +126,8 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void BoilingDry_DoesNotFreezeTheSalt()
         {
-            foreach (var salt in new[] { Molecules.CalciumChloride, Molecules.SodiumHydroxide, Molecules.PotassiumNitrate })
+            //Note: sodium hydroxide keeps some water at 450 kelvins, see HeldWaterTests
+            foreach (var salt in new[] { Molecules.CalciumChloride, Molecules.PotassiumNitrate })
             {
                 var bottle = new Bottle(20, new[] { (salt, 1f) }) { KeepsHeat = true };
                 var coldest = float.MaxValue;

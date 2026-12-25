@@ -45,7 +45,36 @@ namespace com.ethnicthv.chemlab.engine.mixture
             new Row(0.4, 0.013, 72, 0.51), new Row(0.476, 0.13, 69.1, 0.36), new Row(0.5, 0.37, 68, 0.263), new Row(0.52, 1.1, 60.4, 0.212),
             new Row(0.54, 3.2, 53.5, 0.178), new Row(0.56, 9.3, 46, 0.153), new Row(0.58, 27, 39.3, 0.119), new Row(0.6, 75, 33.7, 0.097));
 
-        public static readonly AcidFumes[] All = { Hydrochloric, Nitric, Hydrobromic };
+        // The same book, tables 2-12 to 2-14, at 100 degrees. The heat is from there to 200 degrees, to 300 from 85 parts and to 330 from
+        // 96 parts on. Sulfur trioxide in the vapor is counted as acid that lost its water, with the total pressure as measured. The
+        // heat of the water in the row of 99 parts is estimated
+        private static readonly AcidFumes Sulfuric = new(Molecules.SulfuricAcid, Molecules.Hydrogensulfate, 373.15, true,
+            new Row(0.1, 9.5E-11, 120, 0.944, -1.4), new Row(0.2, 9.9E-10, 120, 0.879, -1.2), new Row(0.3, 7.5E-9, 120, 0.776, -0.8),
+            new Row(0.4, 6.2E-8, 120, 0.626, 0.2), new Row(0.5, 6.26E-7, 119.9, 0.435, 1.9), new Row(0.6, 7.95E-6, 109, 0.241, 4.6),
+            new Row(0.7, 1.25E-4, 96.3, 0.0893, 8.8), new Row(0.75, 4.83E-4, 89.6, 0.0446, 11.7), new Row(0.8, 1.87E-3, 83.1, 0.0189, 16),
+            new Row(0.85, 5.64E-3, 78.3, 0.00657, 17.7), new Row(0.9, 0.0144, 73.1, 0.00191, 21.8), new Row(0.92, 0.0192, 72, 0.00111, 24.3),
+            new Row(0.94, 0.0247, 71.3, 5.82E-4, 26.4), new Row(0.96, 0.0312, 71.7, 2.58E-4, 28.4), new Row(0.97, 0.0348, 72.4, 1.52E-4, 29.4),
+            new Row(0.98, 0.0391, 74.6, 7.37E-5, 29.4), new Row(0.985, 0.0421, 77.1, 4.37E-5, 22.8), new Row(0.99, 0.0474, 78.2, 1.84E-5, 10),
+            new Row(1, 0.0938, 88.5, 0));
+
+        /// <summary>
+        /// Only for the water: hot lye holds it back more than any salt, but the sodium hydroxide never leaves. Table 2-27 of the same
+        /// book, at 100 and 200 degrees, and from 71 parts on at 200 or 250 and 300 degrees. Taken for all strong bases, with as many
+        /// moles of hydroxide.
+        /// </summary>
+        public static readonly AcidFumes Lye = new(null, Molecules.Hydroxide, 373.15, false,
+            new Row(0.0909, 0, 0, 0.917, -0.5), new Row(0.1667, 0, 0, 0.817, -0.2), new Row(0.2308, 0, 0, 0.707, 0.6),
+            new Row(0.2857, 0, 0, 0.592, 1.9), new Row(0.3333, 0, 0, 0.484, 3.4), new Row(0.375, 0, 0, 0.387, 5.3),
+            new Row(0.4118, 0, 0, 0.304, 7.4), new Row(0.4444, 0, 0, 0.236, 9.6), new Row(0.4737, 0, 0, 0.182, 12),
+            new Row(0.5, 0, 0, 0.138, 14.5), new Row(0.5455, 0, 0, 0.0803, 19.4), new Row(0.5833, 0, 0, 0.0467, 24.4),
+            new Row(0.6154, 0, 0, 0.027, 29.4), new Row(0.6429, 0, 0, 0.0158, 34.3), new Row(0.6667, 0, 0, 0.00921, 39.3),
+            new Row(0.75, 0, 0, 0.00776, 27.4), new Row(0.8, 0, 0, 0.00129, 40), new Row(0.8333, 0, 0, 2.38E-4, 52),
+            new Row(0.875, 0, 0, 5.38E-5, 59.8), new Row(0.9091, 0, 0, 5.34E-6, 73.1));
+
+        public static readonly AcidFumes[] All = { Hydrochloric, Nitric, Hydrobromic, Sulfuric };
+
+        /// <summary> Of sodium hydroxide, in g for a mole </summary>
+        public const double LyeMass = 40;
 
         /// <summary> As a gas, and what is left of it without its proton in the water </summary>
         public readonly Molecule Acid, Ion;
@@ -70,9 +99,12 @@ namespace com.ethnicthv.chemlab.engine.mixture
             // Of the vapor pressure of pure water
             public readonly double Water;
 
-            public Row(double part, double pressure, double enthalpy, double water)
+            // How much more heat the water takes to leave than from pure water, in kJ for a mole
+            public readonly double WaterEnthalpy;
+
+            public Row(double part, double pressure, double enthalpy, double water, double waterEnthalpy = 0)
             {
-                (Part, Pressure, Enthalpy, Water) = (part, pressure, enthalpy, water);
+                (Part, Pressure, Enthalpy, Water, WaterEnthalpy) = (part, pressure, enthalpy, water, waterEnthalpy);
             }
         }
 
@@ -108,10 +140,25 @@ namespace com.ethnicthv.chemlab.engine.mixture
         }
 
         /// <returns> Which part of its vapor pressure the water in the acid still has. The acid holds it more than a salt does </returns>
-        public double GetWaterPart(double part)
+        public double GetWaterPart(double part, double temperature)
         {
             var (one, next, way) = FindRows(part);
-            return part < one.Part ? 1 + (one.Water - 1) * part / one.Part : one.Water + (next.Water - one.Water) * way;
+            var first = GetWater(one, temperature);
+            return part < one.Part ? 1 + (first - 1) * part / one.Part : first + (GetWater(next, temperature) - first) * way;
+        }
+
+        private double GetWater(Row row, double temperature)
+        {
+            if (row.WaterEnthalpy == 0) return row.Water;
+            return Math.Min(1, row.Water * Math.Exp(row.WaterEnthalpy / ReactionEnergy.GasConstant * (1 / _temperature - 1 / temperature)));
+        }
+
+        /// <returns> How much more heat a mole of the water takes to leave than from pure water, in kJ </returns>
+        public double GetWaterEnthalpy(double part)
+        {
+            var (one, next, way) = FindRows(part);
+            var enthalpy = one.WaterEnthalpy + (next.WaterEnthalpy - one.WaterEnthalpy) * way;
+            return part < one.Part ? enthalpy * part / one.Part : enthalpy;
         }
 
         /// <summary>
@@ -119,15 +166,15 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// </summary>
         /// <param name="waterPart"> See <see cref="GetWaterPart"/> </param>
         /// <returns> <see cref="double.NaN"/> if water has more than its whole vapor pressure, so all of it is a liquid already </returns>
-        public double FindPart(double waterPart)
+        public double FindPart(double waterPart, double temperature)
         {
             if (waterPart >= 1) return double.NaN;
             var (low, high) = (0.0, _rows[^1].Part);
-            if (waterPart <= GetWaterPart(high)) return high;
+            if (waterPart <= GetWaterPart(high, temperature)) return high;
             while (high - low > PartPrecision)
             {
                 var middle = (low + high) / 2;
-                if (GetWaterPart(middle) > waterPart) low = middle;
+                if (GetWaterPart(middle, temperature) > waterPart) low = middle;
                 else high = middle;
             }
 

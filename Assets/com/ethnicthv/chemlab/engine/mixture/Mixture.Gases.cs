@@ -12,6 +12,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         // In moles for a liter, of the gas. With less there is no steam to be noticed
         private const double SmallestBubbles = 1E-7;
+        private const double SmallestGasGrowth = 0.001;
+
+        // How much gas had already taken its steam, in moles for a liter
+        private double _wetGas;
 
         // Near the boiling point there would be more and more steam for the same gas, but then the liquid just boils
         private const double LeastGasInBubbles = 0.02;
@@ -108,9 +112,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
         private void DissolveGases()
         {
             var heat = SetGasStates();
-            if (heat == 0) return;
-
             FindBubbles();
+            if (heat == 0 && _bubbles.Count == 0) return;
+
             foreach (var (molecule, moles) in _bubbles) heat -= moles * molecule.GetLatentHeat();
             Heat((float)heat);
             //Note: after the heat, or that would make a liquid of it again
@@ -122,7 +126,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         /// <summary>
         /// Find the steam in the bubbles of the gas that leaves, as much as the vapor pressure says. That is how water comes over with
-        /// ammonia long before it boils. Gases that do not dissolve are left out.
+        /// ammonia long before it boils. Steam that is already there counts, so gas that nobody takes away does not dry the liquid.
         /// </summary>
         private void FindBubbles()
         {
@@ -131,10 +135,17 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var gas = 0.0;
             foreach (var (molecule, moles) in _mixtureComposition)
             {
-                if (molecule.IsSolubleGas) gas += moles * _states[molecule];
+                if (moles > 0 && !molecule.BoilsWithOthers) gas += moles * _states[molecule];
             }
 
-            if (gas < SmallestBubbles) return;
+            //Note: gas that is only waiting to be taken has its steam already
+            if (gas < SmallestBubbles || gas <= _wetGas * (1 + SmallestGasGrowth))
+            {
+                _wetGas = Math.Min(_wetGas, gas);
+                return;
+            }
+
+            _wetGas = gas;
 
             FindActivities(Layer.Both);
             var steam = 0.0;
@@ -143,7 +154,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
             foreach (var liquid in _liquids)
             {
                 if (liquid.Acid != null) continue;
-                var moles = Math.Min(gas * liquid.GetPressure(_temperature) / left, liquid.Moles * BoilingStep);
+                var there = _mixtureComposition[liquid.Molecule] * _states[liquid.Molecule];
+                var moles = Math.Min(gas * liquid.GetPressure(_temperature) / left - there, liquid.Moles * BoilingStep);
                 if (moles > 0) _bubbles.Add((liquid.Molecule, (float)moles));
             }
         }

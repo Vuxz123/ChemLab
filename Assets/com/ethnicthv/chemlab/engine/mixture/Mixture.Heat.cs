@@ -45,6 +45,11 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
                 UpdateNextBoilingPoints();
                 if (energy <= 0) return;
+                if (i <= 2 * MostBoilingSteps) continue;
+
+                //Note: only a rounding error can still be a liquid here, and it must not take all the heat
+                _temperature = (float)(_temperature + energy / capacity);
+                return;
             }
         }
 

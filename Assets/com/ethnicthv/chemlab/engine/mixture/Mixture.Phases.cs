@@ -244,6 +244,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             }
 
             if (AddEscapedAcids(ref gas, initialVolume)) _escapedAcids = null;
+            _wetGas = 0;
 
             var liquidCount = _phaseBuffer.Count;
             var solidVolume = 0.0F;

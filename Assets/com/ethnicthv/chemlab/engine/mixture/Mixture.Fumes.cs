@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using com.ethnicthv.chemlab.engine.molecule;
 
 namespace com.ethnicthv.chemlab.engine.mixture
@@ -10,13 +11,23 @@ namespace com.ethnicthv.chemlab.engine.mixture
         // would take it back before somebody calls ReleaseGas. Most Mixtures have none
         private float[] _escapedAcids;
 
-        // Which part of the last layer is an acid with its water, and not something else
-        [ThreadStatic] private static double _acidShare;
+        // Everything in the last layer, in moles for a liter
+        [ThreadStatic] private static double _layerMoles;
+
+        // What holds back the water of the last layer, and how strong it is
+        [ThreadStatic] private static List<(AcidFumes Holder, double Part)> _holders;
 
         /// <summary> As ions, for a liter. As if there were as many protons as the others </summary>
         private double GetAcidIons(AcidFumes acid)
         {
             var protons = GetMoles(Molecules.Proton);
+            //Note: some of it lost both protons, so two of them count as one acid
+            if (acid.Ion == Molecules.Hydrogensulfate)
+            {
+                var bound = GetMoles(acid.Ion);
+                return Math.Max(0, Math.Min((double)bound + GetMoles(Molecules.Sulfate), ((double)bound + protons) / 2));
+            }
+
             return protons <= 0 ? 0 : Math.Sqrt((double)protons * GetMoles(acid.Ion));
         }
 
@@ -42,14 +53,56 @@ namespace com.ethnicthv.chemlab.engine.mixture
             return water <= 0 ? 0 : water * (1.0 - _states[Molecules.Water]) * Molecules.Water.GetMass();
         }
 
+        private double GetLyePart()
+        {
+            var grams = Math.Max(0, GetMoles(Molecules.Hydroxide)) * AcidFumes.LyeMass;
+            return grams <= 0 ? 0 : grams / (grams + GetWaterGrams());
+        }
+
+        /// <summary>
+        /// Find what holds the water back more than its number of particles does, into <see cref="_holders"/>.
+        /// </summary>
+        private void FindHolders()
+        {
+            _holders ??= new List<(AcidFumes, double)>();
+            _holders.Clear();
+            var lye = GetLyePart();
+            if (lye > 0) _holders.Add((AcidFumes.Lye, lye));
+            foreach (var acid in AcidFumes.All)
+            {
+                var part = GetAcidPart(acid);
+                if (part > 0) _holders.Add((acid, part));
+            }
+        }
+
+        private static double GetHeldPart(double temperature)
+        {
+            var held = 1.0;
+            foreach (var (holder, part) in _holders) held *= holder.GetWaterPart(part, temperature);
+            return held;
+        }
+
+        // In kJ for a mole
+        private static double GetHoldingEnthalpy()
+        {
+            var enthalpy = 0.0;
+            foreach (var (holder, part) in _holders) enthalpy += holder.GetWaterEnthalpy(part);
+            return enthalpy;
+        }
+
         private void AddAcids()
         {
+            var water = GetWaterGrams() / Molecules.Water.GetMass();
             foreach (var acid in AcidFumes.All)
             {
                 var part = GetAcidPart(acid);
                 if (acid.GetPressure(part, _temperature) <= 0) continue;
+                //Note: the table knows it only with water
+                var share = Math.Min(1, (GetAcidIons(acid) + GetAcidMolecules(acid) + water) / _layerMoles);
                 var moles = GetAcidMolecules(acid) + Math.Min(GetMoles(Molecules.Proton), GetMoles(acid.Ion));
-                _liquids.Add(new LiquidPart { Molecule = acid.Acid, Moles = moles, Acid = acid, AcidPart = part, Activity = _acidShare });
+                //Note: ions without protons cannot leave, although they are a part of the acid
+                if (moles <= 0) continue;
+                _liquids.Add(new LiquidPart { Molecule = acid.Acid, Moles = moles, Acid = acid, AcidPart = part, Activity = share });
             }
         }
 

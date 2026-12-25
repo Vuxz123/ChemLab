@@ -109,6 +109,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 _nextLowerBoilingPoint = _nextLowerBoilingPoint,
                 _lowestBoilingPoint = _lowestBoilingPoint,
                 _escapedAcids = (float[])_escapedAcids?.Clone(),
+                _wetGas = _wetGas,
                 _isMixtureChecked = _isMixtureChecked,
                 _color = _color
             };
@@ -149,11 +150,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             UpdateNextBoilingPoints();
             if (!CanBoilAt(temperature) || temperature <= GetBoilingPoint()) return this;
 
-            foreach (var molecule in _mixtureComposition.Keys)
-            {
-                if (GetBoilingPoint(molecule) < temperature) _states[molecule] = 1.0F;
-            }
-
+            BoilAway(temperature);
             return this;
         }
 

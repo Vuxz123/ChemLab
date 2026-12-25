@@ -29,6 +29,10 @@ namespace com.ethnicthv.chemlab.engine.molecule
             { Molecules.AceticAcid, FromVanLaar(0.35, 0.2) }
         };
 
+        // How many molecules of water an organic liquid takes for each of its own when there is a layer of water. From the upper layer
+        // of its azeotrope: https://en.wikipedia.org/wiki/Azeotrope_tables. Less than a hundredth is left out
+        private static readonly Dictionary<Molecule, double> WaterInOil = new() { { Molecules.EthylAcetate, 0.167 } };
+
         private static readonly ConcurrentDictionary<Molecule, Attraction> Known = new();
 
         /// <summary> Of a molecule, compared to one of water </summary>
@@ -60,6 +64,12 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public double GetStrength(double water, double repulsion)
         {
             return Math.Exp(Repulsion == 0 ? repulsion * (1 - water) : Size * water * (Repulsion - repulsion));
+        }
+
+        /// <returns> For each molecule, 0 if it is not known or nearly nothing </returns>
+        public static double GetWaterInOil(Molecule molecule)
+        {
+            return WaterInOil.GetValueOrDefault(molecule);
         }
 
         private static Attraction Estimate(Molecule molecule)

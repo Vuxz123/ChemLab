@@ -107,7 +107,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             return Solve(kelvins =>
             {
                 //Note: the drop has as much acid as the water in it allows
-                var part = acid.FindPart(water / Molecules.Water.GetVaporPressure(kelvins));
+                var part = acid.FindPart(water / Molecules.Water.GetVaporPressure(kelvins), kelvins);
                 return double.IsNaN(part) ? -1 : acid.GetPressure(part, kelvins) - pressure;
             });
         }

@@ -125,14 +125,15 @@ namespace com.ethnicthv.chemlab.engine.tests
         }
 
         [Test]
-        public void AcidThatDriesOut_IsWholeAgain()
+        public void HotAcid_LosesItsWaterAndIsWholeAgain()
         {
             var bottle = new Bottle(5, new[] { (Molecules.SulfuricAcid, 2f) }).Wait(5);
-            bottle.Temperature = 390;
+            //Note: at 390 kelvins it keeps its water, as acid of 68 parts boils only at 433
+            bottle.Temperature = 595;
             bottle.Mixture.DisturbEquilibrium();
             bottle.Wait(20);
-            Assert.AreEqual(2, bottle.Moles(Molecules.SulfuricAcid), 0.01f);
-            Assert.IsFalse(bottle.Mixture.ContainMolecule(Molecules.Proton));
+            Assert.Greater(bottle.Moles(Molecules.SulfuricAcid), 1.6f);
+            Assert.Less(bottle.Moles(Molecules.Water), 0.5f);
         }
 
         [Test]
