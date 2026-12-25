@@ -9,10 +9,11 @@ namespace com.ethnicthv.chemlab.engine.mixture
     /// </summary>
     public static class Spatter
     {
-        // How many times its own volume a liquid mixes with at first. Estimated: a light one stays at the top, a heavy one falls
-        // through the other
+        // How many times its own volume a liquid mixes with at first. Estimated: a light one stays at the top, one that is this much
+        // heavier, in grams for a liter, falls through the other
         private const float LightReach = 1;
         private const float HeavyReach = 10;
+        private const double HeavyDifference = 250;
 
         /// <summary>
         /// Call it before the liquids are mixed, once for each part of a pour, as it mixes a copy. It changes neither of them.
@@ -23,7 +24,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         {
             if (poured == null || target == null || pouredVolume <= 0 || targetVolume <= 0) return 0;
 
-            var reach = GetLiquidMass(poured) > GetLiquidMass(target) ? HeavyReach : LightReach;
+            var reach = GetReach(poured, target);
             var (mixture, volume) = Mixture.Mix(new Dictionary<Mixture, float>
             {
                 { poured.Copy(), pouredVolume },
@@ -42,6 +43,13 @@ namespace com.ethnicthv.chemlab.engine.mixture
             }
 
             return steam;
+        }
+
+        /// <returns> How many times its own volume of the target the poured liquid mixes with at once </returns>
+        internal static float GetReach(Mixture poured, Mixture target)
+        {
+            var heavier = Math.Clamp((GetLiquidMass(poured) - GetLiquidMass(target)) / HeavyDifference, 0, 1);
+            return (float)(LightReach + (HeavyReach - LightReach) * heavier);
         }
 
         // Of a liter, in grams

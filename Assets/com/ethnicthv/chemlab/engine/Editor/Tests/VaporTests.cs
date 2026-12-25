@@ -180,6 +180,84 @@ namespace com.ethnicthv.chemlab.engine.tests
             Assert.IsNull(worst);
         }
 
+        // In atmospheres
+        private static float GetPressure(Mixture mixture, Molecule molecule)
+        {
+            return mixture.GetVapor().GetValueOrDefault(molecule) * 0.0820574f * mixture.GetTemperature();
+        }
+
+        [Test]
+        public void OilOnWater_GivesAsMuchVaporAsAlone()
+        {
+            var pure = GetPressure(Mixture.Pure(Molecules.Benzene), Molecules.Benzene);
+            var layers = new Bottle(50, new[] { (Molecules.Benzene, 1.1f) }).Mixture;
+            Assert.AreEqual(pure, GetPressure(layers, Molecules.Benzene), pure * 0.05f);
+            Assert.AreEqual(0, GetPressure(layers, Molecules.Water), "the oil covers it");
+
+            var chloroform = new Bottle(50, new[] { (Molecules.Chloroform, 1.1f) }).Mixture;
+            Assert.Greater(GetPressure(chloroform, Molecules.Water), 0.02f, "the oil is below");
+        }
+
+        // It has the same pressure as the layer that it would just make
+        [Test]
+        public void WaterFullOfBenzene_SmellsAsBenzene()
+        {
+            var pure = GetPressure(Mixture.Pure(Molecules.Benzene), Molecules.Benzene);
+            Assert.That(GetPressure(new Bottle((Molecules.Benzene, 0.0227f)).Mixture, Molecules.Benzene) / pure, Is.InRange(0.6f, 1));
+        }
+
+        [Test]
+        public void Spirit_BurnsWhenItIsWarm()
+        {
+            // 40 parts of a hundred of the volume
+            var spirit = new Bottle(33.3f, new[] { (Molecules.Ethanol, 6.85f) }).Mixture;
+            double Burnable(float celsius)
+            {
+                spirit.SetTemperature(celsius + Celsius);
+                return GasDanger.GetBurnable(spirit.GetVapor(), celsius + Celsius);
+            }
+
+            TestContext.WriteLine("at 25: " + Burnable(25));
+            Assert.Less(Burnable(15), 1);
+            Assert.Greater(Burnable(35), 1);
+            Assert.Greater(GasDanger.GetBurnable(Mixture.Pure(Molecules.Benzene).GetVapor(), 298.15), 1);
+        }
+
+        // Published in torr: https://ordspub.epa.gov/ords/guideme_ext/guideme_ext/guideme/file/hydrochloric%20acid.pdf
+        [TestCase(6, 20, 0.0903f)]
+        [TestCase(12, 20, 11.75f)]
+        [TestCase(12, 40, 44.1f)]
+        [TestCase(15.88f, 20, 114.8f)]
+        [TestCase(15.88f, 30, 201.4f)]
+        public void HydrochloricAcid_FumesAsMeasured(float molality, float celsius, float torr)
+        {
+            var moles = molality * 50 * Molecules.Water.GetMass() / 1000;
+            var acid = new Bottle(50, new[] { (Molecules.Proton, moles), (Molecules.Chloride, moles) }).Mixture;
+            acid.SetTemperature(celsius + Celsius);
+            Assert.AreEqual(torr, GetPressure(acid, Molecules.HydrochloricAcid) * 760, torr * 0.1f);
+        }
+
+        [Test]
+        public void FumingAcid_GetsThinnerAndStaysNeutral()
+        {
+            var bottle = new Bottle(35, new[] { (Molecules.Proton, 12f), (Molecules.Chloride, 12f) });
+            var taken = 0f;
+            bottle.Mixture.LoseGas(600, (molecule, moles) => taken += molecule == Molecules.HydrochloricAcid ? moles : 0);
+            Assert.Greater(taken, 0.01f);
+            Assert.AreEqual(12 - taken, bottle.Mixture.GetMoles(Molecules.Chloride), 1E-4f);
+            Assert.AreEqual(0, bottle.TotalCharge(), 1E-4f);
+            Assert.Greater(GasDanger.GetHarm(bottle.Mixture.GetVapor(), 298.15, out var worst), 100);
+            Assert.AreSame(Molecules.HydrochloricAcid, worst);
+            Assert.IsFalse(new Bottle((Molecules.Proton, 0.5f), (Molecules.Chloride, 0.5f)).Mixture.GetVapor().ContainsKey(Molecules.HydrochloricAcid));
+        }
+
+        [Test]
+        public void DissolvedGas_IsInTheVapor()
+        {
+            var ammonia = new Bottle((Molecules.Ammonia, 5)).Mixture;
+            Assert.That(GetPressure(ammonia, Molecules.Ammonia), Is.InRange(0.03f, 0.2f));
+        }
+
         [Test]
         public void Vapor_IsTakenOut()
         {

@@ -120,6 +120,34 @@ namespace com.ethnicthv.chemlab.engine.tests
             Assert.AreEqual(0.1f, volume);
         }
 
+        // Both have to say the same about what boils
+        [TestCase(0.00005f)]
+        [TestCase(0.001f)]
+        [TestCase(0.005f)]
+        public void AcidIntoWater_DoesNotBoil(float acid)
+        {
+            var (water, volume) = (Mixture.Pure(Molecules.Water), 0.1f);
+            Assert.AreEqual(0, Spatter.FindSteam(Mixture.Pure(Molecules.SulfuricAcid), acid, water, volume));
+            var part = UnmixedPart.Create(water, ref volume, Mixture.Pure(Molecules.SulfuricAcid), acid);
+            for (var i = 0; i < 40; i++)
+            {
+                Assert.IsNull(part.Simulate(Tick, out _));
+                Assert.Less(part.Mixture.GetTemperature(), 273.15f + 90);
+                if (!part.Exchange(water, ref volume, 0.05f)) break;
+            }
+        }
+
+        [Test]
+        public void WaterIntoAcid_Boils()
+        {
+            var (acid, volume) = (Mixture.Pure(Molecules.SulfuricAcid), 0.1f);
+            var steam = Spatter.FindSteam(Mixture.Pure(Molecules.Water), 0.001f, acid, volume);
+            var part = UnmixedPart.Create(acid, ref volume, Mixture.Pure(Molecules.Water), 0.001f);
+            Assert.Greater(steam, 0);
+            var gas = part.Simulate(Tick, out var gasVolume);
+            Assert.AreEqual(steam, gas.GetMoles(Molecules.Water) * gasVolume, steam * 0.05f);
+        }
+
         [Test]
         public void HeavyLiquid_Sinks()
         {

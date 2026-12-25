@@ -20,9 +20,6 @@ namespace com.ethnicthv.chemlab.engine.mixture
         // Estimated: a drop is mixed after two seconds of strong stirring
         private const double StirredGrowth = 5;
 
-        // How much of the liquid a drop takes with it when it falls in, compared to itself. Estimated
-        private const float FirstReach = 1;
-
         // From this part of all the liquid on, there is no difference to be seen
         private const double MostPart = 0.95;
 
@@ -58,6 +55,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         public static UnmixedPart Create(Mixture liquid, ref float volume, Mixture added, float addedVolume)
         {
             if (addedVolume < SmallestVolume || addedVolume > MostPoured * volume) return null;
+            if (addedVolume * (1 + Spatter.GetReach(added, liquid)) > MostPart * (volume + addedVolume)) return null;
             var part = new UnmixedPart { IsHeavier = added.GetMassPerLiter() > liquid.GetMassPerLiter() };
             var (all, total) = Mixture.Mix(new Dictionary<Mixture, float> { { liquid, volume }, { added, addedVolume } });
             //Note: oil and water have layers of their own
@@ -72,7 +70,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// <returns> false if that stirs everything up. Then nothing is changed, and all of it has to be mixed </returns>
         public bool TryAdd(Mixture liquid, ref float volume, Mixture added, float addedVolume)
         {
-            if (Volume + addedVolume * (1 + FirstReach) > MostPart * (volume + Volume + addedVolume)) return false;
+            if (Volume + addedVolume * (1 + Spatter.GetReach(added, liquid)) > MostPart * (volume + Volume + addedVolume)) return false;
             if (addedVolume > MostPoured * (volume + Volume)) return false;
             IsHeavier = added.GetMassPerLiter() > liquid.GetMassPerLiter();
             Join(liquid, ref volume, added, addedVolume);
@@ -81,7 +79,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         private void Join(Mixture liquid, ref float volume, Mixture added, float addedVolume)
         {
-            var drawn = Math.Min(volume, addedVolume * FirstReach);
+            var drawn = Math.Min(volume, addedVolume * Spatter.GetReach(added, liquid));
             var parts = new Dictionary<Mixture, float>();
             if (Mixture != null) parts.Add(Mixture, Volume);
             parts.Add(liquid, drawn);

@@ -119,6 +119,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         /// <summary>
         /// Whether a flame or a spark sets the air on fire. With too much of the gas there is not enough oxygen for it.
+        /// That is for a closed room or vessel: at an open vessel the edge of such a vapor burns, so there <see cref="GetBurnable"/> counts.
         /// </summary>
         /// <param name="air"> See <see cref="GetHarm"/> </param>
         public static bool CanBurn(IReadOnlyDictionary<Molecule, float> air, double temperature)
