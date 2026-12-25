@@ -16,9 +16,10 @@ namespace com.ethnicthv.chemlab.engine.molecule
         //Note: the latent heats are measured at the boiling point or near it, most of them from https://webbook.nist.gov. Oxygen,
         // bromine, iodine, hydrogen and ammonia are from https://en.wikipedia.org/wiki/Enthalpy_of_vaporization. The one of acetic acid is
         // small as its steam stays together in pairs. Without a value it is estimated, see Molecule.EstimateLatentHeat
+        //Note: the growth of the heat is chosen so that the vapor pressure is the one of steam tables, 0.0313 atmospheres at 25 degrees
         public static readonly Molecule Water = Builder().ID("water")
             .Structure(Formula.Deserialize("linear:HOH")).BoilingPoint(100.0F).Density(1000.0F)
-            .SpecificHeatCapacity(4160.0F).LatentHeat(40650.0F).Tag(MoleculeTag.Solvent)
+            .SpecificHeatCapacity(4160.0F).LatentHeat(40650.0F).VaporHeatGrowth(52).Tag(MoleculeTag.Solvent)
             .Build();
 
         public static readonly Molecule Proton = Builder().ID("proton")
@@ -819,6 +820,11 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule IronTrihydroxide = Builder().ID("iron_III_hydroxide")
             .Structure(Formula.Deserialize("linear:Fe^3.O^-1.O^-1.O^-1")).Density(4250f)
             .SolubilityProduct(2.8E-39).Color(unchecked((int)0xFFA0501E)).Build();
+
+        //Note: the same as the solid above, but another formula, as nothing else tells them apart
+        public static readonly Molecule IronHydroxideColloid = Builder().ID("iron_III_hydroxide_colloid")
+            .Structure(Formula.Deserialize("linear:OFe(O)O")).Density(4250f).MolarHeatCapacity(100f).Colloid()
+            .Color(unchecked((int)0xF0801E0A)).ColorStrength(15).Build();
 
         public static readonly Molecule CopperCarbonate = Builder().ID("copper_II_carbonate")
             .Structure(Formula.Deserialize("linear:Cu^2.O^-1C(=O)O^-1")).Density(3900f)

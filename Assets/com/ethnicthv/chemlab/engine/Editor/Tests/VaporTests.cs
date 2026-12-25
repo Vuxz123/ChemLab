@@ -80,8 +80,8 @@ namespace com.ethnicthv.chemlab.engine.tests
                 return lost;
             }
 
-            //Note: the law of Raoult, with every ion as a particle
-            Assert.AreEqual(50 / 60f, Lost(5) / Lost(1E-6f), 0.001f);
+            // 5.55 moles in a kilogram of water, table 16 of https://srd.nist.gov/jpcrdreprint/1.3253108.pdf
+            Assert.AreEqual(0.781f, Lost(5) / Lost(1E-6f), 0.001f);
         }
 
         [Test]

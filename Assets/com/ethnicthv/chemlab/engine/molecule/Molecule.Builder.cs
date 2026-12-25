@@ -135,6 +135,22 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 }
             }
 
+            /// <summary> See <see cref="Molecule.IsColloid"/> </summary>
+            public Builder Colloid()
+            {
+                _molecule.IsColloid = true;
+                return BoilingPointInKelvins(float.MaxValue);
+            }
+
+            /// <summary>
+            /// How much more heat it takes to become vapor for each kelvin below the boiling point, in J for a mole.
+            /// </summary>
+            public Builder VaporHeatGrowth(double growth)
+            {
+                _molecule._vaporHeatGrowth = growth;
+                return this;
+            }
+
             /// <param name="solubility"> How much of a salt dissolves in water at 25 degrees, in grams for 100 ml </param>
             public Builder Solubility(double solubility)
             {

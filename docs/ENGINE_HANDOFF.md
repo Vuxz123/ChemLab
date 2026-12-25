@@ -47,6 +47,7 @@ The commits after `6a14889`, oldest first by topic:
 - Vapor below the boiling point, data for toxic and burnable gases, spatter, a drop that is not mixed yet.
 - Boiling of mixtures: azeotropes, salt water, steam distillation, condensates with dissolved gases, dew point.
 - Boiling of strong acids and lye.
+- Strong salt water (`SaltWater`), the vapor pressure of cool water, and the iron(III) hydroxide colloid (`ColloidReactions`).
 
 | Boiling | Engine | Measured |
 |---|---|---|
@@ -55,6 +56,8 @@ The commits after `6a14889`, oldest first by topic:
 | Hydrobromic acid, azeotrope (fitted, not predicted) | 47.2 %, 124.8 °C | 47.5 to 47.6 %, 124.3 to 126 °C |
 | Sulfuric acid, where it ends | 98.7 %, 335 °C | 98 to 98.3 %, 337 to 338 °C |
 | 50 % sodium hydroxide | about 147 °C | about 143 °C |
+| Calcium chloride, 10 to 69 % (fitted from 20 % on) | within 1 °C | 101.4 to 160.5 °C |
+| Table salt, saturated | within 0.8 °C | 108.7 °C |
 
 The acid and lye tables are from [Perry's Chemical Engineers' Handbook, chapter 2](https://terpconnect.umd.edu/~nsw/chbe301/chap02.pdf). Other sources stand in the comments next to the values.
 
@@ -78,14 +81,16 @@ Changed behavior that quests may notice:
 
 ## Known limits
 
-- **Salts hold water back only by their number of particles, at most by a quarter.** Very concentrated CaCl2 and the like boil too early. This is the suggested next step.
+- `SaltWater` has measured tables for 14 salts at 25 °C. All others hold water back only by their number of particles, at most by a quarter. How the hold fades with heat is fitted to calcium chloride and estimated for the others.
+- Crystals grow at a chosen speed, so salt water that is heated very fast gets hotter than it should before it is dry. With less than 0.001 mol of water for a mole of crystals it counts as dry.
 - Organic liquids among each other are ideal, so they have no azeotropes without water. The water in an organic layer is known only for ethyl acetate.
 - No superheating, and no fractionating column: one distillation is one step.
-- Gas that finds no fresh condensate is lost. The vapor pressure of water at 25 °C is about 18 % too high.
+- Gas that finds no fresh condensate is lost. The vapor pressure of water is within 3 % of the steam tables from 0 to 100 °C, the one of other liquids still has a constant heat of vaporization.
 - An `Underlayer` has only two liquids and one boundary, and cannot exist together with an `UnmixedPart`.
 - `Pressure` is one value for all gases together, not one for each.
 - Estimated: potassium hydroxide and other strong bases count as NaOH; the first width of the boundary in `Underlayer` (1.5 mm, chosen so that the brown ring is visible); hydrobromic acid below 32 %; the pressure of pure nitric acid at 100 °C; many speeds of organic and redox reactions (see their comments).
-- Iron(III) chloride does not make its brown colloid when boiled, and diazonium salts do not react with cyanide or fluoride.
+- Colloid of iron(III) hydroxide (`Molecules.IronHydroxideColloid`, `iron_III_hydroxide_colloid`, written Fe(OH)3 without an arrow): the energy that makes it slow when cold is from the summary of a paper, the speed in boiling water and the amounts of salt that make it sink are estimated. It never forms below 50 °C. `Molecule.IsColloid` is there for an effect such as the visible way of a light (Tyndall), nothing shows that yet. Other colloids do not exist.
+- Diazonium salts do not react with cyanide or fluoride.
 
 ## Tests
 
@@ -95,7 +100,8 @@ Unity 6000.4.6f1, edit mode, assemblies `Chemlab.Engine.Tests` and `Chemlab.Clie
 Unity -batchmode -nographics -projectPath <project> -runTests -testPlatform EditMode -assemblyNames Chemlab.Engine.Tests -testResults <file.xml> -logFile <file.log>
 ```
 
-- At `6ccf8dd` all 1167 engine tests and 683 client tests passed. The latest boiling work was not tried by hand in the running game.
+- With the salt water and the colloid all 1198 engine tests and 975 client tests passed. The boiling work and the colloid were not tried by hand in the running game.
+- The client tests that show the screen (`Laboratory_CanBePlayed`, `Notebook_WorksOnAScreen`) need graphics, so leave out `-nographics` for them.
 - One project can only be open in one Unity at a time. Use a separate worktree or copy if the editor is open.
 - `TickBenchmark` prints lines with `BENCH` and takes about a minute. Compare before and after changes to code that runs each tick.
 - `Bottle` in the tests keeps its temperature only during `Wait`. Mixing strong acids with water heats them and may boil water off; make the acid from its ions if the exact content matters.
@@ -103,6 +109,7 @@ Unity -batchmode -nographics -projectPath <project> -runTests -testPlatform Edit
 Traps that cost time:
 
 - Something with 0 moles must not count as a boiling liquid, or boiling never ends.
+- Contents, crystals too, are for a liter of the liquid. While the last drop shrinks its concentrations stay the same and the crystals go to infinity, so compare it with the crystals and not with a fixed number.
 - Steam has to go back into the liquid with its own composition, or the azeotrope moves.
 
 ## Conventions
