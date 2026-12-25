@@ -10,7 +10,7 @@ Viết ngày 2026-12-25, tại commit `f699136` của nhánh `feature/notebook-u
 ## Đã xong
 - Toàn bộ giao diện chuyển từ uGUI sang UI Toolkit: màn hình chính, tạm dừng, cài đặt, HUD, menu tùy chọn, hộp thoại, các trang và cửa sổ thông tin. Scene chơi là `Assets/Scenes/MainScene 1.unity`, scene xem thử là `NotebookPreview.unity`.
 - Giao diện không nói trong bình có gì, bao nhiêu hay nóng bao nhiêu.
-- Bỏ "Add to Bottle" ở trang Compounds và hộp thoại Pour (gõ số mL). Còn "Pour All", các mức mL có sẵn và "Fill up".
+- Bỏ "Add to Bottle" ở trang Compounds và hộp thoại Pour (gõ số mL). Còn "Pour All" và "Fill up"; các mức mL có sẵn đã bỏ ở phần đo đạc (`7fd0a8e`).
 - Bảng phấn viết ngay khi chọn bình, phần chưa biết là `?`. Chạm phấn vào bảng để khai chất đó.
 
 Test client tại `f699136`: 912/912 qua.

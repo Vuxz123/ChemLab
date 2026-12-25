@@ -66,7 +66,8 @@ Ready in the engine, but not used by `client` as of `6ccf8dd`:
 - `ElectricCell`: batteries, electrolysis, plating and corrosion.
 - `GasDanger` with `Mixture.GetVapor()`: how toxic or burnable the air is.
 - `Spatter.FindSteam`: how much steam a dangerous pour makes.
-- `Mixture.GetDewPoint(pressure)`: for the thermometer of a still. NaN if nothing condenses.
+
+`Mixture.GetDewPoint(pressure)` is used by the thermometer of the still since `7fd0a8e`. What the game plans to do with the others is in `docs/handoff-gameplay.md`.
 
 Changed behavior that quests may notice:
 
