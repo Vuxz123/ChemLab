@@ -56,7 +56,7 @@ Số đo được tính ở màn hình 1920x1080 và tự co theo màn hình. C�
 | Ô tìm kiếm | `<lab:LabField class="lab-search">` |
 | Hàng trong danh sách | `lab-row` với `lab-row__text` và `lab-row__detail`; danh sách dài dùng `ListView` |
 | Tên, giá trị, đơn vị | `<lab:PropertyRow>` (`lab-property`) |
-| Tag, công tắc, lựa chọn | `lab-tag`, `lab-toggle`, `lab-dropdown` |
+| Tag, công tắc, lựa chọn, thanh kéo | `lab-tag`, `lab-toggle`, `lab-dropdown`, `lab-slider` |
 | Hộp thoại, bảng nổi | `lab-window` |
 | Lớp tối chặn click sau hộp thoại | `lab-shade` |
 | Menu tùy chọn, thông báo ngắn | `lab-menu`, `lab-toast` |
@@ -92,6 +92,14 @@ Số đo được tính ở màn hình 1920x1080 và tự co theo màn hình. C�
 - Mọi cửa sổ phải nằm trong cùng một phần tử cha, để cửa sổ nào cũng lên trước được.
 - Nội dung thay đổi theo thời gian thì đọc lại bằng `schedule` khi đang mở, dừng trong `OnHidden`. Cập nhật hàng có sẵn thay vì tạo lại, để không mất focus và chỗ đang cuộn.
 - Hỗn hợp tính bằng mol trên lít. Nhân với thể tích một lần rồi viết bằng `Amount.WriteMoles`.
+
+## Menu của game
+
+- `GameShell` giữ màn mở đầu, menu tạm dừng, cài đặt, bảng phím và hộp xác nhận. Phím Esc luôn đi qua `GameShell.GoBack`.
+- Cài đặt mới: thêm vào `GameSettings`, đọc giá trị đã lưu có kiểm tra giới hạn, rồi thêm một hàng trong `SettingsDialog`. Có tác dụng ngay, không cần nút lưu.
+- Phím mới trong `GameInteract` phải có một dòng trong `ControlsDialog.Keys`, có test kiểm tra.
+- Việc không hoàn tác được thì hỏi bằng `ConfirmDialog.Ask`. Màn mà Esc không được đóng thì trả về `CanBeLeft => false`.
+- Khi tạm dừng `Time.timeScale` bằng 0, nên chuyển động của UI không được dùng `Time.deltaTime`.
 
 ## Không được
 

@@ -27,11 +27,14 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             screen.OnShown();
         }
 
+        /// <summary>
+        /// Close the uppermost screen, unless it has to be answered.
+        /// </summary>
         /// <returns> false if none is open </returns>
         public bool TryCloseTop()
         {
             if (!IsViewOpen) return false;
-            Close(Top);
+            if (Top.CanBeLeft) Close(Top);
             return true;
         }
 

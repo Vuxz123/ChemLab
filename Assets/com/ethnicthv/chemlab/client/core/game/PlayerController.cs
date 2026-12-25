@@ -81,7 +81,7 @@ namespace com.ethnicthv.chemlab.client.core.game
             Cursor.lockState = IsCaptured ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !IsCaptured;
 
-            if (IsCaptured) Turn(actions.MouseMove.ReadValue<Vector2>() * degreesPerPixel);
+            if (IsCaptured) Turn(actions.MouseMove.ReadValue<Vector2>() * (degreesPerPixel * GameSettings.MouseSensitivity));
             var input = !IsCaptured || isTyping ? Vector2.zero : actions.Walk.ReadValue<Vector2>();
             Walk(input, actions.Run.IsPressed());
         }

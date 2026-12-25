@@ -5,6 +5,7 @@
         "Chemlab.Client",
         "Chemlab.Client.Editor",
         "Chemlab.Engine",
+        "Unity.InputSystem",
         "Unity.Serialization",
         "Unity.TextMeshPro",
         "UnityEngine.UI",

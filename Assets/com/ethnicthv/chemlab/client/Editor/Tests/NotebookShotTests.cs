@@ -124,6 +124,15 @@ namespace com.ethnicthv.chemlab.client.tests
                 ShowHud(preview, null, null, null, 1);
                 preview.ShowMarker(new Vector3(3, 0.5f, 5), LongName);
             });
+            yield return ("title", preview.ShowTitle);
+            yield return ("pause", () => ShowShell(preview, null));
+            yield return ("settings", () => ShowShell(preview, preview.Shell.Settings));
+            yield return ("controls", () => ShowShell(preview, preview.Shell.Controls));
+            yield return ("confirm", () =>
+            {
+                ShowShell(preview, null);
+                preview.Shell.Confirm.Ask(UiText.AgainTitle, UiText.NothingIsSaved, UiText.StartAgain, null);
+            });
             yield return ("options", () =>
             {
                 preview.ShowLaboratory();
@@ -204,6 +213,13 @@ namespace com.ethnicthv.chemlab.client.tests
             foreach (var molecule in others) vessel.GetMixture().AddMoles(molecule, amount /= 3, out _);
             preview.Content.SetupMixtureToDisplay(vessel);
             preview.Content.OpenPanel();
+        }
+
+        private static void ShowShell(NotebookPreview preview, Dialog dialog)
+        {
+            preview.ShowLaboratory();
+            preview.Shell.Pause.OpenPanel();
+            dialog?.OpenPanel();
         }
 
         private static void ShowMolecule(NotebookPreview preview, Molecule molecule)

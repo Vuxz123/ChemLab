@@ -46,7 +46,8 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             var focused = Root.focusController.focusedElement as VisualElement;
             var index = focused == null ? -1 : parts.FindIndex(part => part == focused || part.Contains(focused));
             var isTab = move.direction is NavigationMoveEvent.Direction.Next or NavigationMoveEvent.Direction.Previous;
-            if (!isTab && index >= 0 && parts[index] is (TextField or BaseVerticalCollectionView))
+            var isSideways = move.direction is NavigationMoveEvent.Direction.Left or NavigationMoveEvent.Direction.Right;
+            if (!isTab && index >= 0 && (parts[index] is (TextField or BaseVerticalCollectionView) || isSideways && parts[index] is Slider))
             {
                 //Note: they use the arrow keys themselves
                 Root.focusController.IgnoreEvent(move);

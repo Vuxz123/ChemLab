@@ -1,0 +1,84 @@
+.shell__menu {
+    width: 440px;
+}
+
+.shell__wide {
+    width: 760px;
+}
+
+.shell__title {
+    margin-bottom: var(--space-3);
+}
+
+.shell__button {
+    margin-top: var(--space-3);
+}
+
+.shell__text {
+    margin: var(--space-3) 0 0 0;
+    padding: 0;
+    white-space: normal;
+}
+
+.controls__row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 44px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--line);
+}
+
+.controls__keys {
+    width: 170px;
+    flex-shrink: 0;
+    flex-direction: row;
+}
+
+.controls__action {
+    flex-shrink: 1;
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+}
+
+.settings__row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 60px;
+}
+
+.settings__label {
+    width: 200px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.settings__value {
+    width: 90px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-right;
+}
+
+.settings__size {
+    flex-grow: 1;
+    margin: 0;
+}
+
+.settings__toggle {
+    margin: var(--space-3) 0 0 0;
+}
+
+.title {
+    width: 640px;
+}
+
+.title__content {
+    padding: var(--space-6);
+}
+
+.title__text {
+    margin-bottom: var(--space-4);
+}

@@ -1,0 +1,30 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:lab="com.ethnicthv.chemlab.client.ui.notebook">
+    <Style src="Dialogs.uss" />
+    <Style src="Shell.uss" />
+    <ui:VisualElement class="dialog">
+        <ui:VisualElement class="lab-shade" />
+        <ui:VisualElement name="window" class="lab-window shell__wide">
+            <ui:Label text="Settings" class="lab-title" />
+            <ui:VisualElement class="settings__row">
+                <ui:Label text="Sound" class="settings__label" />
+                <ui:Slider name="volume" low-value="0" high-value="100" class="lab-slider" />
+                <ui:Label class="settings__value" />
+            </ui:VisualElement>
+            <ui:VisualElement class="settings__row">
+                <ui:Label text="Mouse speed" class="settings__label" />
+                <ui:Slider name="mouse" class="lab-slider" />
+                <ui:Label class="settings__value" />
+            </ui:VisualElement>
+            <ui:VisualElement class="settings__row">
+                <ui:Label text="Screen" class="settings__label" />
+                <ui:DropdownField name="size" class="lab-dropdown settings__size" />
+            </ui:VisualElement>
+            <ui:Toggle name="full-screen" text="Full screen" class="lab-toggle settings__toggle" />
+            <ui:Toggle name="motion" text="Move the head while walking" class="lab-toggle settings__toggle" />
+            <ui:VisualElement class="dialog__buttons">
+                <ui:Button name="reset-button" text="Usual settings" class="lab-button" />
+                <ui:Button name="cancel-button" text="Close" class="lab-button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -41,6 +41,8 @@
                         <ui:Toggle text="Focus" class="lab-toggle is-focus" />
                         <ui:Toggle text="Disabled" class="lab-toggle" enabled="false" />
                     </ui:VisualElement>
+                    <ui:Slider low-value="0" high-value="100" value="40" class="lab-slider" />
+                    <ui:Slider low-value="0" high-value="100" value="70" class="lab-slider is-focus" />
                     <ui:DropdownField choices="Celsius,Kelvin" index="0" class="lab-dropdown" />
                 </ui:VisualElement>
                 <ui:VisualElement class="gallery__column">

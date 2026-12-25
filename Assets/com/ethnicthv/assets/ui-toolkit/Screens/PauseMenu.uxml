@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:lab="com.ethnicthv.chemlab.client.ui.notebook">
+    <Style src="Dialogs.uss" />
+    <Style src="Shell.uss" />
+    <ui:VisualElement class="dialog">
+        <ui:VisualElement class="lab-shade" />
+        <ui:VisualElement name="window" class="lab-window shell__menu">
+            <ui:Label text="Paused" class="lab-title shell__title" />
+            <ui:Button name="cancel-button" text="Resume" class="lab-button lab-button--primary shell__button" />
+            <ui:Button name="settings-button" text="Settings" class="lab-button shell__button" />
+            <ui:Button name="controls-button" text="Controls" class="lab-button shell__button" />
+            <ui:Button name="again-button" text="Start over" class="lab-button shell__button" />
+            <ui:Button name="quit-button" text="Quit" class="lab-button shell__button" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

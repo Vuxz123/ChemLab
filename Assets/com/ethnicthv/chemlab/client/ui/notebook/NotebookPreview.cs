@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using com.ethnicthv.chemlab.client.api.core;
 using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.engine.molecule;
@@ -32,6 +33,8 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         [SerializeField] private VisualTreeAsset content;
         [SerializeField] private VisualTreeAsset compound;
         [SerializeField] private VisualTreeAsset element;
+        [Tooltip("Of the title, the pause menu and what they open")]
+        [SerializeField] private VisualTreeAsset[] shell;
         [SerializeField] private Transform cameraBox;
         [SerializeField] private Camera moleculeCamera;
 
@@ -60,6 +63,8 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public ContentWindow Content { get; private set; }
         public CompoundWindow Compound { get; private set; }
         public ElementWindows Elements { get; private set; }
+
+        public GameShell Shell { get; private set; }
 
         public CompoundsScreen Compounds { get; private set; }
 
@@ -95,7 +100,15 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             var options = new VisualElement();
             root.Add(options);
             Options = new OptionsMenu(options, _stack);
+            Shell = new GameShell(name => Add(root, shell.First(asset => asset.name == name)), _stack, new MonitorModes(),
+                ShowTitle, () => { });
             ShowMenu();
+        }
+
+        public void ShowTitle()
+        {
+            ShowLaboratory();
+            _stack.Open(Shell.Title);
         }
 
         private void AddHud(VisualElement root)

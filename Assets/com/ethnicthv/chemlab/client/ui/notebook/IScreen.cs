@@ -9,6 +9,9 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
     {
         public VisualElement Root { get; }
 
+        /// <summary> Whether the escape key closes it </summary>
+        public bool CanBeLeft => true;
+
         /// <summary> It is now the uppermost one: opened, or no longer covered by another </summary>
         public void OnShown();
 

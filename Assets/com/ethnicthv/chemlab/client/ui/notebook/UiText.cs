@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace com.ethnicthv.chemlab.client.ui.notebook
 {
     /// <summary>
@@ -31,10 +33,18 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public const string ChooseReaction = "Choose a reaction to write";
         public const string NothingReacts = "Nothing reacts right now";
 
+        public const string Quit = "Quit";
+        public const string QuitTitle = "Quit the game?";
+        public const string StartAgain = "Start over";
+        public const string AgainTitle = "Start with a new laboratory?";
+        public const string NothingIsSaved = "The game cannot save yet. Everything in the laboratory will be lost.";
+
         public static string Solid(string amount) => $"solid, {amount}";
         public static string Several(int count) => $"{count} of them";
         public static string AtMost(string amount) => $"At most {amount}";
         public static string OnlyThere(string amount) => $"There are only {amount}";
         public static string OnlyRoomFor(string amount) => $"There is only room for {amount}";
+        public static string ScreenSize(Vector2Int size) => $"{size.x} x {size.y}";
+        public static string Percent(float value) => $"{Mathf.RoundToInt(value)} %";
     }
 }

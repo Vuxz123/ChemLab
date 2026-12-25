@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.renderer;
 using com.ethnicthv.chemlab.client.editor;
@@ -50,6 +51,7 @@ namespace com.ethnicthv.chemlab.client.tests
 
             yield return Options_AreWhereTheyLook();
             yield return Dialog_KeepsTheFocus();
+            yield return Settings_WorkWithTheKeyboard();
             yield return Windows_AreMovedAndRaised();
             yield return CompoundWindow_SharesTheCamera();
             yield return Content_IsRefreshedWhileOpen();
@@ -64,6 +66,7 @@ namespace com.ethnicthv.chemlab.client.tests
             foreach (var state in new[] { "Hover", "Focus" })
             {
                 yield return Input_LooksLikeInTheGallery(() => new LabField(), "unity-base-text-field", "unity-base-text-field__input", state);
+                yield return Input_LooksLikeInTheGallery(() => Style(new Slider(0, 100), "lab-slider"), "unity-base-slider", "unity-base-slider__dragger", state);
                 yield return Input_LooksLikeInTheGallery(() => Style(new Toggle(), "lab-toggle"), "unity-toggle", "unity-toggle__checkmark", state);
                 yield return Input_LooksLikeInTheGallery(() => Style(new DropdownField(), "lab-dropdown"), "unity-base-popup-field",
                     "unity-base-popup-field__input", state);
@@ -239,6 +242,27 @@ namespace com.ethnicthv.chemlab.client.tests
             yield return Settle();
             Check(thing.GetName() == "New" && !stack.IsViewOpen, "the enter key does not finish the dialog");
             layer.RemoveFromHierarchy();
+        }
+
+        private IEnumerator Settings_WorkWithTheKeyboard()
+        {
+            var (settings, volume) = (Preview.Shell.Settings, GameSettings.Volume);
+            GameSettings.Volume = 0.5f;
+            settings.OpenPanel();
+            yield return Settle();
+            var slider = settings.Root.Q<Slider>("volume");
+            var focused = Root.focusController.focusedElement as VisualElement;
+            Check(focused != null && (focused == slider || slider.Contains(focused)), $"the settings start at {focused?.name}");
+            using (var move = NavigationMoveEvent.GetPooled(NavigationMoveEvent.Direction.Right))
+            {
+                move.target = focused;
+                focused?.SendEvent(move);
+            }
+
+            yield return Settle();
+            Check(GameSettings.Volume > 0.5f, "the arrow keys do not move a slider");
+            settings.ClosePanel();
+            GameSettings.Volume = volume;
         }
 
         private IEnumerator Windows_AreMovedAndRaised()
