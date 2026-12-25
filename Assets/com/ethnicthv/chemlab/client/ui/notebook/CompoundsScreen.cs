@@ -16,21 +16,15 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
     {
         private readonly ITranslator _translator;
         private readonly Func<IEnumerable<Molecule>> _getMolecules;
-        private readonly Button _addButton;
 
         public MoleculeView View { get; }
 
         /// <param name="getMolecules"> Asked each time the screen is shown </param>
-        /// <param name="addToBottle"> What the button does with the chosen one </param>
-        public CompoundsScreen(VisualElement root, ITranslator translator, Func<IEnumerable<Molecule>> getMolecules,
-            Action<Molecule> addToBottle) : base(root)
+        public CompoundsScreen(VisualElement root, ITranslator translator, Func<IEnumerable<Molecule>> getMolecules) : base(root)
         {
             _translator = translator;
             _getMolecules = getMolecules;
             View = root.Q<MoleculeView>();
-            _addButton = root.Q<Button>("add-button");
-            _addButton.SetEnabled(false);
-            _addButton.clicked += () => addToBottle(Selected);
         }
 
         public override void OnShown()
@@ -60,7 +54,6 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         {
             var details = CompoundDetails.Of(molecule);
             View.Show(molecule.GetFormula());
-            _addButton.SetEnabled(true);
             Root.Q<Label>("name").text = GetName(molecule);
             SetRow("formula", details.Formula);
             SetRow("structure", details.Structure);

@@ -24,7 +24,7 @@ namespace com.ethnicthv.chemlab.client.editor
         {
             "Hud", "ContentWindow", "CompoundWindow", "ElementWindow",
             "Menu", "Compounds", "NewCompound", "Reactions", "NewReaction", "Tools",
-            "PourDialog", "NameDialog", "AddToBottleDialog", "SearchDialog",
+            "PourDialog", "NameDialog", "SearchDialog",
             "TitleScreen", "PauseMenu", "SettingsDialog", "ControlsDialog", "ConfirmDialog"
         };
 

@@ -150,12 +150,6 @@ namespace com.ethnicthv.chemlab.client.tests
                 preview.Label.SetupPanel(new PreviewVessel("<b>Acid</b>", 1, 0));
                 preview.Label.OpenPanel();
             });
-            yield return ("add-to-bottle", () =>
-            {
-                preview.ShowLaboratory();
-                preview.AddToBottle.SetupPanel(longest.IsSolid() ? Molecules.Water : longest);
-                preview.AddToBottle.OpenPanel();
-            });
             yield return ("find", () =>
             {
                 preview.ShowLaboratory();

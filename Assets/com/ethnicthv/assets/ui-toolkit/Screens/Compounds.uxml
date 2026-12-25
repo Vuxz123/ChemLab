@@ -26,7 +26,6 @@
                 <ui:Label text="Tags" class="lab-section" />
                 <ui:VisualElement name="tags" class="page__tags" />
             </ui:ScrollView>
-            <ui:Button name="add-button" text="Add to bottle" class="lab-button lab-button--primary" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

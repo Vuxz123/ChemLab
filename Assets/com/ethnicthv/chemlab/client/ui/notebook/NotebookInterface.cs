@@ -33,7 +33,6 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
 
         public PourDialog Pour { get; }
         public NameDialog Label { get; }
-        public AddToBottleDialog AddToBottle { get; }
         public FindDialog Find { get; }
         public SubstanceDialog Substances { get; }
         public ReactionDialog Reactions { get; }
@@ -51,7 +50,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             Content = new ContentWindow(Add(windows, "ContentWindow"), Stack, ports.Translator, ports.GetVesselName, ShowCompound);
 
             Menu = new NotebookMenu(Add(AddLayer(root), "Menu"));
-            Compounds = new CompoundsScreen(AddPage("Compounds"), ports.Translator, Molecule.GetAllMolecules, OpenAddToBottle);
+            Compounds = new CompoundsScreen(AddPage("Compounds"), ports.Translator, Molecule.GetAllMolecules);
             Compounds.View.Setup(ports.CameraBox, ports.MoleculeCamera);
             NewCompound = new NewCompoundScreen(AddPage("NewCompound"), ports.Translator);
             NewCompound.View.Setup(ports.CameraBox, ports.MoleculeCamera);
@@ -78,8 +77,6 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             var dialogs = AddLayer(root);
             Pour = new PourDialog(Add(dialogs, "PourDialog"), Stack);
             Label = new NameDialog(Add(dialogs, "NameDialog"), Stack);
-            AddToBottle = new AddToBottleDialog(Add(dialogs, "AddToBottleDialog"), Stack, ports.FindBottles,
-                molecule => CompoundDetails.WriteName(ports.Translator, molecule));
             Find = new FindDialog(Add(dialogs, "SearchDialog"), Stack);
             Substances = new SubstanceDialog(Add(dialogs, "SearchDialog"), Stack);
             Reactions = new ReactionDialog(Add(dialogs, "SearchDialog"), Stack);
@@ -111,12 +108,6 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         {
             Compound.SetDisplayedMolecule(molecule);
             Compound.OpenPanel();
-        }
-
-        private void OpenAddToBottle(Molecule molecule)
-        {
-            AddToBottle.SetupPanel(molecule);
-            AddToBottle.OpenPanel();
         }
 
         private VisualElement AddPage(string screen) => Add(Menu.Root.Q("content"), screen);

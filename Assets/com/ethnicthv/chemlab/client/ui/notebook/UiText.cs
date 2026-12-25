@@ -1,4 +1,3 @@
-using System.Globalization;
 using UnityEngine;
 
 namespace com.ethnicthv.chemlab.client.ui.notebook
@@ -20,8 +19,6 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public const string Traces = "traces";
         public const string NotAnAmount = "Write a number above 0";
         public const string CannotPour = "This cannot be poured";
-        public const string NoEmptyBottle = "There is no empty container for it";
-        public const string ChooseBottle = "Choose what to put it in";
         public const string NotEmptyAnymore = "It is not empty anymore";
 
         public const string FindTitle = "Find";
@@ -63,8 +60,6 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public static string Several(int count) => $"{count} of them";
         public const string NotThatMuch = "There is not that much";
         public const string NotEnoughRoom = "There is not enough room for it";
-        public static string OnlyRoomFor(string amount) => $"There is only room for {amount}";
-        public static string At(string thing, float meters) => $"{thing}, {meters.ToString("0.0", CultureInfo.InvariantCulture)} m";
         public static string ScreenSize(Vector2Int size) => $"{size.x} x {size.y}";
         public static string NotAWholeNumber(int least) => $"Write a whole number, at least {least}";
         public static string IsAdded(string name) => $"{name} was added";

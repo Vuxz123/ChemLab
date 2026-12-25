@@ -10,7 +10,6 @@ namespace com.ethnicthv.chemlab.client.ui
     {
         public IPouringPanelController PouringPanelController { get; }
         public INamingPanelController NamingPanelController { get; }
-        public IAddMoleculePanelController AddMoleculePanelController { get; }
         public SubstanceDialog SubstancePanelController { get; }
         public FindDialog FindPanelController { get; }
         public ReactionDialog ReactionPanelController { get; }
@@ -19,7 +18,6 @@ namespace com.ethnicthv.chemlab.client.ui
         {
             PouringPanelController = notebook.Pour;
             NamingPanelController = notebook.Label;
-            AddMoleculePanelController = notebook.AddToBottle;
             SubstancePanelController = notebook.Substances;
             FindPanelController = notebook.Find;
             ReactionPanelController = notebook.Reactions;

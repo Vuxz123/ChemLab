@@ -28,7 +28,6 @@ namespace com.ethnicthv.chemlab.client.tests
         private readonly List<Molecule> _molecules = new();
         private FakeTranslator _translator;
         private CompoundsScreen _screen;
-        private Molecule _added;
 
         [SetUp]
         public void SetUp()
@@ -39,7 +38,7 @@ namespace com.ethnicthv.chemlab.client.tests
             _molecules.AddRange(new[] { Molecules.Water, Molecules.SulfuricAcid, Molecules.SodiumIon, Molecules.Copper });
             var root = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(
                 "Assets/com/ethnicthv/assets/ui-toolkit/Screens/Compounds.uxml").CloneTree();
-            _screen = new CompoundsScreen(root, _translator, () => _molecules, molecule => _added = molecule);
+            _screen = new CompoundsScreen(root, _translator, () => _molecules);
         }
 
         [Test]
@@ -148,12 +147,10 @@ namespace com.ethnicthv.chemlab.client.tests
         }
 
         [Test]
-        public void AddToBottle_WithoutASelection_IsDisabled()
+        public void Page_OnlyTellsAboutCompounds()
         {
-            Assert.IsFalse(_screen.Root.Q<Button>("add-button").enabledSelf);
-
             _screen.Select(Molecules.Water);
-            Assert.IsTrue(_screen.Root.Q<Button>("add-button").enabledSelf);
+            Assert.IsEmpty(_screen.Root.Query<Button>().ToList(), "substances come from the storeroom, not from here");
         }
 
         private bool IsVisible(string name) => _screen.Root.Q(name).style.display != DisplayStyle.None;

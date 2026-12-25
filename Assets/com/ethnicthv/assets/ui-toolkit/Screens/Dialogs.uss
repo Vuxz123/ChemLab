@@ -13,17 +13,6 @@
     max-height: 80%;
 }
 
-.dialog__title {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.dialog__list {
-    margin-top: var(--space-3);
-    max-height: 400px;
-}
-
 .dialog__buttons {
     flex-direction: row;
     flex-shrink: 0;

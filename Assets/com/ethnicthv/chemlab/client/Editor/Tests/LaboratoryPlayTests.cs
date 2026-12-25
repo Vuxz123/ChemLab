@@ -105,11 +105,6 @@ namespace com.ethnicthv.chemlab.client.tests
             yield return Wait();
             Check(Object.FindObjectsByType<BottleBehaviour>(FindObjectsSortMode.None).Length == before + 1, "there is no new tool");
 
-            Notebook.AddToBottle.SetupPanel(Molecules.Water);
-            Notebook.AddToBottle.OpenPanel();
-            Check(Notebook.AddToBottle.Shown.Count > 0, "no vessel can be filled");
-            yield return Shoot("game-add-to-bottle");
-            Manager.GoBack();
             Manager.GoBack();
             yield return Wait();
             Check(!Manager.IsViewOpen && Player.IsCaptured, "the escape key does not lead back from the menu");

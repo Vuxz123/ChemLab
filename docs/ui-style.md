@@ -79,7 +79,7 @@ Số đo được tính ở màn hình 1920x1080 và tự co theo màn hình. C�
 - Dữ liệu và việc cần làm truyền vào bằng delegate hoặc interface của game, để test không cần scene.
 - Đọc số bằng `Amount.TryRead` (nhận cả `1.5` và `1,5`). Người chơi viết mL, game tính bằng lít: dùng `Amount.ToLiters` và `Amount.WriteVolume`.
 - Nhập sai thì đặt `Error` của ô, nói rõ giới hạn, giữ hộp thoại mở. Vật có thể đã bị xóa trong lúc hộp thoại mở: kiểm tra bằng `IsGone`.
-- Enter trong ô nhập chỉ làm việc mà nút chính ghi rõ. Nếu còn phải chọn (như Add to bottle), Enter đưa focus tới danh sách.
+- Enter trong ô nhập chỉ làm việc mà nút chính ghi rõ. Nếu còn phải chọn thêm trong một danh sách, Enter đưa focus tới danh sách.
 - Menu nổi không tự đóng khi bấm ra ngoài: cùng cú bấm đó sẽ tác động vào phòng thí nghiệm. Code đọc chuột của game hỏi `Contains` rồi mới đóng.
 - Nút trên HUD đặt `focusable="false"`, vì phím đi lại cũng di chuyển focus.
 - Chữ trên HUD luôn có nền `--ink`, không che giữa màn hình, và không nhận click (`picking-mode="Ignore"`).
@@ -117,6 +117,7 @@ Số đo được tính ở màn hình 1920x1080 và tự co theo màn hình. C�
 
 - Giao diện không tự nói trong bình có chất gì, bao nhiêu hay nóng bao nhiêu độ: không ở tooltip, menu tùy chọn hay thông báo. Áp suất cũng vậy. Tooltip chỉ có tên, nhãn người chơi dán và trạng thái của máy.
 - Muốn biết phải dùng dụng cụ: cân, nhiệt kế, máy đo pH, giấy quỳ, que thử lửa, kính hiển vi, vạch chia của buret và pipet.
+- Giao diện cũng không tự đổ chất vào bình. Chất chỉ lấy từ lọ trong kho bằng tay hoặc dụng cụ.
 - `ContentWindow` cho biết hết thành phần, nên chỉ một máy phân tích mới được mở nó. Hiện chưa có máy nào.
 
 ## Không được

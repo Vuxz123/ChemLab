@@ -31,13 +31,6 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
 
         private VisualElement _gallery;
         private VisualElement _backdrop;
-        private readonly BottleChoice[] _bottles =
-        {
-            new("Beaker", new PreviewVessel("Beaker", 0.25f, 0), null),
-            new("Erlenmeyer Flask with a long label for the waste of last week", new PreviewVessel("Flask", 0.5f, 0), null),
-            new("Test Tube", new PreviewVessel("Test Tube", 0.02f, 0), null)
-        };
-
         private readonly ToolChoice[] _tools =
         {
             new("Beaker", 2.5f, true, _ => UiText.InACabinet), new("Bunsen Burner", null, false, _ => UiText.OnTheBench),
@@ -49,7 +42,6 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public OptionsMenu Options => Notebook.Options;
         public PourDialog Pour => Notebook.Pour;
         public NameDialog Label => Notebook.Label;
-        public AddToBottleDialog AddToBottle => Notebook.AddToBottle;
         public FindDialog Find => Notebook.Find;
         public SubstanceDialog Substances => Notebook.Substances;
         public ReactionDialog Reactions => Notebook.Reactions;
@@ -92,7 +84,6 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
                 CameraBox = cameraBox,
                 MoleculeCamera = moleculeCamera,
                 GetTools = () => _tools,
-                FindBottles = _ => _bottles,
                 GetVesselName = vessel => ((PreviewVessel)vessel).GetName(),
                 ScreenModes = new MonitorModes(),
                 StartAgain = ShowTitle,

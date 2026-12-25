@@ -1396,7 +1396,6 @@ MonoBehaviour:
   - {fileID: 9197481963319205126, guid: b6ea68d64672bf740a42b499d12d0823, type: 3}
   - {fileID: 9197481963319205126, guid: 6b74f592439c96243ad04b7f13f461a1, type: 3}
   - {fileID: 9197481963319205126, guid: 278db18049b87bf49ae85c3abe8547ce, type: 3}
-  - {fileID: 9197481963319205126, guid: 6699404b873917348bef430926514223, type: 3}
   - {fileID: 9197481963319205126, guid: 4a7351206cc74d24299eb2ac7e1d3ad2, type: 3}
   - {fileID: 9197481963319205126, guid: 58b5c14ac7cc5a640b6537c5f1eeb782, type: 3}
   - {fileID: 9197481963319205126, guid: 8b2d7cbc7744c8144816562e94106659, type: 3}
@@ -1406,7 +1405,6 @@ MonoBehaviour:
   cameraBox: {fileID: 588619849}
   moleculeCamera: {fileID: 519420031}
   toolSupply: {fileID: 792237590}
-  bottleContainer: {fileID: 458747080}
 --- !u!114 &792237593
 MonoBehaviour:
   m_ObjectHideFlags: 0

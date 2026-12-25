@@ -58,7 +58,6 @@ namespace com.ethnicthv.chemlab.client.tests
             yield return Content_IsRefreshedWhileOpen();
             yield return Search_KeepsTheFocus();
             yield return Pour_CanBeCorrectedWithTheKeyboard();
-            yield return AddToBottle_FillsOnlyWhatWasChosen();
             yield return Reactions_AreRefreshedWhileOpen();
             foreach (var kind in new[] { "lab-button", "lab-button--primary", "lab-button--danger", "lab-tab" })
             foreach (var state in new[] { "Hover", "Active", "Focus" })
@@ -442,38 +441,6 @@ namespace com.ethnicthv.chemlab.client.tests
             PressEnter(layer);
             yield return Settle();
             Check(!stack.IsViewOpen, "the corrected amount is not poured");
-            layer.RemoveFromHierarchy();
-        }
-
-        private IEnumerator AddToBottle_FillsOnlyWhatWasChosen()
-        {
-            var layer = AddScreen("AddToBottleDialog");
-            var bottles = new[] { new PreviewVessel("A", 1, 0), new PreviewVessel("B", 1, 0), new PreviewVessel("C", 1, 0) };
-            var choices = bottles.Select((bottle, i) => new BottleChoice("Bottle " + i, bottle, null)).ToList();
-            var dialog = new AddToBottleDialog(layer, new ScreenStack(), _ => choices, _ => "Water");
-            dialog.SetupPanel(Molecules.Water);
-            dialog.OpenPanel();
-            yield return Settle();
-            int CountFull() => bottles.Count(bottle => !((IMixtureContainer)bottle).IsEmpty());
-            Type(layer, "50");
-            //Note: a key that is held is pressed again and again
-            for (var i = 0; i < 3; i++) PressEnter(layer);
-            yield return Settle();
-            Check(CountFull() == 0, $"the enter key in the amount filled {CountFull()} bottles");
-            var focused = layer.focusController.focusedElement as VisualElement;
-            Check(focused?.Q<Label>("text")?.text == "Bottle 0", "the enter key does not lead to the bottles");
-
-            using (var submit = NavigationSubmitEvent.GetPooled())
-            {
-                submit.target = focused ?? layer;
-                (focused ?? layer).SendEvent(submit);
-            }
-
-            yield return Settle();
-            Check(CountFull() == 1, $"the enter key on a bottle filled {CountFull()} bottles");
-            Type(layer, "20");
-            yield return Settle();
-            Check(layer.Q<LabField>("amount").Value == "20", "the next amount cannot be typed");
             layer.RemoveFromHierarchy();
         }
 

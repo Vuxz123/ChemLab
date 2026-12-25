@@ -45,7 +45,7 @@ namespace com.ethnicthv.chemlab.client.tests
         public void Interface_HasAllItNeeds()
         {
             var manager = new SerializedObject(Find<UIManager>().Single());
-            foreach (var name in new[] { "cameraBox", "moleculeCamera", "toolSupply", "bottleContainer" })
+            foreach (var name in new[] { "cameraBox", "moleculeCamera", "toolSupply" })
                 Assert.IsNotNull(manager.FindProperty(name).objectReferenceValue, name);
 
             var screens = manager.FindProperty("screens");

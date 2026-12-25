@@ -41,18 +41,6 @@ namespace com.ethnicthv.chemlab.client.tests
             public void Clear() => (_mixture, _volume) = (null, 0);
         }
 
-        private class Dish : ISolidContainer
-        {
-            public readonly Dictionary<Molecule, float> Solids = new();
-            public void AddSolidMolecule(Molecule solid, float moles) => Solids[solid] = moles;
-            public void RemoveSolidMolecule(Molecule solid) => Solids.Remove(solid);
-            public bool IsSolidEmpty() => Solids.Count == 0;
-            public void ClearSolid() => Solids.Clear();
-            public bool ContainsSolidMolecule(Molecule solid) => Solids.ContainsKey(solid);
-            public float GetSolidMoleculeAmount(Molecule solid) => Solids[solid];
-            public bool TryGetSolidMoleculeAmount(Molecule solid, out float amount) => Solids.TryGetValue(solid, out amount);
-        }
-
         private class Thing : IHasName
         {
             public string Name = "Old";
@@ -205,64 +193,7 @@ namespace com.ethnicthv.chemlab.client.tests
         }
 
         [Test]
-        public void AddToBottle_FillsTheBottle()
-        {
-            var bottle = new Vessel(0.25f);
-            var dialog = OpenAdd(Molecules.Water, new BottleChoice("Beaker", bottle, null));
-            Assert.AreEqual("mL", _root.Q<LabField>("amount").Unit);
-            Write("amount", "100");
-            dialog.AddTo(0);
-            Assert.AreEqual(0.1f, bottle.GetVolume(), 1e-6f);
-            Assert.AreEqual(1, bottle.GetMixture().GetMolecules().Count());
-        }
-
-        [Test]
-        public void AddToBottle_DoesNotOverfill()
-        {
-            var bottle = new Vessel(0.25f);
-            var dialog = OpenAdd(Molecules.Water, new BottleChoice("Beaker", bottle, null));
-            Write("amount", "300");
-            dialog.AddTo(0);
-            Assert.IsTrue(bottle.IsEmpty());
-            StringAssert.Contains("room for 250 mL", _root.Q<LabField>("amount").Error);
-        }
-
-        [Test]
-        public void AddToBottle_SolidGoesInAsMoles()
-        {
-            var dish = new Dish();
-            var dialog = OpenAdd(Molecules.Copper, new BottleChoice("Dish", null, dish));
-            Assert.AreEqual("mol", _root.Q<LabField>("amount").Unit);
-            Write("amount", "0,5");
-            dialog.AddTo(0);
-            Assert.AreEqual(0.5f, dish.Solids[Molecules.Copper]);
-        }
-
-        [Test]
-        public void AddToBottle_OffersOnlyEmptyOnes()
-        {
-            var bottles = new[] { new BottleChoice("Full", new Vessel(1, 0.5f), null), new BottleChoice("<i>A</i>", new Vessel(1), null),
-                new BottleChoice("B", new Vessel(1), null) };
-            var dialog = OpenAdd(Molecules.Water, bottles);
-            CollectionAssert.AreEqual(new[] { "<i>A</i>", "B" }, dialog.Shown.Select(bottle => bottle.Name));
-
-            Write("amount", "10");
-            dialog.AddTo(0);
-            CollectionAssert.AreEqual(new[] { "B" }, dialog.Shown.Select(bottle => bottle.Name));
-            Assert.IsTrue(_stack.IsViewOpen, "more bottles can be filled");
-        }
-
-        [Test]
-        public void AddToBottle_WithoutAnEmptyBottle_TellsIt()
-        {
-            var dialog = OpenAdd(Molecules.Water);
-            Assert.AreEqual(UiText.NoEmptyBottle, _root.Q<Label>("advice").text);
-            Write("amount", "10");
-            Assert.DoesNotThrow(dialog.GoToBottles);
-        }
-
-        [Test]
-        public void Dialogs_CloseWithTheirButton([Values("PourDialog", "NameDialog", "AddToBottleDialog")] string screen)
+        public void Dialogs_CloseWithTheirButton([Values("PourDialog", "NameDialog")] string screen)
         {
             Assert.IsNotNull(Load(screen).Q<Button>("cancel-button"));
             Assert.IsNotNull(_root.Q(className: "lab-shade"), "clicks would go through to the laboratory");
@@ -280,14 +211,6 @@ namespace com.ethnicthv.chemlab.client.tests
         {
             var dialog = new NameDialog(Load("NameDialog"), _stack);
             dialog.SetupPanel(thing);
-            dialog.OpenPanel();
-            return dialog;
-        }
-
-        private AddToBottleDialog OpenAdd(Molecule molecule, params BottleChoice[] bottles)
-        {
-            var dialog = new AddToBottleDialog(Load("AddToBottleDialog"), _stack, _ => bottles, _ => "Water");
-            dialog.SetupPanel(molecule);
             dialog.OpenPanel();
             return dialog;
         }
