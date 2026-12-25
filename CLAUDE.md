@@ -8,3 +8,5 @@ Before any work on the interface (menus, HUD, dialogs, their code, styles or ima
 it. New interface is made with UI Toolkit. There is no uGUI canvas on the screen any more, do not bring one back.
 
 After a change, run `UiStyleTests` and `NotebookShotTests` (commands in that file), and look at the pictures.
+
+What was done last and what is still open: `docs/handoff-notebook-ui.md`.
