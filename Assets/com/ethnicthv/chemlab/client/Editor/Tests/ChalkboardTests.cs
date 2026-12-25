@@ -205,6 +205,8 @@ namespace com.ethnicthv.chemlab.client.tests
         [TestCase("Zn + 2HCl", "Zn + ?")]
         [TestCase("ZnCl<sub>2</sub> + H<sub>2</sub>↑", "? + H<sub>2</sub>↑")]
         [TestCase("AgCl↓ + HNO<sub>3</sub>", "?↓ + HNO<sub>3</sub>")]
+        [TestCase("FeCl<sub>3</sub> + 3H<sub>2</sub>O", "? + 3H<sub>2</sub>O")]
+        [TestCase("Fe(OH)<sub>3</sub> + 3HCl", "Fe(OH)<sub>3</sub> + ?")]
         [TestCase("Ag<sup>+</sup> + Cl<sup>-</sup>", "Ag<sup>+</sup> + ?")]
         [TestCase("C<sub>6</sub>H<sub>6</sub> + CaO", "C<sub>6</sub>H<sub>6</sub> + CaO")]
         public void Mask_HidesWhatTellsTheSecret(string side, string expected)
