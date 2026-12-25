@@ -2,6 +2,7 @@ using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.game.effect;
 using com.ethnicthv.chemlab.client.game.reaction;
+using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.engine;
 using com.ethnicthv.chemlab.engine.api;
 using com.ethnicthv.chemlab.engine.mixture;
@@ -113,7 +114,11 @@ namespace com.ethnicthv.chemlab.client.game.tool
             Content.Sample.Cool();
             //Note: what stays between the tips is not a powder
             var form = source.GetForm() == SolidForm.Powder ? SolidForm.Ribbon : source.GetForm();
+            //Note: before it is taken, as a vessel that gets empty forgets it
+            var secrets = new SecretContents();
+            secrets.Add(source.Secrets);
             Content.Add(solid, source.TakeSolid(pieceMass, out var water) / solid.GetMass(), water, form);
+            Content.Secrets.Add(secrets);
             LabSound.Play(EffectAssets.Instance.click, transform.position, 0.4f);
         }
 

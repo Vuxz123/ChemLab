@@ -1,3 +1,4 @@
+using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.engine.molecule;
 
 namespace com.ethnicthv.chemlab.client.game
@@ -9,6 +10,9 @@ namespace com.ethnicthv.chemlab.client.game
     {
         /// <summary> What would be taken, null if there is nothing </summary>
         Molecule Solid { get; }
+
+        /// <summary> What in it the player still has to find out </summary>
+        SecretContents Secrets { get; }
 
         SolidPortion Take(float grams);
     }

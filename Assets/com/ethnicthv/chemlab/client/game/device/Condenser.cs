@@ -2,6 +2,7 @@ using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.core.game.hand;
 using com.ethnicthv.chemlab.client.game.effect;
+using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.client.game.tool;
 using com.ethnicthv.chemlab.engine.mixture;
 using UnityEngine;
@@ -36,6 +37,8 @@ namespace com.ethnicthv.chemlab.client.game.device
         private float _vaporSeconds;
 
         public GasTube GasTube => _tube ??= new GasTube(Receive);
+        //Note: without a drop there is nothing that would forget it again
+        public SecretContents Secrets => _drips.IsEmpty() ? null : _drips.Secrets;
         public Vector3 GasMouth => inlet.position;
         public Vector3 GasEnd => inletEnd.position;
 

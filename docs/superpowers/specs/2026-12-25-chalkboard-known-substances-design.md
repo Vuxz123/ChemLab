@@ -7,7 +7,7 @@ Thành phần trong bình phải do người chơi đo ra. Bảng phấn đang t
 
 ## Cách làm
 - Chất từ lọ có nhãn được coi là đã biết. Chỉ chất từ lọ giấu tên (`Substance.Secret`, hiện là "Unknown Acid") là chưa biết.
-- Mỗi bình nhớ mình đã nhận những chất giấu tên nào (`SecretContents`). `TryPourInto` và ống dẫn khí giữa hai bình chuyển ghi nhớ này đi theo. Bình rỗng thì quên.
+- Mỗi bình nhớ mình đã nhận những chất giấu tên nào (`SecretContents`). Ghi nhớ này đi theo mọi thứ rời khỏi bình: chất lỏng (`TryPourInto`), khí qua ống dẫn, chất ngưng tụ và chất rắn được múc, gắp hoặc đổ ra. Bình rỗng thì quên.
 - Chọn bình trên bảng: bảng viết ngay. Chất chưa biết, và mọi chất làm lộ nó, được viết là `?`, không kèm hệ số: `NaOH + ? → ? + H2O`. Mũi tên kết tủa và khí vẫn giữ vì nhìn thấy được.
 - "Làm lộ" nghĩa là chứa nguyên tố của chất giấu tên, trừ H và O (`EquationMask`). Chất chỉ có H và O thì so đúng các nguyên tố.
 - Khi trên bảng có `?`, chạm phấn vào bảng sẽ hỏi chất đó là gì (`GuessDialog`); nhập tên hoặc công thức.
@@ -21,7 +21,6 @@ Thành phần trong bình phải do người chơi đo ra. Bảng phấn đang t
 
 ## Giới hạn
 - Không chặn đoán mò.
-- Chất rắn lấy ra và chất ngưng tụ từ bình có chất chưa biết không mang theo ghi nhớ.
 - Muối của cùng nguyên tố từ lọ có nhãn cũng thành `?` khi trong bình có chất chưa biết.
 - Muốn viết phản ứng khác lên bảng khi còn `?` thì phải xóa bảng trước.
 - Không đổi nồng độ hay công thức của "Unknown Acid"; nồng độ vẫn phải chuẩn độ.

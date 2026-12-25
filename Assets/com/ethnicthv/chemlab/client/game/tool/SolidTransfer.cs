@@ -42,6 +42,7 @@ namespace com.ethnicthv.chemlab.client.game.tool
             var part = pile.Take(GetGrams(seconds, usedSeconds));
             PlaySound(target.transform.position);
             receiver?.Receive(part.Solid, part.Moles, part.Water, part.Form);
+            receiver?.Secrets?.Add(part.Secrets);
             return null;
         }
 

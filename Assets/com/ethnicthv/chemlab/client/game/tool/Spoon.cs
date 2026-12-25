@@ -66,7 +66,10 @@ namespace com.ethnicthv.chemlab.client.game.tool
             var form = source.GetForm();
             if (grams > 0 && solid != null && Portion.CanAdd(solid, form, out _))
             {
+                //Note: before it is taken, as a vessel that gets empty forgets it
+                Portion.Secrets.Add(source.Secrets);
                 Portion.AddGrams(solid, source.TakeSolid(grams, out var water), water, form);
+                if (Portion.IsEmpty) Portion.Clear();
                 SolidTransfer.PlaySound(target.transform.position);
             }
 

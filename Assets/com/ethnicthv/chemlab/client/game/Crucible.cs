@@ -5,6 +5,7 @@ using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.game.effect;
 using com.ethnicthv.chemlab.client.game.reaction;
+using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.client.game.tool;
 using com.ethnicthv.chemlab.engine;
 using com.ethnicthv.chemlab.engine.api;
@@ -57,6 +58,7 @@ namespace com.ethnicthv.chemlab.client.game
 
         public HeatedSolids Content { get; } = new();
         public ReactionLog Reactions => Content.Reactions;
+        public SecretContents Secrets => Content.IsEmpty ? null : Content.Secrets;
 
         public GasTube GasTube => _tube ??= new GasTube(_gas.Add);
         public Vector3 GasMouth => heap.transform.position + GasMouthHeight * Vector3.up;

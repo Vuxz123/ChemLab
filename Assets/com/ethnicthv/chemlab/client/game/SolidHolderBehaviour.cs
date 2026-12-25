@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using com.ethnicthv.chemlab.client.api.core;
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game;
+using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 using UnityEngine;
@@ -22,6 +23,8 @@ namespace com.ethnicthv.chemlab.client.game
 
         private readonly SolidPortion _portion = new();
         private Vector3 _heapSize;
+
+        public SecretContents Secrets => _portion.Secrets;
 
         public List<IInteractablePlugin> Plugins { get; } = new();
 
@@ -219,8 +222,7 @@ namespace com.ethnicthv.chemlab.client.game
             if (IsSolidEmpty()) return;
             //Note: the target must be empty or already hold the same solid
             if (!other.IsSolidEmpty() && !other.ContainsSolidMolecule(_portion.Solid)) return;
-            other.AddSolidMolecule(_portion.Solid, _portion.Moles, _portion.Form);
-            ClearSolid();
+            GiveSolid(other);
         }
 
         private void AddToMixture(ISolidContainer other)
@@ -228,8 +230,13 @@ namespace com.ethnicthv.chemlab.client.game
             if (IsSolidEmpty()) return;
             //Note: keep the solid if it cannot get in, as through a stopper
             if (other is ISolidReceiver receiver && !receiver.CanReceive(_portion.Solid, out _)) return;
+            GiveSolid(other);
+        }
 
+        private void GiveSolid(ISolidContainer other)
+        {
             other.AddSolidMolecule(_portion.Solid, _portion.Moles, _portion.Form);
+            (other as ISolidReceiver)?.Secrets?.Add(Secrets);
             ClearSolid();
         }
     }

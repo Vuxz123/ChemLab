@@ -1,3 +1,4 @@
+using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 
@@ -8,6 +9,9 @@ namespace com.ethnicthv.chemlab.client.api.core.game
     /// </summary>
     public interface ISolidReceiver
     {
+        /// <summary> What in it the player still has to find out. Null if it does not remember it </summary>
+        SecretContents Secrets => null;
+
         /// <param name="problem"> Why not </param>
         bool CanReceive(Molecule solid, out string problem);
 

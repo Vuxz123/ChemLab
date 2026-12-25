@@ -1,4 +1,5 @@
 using System;
+using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 
@@ -19,6 +20,8 @@ namespace com.ethnicthv.chemlab.client.game
 
         /// <summary> In grams </summary>
         public float Water { get; private set; }
+
+        public SecretContents Secrets { get; } = new();
 
         public bool IsEmpty => Solid == null;
 
@@ -63,6 +66,7 @@ namespace com.ethnicthv.chemlab.client.game
 
             var part = grams > Grams - Smallest ? 1 : grams / Grams;
             taken.Add(Solid, part * Moles, part * Water, Form);
+            taken.Secrets.Add(Secrets);
             Moles -= taken.Moles;
             Water -= taken.Water;
             if (part >= 1) Clear();
@@ -77,6 +81,7 @@ namespace com.ethnicthv.chemlab.client.game
         public void Clear()
         {
             Solid = null;
+            Secrets.Clear();
             Moles = 0;
             Form = SolidForm.Powder;
             Water = 0;

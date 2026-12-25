@@ -32,7 +32,7 @@ Trong `Assets/com/ethnicthv/chemlab/client`:
 | `game/reaction/BoardPage.cs`, `Chalkboard.cs` | các dòng trên bảng, viết lại mỗi khung hình |
 | `game/tool/Chalk.cs`, `ui/notebook/GuessDialog.cs` | chạm phấn vào bảng để khai |
 
-Vật chứa mới cần có một `SecretContents`, xóa nó khi rỗng, và nhận chất lỏng qua `TryPourInto`.
+Vật chứa mới cần có một `SecretContents`, xóa nó khi rỗng, và nhận chất lỏng qua `TryPourInto`. Thứ cho hoặc nhận chất rắn, khí thì khai `Secrets` của `ISolidSource`, `ISolidReceiver`, `ISolidPile`, `IGasReceiver` (test: `SecretContentsTests`).
 
 ## Agent tự quyết, người dùng chưa xác nhận
 - Mọi chất chứa nguyên tố của chất giấu tên (trừ H và O) đều thành `?`, kể cả muối clorua từ lọ có nhãn.
@@ -40,8 +40,6 @@ Vật chứa mới cần có một `SecretContents`, xóa nó khi rỗng, và nh
 - "Start over" đổi nồng độ của Unknown Acid và coi nó là chưa biết trở lại.
 
 ## Hạn chế đã biết
-- Chất rắn lấy ra và chất qua bình ngưng không mang ghi nhớ "chưa biết": chưng cất Unknown Acid rồi cho phản ứng thì bảng viết rõ HCl.
-- Việc chuyển ghi nhớ qua ống dẫn khí giữa hai bình có trong code nhưng chưa có test riêng.
 - Không chặn đoán mò.
 - Khi bảng còn `?`, muốn viết phản ứng khác thì phải xóa bảng trước.
 - Lỗi nhỏ để lại: phản ứng thuận nghịch mất lý do lỗi khi tạo; hộp thoại tìm chất viết "H8C3O"; đóng cửa sổ thì focus nhảy sang nút Close của cửa sổ kế; bấm Esc trong lúc đang kéo; vài ảnh trong `images/ui` không còn dùng.

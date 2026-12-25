@@ -6,13 +6,20 @@ using System.Linq;
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.game;
+using com.ethnicthv.chemlab.client.core.game.hand;
+using com.ethnicthv.chemlab.client.editor;
+using com.ethnicthv.chemlab.client.game.device;
 using com.ethnicthv.chemlab.client.game.find;
+using com.ethnicthv.chemlab.client.game.room;
+using com.ethnicthv.chemlab.client.game.tool;
 using com.ethnicthv.chemlab.client.game.reaction;
 using com.ethnicthv.chemlab.client.ui;
 using com.ethnicthv.chemlab.client.ui.notebook;
 using com.ethnicthv.chemlab.engine;
+using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -65,6 +72,7 @@ namespace com.ethnicthv.chemlab.client.tests
             Check(!GamePause.IsPaused && Player.IsCaptured, "the escape key does not go on");
 
             yield return Motion_CanBeTurnedOff();
+            yield return Secrets_FollowWhatIsMoved();
             yield return Menu_Works();
             yield return Panels_Open();
             yield return Marker_ShowsTheThing();
@@ -86,6 +94,48 @@ namespace com.ethnicthv.chemlab.client.tests
             toggle.value = wasOn;
             yield return Wait();
             Check(ViewMotion.IsOn == wasOn, "the box does not change the motion back");
+        }
+
+        //Note: here and not in the other tests, as the heaps need the colors of the laboratory
+        private IEnumerator Secrets_FollowWhatIsMoved()
+        {
+            var tools = new List<GameObject>();
+            T Create<T>(string tool)
+            {
+                tools.Add(Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(LabToolBuilder.ToolFolder + tool + ".prefab"), 50 * Vector3.up, Quaternion.identity));
+                foreach (var body in tools[^1].GetComponentsInChildren<Rigidbody>()) body.isKinematic = true;
+                return tools[^1].GetComponentInChildren<T>();
+            }
+
+            bool Has(SecretContents secrets) => secrets != null && secrets.FindUnknown().Count == 1;
+
+            var acid = new Substance("Unknown Acid", Molecules.HydrochloricAcid, (Molecules.Proton, 1), (Molecules.Chloride, 1)).WithSecret("1 M");
+            var (bottle, spoon, dish) = (Create<BottleBehaviour>("Beaker"), Create<Spoon>("Spoon"), Create<SolidHolderBehaviour>("Evaporating Dish"));
+            var (crucible, other) = (Create<Crucible>("Crucible"), Create<BottleBehaviour>("Beaker"));
+            var (condenser, below) = (Create<Condenser>("Condenser Stand"), Create<BottleBehaviour>("Erlenmeyer Flask"));
+            yield return Wait();
+
+            ((IMixtureContainer)new SubstanceSupply(acid)).TryPourInto(bottle, 0.05f);
+            bottle.AddSolidMolecule(Molecules.SilverChloride, 0.02f);
+            spoon.Use(bottle.gameObject, 0.1f, 0);
+            Check(!spoon.Portion.IsEmpty && Has(spoon.Portion.Secrets), "a spoon forgets what is unknown");
+            spoon.Use(dish.gameObject, 10, 0);
+            Check(spoon.Portion.IsEmpty && !Has(spoon.Portion.Secrets) && Has(dish.Secrets), "a dish forgets what is unknown");
+            dish.Use(crucible.gameObject, 0.01f, 0);
+            Check(Has(crucible.Secrets), "a crucible forgets what is unknown");
+            dish.GetDropOptions(other.gameObject).Single().onClick();
+            Check(dish.IsSolidEmpty() && !Has(dish.Secrets) && Has(other.Secrets), "a liquid forgets what was unknown in a dish");
+
+            condenser.GetComponentInChildren<ToolSlot>().Put(below.GetMainTransform());
+            bottle.GetDropOptions(condenser.gameObject).First(option => option.name == "Lead gas into").onClick();
+            var steam = Mixture.Pure(Molecules.Water);
+            steam.SetTemperature(375.5f);
+            bottle.GasTube.Put(steam, 1);
+            for (var i = 0; i < 20; i++) yield return Wait();
+            Check(!below.IsEmpty() && Has(below.Secrets), "what condenses forgets what is unknown");
+
+            foreach (var tool in tools) Object.Destroy(tool);
+            yield return Wait();
         }
 
         private IEnumerator Menu_Works()

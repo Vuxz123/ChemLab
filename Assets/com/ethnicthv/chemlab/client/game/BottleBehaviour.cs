@@ -195,7 +195,7 @@ namespace com.ethnicthv.chemlab.client.game
 
         private void UpdateGas()
         {
-            if (_gasTube.Deliver() != null && GasReceiver is BottleBehaviour other) other.Secrets.Add(Secrets);
+            DeliverGas();
             //Note: also from an empty bottle, or it would burn forever
             if (_gas.HasGas) _gas.Escape();
             if (IsEmpty())
@@ -216,6 +216,11 @@ namespace com.ethnicthv.chemlab.client.game
             else _gasTubeDisplay.Hide();
             //Note: not during a tick, as a vessel that bursts leaves the list of the ticks
             CheckPressure();
+        }
+
+        private void DeliverGas()
+        {
+            if (_gasTube.Deliver() != null) GasReceiver?.Secrets?.Add(Secrets);
         }
 
         private void LeadGasTo(IGasReceiver other)
