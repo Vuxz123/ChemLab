@@ -175,6 +175,36 @@ namespace com.ethnicthv.chemlab.client.tests
         }
 
         [Test]
+        public void ScreenSize_CanGoBackToTheOneOfTheWindow()
+        {
+            _modes.Use(new Vector2Int(1000, 700), false);
+            _shell.Settings.OpenPanel();
+            ChooseSize("1920 x 1080");
+            Assert.AreEqual(new Vector2Int(1920, 1080), _modes.Size);
+            ChooseSize("1000 x 700");
+            Assert.AreEqual(new Vector2Int(1000, 700), _modes.Size);
+        }
+
+        [Test]
+        public void FullScreen_AfterTheWindowWasResizedTakesASizeOfTheMonitor()
+        {
+            _modes.Use(new Vector2Int(1000, 700), false);
+            _shell.Settings.OpenPanel();
+            _modes.Use(new Vector2Int(900, 500), false);
+            _shell.Settings.Root.Q<Toggle>("full-screen").value = true;
+            _shell.Settings.UseScreen();
+            Assert.AreEqual((new Vector2Int(1920, 1080), true), (_modes.Size, _modes.IsFullScreen));
+            Assert.AreEqual("1920 x 1080", _shell.Settings.Root.Q<DropdownField>("size").value);
+        }
+
+        //Note: without a panel, nothing tells the dialog about a new value
+        private void ChooseSize(string size)
+        {
+            _shell.Settings.Root.Q<DropdownField>("size").value = size;
+            _shell.Settings.UseScreen();
+        }
+
+        [Test]
         public void Controls_TellEveryActionOfTheInput()
         {
             var input = new GameInteract();

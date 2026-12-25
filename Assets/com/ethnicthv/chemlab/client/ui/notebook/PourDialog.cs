@@ -14,7 +14,6 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         private const float Rounding = 1e-6f;
 
         private readonly LabField _amount;
-        private readonly Label _advice;
 
         private IMixtureContainer _source;
         private IMixtureContainer _target;
@@ -27,7 +26,6 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public PourDialog(VisualElement root, ScreenStack stack) : base(root, stack)
         {
             _amount = root.Q<LabField>("amount");
-            _advice = root.Q<Label>("advice");
             _amount.Submitted += Pour;
             _amount.Changed += _ => _amount.Error = null;
             root.Q<Button>("pour-button").clicked += Pour;
@@ -43,7 +41,6 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         {
             _amount.Value = "";
             _amount.Error = null;
-            _advice.text = UiText.AtMost(Amount.WriteVolume(Math.Min(Available, Room)));
             base.OpenPanel();
         }
 
@@ -73,9 +70,8 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
                 return null;
             }
 
-            return Available < Room
-                ? UiText.OnlyThere(Amount.WriteVolume(Available))
-                : UiText.OnlyRoomFor(Amount.WriteVolume(Room));
+            //Note: how much there is has to be measured
+            return Available < Room ? UiText.NotThatMuch : UiText.NotEnoughRoom;
         }
     }
 }

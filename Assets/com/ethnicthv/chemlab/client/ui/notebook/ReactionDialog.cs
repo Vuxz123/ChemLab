@@ -56,7 +56,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             //Note: the ones that react now are the first ones
             return string.IsNullOrWhiteSpace(text)
                 ? all
-                : NameSearch.Find(all, text, spot => spot.Name, spot => spot.Reactions.Entries[0].Equation.Plain);
+                : NameSearch.Find(all, text, spot => spot.Name, _ => null);
         }
 
         protected override (string, string) Describe(ReactionSpot spot) => (spot.Name, spot.Describe());

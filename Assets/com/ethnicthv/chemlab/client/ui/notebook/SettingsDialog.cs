@@ -19,6 +19,9 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         private readonly Toggle _fullScreen;
         private readonly DropdownField _size;
 
+        // The ones that can be chosen, in the same order
+        private List<Vector2Int> _sizes = new();
+
         protected override VisualElement First => _volume;
 
         public event Action Closed;
@@ -69,15 +72,22 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             _motion.SetValueWithoutNotify(ViewMotion.IsOn);
             _fullScreen.SetValueWithoutNotify(_modes.IsFullScreen);
             //Note: a window can have any size, also one that the monitor does not offer
-            var sizes = new List<Vector2Int>(_modes.Sizes) { _modes.Size };
-            _size.choices = sizes.Distinct().OrderBy(size => size.x).ThenBy(size => size.y).Select(UiText.ScreenSize).ToList();
+            _sizes = _modes.Sizes.Append(_modes.Size).Distinct().OrderBy(size => size.x).ThenBy(size => size.y).ToList();
+            _size.choices = _sizes.Select(UiText.ScreenSize).ToList();
             _size.SetValueWithoutNotify(UiText.ScreenSize(_modes.Size));
         }
 
-        private void UseScreen()
+        public void UseScreen()
         {
-            var sizes = new List<Vector2Int>(_modes.Sizes) { _modes.Size };
-            _modes.Use(sizes.First(size => UiText.ScreenSize(size) == _size.value), _fullScreen.value);
+            //Note: the window can get another size while this is open, so only the list that is shown counts
+            var size = _sizes[_size.index];
+            if (_fullScreen.value && _modes.Sizes.Count > 0 && !_modes.Sizes.Contains(size))
+            {
+                size = _modes.Sizes.OrderBy(other => other.x * other.y).Last();
+                _size.SetValueWithoutNotify(UiText.ScreenSize(size));
+            }
+
+            _modes.Use(size, _fullScreen.value);
         }
 
         private static void WriteValue(Slider slider, float value)

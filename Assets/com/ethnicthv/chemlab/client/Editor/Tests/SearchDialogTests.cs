@@ -8,7 +8,9 @@ using com.ethnicthv.chemlab.client.game.find;
 using com.ethnicthv.chemlab.client.game.reaction;
 using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.client.ui.notebook;
+using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
+using com.ethnicthv.chemlab.engine.reaction;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -145,6 +147,34 @@ namespace com.ethnicthv.chemlab.client.tests
             spots = new List<ReactionSpot> { CreateSpot(b), CreateSpot(a) };
             dialog.Refresh();
             Assert.AreEqual(1, list.selectedIndex);
+        }
+
+        [Test]
+        public void Reactions_AreFoundByTheirVesselOnly()
+        {
+            Assert.IsNotNull(StaticReactions.SodiumDissolution);
+            var log = new ReactionLog();
+            var mixture = Mixture.CreateMixture();
+            foreach (var (molecule, moles) in new[] { (Molecules.Water, 55f), (Molecules.SodiumIon, 0.5f), (Molecules.Hydroxide, 0.5f), (Molecules.Proton, 0.5f), (Molecules.Chloride, 0.5f) })
+                mixture.AddMoles(molecule, moles, out _);
+            mixture.Journal = log.Journal;
+            mixture.DisturbEquilibrium();
+            for (var i = 0; i < 20; i++)
+            {
+                mixture.Tick(out _);
+                log.Update(0.05f, mixture);
+            }
+
+            Assert.IsNotEmpty(log.Entries);
+            var spot = CreateSpot(CreateItem("A", 1).Place);
+            foreach (var (name, value) in new (string, object)[] { ("Reactions", log), ("Name", "Beaker") })
+                typeof(ReactionSpot).GetField($"<{name}>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(spot, value);
+            var dialog = new ReactionDialog(Load(), _stack);
+            dialog.OpenPanel(() => new List<ReactionSpot> { spot }, _ => { });
+            dialog.Search("beak");
+            Assert.AreEqual(1, dialog.Shown.Count);
+            dialog.Search("HCl");
+            Assert.IsEmpty(dialog.Shown);
         }
 
         // Real ones need a vessel in which something reacts

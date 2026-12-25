@@ -105,10 +105,10 @@ namespace com.ethnicthv.chemlab.client.tests
         }
 
         [Test]
-        public void Pour_TellsHowMuchIsPossible()
+        public void Pour_DoesNotTellWhatIsInTheVessels()
         {
             OpenPour(new Vessel(1, 0.5f), new Vessel(0.25f, 0.1f));
-            StringAssert.Contains("150 mL", _root.Q<Label>("advice").text);
+            foreach (var label in _root.Query<Label>().ToList()) StringAssert.DoesNotMatch(@"\d", label.text);
         }
 
         [Test]
@@ -128,7 +128,6 @@ namespace com.ethnicthv.chemlab.client.tests
             //Note: with floats, 0.016 + (0.05 - 0.016) is more than 0.05
             var target = new Vessel(0.05f, 0.016f);
             var dialog = OpenPour(new Vessel(1, 0.5f), target);
-            StringAssert.Contains("34 mL", _root.Q<Label>("advice").text);
             Write("amount", "34");
             dialog.Pour();
             Assert.AreEqual("", _root.Q<LabField>("amount").Error);
@@ -138,8 +137,8 @@ namespace com.ethnicthv.chemlab.client.tests
         [TestCase("abc", "number")]
         [TestCase("", "number")]
         [TestCase("-5", "number")]
-        [TestCase("600", "room for 300 mL")]
-        [TestCase("400", "room for 300 mL")]
+        [TestCase("600", "not enough room")]
+        [TestCase("400", "not enough room")]
         public void Pour_TellsWhatIsWrong(string amount, string message)
         {
             var (source, target) = (new Vessel(1, 0.5f), new Vessel(0.4f, 0.1f));
@@ -147,6 +146,7 @@ namespace com.ethnicthv.chemlab.client.tests
             Write("amount", amount);
             dialog.Pour();
             StringAssert.Contains(message, _root.Q<LabField>("amount").Error);
+            StringAssert.DoesNotContain("mL", _root.Q<LabField>("amount").Error);
             Assert.AreEqual(0.5f, source.GetVolume());
             Assert.AreEqual(0.1f, target.GetVolume());
             Assert.IsTrue(_stack.IsViewOpen);
@@ -158,7 +158,7 @@ namespace com.ethnicthv.chemlab.client.tests
             var dialog = OpenPour(new Vessel(1, 0.1f), new Vessel(1, 0.5f));
             Write("amount", "600");
             dialog.Pour();
-            StringAssert.Contains("only 100 mL", _root.Q<LabField>("amount").Error);
+            Assert.AreEqual("There is not that much", _root.Q<LabField>("amount").Error);
         }
 
         [Test]

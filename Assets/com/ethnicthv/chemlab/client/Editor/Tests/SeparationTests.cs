@@ -145,6 +145,11 @@ namespace com.ethnicthv.chemlab.client.tests
             var condenser = _stand.GetComponentInChildren<Condenser>();
             Assert.Greater(condenser.GasMouth.y, condenser.GasEnd.y);
             StringAssert.Contains("nothing below", condenser.GetReading());
+            var beaker = Create("Beaker");
+            _stand.GetComponentInChildren<ToolSlot>().Put(beaker.transform);
+            var reading = condenser.GetReading();
+            Object.DestroyImmediate(beaker);
+            Assert.AreEqual("no vapor", reading);
         }
     }
 }

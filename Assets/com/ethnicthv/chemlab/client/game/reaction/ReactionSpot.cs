@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game.hand;
 using com.ethnicthv.chemlab.client.game.find;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace com.ethnicthv.chemlab.client.game.reaction
 {
@@ -38,13 +40,12 @@ namespace com.ethnicthv.chemlab.client.game.reaction
                 .OrderBy(spot => spot.Reactions.Entries[0].Age).ThenBy(spot => spot.Distance).ToList();
         }
 
-        /// <returns> As "NaOH + HCl, 20 s ago" </returns>
+        //Note: what reacts would tell what is in the vessel
+        /// <returns> As "20 s ago, 1.2 m" </returns>
         public string Describe()
         {
             var entry = Reactions.Entries[0];
-            var others = Reactions.Entries.Count(other => other.IsRunning) - 1;
-            var more = others > 0 ? $" and {others} more" : "";
-            return $"{entry.Equation.Reactants}{more}, {(entry.IsRunning ? "now" : $"{entry.Age:0} s ago")}, {Distance:0.0} m";
+            return FormattableString.Invariant($"{(entry.IsRunning ? "reacting now" : $"{entry.Age:0} s ago")}, {Distance:0.0} m");
         }
     }
 }

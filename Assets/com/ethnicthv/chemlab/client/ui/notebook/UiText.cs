@@ -61,8 +61,8 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
 
         public static string Solid(string amount) => $"solid, {amount}";
         public static string Several(int count) => $"{count} of them";
-        public static string AtMost(string amount) => $"At most {amount}";
-        public static string OnlyThere(string amount) => $"There are only {amount}";
+        public const string NotThatMuch = "There is not that much";
+        public const string NotEnoughRoom = "There is not enough room for it";
         public static string OnlyRoomFor(string amount) => $"There is only room for {amount}";
         public static string At(string thing, float meters) => $"{thing}, {meters.ToString("0.0", CultureInfo.InvariantCulture)} m";
         public static string ScreenSize(Vector2Int size) => $"{size.x} x {size.y}";

@@ -34,7 +34,6 @@ namespace com.ethnicthv.chemlab.client.game.device
         private float _wait;
         private float _vapor;
         private float _vaporSeconds;
-        private float _collected;
 
         public GasTube GasTube => _tube ??= new GasTube(Receive);
         public Vector3 GasMouth => inlet.position;
@@ -45,17 +44,12 @@ namespace com.ethnicthv.chemlab.client.game.device
         private void OnEnable()
         {
             GasTube.Open();
-            plate.Changed += StartAgain;
         }
 
         private void OnDisable()
         {
             GasTube.Close();
-            plate.Changed -= StartAgain;
         }
-
-        //Note: each flask gets another part of the liquid
-        private void StartAgain() => _collected = 0;
 
         private void Receive(Mixture gas, float gasVolume)
         {
@@ -70,7 +64,7 @@ namespace com.ethnicthv.chemlab.client.game.device
         {
             var reading = _vaporSeconds > 0 ? $"vapor of {_vapor - KelvinsAtZero:0.0} °C" : "no vapor";
             if (Receiver is not { } receiver) return reading + ", nothing below";
-            return Pouring.IsFull(receiver) ? reading + ", it is full below" : $"{reading}, {1000 * _collected:0.0} mL collected";
+            return Pouring.IsFull(receiver) ? reading + ", it is full below" : reading;
         }
 
         private void Update()
@@ -85,7 +79,7 @@ namespace com.ethnicthv.chemlab.client.game.device
             var color = _drips.GetMixture().GetLiquidColor();
             var volume = _drips.GetVolume();
             var receiver = Receiver;
-            if (receiver != null) _collected += Pouring.Pour(_drips, receiver, volume);
+            if (receiver != null) Pouring.Pour(_drips, receiver, volume);
             _drips.Clear();
             _drop ??= new DropDisplay(transform, dropMaterial);
             _drop.Fall(tip.position, FindSurface(), color);

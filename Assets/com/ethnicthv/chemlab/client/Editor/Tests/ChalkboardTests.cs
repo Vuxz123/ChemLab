@@ -1,4 +1,6 @@
 using System.Linq;
+using System.Reflection;
+using System.Runtime.Serialization;
 using com.ethnicthv.chemlab.client.editor;
 using com.ethnicthv.chemlab.client.game;
 using com.ethnicthv.chemlab.client.game.reaction;
@@ -76,6 +78,18 @@ namespace com.ethnicthv.chemlab.client.tests
             Assert.IsFalse(_log.Entries.Single().IsRunning);
             Wait(60);
             Assert.IsEmpty(_log.Entries);
+        }
+
+        [Test]
+        public void ListOfReactions_TellsWhereButNotWhatReacts()
+        {
+            var spot = (ReactionSpot)FormatterServices.GetUninitializedObject(typeof(ReactionSpot));
+            typeof(ReactionSpot).GetField("<Reactions>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(spot, _log);
+            AddAcidAndBase();
+            Wait(1);
+            Assert.AreEqual("reacting now, 0.0 m", spot.Describe());
+            Wait(30);
+            StringAssert.IsMatch(@"^\d+ s ago, 0\.0 m$", spot.Describe());
         }
 
         [Test]
