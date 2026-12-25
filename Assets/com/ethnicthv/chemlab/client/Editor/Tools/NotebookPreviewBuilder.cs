@@ -20,7 +20,11 @@ namespace com.ethnicthv.chemlab.client.editor
         private const string MainScenePath = "Assets/Scenes/MainScene 1.unity";
         private const string Screens = "Assets/com/ethnicthv/assets/ui-toolkit/Screens/";
 
-        private static readonly string[] ShellScreens = { "TitleScreen", "PauseMenu", "SettingsDialog", "ControlsDialog", "ConfirmDialog" };
+        private static readonly string[] NamedScreens =
+        {
+            "Compounds", "NewCompound", "Reactions", "NewReaction", "Tools",
+            "TitleScreen", "PauseMenu", "SettingsDialog", "ControlsDialog", "ConfirmDialog"
+        };
 
         [MenuItem("Tools/Chemlab/Build Notebook Preview")]
         public static void Build()
@@ -45,7 +49,6 @@ namespace com.ethnicthv.chemlab.client.editor
                 AssetDatabase.LoadAssetAtPath<PanelSettings>(NotebookThemeBuilder.PanelSettingsPath);
             var serialized = new SerializedObject(preview);
             Set(serialized, "menu", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Screens + "Menu.uxml"));
-            Set(serialized, "compounds", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Screens + "Compounds.uxml"));
             Set(serialized, "gallery", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UiStyleGallery.ScreenPath));
             Set(serialized, "hud", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Screens + "Hud.uxml"));
             Set(serialized, "pour", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Screens + "PourDialog.uxml"));
@@ -55,10 +58,10 @@ namespace com.ethnicthv.chemlab.client.editor
             Set(serialized, "content", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Screens + "ContentWindow.uxml"));
             Set(serialized, "compound", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Screens + "CompoundWindow.uxml"));
             Set(serialized, "element", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Screens + "ElementWindow.uxml"));
-            var shell = serialized.FindProperty("shell");
-            shell.arraySize = ShellScreens.Length;
-            for (var i = 0; i < ShellScreens.Length; i++)
-                shell.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>($"{Screens}{ShellScreens[i]}.uxml");
+            var screens = serialized.FindProperty("screens");
+            screens.arraySize = NamedScreens.Length;
+            for (var i = 0; i < NamedScreens.Length; i++)
+                screens.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>($"{Screens}{NamedScreens[i]}.uxml");
             Set(serialized, "cameraBox", cameraBox.transform);
             Set(serialized, "moleculeCamera", cameraBox.GetComponentInChildren<Camera>(true));
             serialized.ApplyModifiedPropertiesWithoutUndo();

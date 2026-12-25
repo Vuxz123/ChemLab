@@ -43,7 +43,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             BoilingKelvin = isKnown ? Write(boilingPoint) : UiText.NotAvailable;
             BoilingCelsius = isKnown ? Write(boilingPoint - ZeroCelsius) : UiText.NotAvailable;
             IsSolid = molecule.IsSolid();
-            Tags = molecule.GetTags().Select(tag => WriteWords(tag.ToString())).OrderBy(tag => tag).ToList();
+            Tags = molecule.GetTags().Select(tag => WriteTag(tag)).OrderBy(tag => tag).ToList();
         }
 
         public static CompoundDetails Of(Molecule molecule) => new(molecule);
@@ -66,10 +66,10 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             return charge.Length == 0 ? formula : $"{formula}<sup>{charge}</sup>";
         }
 
-        // "AcutelyToxic" becomes "Acutely toxic"
-        private static string WriteWords(string name)
+        /// <summary> "AcutelyToxic" becomes "Acutely toxic" </summary>
+        public static string WriteTag(MoleculeTag tag)
         {
-            return Regex.Replace(name, "(?<=[a-z])[A-Z]", letter => " " + letter.Value.ToLowerInvariant());
+            return Regex.Replace(tag.ToString(), "(?<=[a-z])[A-Z]", letter => " " + letter.Value.ToLowerInvariant());
         }
 
         private static string Write(float number)

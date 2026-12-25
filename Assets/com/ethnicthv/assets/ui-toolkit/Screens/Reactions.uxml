@@ -1,0 +1,25 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:lab="com.ethnicthv.chemlab.client.ui.notebook">
+    <Style src="Pages.uss" />
+    <ui:VisualElement name="reactions" class="page">
+        <ui:VisualElement class="page__list">
+            <lab:LabField name="search" placeholder="Name of it or of a compound" class="lab-search" />
+            <ui:Label name="empty-message" class="lab-small" />
+            <ui:ListView name="list" fixed-item-height="44" selection-type="Single" class="page__items" />
+        </ui:VisualElement>
+        <ui:VisualElement class="page__view page__view--last">
+            <ui:Label name="name" class="lab-title page__name" />
+            <ui:Label name="equation" class="page__equation" />
+            <ui:ScrollView class="page__properties">
+                <lab:PropertyRow name="enthalpy" label="Enthalpy" unit="kJ/mol" />
+                <ui:Label text="Reactants" class="lab-section" />
+                <ui:VisualElement name="reactants" />
+                <ui:Label text="Products" class="lab-section" />
+                <ui:VisualElement name="products" />
+                <ui:VisualElement name="catalyst-part">
+                    <ui:Label text="Catalysts" class="lab-section" />
+                    <ui:VisualElement name="catalysts" />
+                </ui:VisualElement>
+            </ui:ScrollView>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

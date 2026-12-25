@@ -7,6 +7,7 @@ using com.ethnicthv.chemlab.client.api.core;
 using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.core.renderer;
 using com.ethnicthv.chemlab.client.ui.compound;
+using com.ethnicthv.chemlab.client.ui.notebook;
 using com.ethnicthv.chemlab.engine.api.molecule;
 using com.ethnicthv.chemlab.engine.formula;
 using com.ethnicthv.chemlab.engine.molecule;
@@ -243,7 +244,7 @@ namespace com.ethnicthv.chemlab.client.ui.menu.newcompound
             {
                 Id = idInput.text,
                 Name = nameInput.text,
-                Formula = Formula,
+                Formula = formulaInput.text,
                 Density = densityInput.text,
                 BoilingPoint = blInput.text,
                 IsBoilingPointInKelvins = blUnitInput.value != 0,
@@ -265,13 +266,13 @@ namespace com.ethnicthv.chemlab.client.ui.menu.newcompound
             if (_curViewIndex != 0) return;
 
             var form = ReadForm();
-            if (!form.TryCreateBuilder(out var builder, out var error))
+            if (!form.TryCreate(out var molecule, out var errors))
             {
-                this.LogError(error);
+                this.LogError(string.Join(", ", errors.Values));
                 return;
             }
 
-            RegisterName(Translator.Instance, builder.Build(), form.Name);
+            RegisterName(Translator.Instance, molecule, form.Name);
             ResetForm();
         }
 

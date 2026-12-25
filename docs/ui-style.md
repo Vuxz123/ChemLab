@@ -93,6 +93,12 @@ Số đo được tính ở màn hình 1920x1080 và tự co theo màn hình. C�
 - Nội dung thay đổi theo thời gian thì đọc lại bằng `schedule` khi đang mở, dừng trong `OnHidden`. Cập nhật hàng có sẵn thay vì tạo lại, để không mất focus và chỗ đang cuộn.
 - Hỗn hợp tính bằng mol trên lít. Nhân với thể tích một lần rồi viết bằng `Amount.WriteMoles`.
 
+## Trang của cuốn sổ
+
+- Mỗi tab là một `IScreen` thêm vào `NotebookMenu.AddPage`; bố cục chung ở `Screens/Pages.uss` (`page`, `page__list`, `page__view`, `page__details`).
+- Trang có danh sách và ô tìm: kế thừa `ListPage<T>`. Trang nhập liệu: kế thừa `FormPage`, đọc số bằng `FormReader`, lỗi trả về theo tên từng ô và hiện ngay dưới ô đó.
+- Tên ô trong UXML là tên trường viết kiểu kebab (`BoilingPoint` là `boiling-point`).
+
 ## Menu của game
 
 - `GameShell` giữ màn mở đầu, menu tạm dừng, cài đặt, bảng phím và hộp xác nhận. Phím Esc luôn đi qua `GameShell.GoBack`.

@@ -98,7 +98,7 @@ namespace com.ethnicthv.chemlab.client.tests
         private static void CheckCompounds(NotebookPreview preview, RenderTexture picture, string shot,
             Dictionary<string, float> widths, List<string> problems)
         {
-            foreach (var column in new[] { "compounds__list", "compounds__view", "compounds__details" })
+            foreach (var column in new[] { "page__list", "page__view", "page__details" })
             {
                 var width = preview.Compounds.Root.Q(className: column).worldBound.width;
                 if (widths.TryAdd(column, width) || Mathf.Abs(widths[column] - width) < 1) continue;
@@ -192,6 +192,21 @@ namespace com.ethnicthv.chemlab.client.tests
                 preview.Compound.OpenPanel();
                 preview.Elements.OpenNewPanel(Element.Sulfur);
             });
+            yield return ("new-compound", () => ShowNewCompound(preview, "Ethanol", "linear:CCO", "789", false));
+            yield return ("new-compound-wrong", () => ShowNewCompound(preview, "", "linear:CC(", "heavy", true));
+            yield return ("reactions", () => preview.ShowPage(preview.AllReactions));
+            yield return ("reactions-long", () =>
+            {
+                preview.ShowPage(preview.AllReactions);
+                preview.AllReactions.Select(preview.AllReactions.Shown.OrderByDescending(reaction => ReactionText.WriteEquation(reaction).Length).First());
+            });
+            yield return ("new-reaction", () => ShowNewReaction(preview));
+            yield return ("tools", () =>
+            {
+                preview.ShowPage(preview.Tools);
+                preview.Tools.Create();
+            });
+            preview.Menu.Show(preview.Compounds);
             yield return ("compounds", () => ShowCompounds(preview, "", Molecules.SulfuricAcid));
             yield return ("compounds-empty", () => ShowCompounds(preview, "zzzz", Molecules.SulfuricAcid));
             yield return ("compounds-long", () => ShowCompounds(preview, "", longest));
@@ -243,6 +258,26 @@ namespace com.ethnicthv.chemlab.client.tests
             if (wrong == null) return;
             preview.Pour.Root.Q<LabField>("amount").Value = wrong;
             preview.Pour.Pour();
+        }
+
+        private static void ShowNewCompound(NotebookPreview preview, string title, string formula, string density, bool isWrong)
+        {
+            preview.ShowPage(preview.NewCompound);
+            var root = preview.NewCompound.Root;
+            foreach (var (name, text) in new[] { ("name", title), ("id", title.ToLowerInvariant()), ("formula", formula), ("density", density) })
+                root.Q<LabField>(name).Q<TextField>().value = text;
+            if (isWrong) preview.NewCompound.Create();
+        }
+
+        private static void ShowNewReaction(NotebookPreview preview)
+        {
+            preview.ShowPage(preview.NewReaction);
+            var root = preview.NewReaction.Root;
+            foreach (var list in new[] { "reactants", "products" }) root.Q(list).Clear();
+            foreach (var (list, text) in new[] { (nameof(ReactionForm.Reactants), "Copper"), (nameof(ReactionForm.Reactants), "Silver Ion"),
+                         (nameof(ReactionForm.Products), "copper2x"), (nameof(ReactionForm.Products), "") })
+                preview.NewReaction.AddPart(list).Q<TextField>().value = text;
+            preview.NewReaction.Create();
         }
 
         private static void ShowCompounds(NotebookPreview preview, string search, Molecule molecule)

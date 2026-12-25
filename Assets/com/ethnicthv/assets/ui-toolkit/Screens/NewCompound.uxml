@@ -1,0 +1,41 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:lab="com.ethnicthv.chemlab.client.ui.notebook">
+    <Style src="Pages.uss" />
+    <ui:VisualElement name="new-compound" class="page">
+        <ui:ScrollView class="page__list">
+            <lab:LabField name="name" label="Name" placeholder="e.g. Ethanol" />
+            <lab:LabField name="id" label="Id, nothing else may have it" placeholder="e.g. ethanol" />
+            <lab:LabField name="formula" label="Structure in FROWNS" placeholder="e.g. linear:CCO" />
+            <ui:Label text="Tags" class="lab-section" />
+            <ui:VisualElement name="tags" />
+        </ui:ScrollView>
+        <ui:VisualElement class="page__view">
+            <lab:MoleculeView name="molecule" class="page__molecule" />
+            <ui:Label text="Drag to turn, use the wheel to come closer" class="lab-small page__advice" />
+            <lab:PropertyRow name="mass" label="Molar mass" unit="g/mol" />
+            <lab:PropertyRow name="charge" label="Charge" />
+        </ui:VisualElement>
+        <ui:VisualElement class="page__details">
+            <ui:ScrollView class="page__properties">
+                <ui:Label text="Properties" class="lab-section page__first" />
+                <ui:Label text="What stays empty is estimated" class="lab-small page__note" />
+                <lab:LabField name="density" label="Density" unit="g/L" />
+                <ui:VisualElement class="page__line">
+                    <lab:LabField name="boiling-point" label="Boiling point" class="page__grow" />
+                    <ui:DropdownField name="boiling-unit" class="lab-dropdown page__unit" />
+                </ui:VisualElement>
+                <lab:LabField name="dipole-moment" label="Dipole moment" />
+                <lab:LabField name="specific-heat-capacity" label="Specific heat capacity" unit="J/(kg·K)" />
+                <lab:LabField name="molar-heat-capacity" label="Molar heat capacity" unit="J/(mol·K)" />
+                <lab:LabField name="latent-heat" label="Latent heat" unit="J/mol" />
+                <ui:Label text="Colors" class="lab-section" />
+                <lab:LabField name="liquid-color" label="Liquid" placeholder="e.g. #a0c4ff or blue" />
+                <lab:LabField name="gas-color" label="Gas" placeholder="e.g. #a0c4ff or blue" />
+                <lab:LabField name="solid-color" label="Solid" placeholder="e.g. #a0c4ff or blue" />
+                <lab:LabField name="burning-color" label="Flame" placeholder="e.g. #a0c4ff or blue" />
+                <lab:LabField name="burn-intensity" label="Brightness of the flame" placeholder="Usually 1" />
+            </ui:ScrollView>
+            <ui:Label name="message" class="page__message" />
+            <ui:Button name="create-button" text="Create" class="lab-button lab-button--primary" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

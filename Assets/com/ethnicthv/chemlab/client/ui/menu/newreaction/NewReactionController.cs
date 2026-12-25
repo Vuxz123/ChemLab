@@ -1,6 +1,7 @@
 ﻿using _VuTH.Common.Log;
 using System.Collections.Generic;
 using System.Linq;
+using com.ethnicthv.chemlab.client.ui.notebook;
 using com.ethnicthv.chemlab.engine.molecule;
 using TMPro;
 using UnityEngine;
@@ -178,14 +179,19 @@ namespace com.ethnicthv.chemlab.client.ui.menu.newreaction
             items.Clear();
         }
 
+        private static ReactionForm.Part Write(string id, int ratio, int order)
+        {
+            return new ReactionForm.Part { Compound = id, Ratio = ratio.ToString(), Order = order.ToString() };
+        }
+
         private ReactionForm ReadForm()
         {
             return new ReactionForm
             {
                 Id = idInput.text,
-                Reactants = reactants.Select(item => item.GetReactant()).ToList(),
-                Products = products.Select(item => item.GetProduct()).ToList(),
-                Catalysts = catalysts.Select(item => item.GetCatalyst()).ToList(),
+                Reactants = reactants.Select(item => item.GetReactant()).Select(part => Write(part.id, part.ratio, part.order)).ToList(),
+                Products = products.Select(item => item.GetProduct()).Select(part => Write(part.id, part.ratio, 1)).ToList(),
+                Catalysts = catalysts.Select(item => item.GetCatalyst()).Select(part => Write(part.id, 1, part.order)).ToList(),
                 PreexponentialFactor = preexponentialFactorInputField.text,
                 ActivationEnergy = activationEnergyInputField.text,
                 EnthalpyChange = enthalpyInputField.text,
@@ -197,13 +203,12 @@ namespace com.ethnicthv.chemlab.client.ui.menu.newreaction
         public void CreateReaction()
         {
             if (_curViewIndex != 0) return;
-            if (!ReadForm().TryCreateBuilder(out var builder, out var error))
+            if (!ReadForm().TryCreate(id => (Molecule.GetMolecule(id), null), out _, out var errors))
             {
-                this.Log(error);
+                this.Log(string.Join(", ", errors.Values));
                 return;
             }
 
-            builder.Build();
             ResetForm();
         }
 

@@ -1,19 +1,19 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:lab="com.ethnicthv.chemlab.client.ui.notebook">
-    <Style src="Compounds.uss" />
-    <ui:VisualElement name="compounds" class="compounds">
-        <ui:VisualElement class="compounds__list">
+    <Style src="Pages.uss" />
+    <ui:VisualElement name="compounds" class="page">
+        <ui:VisualElement class="page__list">
             <lab:LabField name="search" placeholder="Name or formula" class="lab-search" />
             <ui:Label name="empty-message" class="lab-small" />
-            <ui:ListView name="list" fixed-item-height="44" selection-type="Single" class="compounds__items" />
+            <ui:ListView name="list" fixed-item-height="44" selection-type="Single" class="page__items" />
         </ui:VisualElement>
-        <ui:VisualElement class="compounds__view">
-            <ui:Label name="name" class="lab-title compounds__name" />
-            <lab:MoleculeView name="molecule" class="compounds__molecule" />
-            <ui:Label text="Drag to turn, use the wheel to come closer" class="lab-small compounds__advice" />
+        <ui:VisualElement class="page__view">
+            <ui:Label name="name" class="lab-title page__name" />
+            <lab:MoleculeView name="molecule" class="page__molecule" />
+            <ui:Label text="Drag to turn, use the wheel to come closer" class="lab-small page__advice" />
         </ui:VisualElement>
-        <ui:VisualElement class="compounds__details">
-            <ui:ScrollView class="compounds__properties">
-                <ui:Label text="Properties" class="lab-section compounds__first" />
+        <ui:VisualElement class="page__details">
+            <ui:ScrollView class="page__properties">
+                <ui:Label text="Properties" class="lab-section page__first" />
                 <lab:PropertyRow name="formula" label="Formula" />
                 <lab:PropertyRow name="charge" label="Charge" />
                 <lab:PropertyRow name="mass" label="Molar mass" unit="g/mol" />
@@ -24,7 +24,7 @@
                 <ui:Label text="Structure" class="lab-section" />
                 <lab:PropertyRow name="structure" label="FROWNS" />
                 <ui:Label text="Tags" class="lab-section" />
-                <ui:VisualElement name="tags" class="compounds__tags" />
+                <ui:VisualElement name="tags" class="page__tags" />
             </ui:ScrollView>
             <ui:Button name="add-button" text="Add to bottle" class="lab-button lab-button--primary" />
         </ui:VisualElement>

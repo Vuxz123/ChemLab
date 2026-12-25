@@ -2,11 +2,11 @@
     <Style src="Menu.uss" />
     <ui:VisualElement name="menu" class="menu">
         <ui:VisualElement class="lab-tabs">
-            <ui:Button name="compounds-tab" text="Compounds" class="lab-tab lab-tab--on" />
-            <ui:Button name="new-compound-tab" text="New compound" class="lab-tab" enabled="false" />
-            <ui:Button name="reactions-tab" text="Reactions" class="lab-tab" enabled="false" />
-            <ui:Button name="new-reaction-tab" text="New reaction" class="lab-tab" enabled="false" />
-            <ui:Button name="tools-tab" text="Tools" class="lab-tab" enabled="false" />
+            <ui:Button name="compounds-tab" text="Compounds" class="lab-tab" />
+            <ui:Button name="new-compound-tab" text="New compound" class="lab-tab" />
+            <ui:Button name="reactions-tab" text="Reactions" class="lab-tab" />
+            <ui:Button name="new-reaction-tab" text="New reaction" class="lab-tab" />
+            <ui:Button name="tools-tab" text="Tools" class="lab-tab" />
         </ui:VisualElement>
         <ui:VisualElement name="page" class="lab-page menu__page">
             <ui:VisualElement class="lab-page__binding" />

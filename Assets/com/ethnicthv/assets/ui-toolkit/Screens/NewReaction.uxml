@@ -1,0 +1,39 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:lab="com.ethnicthv.chemlab.client.ui.notebook">
+    <Style src="Pages.uss" />
+    <ui:VisualElement name="new-reaction" class="page">
+        <ui:VisualElement class="page__view page__view--first">
+            <ui:Label name="equation" class="page__equation" />
+            <ui:ScrollView class="page__properties">
+                <ui:VisualElement class="page__heading">
+                    <ui:Label text="Reactants" class="lab-section" />
+                    <ui:Button name="add-reactants-button" text="Add" class="lab-button" />
+                </ui:VisualElement>
+                <ui:VisualElement name="reactants" />
+                <ui:VisualElement class="page__heading">
+                    <ui:Label text="Products" class="lab-section" />
+                    <ui:Button name="add-products-button" text="Add" class="lab-button" />
+                </ui:VisualElement>
+                <ui:VisualElement name="products" />
+                <ui:VisualElement class="page__heading">
+                    <ui:Label text="Catalysts" class="lab-section" />
+                    <ui:Button name="add-catalysts-button" text="Add" class="lab-button" />
+                </ui:VisualElement>
+                <ui:VisualElement name="catalysts" />
+            </ui:ScrollView>
+        </ui:VisualElement>
+        <ui:VisualElement class="page__details">
+            <ui:ScrollView class="page__properties">
+                <lab:LabField name="id" label="Id, nothing else may have it" placeholder="e.g. my_reaction" />
+                <ui:Toggle name="reversible" text="Goes in both directions" class="lab-toggle" />
+                <ui:Label text="Properties" class="lab-section" />
+                <ui:Label text="What stays empty gets a usual value" class="lab-small page__note" />
+                <lab:LabField name="activation-energy" label="Activation energy" unit="kJ/mol" placeholder="Usually 25" />
+                <lab:LabField name="preexponential-factor" label="Preexponential factor" placeholder="Usually 10000" />
+                <lab:LabField name="enthalpy-change" label="Enthalpy" unit="kJ/mol" placeholder="Usually 0" />
+                <lab:LabField name="standard-half-cell-potential" label="Half-cell potential, if electrons are taken up" unit="V" />
+            </ui:ScrollView>
+            <ui:Label name="message" class="page__message" />
+            <ui:Button name="create-button" text="Create" class="lab-button lab-button--primary" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

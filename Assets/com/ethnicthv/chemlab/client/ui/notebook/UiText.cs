@@ -39,12 +39,31 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public const string AgainTitle = "Start with a new laboratory?";
         public const string NothingIsSaved = "The game cannot save yet. Everything in the laboratory will be lost.";
 
+        public const string IsMissing = "Write something here";
+        public const string NotANumber = "Write a number";
+        public const string NotATemperature = "Nothing is that cold";
+        public const string NotAColor = "Write a color as #a0c4ff or blue";
+        public const string NotAStructure = "This is not a structure";
+        public const string OnlyOneHeat = "Write only one of the two heat capacities";
+        public const string IdIsTaken = "Something else has this id";
+        public const string CannotBeMade = "This cannot be made";
+        public const string NoSuchCompound = "There is no such compound";
+        public const string SeveralCompounds = "Several have this formula, write the name";
+        public const string IsThereTwice = "It is there twice";
+        public const string NoReactants = "Add a reactant";
+        public const string NoProducts = "Add a product";
+        public const string LookAtTheFields = "Look at the red fields";
+        public const string BenchIsFull = "There is no room on the bench";
+
         public static string Solid(string amount) => $"solid, {amount}";
         public static string Several(int count) => $"{count} of them";
         public static string AtMost(string amount) => $"At most {amount}";
         public static string OnlyThere(string amount) => $"There are only {amount}";
         public static string OnlyRoomFor(string amount) => $"There is only room for {amount}";
         public static string ScreenSize(Vector2Int size) => $"{size.x} x {size.y}";
+        public static string NotAWholeNumber(int least) => $"Write a whole number, at least {least}";
+        public static string IsAdded(string name) => $"{name} was added";
+        public static string IsOnTheBench(string tool) => $"{tool} is on the bench";
         public static string Percent(float value) => $"{Mathf.RoundToInt(value)} %";
     }
 }
