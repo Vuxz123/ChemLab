@@ -111,6 +111,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
             resultMixture.UpdateNextBoilingPoints();
             resultMixture.Heat(totalEnergy / totalAmount);
 
+            //Note: it often has the same content as the first one, if a little was poured in
+            resultMixture._recentChecks = mixtures.First().Key._recentChecks;
             resultMixture.CheckMixture();
             resultMixture.SetGasStates();
             resultMixture.UpdateColor();
