@@ -26,6 +26,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
             {
                 foreach (var negative in fluids.Where(ion => ion.GetCharge() < 0))
                 {
+                    //Note: only the hydrogensulfates of the alkali metals and of ammonium crystallize, others stay in the acid
+                    if (negative == Molecules.Hydrogensulfate && positive.GetCharge() > 1) continue;
                     var salt = SaltCatalog.Get(positive, negative);
                     if (salt != null && ids.Add(salt.GetFullID())) salts.Add(salt);
                 }

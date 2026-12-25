@@ -169,6 +169,13 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 return this;
             }
 
+            /// <param name="strength"> See <see cref="Molecule.ColorStrength"/> </param>
+            public Builder ColorStrength(float strength)
+            {
+                _molecule.ColorStrength = strength;
+                return this;
+            }
+
             public Builder TranslationKey(String translationKey)
             {
                 _translationKey = translationKey;

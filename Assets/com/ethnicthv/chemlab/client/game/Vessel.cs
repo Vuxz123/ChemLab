@@ -69,6 +69,7 @@ namespace com.ethnicthv.chemlab.client.game
 
         private Body _liquid;
         private Body _clearLiquid;
+        private Body _boundary;
         private Body _sediment;
         private Body _gas;
 
@@ -93,13 +94,45 @@ namespace com.ethnicthv.chemlab.client.game
         public bool IsContent(MeshFilter filter)
         {
             return filter == liquid || _liquid?.Owns(filter) == true || _clearLiquid?.Owns(filter) == true ||
-                   _sediment?.Owns(filter) == true || _gas?.Owns(filter) == true;
+                   _boundary?.Owns(filter) == true || _sediment?.Owns(filter) == true || _gas?.Owns(filter) == true;
         }
 
         public void ShowLiquid(float fill, Color color)
         {
             _liquid ??= new Body(liquid, "Liquid");
             _liquid.Show(shape, shape.Bottom, GetLevel(fill), color);
+        }
+
+        /// <summary>
+        /// Show two liquids and between them the part where they are mixed.
+        /// </summary>
+        /// <param name="fill"> How far up the upper one goes </param>
+        /// <param name="boundaryFill"> How far up the boundary goes </param>
+        /// <param name="lowerFill"> How far up the lower one goes </param>
+        public void ShowLiquids(float fill, Color upperColor, float boundaryFill, Color boundaryColor, float lowerFill, Color lowerColor)
+        {
+            var (boundary, lower) = (GetLevel(boundaryFill), GetLevel(lowerFill));
+            ShowLiquid(lowerFill, lowerColor);
+            _clearLiquid ??= CreateBody("Clear Liquid", 0);
+            _clearLiquid.Show(shape, boundary, GetLevel(fill), upperColor);
+            _boundary ??= CreateBody("Boundary", 0);
+            _boundary.Show(shape, lower, boundary, boundaryColor);
+        }
+
+        public void HideBoundary()
+        {
+            _boundary?.Hide();
+        }
+
+        /// <summary>
+        /// The area of the liquid at this height, in square meters.
+        /// </summary>
+        /// <param name="liters"> How much the vessel holds </param>
+        public float GetArea(float fill, float liters)
+        {
+            //Note: the models are not as big as what they hold
+            var scale = Mathf.Pow(liters / 1000 / (FullPart * shape.Volume), 2f / 3);
+            return scale * shape.GetArea(GetLevel(fill));
         }
 
         /// <summary>
@@ -194,6 +227,7 @@ namespace com.ethnicthv.chemlab.client.game
         {
             HideCloudyLiquid();
             _clearLiquid?.Hide();
+            HideBoundary();
         }
 
         private void HideCloudyLiquid()
@@ -221,6 +255,7 @@ namespace com.ethnicthv.chemlab.client.game
         {
             _liquid?.Destroy();
             _clearLiquid?.Destroy();
+            _boundary?.Destroy();
             _sediment?.Destroy();
             _gas?.Destroy();
         }

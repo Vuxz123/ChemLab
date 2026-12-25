@@ -44,6 +44,9 @@ namespace com.ethnicthv.chemlab.client.game
         // Bubbles as strong as this keep the solids floating
         private const float StirringBubbles = 0.4f;
 
+        // In liters. More of it at once stirs up what is in the vessel
+        private const float GentlePour = 0.001f;
+
         private const float SecondsPerTick = TickClock.SecondsPerTick;
         private const float ColorChange = 0.2f;
 
@@ -51,8 +54,17 @@ namespace com.ethnicthv.chemlab.client.game
         private float _maxHeatTemperature = float.PositiveInfinity;
         private IHeater _heater;
 
+        // Without what lies under it
         private Mixture _contents;
         private float _volume;
+
+        // A heavy liquid that is not mixed with the contents, null if there is none
+        private Underlayer _underlayer;
+        private Mixture _everything;
+        private Underlayer.Simulation _simulateLayer;
+        private float _stepSeconds;
+        private float _litersInStep;
+        private bool _hasReacted;
 
         private float _environmentTemperature;
         private float _liquidFill;
@@ -62,6 +74,10 @@ namespace com.ethnicthv.chemlab.client.game
         private Color _shownColor;
         private Color _clearColor;
         private float _cloudyFill;
+        private Color _boundaryColor;
+        private Color _lowerColor;
+        private float _boundaryFill;
+        private float _lowerFill;
         private float _flakes;
         private Color _flakeColor;
         private float _celsius;
@@ -90,7 +106,10 @@ namespace com.ethnicthv.chemlab.client.game
         public Vector3 GasEnd => vessel.Depth;
 
         /// <summary> The two liquids in it, null if there is only one or if they are still mixed </summary>
-        public LiquidLayers Layers => !IsEmpty() && _layers.IsSeparated ? _layers.Find(_contents, _volume) : null;
+        public LiquidLayers Layers => _underlayer == null && !IsEmpty() && _layers.IsSeparated ? _layers.Find(_contents, _volume) : null;
+
+        /// <summary> The heavy liquid that was poured in gently and lies under the rest, null if there is none </summary>
+        public Underlayer Underlayer => _underlayer;
 
         private void Awake()
         {
@@ -157,21 +176,28 @@ namespace com.ethnicthv.chemlab.client.game
         private void ReceiveGas(Mixture gas, float gasVolume)
         {
             //Note: steam becomes water, so there must be some room left
-            if (IsEmpty() || _volume >= maxVolume)
+            if (IsEmpty() || GetVolume() >= maxVolume)
             {
                 _gas.Add(gas, gasVolume);
                 return;
             }
 
             (_ledGas, _ledVolume) = (gas, gasVolume);
+            MixUnderlayer();
             _contents.AddGas(gas, gasVolume, _volume);
         }
 
         private void UpdateLiquid()
         {
+            if (_underlayer == null) vessel.HideBoundary();
             if (_liquidFill <= 0)
             {
                 vessel.HideLiquid();
+                _shownColor = Color.clear;
+            }
+            else if (_underlayer != null)
+            {
+                vessel.ShowLiquids(_liquidFill, _clearColor, _boundaryFill, _boundaryColor, _lowerFill, _lowerColor);
                 _shownColor = Color.clear;
             }
             else if (_layers.HasLayers)
@@ -224,7 +250,7 @@ namespace com.ethnicthv.chemlab.client.game
                 ("View content", ViewContent),
             };
 
-            if (_sediment.LyingPart > 0 || Layers != null) options.Add(("Stir up", Stir));
+            if (_sediment.LyingPart > 0 || Layers != null || _underlayer != null) options.Add(("Stir up", Stir));
             if (_gasTube.IsConnected) options.Add(("Remove gas tube", _gasTube.Detach));
 
             _pluggable.ForEachPlugin(plugin =>
@@ -300,7 +326,7 @@ namespace com.ethnicthv.chemlab.client.game
 
         public float GetVolume()
         {
-            return _volume;
+            return _underlayer == null ? _volume : _volume + _underlayer.Volume;
         }
 
         public void SetVolume(float volume)
@@ -308,19 +334,56 @@ namespace com.ethnicthv.chemlab.client.game
             _volume = volume;
         }
 
+        /// <returns> With layers, what it would be if all of it was mixed. Changing that does not change the layers </returns>
         public Mixture GetMixture()
         {
-            return _contents;
+            if (_underlayer == null) return _contents;
+            return _everything ??= _underlayer.MixWith(_contents, _volume).Mixture;
+        }
+
+        /// <summary>
+        /// Pour something in. A little of a much heavier or lighter liquid makes a layer, if the vessel is narrow.
+        /// </summary>
+        public void AddMixture(Mixture mixture, float volume)
+        {
+            if (IsEmpty())
+            {
+                SetMixtureAndVolume(mixture.Copy(), volume);
+                return;
+            }
+
+            if (volume <= GentlePour && TryAddGently(mixture, volume)) return;
+            MixUnderlayer();
+            var (all, total) = Mixture.Mix(new Dictionary<Mixture, float> { { _contents, _volume }, { mixture, volume } });
+            SetMixtureAndVolume(all, total);
+        }
+
+        private bool TryAddGently(Mixture mixture, float volume)
+        {
+            _everything = null;
+            if (_underlayer != null) return _underlayer.TryAdd(ref _contents, ref _volume, mixture, volume);
+            if (_layers.HasLayers) return false;
+            var area = vessel.GetArea(Mathf.Min(volume, _volume) / maxVolume, maxVolume);
+            _underlayer = Underlayer.Create(ref _contents, ref _volume, mixture, volume, area);
+            return _underlayer != null;
+        }
+
+        private void MixUnderlayer()
+        {
+            if (_underlayer == null) return;
+            (_contents, _volume) = _underlayer.MixWith(_contents, _volume);
+            (_underlayer, _everything) = (null, null);
         }
 
         public void SetMixture(Mixture mixture)
         {
-            _contents = mixture;
+            (_contents, _underlayer, _everything) = (mixture, null, null);
             Stir();
         }
 
         private void Stir()
         {
+            MixUnderlayer();
             _sediment.Stir();
             _layers.Stir();
         }
@@ -335,6 +398,7 @@ namespace com.ethnicthv.chemlab.client.game
 
         public Mixture GetPourableMixture()
         {
+            if (_underlayer != null) return emptiesFromBelow ? _underlayer.Lower : _contents;
             if (Layers is { } layers) return emptiesFromBelow ? layers.Lower : layers.Upper;
             var part = _sediment.LyingPart;
             if (part <= 0 || emptiesFromBelow) return _contents;
@@ -345,6 +409,7 @@ namespace com.ethnicthv.chemlab.client.game
 
         public float GetPourableVolume()
         {
+            if (_underlayer != null) return emptiesFromBelow ? _underlayer.LowerVolume : _volume;
             if (Layers is { } layers) return emptiesFromBelow ? layers.LowerVolume : layers.UpperVolume;
             if (emptiesFromBelow) return _volume;
             return Mathf.Max(0, _volume - _sediment.LyingPart * Residue * maxVolume);
@@ -352,6 +417,12 @@ namespace com.ethnicthv.chemlab.client.game
 
         public void TakeVolume(float amount)
         {
+            if (_underlayer != null)
+            {
+                TakeFromLayers(amount);
+                return;
+            }
+
             var remaining = _volume - amount;
             if (remaining <= 0)
             {
@@ -371,6 +442,20 @@ namespace com.ethnicthv.chemlab.client.game
             SetVolume(remaining);
         }
 
+        //Note: when one of them is gone, the other one is mixed with the boundary
+        private void TakeFromLayers(float amount)
+        {
+            _everything = null;
+            if (emptiesFromBelow)
+            {
+                if (!_underlayer.TakeLower(amount)) MixUnderlayer();
+                return;
+            }
+
+            _volume = Mathf.Max(0, _volume - amount);
+            if (_volume <= 0) MixUnderlayer();
+        }
+
         private void TakeLayer(LiquidLayers layers, float amount)
         {
             var (upper, lower) = emptiesFromBelow
@@ -384,7 +469,7 @@ namespace com.ethnicthv.chemlab.client.game
 
         public float GetMass()
         {
-            return emptyMass + (IsEmpty() ? 0 : _volume * _contents.GetMassPerLiter());
+            return emptyMass + (IsEmpty() ? 0 : GetVolume() * GetMixture().GetMassPerLiter());
         }
 
         public IMixtureContainer GetLiquid()
@@ -394,11 +479,12 @@ namespace com.ethnicthv.chemlab.client.game
 
         public Molecule FindSolid()
         {
-            return IsEmpty() ? null : _contents.FindMainSolid();
+            return IsEmpty() ? null : GetMixture().FindMainSolid();
         }
 
         public float TakeSolid(float grams, out float water)
         {
+            MixUnderlayer();
             var solid = FindSolid();
             var taken = solid == null
                 ? 0
@@ -427,7 +513,7 @@ namespace com.ethnicthv.chemlab.client.game
 
         public (Mixture mixture, float volume) GetMixtureAndVolume()
         {
-            return (_contents, _volume);
+            return (GetMixture(), GetVolume());
         }
 
         public bool IsEmpty()
@@ -456,7 +542,7 @@ namespace com.ethnicthv.chemlab.client.game
         {
             UpdateLiquid();
             UpdateGas();
-            Reactions.Update(SecondsPerTick, IsEmpty() ? null : _contents);
+            Reactions.Update(SecondsPerTick, IsEmpty() ? null : GetMixture());
         }
 
         public void SimulateTick()
@@ -464,7 +550,8 @@ namespace com.ethnicthv.chemlab.client.game
             var steps = TickClock.GetSteps(out var seconds);
             for (var i = 0; i < steps; i++) SimulateStep(seconds, SecondsPerTick / steps);
 
-            _liquidFill = IsEmpty() ? 0 : _volume / maxVolume;
+            if (_underlayer != null && IsStirred()) MixUnderlayer();
+            _liquidFill = IsEmpty() ? 0 : GetVolume() / maxVolume;
             _ledFlow.Add(_ledGas, _ledVolume, SecondsPerTick);
             _ledGas = null;
             FindSediment();
@@ -474,6 +561,15 @@ namespace com.ethnicthv.chemlab.client.game
             _clearColor = _contents.GetLiquidColor(0);
             _cloudyFill = _liquidFill * (_contents.GetSolidMass(true, out _) > 0 ? 1 - _sediment.Part : 1);
             _celsius = _contents.GetTemperature() - 273.15f;
+            if (_underlayer != null) FindLayerColors();
+        }
+
+        private void FindLayerColors()
+        {
+            _lowerColor = _underlayer.Lower.GetLiquidColor();
+            _boundaryColor = _underlayer.Boundary?.GetLiquidColor() ?? _lowerColor;
+            _lowerFill = _underlayer.LowerVolume / maxVolume;
+            _boundaryFill = _underlayer.Volume / maxVolume;
         }
 
         /// <param name="seconds"> Of the laboratory </param>
@@ -482,43 +578,70 @@ namespace com.ethnicthv.chemlab.client.game
         {
             Mixture released = null;
             var releasedVolume = 0f;
+            _everything = null;
+            (_stepSeconds, _litersInStep) = (seconds, GetVolume());
+            if (_contents != null && _underlayer != null)
+            {
+                var risen = _underlayer.Simulate(_simulateLayer ??= SimulateLiquid, out var risenVolume);
+                if (risen != null) _contents.AddGas(risen, risenVolume, _volume);
+            }
+
             if (_contents != null)
             {
-                // Note: Calculate the heat that is transferred to the mixture
-                //Note: never further than the temperature of the room
-                var capacity = _volume * _contents.GetVolumetricHeatCapacity();
-                var heat = capacity <= 0 ? 0 : (_environmentTemperature - _contents.GetTemperature()) * capacity *
-                                               (1 - Mathf.Exp(-heatConductivity * seconds / capacity));
-                heat += _contents.LimitHeating(_heatPower * seconds, _volume, _maxHeatTemperature);
-
-                if (Mathf.Abs(heat / (_volume * _contents.GetVolumetricHeatCapacity())) > 0.0000001f && _volume != 0d)
-                {
-                    // Only bother heating if the temperature change will be somewhat significant
-                    _contents.Heat(heat / _volume);
-                    _contents.DisturbEquilibrium();
-                }
-
                 //Note: with a tube, the bottle is closed
                 if (!_gasTube.IsConnected) _contents.LoseGas(seconds);
-                _contents.Journal = Reactions.Journal;
-                _contents.Tick(out var shouldUpdateFluidMixture, seconds);
-
-                if (shouldUpdateFluidMixture)
+                var gas = SimulateLiquid(_contents, ref _volume, out var gasVolume, _underlayer == null);
+                if (_hasReacted)
                 {
-                    // Note: remove Gas from the mixture
-                    var gas = _contents.ReleaseGas(ref _volume, out var gasVolume);
                     if (_gasTube.IsConnected) _gasTube.Put(gas, gasVolume);
                     else _gas.Collect(gas, gasVolume);
                     (released, releasedVolume) = (gas, gasVolume);
                 }
             }
 
+            if (_underlayer != null)
+            {
+                var area = vessel.GetArea(_underlayer.LowerVolume / maxVolume, maxVolume);
+                if (!_underlayer.Exchange(_contents, ref _volume, area, seconds)) MixUnderlayer();
+            }
+
             _flow.Add(released, releasedVolume, shownSeconds);
+        }
+
+        /// <summary>
+        /// One of the layers, or all of the liquid if there are none.
+        /// </summary>
+        /// <param name="isLowest"> The flame only heats this one </param>
+        /// <returns> The gas that bubbles out of it, null if there is none </returns>
+        private Mixture SimulateLiquid(Mixture liquid, ref float volume, out float gasVolume, bool isLowest)
+        {
+            gasVolume = 0;
+            // Note: Calculate the heat that is transferred to the mixture
+            //Note: never further than the temperature of the room
+            var capacity = volume * liquid.GetVolumetricHeatCapacity();
+            var conductivity = _litersInStep <= 0 ? heatConductivity : heatConductivity * volume / _litersInStep;
+            var heat = capacity <= 0 ? 0 : (_environmentTemperature - liquid.GetTemperature()) * capacity *
+                                           (1 - Mathf.Exp(-conductivity * _stepSeconds / capacity));
+            if (isLowest) heat += liquid.LimitHeating(_heatPower * _stepSeconds, volume, _maxHeatTemperature);
+
+            if (Mathf.Abs(heat / (volume * liquid.GetVolumetricHeatCapacity())) > 0.0000001f && volume != 0d)
+            {
+                // Only bother heating if the temperature change will be somewhat significant
+                liquid.Heat(heat / volume);
+                liquid.DisturbEquilibrium();
+            }
+
+            liquid.Journal = Reactions.Journal;
+            liquid.Tick(out _hasReacted, _stepSeconds);
+            // Note: remove Gas from the mixture
+            return _hasReacted ? liquid.ReleaseGas(ref volume, out gasVolume) : null;
         }
 
         private float GetSolidGrams()
         {
-            return IsEmpty() ? 0 : _volume * (_contents.GetSolidMass(true, out _) + _contents.GetSolidMass(false, out _));
+            if (IsEmpty()) return 0;
+            var mixture = GetMixture();
+            return GetVolume() * (mixture.GetSolidMass(true, out _) + mixture.GetSolidMass(false, out _));
         }
 
         private bool IsStirred()
@@ -534,13 +657,14 @@ namespace com.ethnicthv.chemlab.client.game
             _flakes = 0;
             if (IsEmpty()) return;
 
-            var saltGrams = _volume * _contents.GetSolidMass(true, out var salt);
+            var (mixture, volume) = GetMixtureAndVolume();
+            var saltGrams = volume * mixture.GetSolidMass(true, out var salt);
             //Note: pieces of metal are always on the bottom
-            var metalGrams = _volume * _contents.GetSolidMass(false, out var metal);
+            var metalGrams = volume * mixture.GetSolidMass(false, out var metal);
             var lyingGrams = saltGrams * _sediment.Part;
             if (salt != null)
             {
-                _flakes = (saltGrams - lyingGrams) / _volume / ManyFlakes;
+                _flakes = (saltGrams - lyingGrams) / volume / ManyFlakes;
                 _flakeColor = SolidDisplayManager.Instance.GetSolidColor(salt);
             }
 
@@ -595,6 +719,7 @@ namespace com.ethnicthv.chemlab.client.game
                 return;
             }
 
+            MixUnderlayer();
             _contents.AddSolid(solidMolecule, moles / _volume, form);
             _sediment.Stir();
         }
@@ -616,12 +741,12 @@ namespace com.ethnicthv.chemlab.client.game
 
         public bool ContainsSolidMolecule(Molecule solidMolecule)
         {
-            return _contents.ContainMolecule(solidMolecule);
+            return GetMixture().ContainMolecule(solidMolecule);
         }
 
         public float GetSolidMoleculeAmount(Molecule solidMolecule)
         {
-            return _contents.GetMoles(solidMolecule);
+            return GetMixture().GetMoles(solidMolecule);
         }
 
         public bool TryGetSolidMoleculeAmount(Molecule solidMolecule, out float amount)
@@ -632,7 +757,7 @@ namespace com.ethnicthv.chemlab.client.game
                 return false;
             }
 
-            amount = _contents.GetMoles(solidMolecule);
+            amount = GetMixture().GetMoles(solidMolecule);
             return true;
         }
 

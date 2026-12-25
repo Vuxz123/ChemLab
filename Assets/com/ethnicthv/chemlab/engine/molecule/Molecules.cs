@@ -292,7 +292,8 @@ namespace com.ethnicthv.chemlab.engine.molecule
         // The brown ring that shows nitrate. It takes light at 451 and 585 nm, see IonComplex
         public static readonly Molecule IronNitrosylIon = Builder().ID("iron_II_nitrosyl_ion")
             .Structure(Formula.Deserialize("linear:Fe^2N=O")).MolarHeatCapacity(150F)
-            .Color(unchecked((int)0xF0603010)).Build();
+            //Note: a few millimoles in a liter are brown between a lot of pale green iron. Estimated
+            .Color(unchecked((int)0xF0603010)).ColorStrength(150).Build();
 
         // What is left of the dissolved metal ions when the water that they hold loses a proton
         public static readonly Molecule IronHydroxideIon = Builder().ID("iron_III_hydroxide_ion")
