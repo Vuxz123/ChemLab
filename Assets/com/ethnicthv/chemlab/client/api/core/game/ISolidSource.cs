@@ -1,3 +1,4 @@
+using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 
 namespace com.ethnicthv.chemlab.client.api.core.game
@@ -9,6 +10,9 @@ namespace com.ethnicthv.chemlab.client.api.core.game
     {
         /// <returns> What the spoon would get, null if there is no solid </returns>
         Molecule FindSolid();
+
+        /// <summary> The form of the pieces of that solid </summary>
+        SolidForm GetForm() => SolidForm.Powder;
 
         /// <param name="grams"> How much to take </param>
         /// <param name="water"> In grams, the water that comes with it </param>

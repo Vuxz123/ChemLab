@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using com.ethnicthv.chemlab.client.api.core;
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game;
+using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 using UnityEngine;
 using com.ethnicthv.chemlab.client.game.tool;
@@ -101,7 +102,12 @@ namespace com.ethnicthv.chemlab.client.game
 
         public void AddSolidMolecule(Molecule solidMolecule, float moles)
         {
-            Receive(solidMolecule, moles, 0);
+            AddSolidMolecule(solidMolecule, moles, SolidForm.Powder);
+        }
+
+        public void AddSolidMolecule(Molecule solidMolecule, float moles, SolidForm form)
+        {
+            Receive(solidMolecule, moles, 0, form);
         }
 
         public bool CanReceive(Molecule solid, out string problem)
@@ -110,7 +116,7 @@ namespace com.ethnicthv.chemlab.client.game
             return problem == null;
         }
 
-        public void Receive(Molecule solid, float moles, float water)
+        public void Receive(Molecule solid, float moles, float water, SolidForm form)
         {
             if (!_portion.CanAdd(solid))
             {
@@ -118,13 +124,18 @@ namespace com.ethnicthv.chemlab.client.game
                 return;
             }
 
-            _portion.Add(solid, moles, water);
+            _portion.Add(solid, moles, water, form);
             UpdateSolid();
         }
 
         public Molecule FindSolid()
         {
             return _portion.Solid;
+        }
+
+        public SolidForm GetForm()
+        {
+            return _portion.Form;
         }
 
         public float TakeSolid(float grams, out float water)
@@ -210,21 +221,17 @@ namespace com.ethnicthv.chemlab.client.game
             if (IsSolidEmpty()) return;
             //Note: the target must be empty or already hold the same solid
             if (!other.IsSolidEmpty() && !other.ContainsSolidMolecule(_portion.Solid)) return;
-            other.AddSolidMolecule(_portion.Solid, _portion.Moles);
+            other.AddSolidMolecule(_portion.Solid, _portion.Moles, _portion.Form);
             ClearSolid();
         }
 
         private void AddToMixture(ISolidContainer other)
         {
             if (IsSolidEmpty()) return;
-            //Note: keep the solid if there is no liquid to add it to
-            if (other is IMixtureContainer mixtureContainer && mixtureContainer.IsEmpty())
-            {
-                this.LogWarning("Cannot add solid to an empty container");
-                return;
-            }
+            //Note: keep the solid if it cannot get in, as through a stopper
+            if (other is ISolidReceiver receiver && !receiver.CanReceive(_portion.Solid, out _)) return;
 
-            other.AddSolidMolecule(_portion.Solid, _portion.Moles);
+            other.AddSolidMolecule(_portion.Solid, _portion.Moles, _portion.Form);
             ClearSolid();
         }
     }

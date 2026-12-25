@@ -24,6 +24,9 @@ namespace com.ethnicthv.chemlab.client.game.room
         private readonly Substance _substance;
         private readonly Mixture _mixture;
 
+        /// <summary> Of the pieces of a solid that are taken out </summary>
+        public SolidForm Form { get; set; } = SolidForm.Powder;
+
         public SubstanceSupply(Substance substance)
         {
             _substance = substance;
@@ -57,13 +60,12 @@ namespace com.ethnicthv.chemlab.client.game.room
         private List<(string, Action)> GetSolidOptions(object target)
         {
             if (target is not ISolidContainer container) return CreateNote("Solids need a dish or a liquid");
-            if (target is IMixtureContainer mixture && mixture.IsEmpty()) return CreateNote("There is no liquid yet");
-
             var molecule = _substance.Molecule;
+            if (target is ISolidReceiver receiver && !receiver.CanReceive(molecule, out var problem)) return CreateNote(problem);
             if (target is not IMixtureContainer && !container.IsSolidEmpty() && !container.ContainsSolidMolecule(molecule))
                 return CreateNote("There is another solid");
-            return Grams.Select(amount => ($"Add {amount} g",
-                (Action)(() => container.AddSolidMolecule(molecule, amount / molecule.GetMass())))).ToList();
+            return Grams.Select(amount => ($"Add {amount} g of {Form.Name.ToLower()}",
+                (Action)(() => container.AddSolidMolecule(molecule, amount / molecule.GetMass(), Form)))).ToList();
         }
 
         private void PourInto(IMixtureContainer target, float amount)

@@ -60,6 +60,12 @@ namespace com.ethnicthv.chemlab.client.game
             }
         }
 
+        public void Clear()
+        {
+            Mixture = null;
+            Volume = 0;
+        }
+
         private void Mix(Dictionary<Mixture, float> mixtures)
         {
             var (mixture, volume) = Mixture.Mix(mixtures);

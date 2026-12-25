@@ -673,6 +673,7 @@ MonoBehaviour:
   heatConductivity: 1
   maxVolume: 1.4
   emptyMass: 313
+  strength: 3.5
   vessel: {fileID: 4378866915184958644}
   emptiesFromBelow: 0
 --- !u!114 &6933884200420205308

@@ -37,6 +37,14 @@ namespace com.ethnicthv.chemlab.client.editor
         private const int FlameOrder = 4;
         private const int TextOrder = 5;
 
+        // How many atmospheres more inside than outside break the glass. Estimated: round and narrow glasses hold more, and the
+        // filtering flask is thick. The others have no stopper
+        private static readonly Dictionary<string, float> Strengths = new()
+        {
+            { "Erlenmeyer Flask", 1.5f }, { "Small Erlenmeyer Flask", 2 }, { "Florence Flask", 3 }, { "Round Bottom Flask", 3.5f },
+            { "Filtering Flask", 4 }, { "Volumetric Flask", 1.5f }, { "Reagent Bottle", 2 }, { "Boiling Tube", 5 }, { "Test Tube", 6 }
+        };
+
         public static readonly (string Name, string Model)[] Containers =
         {
             ("Beaker", "bottle_glassware_beaker_large"),
@@ -87,7 +95,7 @@ namespace com.ethnicthv.chemlab.client.editor
         private static Dictionary<string, Action<GameObject>> CreateTools()
         {
             var tools = Containers.ToDictionary(container => container.Name,
-                container => (Action<GameObject>)(visual => AddContainer(visual, container.Model)));
+                container => (Action<GameObject>)(visual => AddContainer(visual, container.Model, Scale, Strengths.GetValueOrDefault(container.Name))));
             tools[CentrifugeTube] = visual => AddContainer(visual, "bottle_glassware_centrifuge_tube", 0.66f * Scale);
             tools["Spoon"] = AddSpoon;
             tools["Thermometer"] = AddThermometer;
@@ -142,7 +150,7 @@ namespace com.ethnicthv.chemlab.client.editor
             }
         }
 
-        private static void AddContainer(GameObject visual, string modelName, float scale = Scale)
+        private static void AddContainer(GameObject visual, string modelName, float scale = Scale, float strength = 0)
         {
             //Note: the caps of the bottles are left out, because gas leaves through the mouth
             var model = AddModel(visual, modelName, part => !part.name.Contains("_cap"), GetGlassMaterial, scale);
@@ -158,6 +166,7 @@ namespace com.ethnicthv.chemlab.client.editor
             Set(bottle, "heatConductivity", 1f);
             Set(bottle, "maxVolume", GetCapacity(shape));
             Set(bottle, "emptyMass", Mathf.Round(GramsPerLiter * Mathf.Pow(GetCapacity(shape), 2 / 3f)));
+            Set(bottle, "strength", strength);
             visual.AddComponent<PouringTool>();
             Set(bottle, "vessel", vessel);
 

@@ -153,14 +153,13 @@ namespace com.ethnicthv.chemlab.client.tests
         public void TakingASolid_AddsItsMass()
         {
             var (dish, zinc) = (new FakeDish(), Get("Zinc"));
-            Choose(zinc, dish, "Add 5 g");
+            Choose(zinc, dish, "Add 5 g of powder");
             Assert.AreEqual(Molecules.Zinc, dish.Solid);
             Assert.AreEqual(5 / Molecules.Zinc.GetMass(), dish.Moles, 0.0001f);
 
             var bottle = new FakeBottle();
-            Assert.That(GetNames(zinc, bottle), Has.None.Contains("Add"), "nothing to put it in");
             bottle.SetMixtureAndVolume(Mixture.Pure(Molecules.Water), 0.5f);
-            Choose(zinc, bottle, "Add 5 g");
+            Choose(zinc, bottle, "Add 5 g of powder");
             Assert.AreEqual(10 / Molecules.Zinc.GetMass(), bottle.GetMixture().GetMoles(Molecules.Zinc), 0.0001f);
         }
 

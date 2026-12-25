@@ -52,7 +52,7 @@ namespace com.ethnicthv.chemlab.client.game.tool
                 return CanFill(liquid) ? "Fill with water" : null;
             }
 
-            if (liquid == null || liquid.IsEmpty()) return null;
+            if (liquid == null || liquid.IsEmpty() || liquid.GetPourableVolume() <= 0) return null;
             if (sink != null) return "Pour away";
             var other = target.GetComponentInParent<IMixtureContainer>();
             return other != null && other != liquid ? "Pour" : null;

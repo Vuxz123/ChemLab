@@ -8,6 +8,7 @@ using com.ethnicthv.chemlab.client.game.reaction;
 using com.ethnicthv.chemlab.client.game.tool;
 using com.ethnicthv.chemlab.engine;
 using com.ethnicthv.chemlab.engine.api;
+using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -19,7 +20,7 @@ namespace com.ethnicthv.chemlab.client.game
     /// Heats solids over a flame until they break up or burn.
     /// </summary>
     public class Crucible : MonoBehaviour, IInteractable, IHandTool, IHeatable, IHasMass, IGauge, ISolidSource,
-        ISolidReceiver, IChemicalTicker, IReactionSource
+        ISolidReceiver, IChemicalTicker, IReactionSource, IGasReceiver
     {
         // In J/K and W/K
         private const float HeatCapacity = 25;
@@ -31,6 +32,10 @@ namespace com.ethnicthv.chemlab.client.game
 
         // In seconds, as they get hot very fast
         private const float LongestStep = 1;
+
+        // Of a tube, above the solids
+        private const float GasMouthHeight = 0.6f;
+        private const float GasEndHeight = 0.12f;
 
         [Tooltip("In grams")]
         [SerializeField] private float capacity = 30;
@@ -48,9 +53,15 @@ namespace com.ethnicthv.chemlab.client.game
         private IHeater _heater;
         private bool _isInFlame;
         private float _given;
+        private readonly LedGas _gas = new();
+        private GasTube _tube;
 
         public HeatedSolids Content { get; } = new();
         public ReactionLog Reactions => Content.Reactions;
+
+        public GasTube GasTube => _tube ??= new GasTube(_gas.Add);
+        public Vector3 GasMouth => heap.transform.position + GasMouthHeight * Vector3.up;
+        public Vector3 GasEnd => heap.transform.position + GasEndHeight * Vector3.up;
 
         private void Awake()
         {
@@ -58,12 +69,24 @@ namespace com.ethnicthv.chemlab.client.game
             _display = new HeatDisplay(transform, flame, new[] { body, heap });
         }
 
-        private void OnEnable() => ChemicalTickerHandler.AddTicker(this);
-        private void OnDisable() => ChemicalTickerHandler.RemoveTicker(this);
+        private void OnEnable()
+        {
+            ChemicalTickerHandler.AddTicker(this);
+            GasTube.Open();
+        }
+
+        private void OnDisable()
+        {
+            ChemicalTickerHandler.RemoveTicker(this);
+            GasTube.Close();
+        }
+
         private void OnDestroy() => _display?.Dispose();
 
         public void Tick()
         {
+            var (gas, flow) = _gas.Next(TickClock.SecondsPerTick, TickClock.LabSecondsPerTick);
+            Content.Sample.LeadGas(gas, flow);
             var steps = TickClock.GetSteps(out var seconds, LongestStep);
             for (var i = 0; i < steps; i++)
                 Content.Sample.Step(seconds, _power, _hottest, Environment.Instance.Temperature, HeatCapacity, Conductance);
@@ -137,7 +160,8 @@ namespace com.ethnicthv.chemlab.client.game
             return problem == null;
         }
 
-        public void Receive(Molecule solid, float moles, float water) => Content.Sample.Add(solid, moles, water);
+        public SolidForm GetForm() => Content.Forms.Get(Content.Solid);
+        public void Receive(Molecule solid, float moles, float water, SolidForm form) => Content.Add(solid, moles, water, form);
 
         public void SetHeatPower(float heatPower, float maxTemperature = float.PositiveInfinity)
         {
@@ -160,7 +184,7 @@ namespace com.ethnicthv.chemlab.client.game
         public List<(string name, Action onClick)> GetOptions()
         {
             var options = new List<(string name, Action onClick)>();
-            if (!Content.IsEmpty) options.Add(("Empty it", Content.Sample.Clear));
+            if (!Content.IsEmpty) options.Add(("Empty it", Content.Clear));
             return options;
         }
 

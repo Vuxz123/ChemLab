@@ -57,8 +57,9 @@ namespace com.ethnicthv.chemlab.client.game.tool
         //Note: a jar always gives more, but from a dish only an empty spoon takes, a full one puts it there
         private bool CanTake(GameObject target)
         {
-            var solid = target.GetComponentInParent<ISolidSource>()?.FindSolid();
-            if (solid == null || !Portion.CanAdd(solid) || Portion.Grams >= capacity) return false;
+            var source = target.GetComponentInParent<ISolidSource>();
+            var solid = source?.FindSolid();
+            if (solid == null || !Portion.CanAdd(solid, source.GetForm(), out _) || Portion.Grams >= capacity) return false;
             return Portion.IsEmpty || target.GetComponentInParent<ISolidReceiver>() == null;
         }
 
@@ -67,13 +68,14 @@ namespace com.ethnicthv.chemlab.client.game.tool
             var source = target.GetComponentInParent<ISolidSource>();
             var solid = source.FindSolid();
             grams = Mathf.Min(grams, capacity - Portion.Grams);
-            if (grams > 0 && solid != null && Portion.CanAdd(solid))
+            var form = source.GetForm();
+            if (grams > 0 && solid != null && Portion.CanAdd(solid, form, out _))
             {
-                Portion.AddGrams(solid, source.TakeSolid(grams, out var water), water);
+                Portion.AddGrams(solid, source.TakeSolid(grams, out var water), water, form);
                 SolidTransfer.PlaySound(target.transform.position);
             }
 
-            return $"{Portion.Grams:0.0} g on the spoon";
+            return $"{Portion.Grams:0.0} g of {Portion.Form.Name.ToLower()} on the spoon";
         }
 
         private void UpdateHeap()
