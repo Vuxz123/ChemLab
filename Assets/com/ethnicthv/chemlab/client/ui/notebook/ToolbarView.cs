@@ -10,7 +10,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
     {
         private const string OnClass = "lab-tab--on";
 
-        private readonly Action<bool> _setMotion;
+        private readonly Func<bool> _getMotion;
         private readonly Toggle _motion;
         private readonly Button _laboratory;
         private readonly Button _menu;
@@ -20,10 +20,10 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
 
         public ToolbarView(VisualElement root, Func<bool> getMotion, Action<bool> setMotion)
         {
-            _setMotion = setMotion;
+            _getMotion = getMotion;
             _motion = root.Q<Toggle>("motion");
-            _motion.SetValueWithoutNotify(getMotion());
-            _motion.RegisterValueChangedCallback(change => _setMotion(change.newValue));
+            Refresh();
+            _motion.RegisterValueChangedCallback(change => setMotion(change.newValue));
             _laboratory = root.Q<Button>("laboratory-button");
             _laboratory.clicked += () => LaboratoryChosen?.Invoke();
             _menu = root.Q<Button>("menu-button");
@@ -37,10 +37,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             _laboratory.EnableInClassList(OnClass, !isOpen);
         }
 
-        public void SetMotion(bool isOn)
-        {
-            _motion.SetValueWithoutNotify(isOn);
-            _setMotion(isOn);
-        }
+        /// <summary> Show whether the motion is on, it can be changed somewhere else too </summary>
+        public void Refresh() => _motion.SetValueWithoutNotify(_getMotion());
     }
 }

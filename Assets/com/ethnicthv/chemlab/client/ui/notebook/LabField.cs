@@ -42,7 +42,12 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             Add(line);
             Add(_error);
 
-            _input.RegisterValueChangedCallback(change => Changed?.Invoke(change.newValue));
+            _input.RegisterValueChangedCallback(change =>
+            {
+                //Note: it was about the old text
+                Error = null;
+                Changed?.Invoke(change.newValue);
+            });
             _input.RegisterCallback<KeyDownEvent>(OnKeyDown, TrickleDown.TrickleDown);
             _input.RegisterCallback<KeyUpEvent>(key =>
             {

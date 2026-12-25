@@ -1,3 +1,4 @@
+using System.Globalization;
 using UnityEngine;
 
 namespace com.ethnicthv.chemlab.client.ui.notebook
@@ -53,17 +54,21 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public const string NoReactants = "Add a reactant";
         public const string NoProducts = "Add a product";
         public const string LookAtTheFields = "Look at the red fields";
-        public const string BenchIsFull = "There is no room on the bench";
+        public const string NoRoom = "There is no room for it";
+        public const string OnTheBench = "on the bench";
+        public const string OnACounter = "on a counter, there was no room on the bench";
+        public const string InACabinet = "in a cabinet, there was no room on the bench";
 
         public static string Solid(string amount) => $"solid, {amount}";
         public static string Several(int count) => $"{count} of them";
         public static string AtMost(string amount) => $"At most {amount}";
         public static string OnlyThere(string amount) => $"There are only {amount}";
         public static string OnlyRoomFor(string amount) => $"There is only room for {amount}";
+        public static string At(string thing, float meters) => $"{thing}, {meters.ToString("0.0", CultureInfo.InvariantCulture)} m";
         public static string ScreenSize(Vector2Int size) => $"{size.x} x {size.y}";
         public static string NotAWholeNumber(int least) => $"Write a whole number, at least {least}";
         public static string IsAdded(string name) => $"{name} was added";
-        public static string IsOnTheBench(string tool) => $"{tool} is on the bench";
+        public static string IsAt(string tool, string place) => $"{tool} is {place}";
         public static string Percent(float value) => $"{Mathf.RoundToInt(value)} %";
     }
 }

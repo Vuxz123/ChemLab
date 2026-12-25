@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using com.ethnicthv.chemlab.client.api.core;
+using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.engine.api.molecule;
 using com.ethnicthv.chemlab.engine.formula;
 using UnityEngine.UIElements;
@@ -85,7 +86,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             ShowErrors(errors);
             if (!isCreated) return;
             var name = form.Name.Trim();
-            _translator.AddTranslation(molecule.GetTranslationKey(false), name);
+            MoleculeNames.Add(_translator, molecule, name);
             foreach (var (_, field) in GetFields()) field.Value = "";
             foreach (var toggle in _tags.Values) toggle.SetValueWithoutNotify(false);
             _unit.index = 0;

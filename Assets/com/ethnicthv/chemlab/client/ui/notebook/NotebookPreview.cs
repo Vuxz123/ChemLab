@@ -23,26 +23,14 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             public bool HasTranslation(string key) => _names.ContainsKey(key);
         }
 
-        [SerializeField] private VisualTreeAsset menu;
         [SerializeField] private VisualTreeAsset gallery;
-        [SerializeField] private VisualTreeAsset hud;
-        [SerializeField] private VisualTreeAsset pour;
-        [SerializeField] private VisualTreeAsset label;
-        [SerializeField] private VisualTreeAsset addToBottle;
-        [SerializeField] private VisualTreeAsset search;
-        [SerializeField] private VisualTreeAsset content;
-        [SerializeField] private VisualTreeAsset compound;
-        [SerializeField] private VisualTreeAsset element;
-        [Tooltip("The pages of the menu, the title, the pause menu and what they open")]
+        [Tooltip("Every screen, found by the name of its file")]
         [SerializeField] private VisualTreeAsset[] screens;
         [SerializeField] private Transform cameraBox;
         [SerializeField] private Camera moleculeCamera;
 
-        private readonly ScreenStack _stack = new();
         private VisualElement _gallery;
         private VisualElement _backdrop;
-        private MarkerView _marker;
-        private ToolbarView _toolbar;
         private readonly BottleChoice[] _bottles =
         {
             new("Beaker", new PreviewVessel("Beaker", 0.25f, 0), null),
@@ -52,31 +40,29 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
 
         private readonly ToolChoice[] _tools =
         {
-            new("Beaker", 2.5f, true, _ => true), new("Bunsen Burner", null, false, _ => true),
-            new("Erlenmeyer Flask", 1, true, _ => false), new("Test Tube", 0.02f, true, _ => true)
+            new("Beaker", 2.5f, true, _ => UiText.InACabinet), new("Bunsen Burner", null, false, _ => UiText.OnTheBench),
+            new("Erlenmeyer Flask", 1, true, _ => null), new("Test Tube", 0.02f, true, _ => UiText.OnTheBench)
         };
 
-        public HudView Hud { get; private set; }
-        public OptionsMenu Options { get; private set; }
-        public PourDialog Pour { get; private set; }
-        public NameDialog Label { get; private set; }
-        public AddToBottleDialog AddToBottle { get; private set; }
-        public FindDialog Find { get; private set; }
-        public SubstanceDialog Substances { get; private set; }
-        public ReactionDialog Reactions { get; private set; }
-
-        public ContentWindow Content { get; private set; }
-        public CompoundWindow Compound { get; private set; }
-        public ElementWindows Elements { get; private set; }
-
-        public GameShell Shell { get; private set; }
-
-        public NotebookMenu Menu { get; private set; }
-        public CompoundsScreen Compounds { get; private set; }
-        public NewCompoundScreen NewCompound { get; private set; }
-        public ReactionsScreen AllReactions { get; private set; }
-        public NewReactionScreen NewReaction { get; private set; }
-        public ToolsScreen Tools { get; private set; }
+        public NotebookInterface Notebook { get; private set; }
+        public HudView Hud => Notebook.Hud;
+        public OptionsMenu Options => Notebook.Options;
+        public PourDialog Pour => Notebook.Pour;
+        public NameDialog Label => Notebook.Label;
+        public AddToBottleDialog AddToBottle => Notebook.AddToBottle;
+        public FindDialog Find => Notebook.Find;
+        public SubstanceDialog Substances => Notebook.Substances;
+        public ReactionDialog Reactions => Notebook.Reactions;
+        public ContentWindow Content => Notebook.Content;
+        public CompoundWindow Compound => Notebook.Compound;
+        public ElementWindows Elements => Notebook.Elements;
+        public GameShell Shell => Notebook.Shell;
+        public NotebookMenu Menu => Notebook.Menu;
+        public CompoundsScreen Compounds => Notebook.Compounds;
+        public NewCompoundScreen NewCompound => Notebook.NewCompound;
+        public ReactionsScreen AllReactions => Notebook.AllReactions;
+        public NewReactionScreen NewReaction => Notebook.NewReaction;
+        public ToolsScreen Tools => Notebook.Tools;
 
         public ITranslator Translator { get; } = new Names();
 
@@ -89,90 +75,45 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             _ = StaticReactions.SodiumDissolution;
             var root = GetComponent<UIDocument>().rootVisualElement;
             _backdrop = MakeBackdrop();
-            foreach (var sheet in hud.stylesheets) _backdrop.styleSheets.Add(sheet);
+            foreach (var sheet in GetScreen("Hud").stylesheets) _backdrop.styleSheets.Add(sheet);
             root.Add(_backdrop);
-            var menuLayer = new VisualElement { pickingMode = PickingMode.Ignore };
-            menuLayer.StretchToParentSize();
-            root.Add(menuLayer);
-            Menu = new NotebookMenu(Add(menuLayer, menu));
             _gallery = new ScrollView();
             gallery.CloneTree(_gallery);
             _gallery.StretchToParentSize();
             root.Add(_gallery);
 
-            VisualElement AddPage(string screen) => Add(Menu.Root.Q("content"), GetScreen(screen));
-            Compounds = new CompoundsScreen(AddPage("Compounds"), Translator, Molecule.GetAllMolecules, OpenAddToBottle);
-            Compounds.View.Setup(cameraBox, moleculeCamera);
-            NewCompound = new NewCompoundScreen(AddPage("NewCompound"), Translator);
-            NewCompound.View.Setup(cameraBox, moleculeCamera);
-            AllReactions = new ReactionsScreen(AddPage("Reactions"), Translator, ReactingReaction.GetAllReactions);
-            NewReaction = new NewReactionScreen(AddPage("NewReaction"), Translator, Molecule.GetAllMolecules);
-            Tools = new ToolsScreen(AddPage("Tools"), () => _tools);
-            Menu.AddPage("compounds-tab", Compounds);
-            Menu.AddPage("new-compound-tab", NewCompound);
-            Menu.AddPage("reactions-tab", AllReactions);
-            Menu.AddPage("new-reaction-tab", NewReaction);
-            Menu.AddPage("tools-tab", Tools);
-            AddHud(root);
-            AddWindows(root);
-            Pour = new PourDialog(Add(root, pour), _stack);
-            Label = new NameDialog(Add(root, label), _stack);
-            AddToBottle = new AddToBottleDialog(Add(root, addToBottle), _stack, _ => _bottles,
-                molecule => CompoundDetails.WriteName(Translator, molecule));
-            Find = new FindDialog(Add(root, search), _stack);
-            Substances = new SubstanceDialog(Add(root, search), _stack);
-            Reactions = new ReactionDialog(Add(root, search), _stack);
-            var options = new VisualElement();
-            root.Add(options);
-            Options = new OptionsMenu(options, _stack);
-            Shell = new GameShell(name => Add(root, GetScreen(name)), _stack, new MonitorModes(),
-                ShowTitle, () => { });
+            var layer = new VisualElement { pickingMode = PickingMode.Ignore };
+            layer.StretchToParentSize();
+            root.Add(layer);
+            Notebook = new NotebookInterface(layer, new NotebookPorts
+            {
+                GetScreen = GetScreen,
+                Translator = Translator,
+                CameraBox = cameraBox,
+                MoleculeCamera = moleculeCamera,
+                GetTools = () => _tools,
+                FindBottles = _ => _bottles,
+                GetVesselName = vessel => ((PreviewVessel)vessel).GetName(),
+                ScreenModes = new MonitorModes(),
+                StartAgain = ShowTitle,
+                Quit = () => { }
+            });
+            Notebook.Time.Show("Day 1, 08:05", "Normal time", false);
+            Notebook.Toolbar.LaboratoryChosen += ShowLaboratory;
+            Notebook.Toolbar.MenuChosen += ShowMenu;
             ShowMenu();
         }
 
         public void ShowTitle()
         {
             ShowLaboratory();
-            _stack.Open(Shell.Title);
-        }
-
-        private void AddHud(VisualElement root)
-        {
-            var element = Add(root, hud);
-            element.StretchToParentSize();
-            element.pickingMode = PickingMode.Ignore;
-            Hud = new HudView(element);
-            _marker = new MarkerView(element);
-            new TimeView(element).Show("Day 1, 08:05", "Normal time", false);
-            var toolbar = new ToolbarView(element, () => ViewMotion.IsOn, isOn => ViewMotion.IsOn = isOn);
-            toolbar.MenuChosen += ShowMenu;
-            toolbar.LaboratoryChosen += ShowLaboratory;
-            _toolbar = toolbar;
-        }
-
-        private void AddWindows(VisualElement root)
-        {
-            var layer = new VisualElement { pickingMode = PickingMode.Ignore };
-            layer.StretchToParentSize();
-            root.Add(layer);
-            Elements = new ElementWindows(layer, element, _stack);
-            Compound = new CompoundWindow(Add(layer, compound), _stack, Translator, Elements.OpenNewPanel);
-            Compound.View.Setup(cameraBox, moleculeCamera);
-            Content = new ContentWindow(Add(layer, content), _stack, Translator,
-                vessel => ((PreviewVessel)vessel).GetName(), ShowCompound);
-        }
-
-        private void ShowCompound(Molecule molecule)
-        {
-            Compound.SetDisplayedMolecule(molecule);
-            Compound.OpenPanel();
+            Notebook.ShowTitle();
         }
 
         public void ShowMenu()
         {
             CloseAll();
-            _toolbar.SetMenuOpen(true);
-            _stack.Open(Menu);
+            Notebook.ShowMenu();
         }
 
         public void ShowPage(IScreen page)
@@ -190,27 +131,20 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         {
             CloseAll();
             _backdrop.style.display = DisplayStyle.Flex;
-            _toolbar.SetMenuOpen(false);
             Hud.Show(null, new[] { new KeyHint("Q", "Find") }, null);
         }
 
         public void ShowMarker(Vector3 viewportPoint, string title)
         {
-            _marker.Show(viewportPoint, title, 3.2f);
+            Notebook.Marker.Show(viewportPoint, title, 3.2f);
         }
 
         private void CloseAll()
         {
-            _stack.CloseAll();
+            Notebook.Stack.CloseAll();
             foreach (var element in new[] { _gallery, _backdrop }) element.style.display = DisplayStyle.None;
             Hud.Hide();
-            _marker.Hide();
-        }
-
-        private void OpenAddToBottle(Molecule molecule)
-        {
-            AddToBottle.SetupPanel(molecule);
-            AddToBottle.OpenPanel();
+            Notebook.Marker.Hide();
         }
 
         public void ShowGallery()
@@ -232,14 +166,6 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             }
 
             return backdrop;
-        }
-
-        private static VisualElement Add(VisualElement parent, VisualTreeAsset asset)
-        {
-            var element = asset.Instantiate();
-            element.style.flexGrow = 1;
-            parent.Add(element);
-            return element;
         }
     }
 }

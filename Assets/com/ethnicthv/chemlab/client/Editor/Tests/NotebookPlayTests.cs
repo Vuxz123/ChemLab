@@ -49,6 +49,7 @@ namespace com.ethnicthv.chemlab.client.tests
             foreach (var state in new[] { "", "is-hover", "is-focus" }) yield return Error_StaysRed(state);
             foreach (var state in new[] { "Hover", "Active", "Focus" }) yield return Tab_HasNoBackgroundOfAButton(state);
 
+            yield return Error_GoesWhenTheTextChanges();
             yield return Options_AreWhereTheyLook();
             yield return Dialog_KeepsTheFocus();
             yield return Settings_WorkWithTheKeyboard();
@@ -141,6 +142,17 @@ namespace com.ethnicthv.chemlab.client.tests
             var error = field.Q<Label>("error").resolvedStyle.color;
             var border = field.Q(className: "unity-base-text-field__input").resolvedStyle.borderTopColor;
             Check(border == error, $"the border of an error is {border} in the state '{state}'");
+            field.RemoveFromHierarchy();
+        }
+
+        private IEnumerator Error_GoesWhenTheTextChanges()
+        {
+            var field = new LabField { Error = "Not a number" };
+            Preview.Compounds.Root.Add(field);
+            yield return Settle();
+            field.Q<TextField>().value = "12";
+            yield return Settle();
+            Check(string.IsNullOrEmpty(field.Error), "the error stays after the text was changed");
             field.RemoveFromHierarchy();
         }
 

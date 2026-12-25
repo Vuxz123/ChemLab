@@ -121,14 +121,18 @@ namespace com.ethnicthv.chemlab.client.tests
         }
 
         [Test]
-        public void Toolbar_TurnsMotionOnAndOff([Values] bool isOn)
+        public void Toolbar_ShowsWhetherMotionIsOn([Values] bool isOn)
         {
             bool? changed = null;
-            var toolbar = new ToolbarView(_root, () => isOn, value => changed = value);
+            var isNowOn = isOn;
+            var toolbar = new ToolbarView(_root, () => isNowOn, value => changed = value);
             Assert.AreEqual(isOn, _root.Q<Toggle>("motion").value);
+
+            //Note: the settings changed it
+            isNowOn = !isOn;
+            toolbar.Refresh();
+            Assert.AreEqual(!isOn, _root.Q<Toggle>("motion").value);
             Assert.IsNull(changed);
-            toolbar.SetMotion(!isOn);
-            Assert.AreEqual(!isOn, changed);
         }
 
         [Test]

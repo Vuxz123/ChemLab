@@ -3,7 +3,6 @@ using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.game.device;
 using com.ethnicthv.chemlab.client.game.effect;
 using com.ethnicthv.chemlab.engine;
-using TMPro;
 using UnityEngine;
 
 namespace com.ethnicthv.chemlab.client.ui.hand
@@ -14,10 +13,6 @@ namespace com.ethnicthv.chemlab.client.ui.hand
     /// </summary>
     public class TimeHud : MonoBehaviour
     {
-        [SerializeField] private TextMeshProUGUI text;
-
-        private static readonly Color FastColor = new(1, 0.62f, 0.25f, 1);
-
         private GameInteract _gameInteract;
         private PlayerController _player;
 
@@ -40,8 +35,7 @@ namespace com.ethnicthv.chemlab.client.ui.hand
                 LabSound.Play(EffectAssets.Instance.click, _player.transform.position, 0.6f);
             }
 
-            text.color = LabTime.IsFast ? FastColor : Color.white;
-            text.text = $"{LabTime.Format(LabTime.Now)}    {HandHud.Hint("T", LabTime.DescribeSpeed(TickClock.Speed))}";
+            UIManager.Instance.Time.Show(LabTime.Format(LabTime.Now), LabTime.DescribeSpeed(TickClock.Speed), LabTime.IsFast);
         }
     }
 }

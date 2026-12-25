@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using com.ethnicthv.chemlab.client.core.game;
@@ -19,6 +20,8 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         private readonly DropdownField _size;
 
         protected override VisualElement First => _volume;
+
+        public event Action Closed;
 
         public SettingsDialog(VisualElement root, ScreenStack stack, IScreenModes modes) : base(root, stack)
         {
@@ -45,7 +48,11 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             base.OpenPanel();
         }
 
-        public override void OnHidden() => PlayerPrefs.Save();
+        public override void OnHidden()
+        {
+            PlayerPrefs.Save();
+            Closed?.Invoke();
+        }
 
         public void Reset()
         {

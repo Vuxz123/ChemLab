@@ -25,6 +25,8 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             OpenPanel();
         }
 
+        public void OpenPanel(LabFinder finder) => OpenPanel(finder.GetItems, finder.Track);
+
         protected override List<FoundItem> GetAll() => _getItems();
 
         protected override List<FoundItem> Find(List<FoundItem> all, string text)

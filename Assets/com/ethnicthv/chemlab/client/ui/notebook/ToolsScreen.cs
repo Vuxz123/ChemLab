@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 namespace com.ethnicthv.chemlab.client.ui.notebook
 {
     /// <summary>
-    /// Lists every kind of tool, and puts new ones on the bench.
+    /// Lists every kind of tool, and puts new ones into the laboratory.
     /// </summary>
     public class ToolsScreen : ListPage<ToolChoice>
     {
@@ -58,9 +58,9 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public void Create()
         {
             if (Selected == null) return;
-            var isCreated = Selected.TryCreate(_label.Value.Trim());
-            Say(isCreated ? UiText.IsOnTheBench(Selected.Name) : UiText.BenchIsFull, !isCreated);
-            if (isCreated) _label.Value = "";
+            var place = Selected.Create(_label.Value.Trim());
+            Say(place == null ? UiText.NoRoom : UiText.IsAt(Selected.Name, place), place == null);
+            if (place != null) _label.Value = "";
         }
 
         private void Say(string message, bool isProblem = false)

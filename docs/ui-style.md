@@ -13,7 +13,6 @@ Mọi thành phần và trạng thái: `Tools/Chemlab/UI Style Gallery`, hoặc 
 
 - UI Toolkit (UXML, USS, C#). Không dùng uGUI, TextMeshPro hay sprite Honeti cho UI mới.
 - Chữ trên vật thể 3D (nhãn lọ, bảng phấn, màn hình thiết bị) không phải UI, vẫn dùng TextMeshPro.
-- Menu uGUI cũ trong `client/ui` (ngoài `notebook`) đang chờ thay. Không thêm tính năng vào đó.
 
 | Ở đâu | Có gì |
 |---|---|
@@ -99,6 +98,13 @@ Số đo được tính ở màn hình 1920x1080 và tự co theo màn hình. C�
 - Trang có danh sách và ô tìm: kế thừa `ListPage<T>`. Trang nhập liệu: kế thừa `FormPage`, đọc số bằng `FormReader`, lỗi trả về theo tên từng ô và hiện ngay dưới ô đó.
 - Tên ô trong UXML là tên trường viết kiểu kebab (`BoilingPoint` là `boiling-point`).
 
+## Nối vào game
+
+- `NotebookInterface` tạo toàn bộ màn hình và nối chúng với nhau; dùng chung cho game và scene thử. Thứ gì cần từ phòng thí nghiệm thì đi qua `NotebookPorts`.
+- `UIManager` là nơi duy nhất biết scene. Code gameplay gọi `UIManager.Instance` (`Utility`, `ContentPanelController`, `Hud`, `Marker`…) và hỏi `IsViewOpen`; không giữ tham chiếu tới màn hình.
+- Màn mới: thêm tên file UXML vào `NotebookPreviewBuilder.NamedScreens`, vào mảng `screens` của `UIManager` trong `MainScene 1`, rồi tạo nó trong `NotebookInterface`. `MainSceneUiTests` báo nếu thiếu.
+- Loại dụng cụ mới cho trang Tools: thêm vào `ToolSupply` trong scene.
+
 ## Menu của game
 
 - `GameShell` giữ màn mở đầu, menu tạm dừng, cài đặt, bảng phím và hộp xác nhận. Phím Esc luôn đi qua `GameShell.GoBack`.
@@ -106,6 +112,12 @@ Số đo được tính ở màn hình 1920x1080 và tự co theo màn hình. C�
 - Phím mới trong `GameInteract` phải có một dòng trong `ControlsDialog.Keys`, có test kiểm tra.
 - Việc không hoàn tác được thì hỏi bằng `ConfirmDialog.Ask`. Màn mà Esc không được đóng thì trả về `CanBeLeft => false`.
 - Khi tạm dừng `Time.timeScale` bằng 0, nên chuyển động của UI không được dùng `Time.deltaTime`.
+
+## Chất trong bình là điều phải đo
+
+- Giao diện không tự nói trong bình có chất gì, bao nhiêu hay nóng bao nhiêu độ: không ở tooltip, menu tùy chọn hay thông báo. Tooltip chỉ có tên, nhãn người chơi dán và trạng thái của máy.
+- Muốn biết phải dùng dụng cụ: cân, nhiệt kế, máy đo pH, giấy quỳ, que thử lửa, kính hiển vi, vạch chia của buret và pipet.
+- `ContentWindow` cho biết hết thành phần, nên chỉ một máy phân tích mới được mở nó. Hiện chưa có máy nào.
 
 ## Không được
 
@@ -125,5 +137,6 @@ Chạy với Unity không mở project này. Đổi `NAME` thành tên lớp tes
 
 - `UiStyleTests`: màu, cỡ chữ, tương phản, code bị cấm, và trang này có đủ token và thành phần không.
 - `NotebookPlayTests`: trạng thái thật (trỏ, nhấn, focus) phải giống trạng thái giả lập trong gallery. Theme của Unity tô xám các trạng thái này bằng selector mạnh, nên thành phần mới phải có mặt trong test này.
+- `LaboratoryPlayTests`: chơi thật `MainScene 1` với giao diện này, từ màn mở đầu tới "Start over", chụp ảnh `game-*`.
 - `NotebookShotTests`: chụp các màn ở ba độ phân giải vào `Logs/shots` và tìm chữ tràn ra ngoài. Không thêm `-nographics`. Test qua chưa có nghĩa là đẹp, phải mở ảnh ra xem.
 - Font hoặc ảnh cần tạo lại: xóa asset đó rồi chạy `Tools/Chemlab/Build Notebook Theme`.

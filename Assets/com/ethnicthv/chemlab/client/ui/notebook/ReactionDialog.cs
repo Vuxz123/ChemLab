@@ -33,6 +33,11 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             OpenPanel();
         }
 
+        public void OpenPanel(Chalkboard board)
+        {
+            OpenPanel(() => ReactionSpot.FindAll(ClientManager.Instance.mainCamera.transform.position), board.Follow);
+        }
+
         public override void OnShown()
         {
             base.OnShown();

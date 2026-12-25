@@ -5,7 +5,6 @@ using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.core.game.hand;
 using com.ethnicthv.chemlab.client.game.effect;
 using com.ethnicthv.chemlab.client.ui;
-using com.ethnicthv.chemlab.client.ui.hand;
 using UnityEngine;
 
 namespace com.ethnicthv.chemlab.client.game.find
@@ -29,8 +28,6 @@ namespace com.ethnicthv.chemlab.client.game.find
         private const float SmallestFill = 0.15f;
         private const float LargestFill = 0.4f;
         private static readonly Color FoundColor = new(0.3f, 0.95f, 1, 0.95f);
-
-        [SerializeField] private FindMarker marker;
 
         private PlayerController _player;
         private HandController _hand;
@@ -98,13 +95,24 @@ namespace com.ethnicthv.chemlab.client.game.find
             }
 
             var isShown = IsTracking && _player.IsCaptured;
-            marker.gameObject.SetActive(isShown);
-            if (!isShown) return;
+            if (!isShown)
+            {
+                UIManager.Instance.Marker.Hide();
+                return;
+            }
 
             var part = 0.5f - 0.5f * Mathf.Cos(2 * Mathf.PI * PulsesPerSecond * Time.time);
             _highlight.SetStyle(FoundColor, Mathf.Lerp(SmallestWidth, LargestWidth, part), Mathf.Lerp(SmallestFill, LargestFill, part));
             _highlight.Draw(_item.Place);
-            marker.Show(ClientManager.Instance.mainCamera, _item.Place.TransformPoint(_top), _item.Name, GetDistance());
+            UIManager.Instance.Marker.Show(FindOnScreen(ClientManager.Instance.mainCamera, _item.Place.TransformPoint(_top)), _item.Name, GetDistance());
+        }
+
+        /// <returns> From 0 to 1 on the whole screen. The camera leaves out its edges when it is very wide or high </returns>
+        public static Vector3 FindOnScreen(Camera view, Vector3 point)
+        {
+            var place = view.WorldToViewportPoint(point);
+            var part = view.rect;
+            return new Vector3(part.x + place.x * part.width, part.y + place.y * part.height, place.z);
         }
 
         private bool IsFound()

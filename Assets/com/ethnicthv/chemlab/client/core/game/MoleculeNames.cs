@@ -146,6 +146,13 @@ namespace com.ethnicthv.chemlab.client.core.game
         /// <summary>
         /// Add the names that the translator does not have yet.
         /// </summary>
+        /// <summary> The name that the player gives a new substance. It stays when the laboratory starts again, as the substance does </summary>
+        public static void Add(ITranslator translator, Molecule molecule, string name)
+        {
+            Names[molecule.GetFullID()] = name;
+            translator.AddTranslation(molecule.GetTranslationKey(false), name);
+        }
+
         public static void AddTo(ITranslator translator)
         {
             foreach (var (id, name) in Names)

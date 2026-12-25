@@ -3,9 +3,7 @@ using com.ethnicthv.assets.input;
 using com.ethnicthv.chemlab.client.core.game.hand;
 using com.ethnicthv.chemlab.client.game.effect;
 using com.ethnicthv.chemlab.client.ui;
-using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 namespace com.ethnicthv.chemlab.client.core.game
 {
@@ -20,8 +18,6 @@ namespace com.ethnicthv.chemlab.client.core.game
         [Tooltip("How much faster the player runs than walks")]
         [SerializeField] private float runFactor = 1.6f;
         [SerializeField] private float degreesPerPixel = 0.15f;
-        [Tooltip("The mouse is a pointer while one of these is open")]
-        [SerializeField] private GameObject[] blockingViews;
 
         private const float StepVolume = 0.22f;
 
@@ -70,19 +66,16 @@ namespace com.ethnicthv.chemlab.client.core.game
         private void Update()
         {
             var actions = _gameInteract.GameEnvironment;
-            var isTyping = IsTyping();
-            var isViewOpen = blockingViews.Any(view => view.activeInHierarchy);
-            var isBack = actions.Back.WasPressedThisFrame();
-            var isToggled = actions.Cursor.WasPressedThisFrame() && !isTyping;
-            //Note: with a view open, both keys lead back to the laboratory
-            if (isBack || isToggled && isViewOpen)
-                isToggled = !UIManager.Instance.TryCloseView() && !isViewOpen && !IsCaptured;
-            _cursor.Update(isViewOpen, isToggled);
+            var ui = UIManager.Instance;
+            if (actions.Back.WasPressedThisFrame()) ui.GoBack();
+            //Note: in a view, the same key leads from one field to the next
+            _cursor.Update(ui.IsViewOpen, !ui.IsViewOpen && actions.Cursor.WasPressedThisFrame());
+            if (IsCaptured) ui.ReleaseKeys();
             Cursor.lockState = IsCaptured ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !IsCaptured;
 
             if (IsCaptured) Turn(actions.MouseMove.ReadValue<Vector2>() * (degreesPerPixel * GameSettings.MouseSensitivity));
-            var input = !IsCaptured || isTyping ? Vector2.zero : actions.Walk.ReadValue<Vector2>();
+            var input = !IsCaptured ? Vector2.zero : actions.Walk.ReadValue<Vector2>();
             Walk(input, actions.Run.IsPressed());
         }
 
@@ -105,12 +98,6 @@ namespace com.ethnicthv.chemlab.client.core.game
         {
             _view.Turn(angles);
             eyes.rotation = _view.Rotation;
-        }
-
-        private static bool IsTyping()
-        {
-            var selected = EventSystem.current.currentSelectedGameObject;
-            return selected != null && selected.TryGetComponent<TMP_InputField>(out var field) && field.isFocused;
         }
     }
 }

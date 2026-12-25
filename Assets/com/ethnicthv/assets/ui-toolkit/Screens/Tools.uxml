@@ -9,10 +9,10 @@
         <ui:VisualElement class="page__view page__view--last">
             <ui:VisualElement class="page__narrow">
                 <ui:Label name="name" class="lab-title page__name" />
-                <ui:Label text="You get a new one on the bench" class="lab-small" />
+                <ui:Label text="You get a new one, on the bench if there is room" class="lab-small" />
                 <lab:PropertyRow name="volume" label="Holds" class="page__gap" />
                 <lab:LabField name="label" label="Label" placeholder="Can stay empty" class="page__gap" />
-                <ui:Button name="create-button" text="Put on the bench" class="lab-button lab-button--primary page__gap" />
+                <ui:Button name="create-button" text="Get a new one" class="lab-button lab-button--primary page__gap" />
                 <ui:Label name="message" class="page__message" />
             </ui:VisualElement>
         </ui:VisualElement>

@@ -23,6 +23,8 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             _tryHandOut = tryHandOut;
         }
 
+        public void SetupPanel(SubstanceStore store) => SetupPanel(store.GetSubstances, store.TryHandOut);
+
         protected override List<Substance> GetAll() => _getSubstances();
 
         protected override List<Substance> Find(List<Substance> all, string text) => SubstanceCatalog.Search(all, text);

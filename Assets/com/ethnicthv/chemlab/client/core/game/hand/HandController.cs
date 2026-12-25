@@ -8,7 +8,7 @@ using com.ethnicthv.chemlab.client.game.device;
 using com.ethnicthv.chemlab.client.game.effect;
 using com.ethnicthv.chemlab.client.game.find;
 using com.ethnicthv.chemlab.client.ui;
-using com.ethnicthv.chemlab.client.ui.hand;
+using com.ethnicthv.chemlab.client.ui.notebook;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -31,7 +31,6 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
         // How much of a step the tool in the hand makes at once. The rest follows.
         private const float CarriedPart = 0.9f;
 
-        [SerializeField] private HandHud hud;
         [SerializeField] private LayerMask toolLayers;
         [SerializeField] private LayerMask surfaceLayers;
         [Tooltip("How fast the hand follows the view, per second")]
@@ -52,6 +51,8 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
         private float _messageSeconds;
 
         public PlayerHand Hand { get; private set; }
+
+        private static HudView Hud => UIManager.Instance.Hud;
 
         private IHandTool _tool => Hand.IsEmpty ? null : Hand.Held.GetComponentInChildren<IHandTool>();
 
@@ -87,8 +88,8 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
             {
                 EndUse();
                 CloseOptions(actions);
-                if (UIManager.Instance.OptionsPanelController.IsOpen) hud.Show(null, new[] { HandHud.Hint("Esc", "Close") }, null);
-                else hud.Hide();
+                if (UIManager.Instance.OptionsPanelController.IsOpen) Hud.Show(null, new[] { new KeyHint("Esc", "Close") }, null);
+                else Hud.Hide();
                 return;
             }
 
@@ -261,22 +262,22 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
 
         private void ShowHud(GameObject target, RaycastHit hit)
         {
-            var hints = new List<string>();
+            var hints = new List<KeyHint>();
             if (_used == null)
             {
                 var tool = target == null ? null : Hand.FindTool(hit);
-                if (Hand.IsEmpty && tool != null) hints.Add(HandHud.Hint("Left", "Take"));
-                if (Hand.FindSlot(hit) != null) hints.Add(HandHud.Hint("Left", "Put on it"));
-                else if (!Hand.IsEmpty && DropSurface.IsSurface(hit, surfaceLayers)) hints.Add(HandHud.Hint("Left", "Put down"));
-                if (target != null && _tool?.GetUse(target, out _) is { } use) hints.Add(HandHud.Hint("Hold right", use));
-                if (FindOperable(target)?.GetOperation() is { } operation) hints.Add(HandHud.Hint("E", operation));
-                if (FindOptions(target)?.Any() == true) hints.Add(HandHud.Hint("F", "More"));
+                if (Hand.IsEmpty && tool != null) hints.Add(new KeyHint("Left", "Take"));
+                if (Hand.FindSlot(hit) != null) hints.Add(new KeyHint("Left", "Put on it"));
+                else if (!Hand.IsEmpty && DropSurface.IsSurface(hit, surfaceLayers)) hints.Add(new KeyHint("Left", "Put down"));
+                if (target != null && _tool?.GetUse(target, out _) is { } use) hints.Add(new KeyHint("Hold right", use));
+                if (FindOperable(target)?.GetOperation() is { } operation) hints.Add(new KeyHint("E", operation));
+                if (FindOptions(target)?.Any() == true) hints.Add(new KeyHint("F", "More"));
             }
 
             if (_finder != null && (_finder.IsTracking || hints.Count == 0 && Hand.IsEmpty))
-                hints.Add(HandHud.Hint("Q", _finder.IsTracking ? "Stop finding" : "Find"));
-            hud.Point(target != null && _used == null && FindVisibleTarget(hit) != null);
-            hud.Show(target == null ? null : ToolDescription.Get(target), hints, _messageSeconds > 0 ? _message : ToolDescription.DescribeHeld(Hand.Held),
+                hints.Add(new KeyHint("Q", _finder.IsTracking ? "Stop finding" : "Find"));
+            Hud.Point(target != null && _used == null && FindVisibleTarget(hit) != null);
+            Hud.Show(target == null ? null : ToolDescription.Get(target), hints, _messageSeconds > 0 ? _message : ToolDescription.DescribeHeld(Hand.Held),
                 target == null ? null : ToolDescription.GetLabels(target));
         }
     }

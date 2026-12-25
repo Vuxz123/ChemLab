@@ -87,9 +87,16 @@ namespace com.ethnicthv.chemlab.client.tests
         [Test]
         public void Finder_DoesNotGuessBetweenTwoCompounds()
         {
+            var twins = new List<Molecule>();
+            foreach (var id in new[] { "twin_a_", "twin_b_" })
+            {
+                var form = new CompoundForm { Id = id + Guid.NewGuid().ToString("N"), Name = id, Formula = "CCCCCCO" };
+                Assert.IsTrue(form.TryCreate(out var twin, out _));
+                twins.Add(twin);
+            }
+
             var all = Molecule.GetAllMolecules();
-            var twins = all.GroupBy(molecule => TextOf(molecule)).First(group => group.Count() > 1);
-            Assert.AreEqual(((Molecule)null, UiText.SeveralCompounds), CompoundFinder.Find(new FakeTranslator(), all, twins.Key));
+            Assert.AreEqual(((Molecule)null, UiText.SeveralCompounds), CompoundFinder.Find(new FakeTranslator(), all, TextOf(twins[0])));
 
             string TextOf(Molecule molecule) => engine.equation.TextbookFormula.Write(molecule) + molecule.GetSerializedCharge(false);
         }
@@ -130,7 +137,7 @@ namespace com.ethnicthv.chemlab.client.tests
         }
 
         [Test]
-        public void Tools_ArePutOnTheBenchWithTheirLabel()
+        public void Tools_AreMadeWithTheirLabel()
         {
             string created = null;
             var hasRoom = true;
@@ -139,9 +146,9 @@ namespace com.ethnicthv.chemlab.client.tests
                 new ToolChoice("Beaker", 0.25f, true, label =>
                 {
                     created = label;
-                    return hasRoom;
+                    return hasRoom ? UiText.OnACounter : null;
                 }),
-                new ToolChoice("Tongs", null, false, _ => true)
+                new ToolChoice("Tongs", null, false, _ => UiText.OnTheBench)
             });
             Assert.IsFalse(screen.Root.Q<Button>("create-button").enabledSelf);
             screen.OnShown();
@@ -150,13 +157,13 @@ namespace com.ethnicthv.chemlab.client.tests
             screen.Root.Q<LabField>("label").Value = " waste ";
             screen.Create();
             Assert.AreEqual("waste", created);
-            Assert.AreEqual(UiText.IsOnTheBench("Beaker"), screen.Root.Q<Label>("message").text);
+            Assert.AreEqual("Beaker is " + UiText.OnACounter, screen.Root.Q<Label>("message").text);
             Assert.AreEqual("", screen.Root.Q<LabField>("label").Value);
 
             hasRoom = false;
             screen.Root.Q<LabField>("label").Value = "waste";
             screen.Create();
-            Assert.AreEqual(UiText.BenchIsFull, screen.Root.Q<Label>("message").text);
+            Assert.AreEqual(UiText.NoRoom, screen.Root.Q<Label>("message").text);
             Assert.AreEqual("waste", screen.Root.Q<LabField>("label").Value, "the player can try it again");
 
             screen.Select(screen.Shown[1]);

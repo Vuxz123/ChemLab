@@ -8,7 +8,7 @@ using com.ethnicthv.chemlab.client.game.device;
 using com.ethnicthv.chemlab.client.game.find;
 using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.client.game.tool;
-using com.ethnicthv.chemlab.client.ui.utility;
+using com.ethnicthv.chemlab.client.ui;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -147,7 +147,7 @@ namespace com.ethnicthv.chemlab.client.tests
             }
 
             Assert.AreEqual(1, Find<LabFinder>().Count);
-            Assert.AreEqual(1, Find<FindPanelController>().Count);
+            Assert.AreEqual(1, Find<UIManager>().Count);
         }
 
         [Test]
