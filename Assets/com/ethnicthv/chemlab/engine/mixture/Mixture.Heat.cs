@@ -74,15 +74,16 @@ namespace com.ethnicthv.chemlab.engine.mixture
             {
                 var target = (float)(_temperature - energy / capacity);
                 var steam = FindSteam(out var hasLiquid, out var isAlone, out var moles);
-                var steamPoint = steam == null ? 0 : Math.Min(_temperature, GetCondensationPoint(steam, hasLiquid));
+                var hasSteam = steam != null || hasLiquid && HasEscapedAcids();
+                var steamPoint = !hasSteam ? 0 : Math.Min(_temperature, GetCondensationPoint(steam, hasLiquid));
                 var (gasPoint, gas) = _nextLowerBoilingPoint;
-                if ((steam == null || target >= steamPoint) && (gas == null || target >= gasPoint))
+                if ((!hasSteam || target >= steamPoint) && (gas == null || target >= gasPoint))
                 {
                     _temperature = target;
                     return;
                 }
 
-                if (steam == null || gas != null && gasPoint > steamPoint)
+                if (!hasSteam || gas != null && gasPoint > steamPoint)
                 {
                     energy = LiquefyGas(gas, gasPoint, energy, capacity);
                 }
@@ -91,7 +92,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                     energy -= (_temperature - steamPoint) * capacity;
                     _temperature = steamPoint;
                     var most = isAlone || i > MostBoilingSteps ? double.MaxValue : moles * BoilingStep;
-                    energy -= CondenseSteam(steam, energy, most);
+                    energy -= hasLiquid ? ReturnSteam(energy, most) : CondenseSteam(steam, energy, most);
                 }
 
                 UpdateNextBoilingPoints();

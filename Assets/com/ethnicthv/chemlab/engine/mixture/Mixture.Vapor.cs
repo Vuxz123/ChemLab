@@ -23,7 +23,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         /// <summary>
         /// Let the liquids go into the air above, each as much as its vapor pressure says. Salts and other molecules in the way hold
-        /// them back, as Raoult found. Concentrated hydrochloric acid fumes too. Nothing comes back, as the air of the room is always dry.
+        /// them back, as Raoult found. Concentrated acids fume too. Nothing comes back, as the air of the room is always dry.
         /// </summary>
         /// <param name="taken"> See <see cref="LoseGas"/> </param>
         private void Evaporate(float seconds, Action<Molecule, float> taken, double depth)
@@ -34,31 +34,30 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
             _vapor ??= new List<(Molecule, float)>();
             _vapor.Clear();
-            var fumes = 0.0;
             FindVapor((molecule, pressure, moles) =>
             {
                 //Note: a dense gas above the liquid holds the vapor back. As much leaves every second, until there is less left of it
                 var lost = Math.Min(moles, pressure / (GasVolume * _temperature) / _pressure * VaporSpeed / depth * seconds);
-                if (lost <= 0) return;
-                if (molecule == Molecules.HydrochloricAcid) fumes = lost;
-                else _vapor.Add((molecule, (float)lost));
+                if (lost > 0) _vapor.Add((molecule, (float)lost));
             });
 
             foreach (var (molecule, moles) in _vapor)
             {
                 taken?.Invoke(molecule, moles);
-                AddMoles(molecule, -moles, out _);
-                Heat(-moles * molecule.GetLatentHeat());
+                if (AcidFumes.Find(molecule) is { } acid)
+                {
+                    var heat = acid.GetEnthalpy(GetAcidPart(acid)) * 1000;
+                    TakeAcid(acid, moles);
+                    Heat((float)(-moles * heat));
+                }
+                else
+                {
+                    AddMoles(molecule, -moles, out _);
+                    Heat(-moles * molecule.GetLatentHeat());
+                }
+
                 _equilibrium = false;
             }
-
-            if (fumes <= 0) return;
-            taken?.Invoke(Molecules.HydrochloricAcid, (float)fumes);
-            var heat = AcidFumes.GetEnthalpy(GetFumingMolality()) * 1000;
-            AddMoles(Molecules.Proton, (float)-fumes, out _);
-            AddMoles(Molecules.Chloride, (float)-fumes, out _);
-            Heat((float)(-fumes * heat));
-            _equilibrium = false;
         }
 
         /// <summary>
@@ -96,22 +95,6 @@ namespace com.ethnicthv.chemlab.engine.mixture
         {
             FindActivities(Layer.Upper);
             foreach (var liquid in _liquids) found(liquid.Molecule, liquid.GetPressure(_temperature), liquid.Moles);
-        }
-
-        // In moles for a kilogram of water, as if there were as many protons as chloride
-        private double GetFumingMolality()
-        {
-            var protons = GetMoles(Molecules.Proton);
-            if (protons <= 0) return 0;
-            var kilograms = GetWaterKilograms();
-            return kilograms <= 0 ? 0 : Math.Sqrt((double)protons * GetMoles(Molecules.Chloride)) / kilograms;
-        }
-
-        // Only what is still a liquid
-        private double GetWaterKilograms()
-        {
-            var water = GetMoles(Molecules.Water);
-            return water <= 0 ? 0 : water * (1.0 - _states[Molecules.Water]) * Molecules.Water.GetMass() / 1000;
         }
     }
 }

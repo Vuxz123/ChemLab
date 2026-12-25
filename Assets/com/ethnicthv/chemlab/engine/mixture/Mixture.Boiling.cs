@@ -30,13 +30,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
         private const float MostOverheating = 0.01F;
 
         [ThreadStatic] private static List<LiquidPart> _liquids;
+        [ThreadStatic] private static List<Molecule> _steam;
 
-        // Of hydrochloric acid, in moles for a kilogram of water. From here on it gives more hydrogen chloride than steam
-        private const double FumingMolality = 7;
-
-        // Hydrogen chloride that boiled out of the acid, in moles for a liter. It is not in the content, as the water there would take
-        // it back before somebody calls ReleaseGas
-        private float _escapedAcid;
+        // From this part of the mass on, hydrochloric acid gives more hydrogen chloride than steam and boils far below the water
+        private const double FumingPart = 0.203;
 
         // The lowest one of all liquids alone, so nothing has to be calculated far below it
         private float _lowestBoilingPoint = float.MaxValue;
@@ -46,28 +43,30 @@ namespace com.ethnicthv.chemlab.engine.mixture
             public Molecule Molecule;
             public double Moles;
 
-            // Compared to the vapor pressure that it has alone. For the ions of hydrochloric acid it is their molality
+            // Compared to the vapor pressure that it has alone, or as an acid with only its water
             public double Activity;
             public double Pressure;
 
-            public bool IsAcid => Molecule == Molecules.HydrochloricAcid;
+            // Only for a strong acid, or else null
+            public AcidFumes Acid;
+            public double AcidPart;
 
             /// <returns> In atmospheres </returns>
             public double GetPressure(double temperature)
             {
-                return IsAcid ? AcidFumes.GetPressure(Activity, temperature) : Activity * Molecule.GetVaporPressure(temperature);
+                return Activity * (Acid?.GetPressure(AcidPart, temperature) ?? Molecule.GetVaporPressure(temperature));
             }
 
             /// <summary> See <see cref="Molecule.GetVaporSlope"/> </summary>
             public double GetSlope()
             {
-                return IsAcid ? AcidFumes.GetEnthalpy(Activity) / ReactionEnergy.GasConstant : Molecule.GetVaporSlope();
+                return Acid != null ? Acid.GetEnthalpy(AcidPart) / ReactionEnergy.GasConstant : Molecule.GetVaporSlope();
             }
 
             /// <returns> In J for a mole </returns>
             public double GetLatentHeat()
             {
-                return IsAcid ? AcidFumes.GetEnthalpy(Activity) * 1000 : Molecule.GetLatentHeat();
+                return Acid != null ? Acid.GetEnthalpy(AcidPart) * 1000 : Molecule.GetLatentHeat();
             }
         }
 
@@ -91,7 +90,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         private bool CanBoilAt(float temperature)
         {
-            return temperature > _lowestBoilingPoint - MostEarlier || GetFumingMolality() > FumingMolality;
+            return temperature > _lowestBoilingPoint - MostEarlier || GetAcidPart(AcidFumes.All[0]) > FumingPart;
         }
 
         /// <summary>
@@ -120,7 +119,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             if (!hasOil)
             {
                 AddLayer(_ => 1);
-                AddAcid();
+                AddAcids();
                 return;
             }
 
@@ -128,15 +127,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             if (layer == Layer.Both || isOilAbove) AddLayer(molecule => GetOrganicPart(molecule, organic, total - organic));
             if (layer == Layer.Both || !isOilAbove) AddLayer(molecule => 1 - GetOrganicPart(molecule, organic, total - organic));
             if (layer == Layer.Both) JoinLayers();
-            if (layer == Layer.Both || !isOilAbove) AddAcid();
-        }
-
-        private void AddAcid()
-        {
-            var molality = GetFumingMolality();
-            if (AcidFumes.GetPressure(molality, _temperature) <= 0) return;
-            var moles = Math.Min(GetMoles(Molecules.Proton), GetMoles(Molecules.Chloride));
-            _liquids.Add(new LiquidPart { Molecule = Molecules.HydrochloricAcid, Moles = moles, Activity = molality });
+            if (layer == Layer.Both || !isOilAbove) AddAcids();
         }
 
         private void AddLayer(Func<Molecule, double> getPart)
@@ -145,7 +136,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             foreach (var (molecule, all) in _mixtureComposition)
             {
                 var moles = all * (1.0 - _states[molecule]) * getPart(molecule);
-                if (moles <= 0) continue;
+                if (moles <= 0 || AcidFumes.Find(molecule) is { IsLiquid: true }) continue;
                 if (!molecule.BoilsWithOthers)
                 {
                     solutes += moles;
@@ -159,11 +150,21 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 if (attraction.Repulsion == 0) water += moles * attraction.Size;
             }
 
+            //Note: the strong acids are measured, so they are not counted with the others
+            double acids = 0, waterPart = 1;
+            foreach (var acid in AcidFumes.All)
+            {
+                var ions = GetAcidIons(acid);
+                solutes -= 2 * ions;
+                acids += ions + GetAcidMolecules(acid);
+                waterPart *= acid.GetWaterPart(GetAcidPart(acid));
+            }
+
+            solutes = Math.Max(0, solutes);
+            var acidWater = acids + GetWaterGrams() / Molecules.Water.GetMass();
+            _acidShare = acidWater <= 0 ? 0 : Math.Min(1, acidWater / (acids + liquid + solutes));
             if (liquid <= 0) return;
 
-            //Note: the ions of hydrochloric acid are measured, so they are not counted with the others
-            var molality = GetFumingMolality();
-            solutes = Math.Max(0, solutes - 2 * molality * GetWaterKilograms());
             water /= sizes;
             repulsion /= sizes;
             var particles = liquid + Math.Min(solutes, liquid * (1 / LeastPart - 1));
@@ -171,13 +172,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
             {
                 var part = getPart(molecule);
                 var moles = all * (1.0 - _states[molecule]) * part;
-                if (moles <= 0 || !molecule.BoilsWithOthers) continue;
+                if (moles <= 0 || !molecule.BoilsWithOthers || AcidFumes.Find(molecule) is { IsLiquid: true }) continue;
                 var attraction = Attraction.Get(molecule);
-                var logarithm = attraction.Repulsion == 0
-                    ? repulsion * (1 - water)
-                    : attraction.Size * water * (attraction.Repulsion - repulsion);
-                var activity = Math.Min(1, moles / particles * Math.Exp(logarithm));
-                if (molecule == Molecules.Water) activity *= AcidFumes.GetWaterPart(molality);
+                var activity = Math.Min(1, moles / particles * attraction.GetStrength(water, repulsion));
+                if (molecule == Molecules.Water) activity *= waterPart;
                 _liquids.Add(new LiquidPart { Molecule = molecule, Moles = moles, Activity = activity });
             }
         }
@@ -210,13 +208,19 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var start = float.MaxValue;
             foreach (var liquid in _liquids)
             {
-                if (liquid.Activity <= 0 || liquid.IsAcid) continue;
+                if (liquid.Activity <= 0) continue;
+                if (liquid.Acid != null)
+                {
+                    start = Math.Min(start, GetBoilingPointAlone(liquid));
+                    continue;
+                }
+
                 //Note: a trace alone never gets there, then it is not above 0
                 var alone = liquid.Molecule.GetBoilingPoint((float)(_pressure / liquid.Activity));
                 if (alone > 0) start = Math.Min(start, alone);
             }
 
-            if (start == float.MaxValue || _liquids.Count == 1) return start;
+            if (start == float.MaxValue || _liquids.Count == 1 && _liquids[0].Acid == null) return start;
 
             double temperature = start;
             for (var i = 0; i < MostNewtonSteps; i++)
@@ -236,6 +240,14 @@ namespace com.ethnicthv.chemlab.engine.mixture
             }
 
             return (float)temperature;
+        }
+
+        private float GetBoilingPointAlone(LiquidPart acid)
+        {
+            var pressure = acid.GetPressure(ReactionEnergy.StandardTemperature);
+            if (pressure <= 0) return float.MaxValue;
+            var alone = 1 / (1 / ReactionEnergy.StandardTemperature - Math.Log(_pressure / pressure) / acid.GetSlope());
+            return alone > 0 ? (float)alone : float.MaxValue;
         }
 
         /// <summary>
@@ -272,11 +284,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
             {
                 var boiled = Math.Min(liquid.Moles, steam * liquid.Pressure / sum);
                 energy -= boiled * liquid.GetLatentHeat();
-                if (liquid.IsAcid)
+                if (liquid.Acid != null)
                 {
-                    _mixtureComposition[Molecules.Proton] -= (float)boiled;
-                    _mixtureComposition[Molecules.Chloride] -= (float)boiled;
-                    _escapedAcid += (float)boiled;
+                    LetAcidEscape(liquid.Acid, boiled);
+                    isLeft |= boiled < liquid.Moles;
                     continue;
                 }
 
@@ -297,7 +308,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         {
             var moles = 0.0;
             foreach (var liquid in _liquids) moles += liquid.Moles;
-            return _liquids.Count == 1 && _liquids[0].Activity > 1 - SmallestLiquid ? double.MaxValue : moles * BoilingStep;
+            return _liquids.Count == 1 && _liquids[0].Acid == null && _liquids[0].Activity > 1 - SmallestLiquid ? double.MaxValue : moles * BoilingStep;
         }
 
         /// <summary>
@@ -327,6 +338,48 @@ namespace com.ethnicthv.chemlab.engine.mixture
             return hasLiquid ? GetBoilingPoint() : GetBoilingPoint(steam);
         }
 
+        /// <summary>
+        /// Let some of the steam go back into the liquid that it came from, of each kind the same part.
+        /// </summary>
+        /// <returns> The heat that it gives, for a liter </returns>
+        private double ReturnSteam(double mostHeat, double mostMoles)
+        {
+            double all = 0, heat = 0;
+            foreach (var (molecule, there) in _mixtureComposition)
+            {
+                if (there <= 0 || !molecule.BoilsWithOthers) continue;
+                var gas = (double)there * _states[molecule];
+                all += gas;
+                heat += gas * molecule.GetLatentHeat();
+            }
+
+            for (var i = 0; i < (_escapedAcids?.Length ?? 0); i++)
+            {
+                all += _escapedAcids[i];
+                heat += _escapedAcids[i] * AcidFumes.All[i].GetEnthalpy(GetAcidPart(AcidFumes.All[i])) * 1000;
+            }
+
+            if (all <= 0 || heat <= 0) return 0;
+
+            var part = Math.Min(1, Math.Min(mostMoles / all, mostHeat / heat));
+            if (part > 1 - SmallestLiquid) part = 1;
+            _steam ??= new List<Molecule>();
+            _steam.Clear();
+            foreach (var (molecule, there) in _mixtureComposition)
+            {
+                if (there > 0 && molecule.BoilsWithOthers && _states[molecule] > 0) _steam.Add(molecule);
+            }
+
+            foreach (var molecule in _steam) _states[molecule] = (float)(_states[molecule] * (1 - part));
+            ReturnAcids(part);
+            _boiling = part < 1;
+            _equilibrium = false;
+            return heat * part;
+        }
+
+        /// <summary>
+        /// Without a liquid, let it become the first one.
+        /// </summary>
         /// <returns> The heat that it gives, for a liter </returns>
         private double CondenseSteam(Molecule steam, double mostHeat, double mostMoles)
         {
@@ -360,10 +413,11 @@ namespace com.ethnicthv.chemlab.engine.mixture
             for (var i = 0; i < MostBoilingSteps; i++)
             {
                 var steam = FindSteam(out var hasLiquid, out var isAlone, out var moles);
-                if (steam == null) return;
+                if (steam == null && !(hasLiquid && HasEscapedAcids())) return;
                 var missing = (GetCondensationPoint(steam, hasLiquid) - _temperature) * capacity;
                 if (missing <= MostOverheating * capacity) return;
-                _temperature += (float)(CondenseSteam(steam, missing, isAlone ? double.MaxValue : moles * BoilingStep) / capacity);
+                var most = isAlone ? double.MaxValue : moles * BoilingStep;
+                _temperature += (float)((hasLiquid ? ReturnSteam(missing, most) : CondenseSteam(steam, missing, most)) / capacity);
             }
         }
     }

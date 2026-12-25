@@ -52,6 +52,16 @@ namespace com.ethnicthv.chemlab.engine.molecule
             return Known.GetOrAdd(molecule, key => Measured.TryGetValue(key, out var measured) ? measured : Estimate(key));
         }
 
+        /// <summary>
+        /// How much more it wants to leave the liquid than its part of it says.
+        /// </summary>
+        /// <param name="water"> The part of the water, by size </param>
+        /// <param name="repulsion"> The average of the whole liquid, by size </param>
+        public double GetStrength(double water, double repulsion)
+        {
+            return Math.Exp(Repulsion == 0 ? repulsion * (1 - water) : Size * water * (Repulsion - repulsion));
+        }
+
         private static Attraction Estimate(Molecule molecule)
         {
             var partition = Partition.Get(molecule);

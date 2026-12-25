@@ -142,7 +142,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var left = Math.Max(_pressure - steam, LeastGasInBubbles * _pressure);
             foreach (var liquid in _liquids)
             {
-                if (liquid.IsAcid) continue;
+                if (liquid.Acid != null) continue;
                 var moles = Math.Min(gas * liquid.GetPressure(_temperature) / left, liquid.Moles * BoilingStep);
                 if (moles > 0) _bubbles.Add((liquid.Molecule, (float)moles));
             }

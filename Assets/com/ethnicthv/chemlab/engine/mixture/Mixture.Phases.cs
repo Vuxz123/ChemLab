@@ -67,9 +67,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
                     totalEnergy += molecule.GetMolarHeatCapacity() * concentration * mixture._temperature * amount;
                 }
 
-                if (mixture._escapedAcid > 0)
+                for (var i = 0; i < (mixture._escapedAcids?.Length ?? 0); i++)
                 {
-                    var (acid, moles) = (Molecules.HydrochloricAcid, mixture._escapedAcid * amount);
+                    var (acid, moles) = (AcidFumes.All[i].Acid, mixture._escapedAcids[i] * amount);
+                    if (moles <= 0) continue;
                     moleculesAndMoles[acid] = moleculesAndMoles.GetValueOrDefault(acid, 0) + moles;
                     totalEnergy += (acid.GetLatentHeat() + acid.GetMolarHeatCapacity() * mixture._temperature) * moles;
                 }
@@ -170,12 +171,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 gasMixture._states[molecule] = 1.0F;
             }
 
-            if (_escapedAcid * initialVolume >= MinimumGasMoles)
-            {
-                emptyGas = false;
-                gasMixture.AddMoles(Molecules.HydrochloricAcid, _escapedAcid * initialVolume / newGasVolume, out _);
-                gasMixture._states[Molecules.HydrochloricAcid] = 1.0F;
-            }
+            if (AddEscapedAcids(ref gasMixture, initialVolume / newGasVolume)) emptyGas = false;
 
             foreach (var (molecule, moles) in _solidMolecules)
             {
@@ -247,13 +243,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 gas._states[molecule] = 1.0F;
             }
 
-            if (_escapedAcid * initialVolume >= MinimumGasMoles)
-            {
-                gas ??= new Mixture { _pressure = _pressure };
-                gas.AddMoles(Molecules.HydrochloricAcid, _escapedAcid * initialVolume, out _);
-                gas._states[Molecules.HydrochloricAcid] = 1.0F;
-                _escapedAcid = 0;
-            }
+            if (AddEscapedAcids(ref gas, initialVolume)) _escapedAcids = null;
 
             var liquidCount = _phaseBuffer.Count;
             var solidVolume = 0.0F;
@@ -315,8 +305,18 @@ namespace com.ethnicthv.chemlab.engine.mixture
             if (volume <= 0) return null;
 
             var kilograms = CanCondense(Molecules.Water) ? GetMoles(Molecules.Water) * gasVolume * Molecules.Water.GetMass() / 1000 : 0;
-            var acid = Math.Min(GetMoles(Molecules.HydrochloricAcid) * gasVolume, kilograms * (float)AcidFumes.LastMolality);
-            volume += acid / Molecules.Proton.GetPureConcentration() + acid / Molecules.Chloride.GetPureConcentration();
+            var ions = new List<(Molecule Ion, float Moles)>();
+            var acid = 0f;
+            foreach (var fumes in AcidFumes.All)
+            {
+                if (CanCondense(fumes.Acid)) continue;
+                var moles = Math.Min(GetMoles(fumes.Acid) * gasVolume, kilograms * 1000 * (float)fumes.MostMolesForGram);
+                if (moles <= 0) continue;
+                acid += moles;
+                ions.Add((fumes.Ion, moles));
+                volume += moles / Molecules.Proton.GetPureConcentration() + moles / fumes.Ion.GetPureConcentration();
+            }
+
             var gases = FindDissolvedGases(gasVolume, temperature, kilograms, acid);
             foreach (var (molecule, moles) in gases) volume += (float)moles / molecule.GetPureConcentration();
             var liquid = new Mixture { _temperature = temperature };
@@ -325,7 +325,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             if (acid > 0)
             {
                 liquid.AddMoles(Molecules.Proton, acid / volume, out _);
-                liquid.AddMoles(Molecules.Chloride, acid / volume, out _);
+                foreach (var (ion, moles) in ions) liquid.AddMoles(ion, moles / volume, out _);
             }
 
             foreach (var (molecule, moles) in gases)
@@ -341,7 +341,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         }
 
         /// <param name="water"> The kilograms that condense </param>
-        /// <param name="acid"> The moles of hydrogen chloride that are already in it </param>
+        /// <param name="acid"> The moles of the strong acids that are already in it </param>
         private List<(Molecule Molecule, double Moles)> FindDissolvedGases(float gasVolume, float temperature, double water, double acid)
         {
             var gases = new List<(Molecule, double)>();
