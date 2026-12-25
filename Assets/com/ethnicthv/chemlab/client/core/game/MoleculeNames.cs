@@ -97,6 +97,10 @@ namespace com.ethnicthv.chemlab.client.core.game
             { "aspirin", "Aspirin" }, { "tributyrin", "Tributyrin" }, { "potassium_iodide", "Potassium Iodide" },
             { "potassium_permanganate", "Potassium Permanganate" }, { "potassium_dichromate", "Potassium Dichromate" },
             { "sodium_thiosulfate", "Sodium Thiosulfate" }, { "copper_I_iodide", "Copper(I) Iodide" },
+            { "copper_I_chloride", "Copper(I) Chloride" }, { "copper_I_bromide", "Copper(I) Bromide" },
+            { "dichlorocuprate_I_ion", "Dichlorocuprate(I) Ion" }, { "dibromocuprate_I_ion", "Dibromocuprate(I) Ion" },
+            { "chlorobenzene", "Chlorobenzene" }, { "iodobenzene", "Iodobenzene" }, { "1_propanol", "1-Propanol" },
+            { "propylamine", "Propylamine" }, { "propylammonium", "Propylammonium" },
 
             // Peroxide, manganese, sulfides and complexes
             { "hydrogen_peroxide", "Hydrogen Peroxide" }, { "hydroperoxide", "Hydroperoxide" }, { "hypoiodite", "Hypoiodite" },

@@ -26,6 +26,12 @@ namespace com.ethnicthv.chemlab.engine.mixture
             // https://www.mdpi.com/2075-4701/13/10/1672. That the constant is for just this complex is supposed here
             new(Molecules.Copper2Ion, Molecules.CopperTartrateIon, 1.4E19, (Molecules.Tartrate, 1), (Molecules.Hydroxide, 2)),
 
+            // 10^5.42, from minteq.v4.dat of PHREEQC: https://github.com/usgs-coupled/phreeqc3
+            new(Molecules.Copper1Ion, Molecules.DichlorocuprateIon, 2.6E5, (Molecules.Chloride, 2)) { Enthalpy = -1.8 },
+
+            // Estimated, as no source was found: a little more than the one with chloride
+            new(Molecules.Copper1Ion, Molecules.DibromocuprateIon, 8E5, (Molecules.Bromide, 2)),
+
             // Calculated from the rates of both ways, 1.42E6 and 3240, and the enthalpy is measured: Wanat et al., Inorg. Chem. 41, 4
             // (2002), http://www.chemie.uni-muenchen.de/ac/kluefers/homepage/L/kc2/brown_ring2.pdf
             new(Molecules.Iron2Ion, Molecules.IronNitrosylIon, 438, (Molecules.NitricOxide, 1)) { Enthalpy = -11.4 }

@@ -15,6 +15,8 @@ namespace com.ethnicthv.chemlab.engine.api.reaction
             _molecules = molecules;
         }
         
+        public IReadOnlyCollection<Molecule> Molecules => _molecules.Keys;
+
         public bool ContainsMolecule(Molecule molecule)
         {
             return _molecules.ContainsKey(molecule);

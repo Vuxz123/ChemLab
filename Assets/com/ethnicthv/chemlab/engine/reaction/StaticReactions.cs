@@ -66,6 +66,7 @@ namespace com.ethnicthv.chemlab.engine.reaction
             ReactingReaction.CreateBuilder().Acid(Molecules.Naphthol, Molecules.Naphtholate, 9.51f, 23.6f);
             ReactingReaction.CreateBuilder().Acid(Molecules.BenzoicAcid, Molecules.Benzoate, 4.2f, 0.4f);
             ReactingReaction.CreateBuilder().Acid(Molecules.Anilinium, Molecules.Aniline, 4.6f, 30.9f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.Propylammonium, Molecules.Propylamine, 10.6f, 57.5f);
 
             //Note: these are calculated from the energies of the NBS
             ReactingReaction.CreateBuilder().Acid(Molecules.HydrogenPeroxide, Molecules.Hydroperoxide, 11.69f);

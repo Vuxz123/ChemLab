@@ -309,6 +309,13 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule SilverThiosulfateIon = Builder().ID("silver_thiosulfate_ion")
             .Structure(Formula.Deserialize("linear:O^-1S(=O)(=O)SAg^-1SS(=O)(=O)O^-1")).MolarHeatCapacity(300F).Build();
 
+        // What hydrochloric and hydrobromic acid make of the copper(I) salts
+        public static readonly Molecule DichlorocuprateIon = Builder().ID("dichlorocuprate_I_ion")
+            .Structure(Formula.Deserialize("linear:ClCu^-1Cl")).MolarHeatCapacity(150F).Build();
+
+        public static readonly Molecule DibromocuprateIon = Builder().ID("dibromocuprate_I_ion")
+            .Structure(Formula.Deserialize("linear:BrCu^-1Br")).MolarHeatCapacity(150F).Build();
+
         public static readonly Molecule Tartrate = Builder().ID("tartrate")
             .Structure(Formula.Deserialize("linear:O^-1C(=O)C(O)C(O)C(=O)O^-1")).Build();
 
@@ -456,6 +463,28 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule HydroxyAzobenzene = Builder().ID("4_hydroxyazobenzene")
             .Structure(Formula.Deserialize("linear:OC1=CC=C(N=NC2=CC=CC=C2)C=C1"))
             .Density(1200f).Build();
+
+        public static readonly Molecule Chlorobenzene = Builder().ID("chlorobenzene")
+            .Structure(Formula.Deserialize("benzene:Cl"))
+            .BoilingPoint(131.7f).Density(1106f).MolarHeatCapacity(150.1f)
+            .Tag(MoleculeTag.Smelly).Build();
+
+        public static readonly Molecule Iodobenzene = Builder().ID("iodobenzene")
+            .Structure(Formula.Deserialize("benzene:I"))
+            .BoilingPoint(188.4f).Density(1831f).MolarHeatCapacity(158.7f)
+            .Tag(MoleculeTag.Smelly).Build();
+
+        public static readonly Molecule Propylamine = Builder().ID("propylamine")
+            .Structure(Formula.Deserialize("linear:CCCN"))
+            .BoilingPoint(47.8f).Density(717f).MolarHeatCapacity(162.5f)
+            .Tag(MoleculeTag.Smelly).Build();
+
+        public static readonly Molecule Propylammonium = Builder().ID("propylammonium")
+            .Structure(Formula.Deserialize("linear:CCCN^1")).Build();
+
+        public static readonly Molecule Propanol = Builder().ID("1_propanol")
+            .Structure(Formula.Deserialize("linear:CCCO"))
+            .BoilingPoint(97.2f).Density(803f).MolarHeatCapacity(144f).Build();
 
         // It nearly does not dissolve in water, also not in a base
         public static readonly Molecule SudanI = Builder().ID("sudan_i")
@@ -742,6 +771,15 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule ChromiumTrihydroxide = Builder().ID("chromium_III_hydroxide")
             .Structure(Formula.Deserialize("linear:Cr^3.O^-1.O^-1.O^-1")).Density(3110f)
             .SolubilityProduct(6.7E-31).Color(unchecked((int)0xFF7C9A84)).Build();
+
+        // The products of their solubility are from minteq.v4.dat of PHREEQC, 10^-6.73 and 10^-8.3
+        public static readonly Molecule Copper1Chloride = Builder().ID("copper_I_chloride")
+            .Structure(Formula.Deserialize("linear:Cu^1.Cl^-1")).Density(4140f)
+            .SolubilityProduct(1.9E-7).Color(unchecked((int)0xFFF1F3EA)).Build();
+
+        public static readonly Molecule Copper1Bromide = Builder().ID("copper_I_bromide")
+            .Structure(Formula.Deserialize("linear:Cu^1.Br^-1")).Density(4980f)
+            .SolubilityProduct(5E-9).Color(unchecked((int)0xFFF0EFDC)).Build();
 
         public static readonly Molecule CopperIodide = Builder().ID("copper_I_iodide")
             .Structure(Formula.Deserialize("linear:Cu^1.I^-1")).Density(5670f)

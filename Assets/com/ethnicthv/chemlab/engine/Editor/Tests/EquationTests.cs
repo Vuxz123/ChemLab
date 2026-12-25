@@ -78,6 +78,7 @@ namespace com.ethnicthv.chemlab.engine.tests
             new object[] { "FeS + 2HCl → FeCl2 + H2S↑", 25, new[] { (IronSulfide, .2f), (Proton, 1f), (Chloride, 1f) } },
             new object[] { "H2S + CuSO4 → CuS↓ + H2SO4", 25, new[] { (Copper2Ion, .1f), (Sulfate, .1f), (HydrogenSulfide, .05f) } },
             new object[] { "C10H7ONa + C6H5N2Cl → C6H5N2C10H6OH↓ + NaCl", 25, new[] { (BenzenediazoniumIon, .02f), (Chloride, .02f), (Naphtholate, .05f), (SodiumIon, .05f) } },
+            new object[] { "C6H5N2Cl + NaI → C6H5I + NaCl + N2↑", 25, new[] { (BenzenediazoniumIon, .1f), (Chloride, .1f), (SodiumIon, .5f), (Iodide, .5f) } },
             new object[] { "NH4Cl + NaOH → NaCl + NH3 + H2O", 25, new[] { (Ammonium, .5f), (Chloride, .5f), (SodiumIon, .5f), (Hydroxide, .5f) } }
         };
 
@@ -124,6 +125,15 @@ namespace com.ethnicthv.chemlab.engine.tests
         {
             var bottle = new Bottle((SodiumIon, 1f), (Nitrite, 1f), (Ammonium, 1f), (Chloride, 1f)) { Temperature = 353.15f };
             CollectionAssert.Contains(Run(bottle, 10).Select(equation => equation.Plain), "NH4Cl + NaNO2 → NaCl + N2↑ + 2H2O");
+        }
+
+        //Note: nitrous acid also breaks up by itself there
+        [Test]
+        public void AmineAndNitrite_MakeAnAlcoholAndNitrogen()
+        {
+            var bottle = new Bottle((Propylammonium, .3f), (Chloride, .3f), (SodiumIon, .5f), (Nitrite, .5f), (NitrousAcid, .1f));
+            var equations = Run(bottle, 10).Select(equation => equation.Plain).ToList();
+            CollectionAssert.Contains(equations, "C3H7NH3Cl + NaNO2 → C3H7OH + NaCl + N2↑ + H2O", string.Join(" | ", equations));
         }
 
         [Test]

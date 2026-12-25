@@ -305,6 +305,8 @@ namespace com.ethnicthv.chemlab.engine.equation
         {
             //Note: they make a dye together, or are simply not kept as a salt
             if (TextbookFormula.IsOrganic(positive) && TextbookFormula.IsOrganic(negative)) return true;
+            //Note: these react with each other, so nobody keeps them as one salt
+            if (TextbookFormula.IsOrganic(positive) && (negative == Molecules.Iodide || negative == Molecules.Nitrite)) return true;
             //Note: these ions make a gas and a hydroxide together
             if (negative == Molecules.Hydrogencarbonate && positive.GetCharge() == 3) return true;
             return (negative == Molecules.Permanganate || negative == Molecules.Dichromate || negative == Molecules.Chromate ||
