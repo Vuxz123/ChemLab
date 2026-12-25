@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using com.ethnicthv.chemlab.engine.api;
 using UnityEngine;
 
@@ -9,6 +10,9 @@ namespace com.ethnicthv.chemlab.client.api.ui.element
     {
         public static List<string> GetFullElectronConfiguration(string electronConfiguration)
         {
+            //Note: a group that stands for the rest of a molecule has none
+            if (string.IsNullOrEmpty(electronConfiguration)) return new List<string>();
+
             var stack = new Stack<string>();
             
             PushElectronConfiguration(stack, electronConfiguration);
@@ -33,7 +37,8 @@ namespace com.ethnicthv.chemlab.client.api.ui.element
         public static (int n, int e) AnalyzePart(string part)
         {
             var n = part[0] - '0';
-            var e = part[^1] - '0';
+            //Note: a subshell can have ten electrons and more, as in 3d10
+            var e = int.Parse(part[2..], CultureInfo.InvariantCulture);
 
             return (n, e);
         }

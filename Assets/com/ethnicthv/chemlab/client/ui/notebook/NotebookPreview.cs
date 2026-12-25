@@ -29,6 +29,9 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         [SerializeField] private VisualTreeAsset label;
         [SerializeField] private VisualTreeAsset addToBottle;
         [SerializeField] private VisualTreeAsset search;
+        [SerializeField] private VisualTreeAsset content;
+        [SerializeField] private VisualTreeAsset compound;
+        [SerializeField] private VisualTreeAsset element;
         [SerializeField] private Transform cameraBox;
         [SerializeField] private Camera moleculeCamera;
 
@@ -54,6 +57,10 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public SubstanceDialog Substances { get; private set; }
         public ReactionDialog Reactions { get; private set; }
 
+        public ContentWindow Content { get; private set; }
+        public CompoundWindow Compound { get; private set; }
+        public ElementWindows Elements { get; private set; }
+
         public CompoundsScreen Compounds { get; private set; }
 
         public ITranslator Translator { get; } = new Names();
@@ -77,6 +84,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             Compounds = new CompoundsScreen(page, Translator, Molecule.GetAllMolecules, OpenAddToBottle);
             Compounds.View.Setup(cameraBox, moleculeCamera);
             AddHud(root);
+            AddWindows(root);
             Pour = new PourDialog(Add(root, pour), _stack);
             Label = new NameDialog(Add(root, label), _stack);
             AddToBottle = new AddToBottleDialog(Add(root, addToBottle), _stack, _ => _bottles,
@@ -102,6 +110,24 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             toolbar.MenuChosen += ShowMenu;
             toolbar.LaboratoryChosen += ShowLaboratory;
             _toolbar = toolbar;
+        }
+
+        private void AddWindows(VisualElement root)
+        {
+            var layer = new VisualElement { pickingMode = PickingMode.Ignore };
+            layer.StretchToParentSize();
+            root.Add(layer);
+            Elements = new ElementWindows(layer, element, _stack);
+            Compound = new CompoundWindow(Add(layer, compound), _stack, Translator, Elements.OpenNewPanel);
+            Compound.View.Setup(cameraBox, moleculeCamera);
+            Content = new ContentWindow(Add(layer, content), _stack, Translator,
+                vessel => ((PreviewVessel)vessel).GetName(), ShowCompound);
+        }
+
+        private void ShowCompound(Molecule molecule)
+        {
+            Compound.SetDisplayedMolecule(molecule);
+            Compound.OpenPanel();
         }
 
         public void ShowMenu()

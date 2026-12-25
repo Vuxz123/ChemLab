@@ -1,0 +1,14 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:lab="com.ethnicthv.chemlab.client.ui.notebook">
+    <Style src="Windows.uss" />
+    <ui:VisualElement name="window" class="lab-window window content-window">
+        <ui:VisualElement name="header" class="lab-window__header">
+            <ui:Label name="title" class="lab-title window__title" />
+            <ui:Button name="close-button" text="Close" class="lab-button window__close" />
+        </ui:VisualElement>
+        <lab:PropertyRow name="temperature" label="Temperature" />
+        <lab:PropertyRow name="volume" label="Volume" />
+        <ui:Label text="Contents" class="lab-section" />
+        <ui:Label name="message" class="lab-small" />
+        <ui:ScrollView name="contents" class="window__list" />
+    </ui:VisualElement>
+</ui:UXML>

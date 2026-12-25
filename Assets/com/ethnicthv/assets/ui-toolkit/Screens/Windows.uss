@@ -1,0 +1,95 @@
+.window {
+    position: absolute;
+    max-height: 90%;
+}
+
+/* Only the list gives way when there is not enough room */
+.window > * {
+    flex-shrink: 0;
+}
+
+.window > .window__list {
+    flex-shrink: 1;
+}
+
+.window__title {
+    flex-shrink: 1;
+    margin-right: var(--space-4);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.window__close {
+    flex-shrink: 0;
+}
+
+.element-window {
+    left: 72.5%;
+    top: 14%;
+    width: 520px;
+}
+
+.element-window__shells {
+    height: 330px;
+    margin-bottom: var(--space-3);
+    align-items: center;
+    justify-content: center;
+}
+
+.element-window__nucleus {
+    margin: 0;
+    padding: 0;
+}
+
+.window__list {
+    flex-shrink: 1;
+}
+
+.content-window {
+    left: 3%;
+    top: 14%;
+    width: 560px;
+    max-height: 76%;
+}
+
+.compound-window {
+    left: 33%;
+    top: 12%;
+    width: 750px;
+}
+
+.compound-window__content {
+    flex-direction: row;
+}
+
+.compound-window__view {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.compound-window__molecule {
+    height: 480px;
+}
+
+.compound-window__side {
+    width: 240px;
+    height: 510px;
+    margin-left: var(--space-5);
+}
+
+.compound-window__formula {
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+}
+
+.compound-window__swatch {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    margin-right: var(--space-3);
+    border-width: 1px;
+    border-color: var(--ink-soft);
+    border-radius: 10px;
+}

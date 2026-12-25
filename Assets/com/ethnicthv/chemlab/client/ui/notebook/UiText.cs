@@ -8,10 +8,13 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public const string NotAvailable = "N/A";
         public const string NothingFound = "Nothing found";
         public const string NoTags = "None";
+        public const string NoValences = "None";
         public const string Yes = "Yes";
         public const string No = "No";
 
         public const string IsGone = "It is not there anymore";
+        public const string EmptyVessel = "It is empty";
+        public const string Traces = "traces";
         public const string NotAnAmount = "Write a number above 0";
         public const string CannotPour = "This cannot be poured";
         public const string NoEmptyBottle = "There is no empty container for it";
@@ -28,6 +31,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public const string ChooseReaction = "Choose a reaction to write";
         public const string NothingReacts = "Nothing reacts right now";
 
+        public static string Solid(string amount) => $"solid, {amount}";
         public static string Several(int count) => $"{count} of them";
         public static string AtMost(string amount) => $"At most {amount}";
         public static string OnlyThere(string amount) => $"There are only {amount}";

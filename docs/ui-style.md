@@ -62,6 +62,7 @@ Số đo được tính ở màn hình 1920x1080 và tự co theo màn hình. C�
 | Menu tùy chọn, thông báo ngắn | `lab-menu`, `lab-toast` |
 | Phím bấm, chữ đè lên phòng lab | `lab-key`, `lab-hud-text` |
 | Hàng bấm được | `LabRow.MakeChoice`, nhận cả chuột và Enter |
+| Các lớp electron của nguyên tử | `<lab:ElectronShells>` |
 | Mô hình phân tử 3D | `<lab:MoleculeView>` (`lab-molecule`) |
 
 ## Thêm một màn
@@ -83,6 +84,14 @@ Số đo được tính ở màn hình 1920x1080 và tự co theo màn hình. C�
 - Menu nổi không tự đóng khi bấm ra ngoài: cùng cú bấm đó sẽ tác động vào phòng thí nghiệm. Code đọc chuột của game hỏi `Contains` rồi mới đóng.
 - Nút trên HUD đặt `focusable="false"`, vì phím đi lại cũng di chuyển focus.
 - Chữ trên HUD luôn có nền `--ink`, không che giữa màn hình, và không nhận click (`picking-mode="Ignore"`).
+
+## Cửa sổ thông tin
+
+- Cần người chơi trả lời hoặc chọn thì dùng `Dialog` (có `lab-shade`). Chỉ để xem, để cạnh nhau được thì dùng `Window`.
+- `Window` cần `window`, `header`, `title`, `close-button` trong UXML và `Windows.uss`. Kéo, đưa lên trước khi bấm và giữ trong màn hình đã có sẵn.
+- Mọi cửa sổ phải nằm trong cùng một phần tử cha, để cửa sổ nào cũng lên trước được.
+- Nội dung thay đổi theo thời gian thì đọc lại bằng `schedule` khi đang mở, dừng trong `OnHidden`. Cập nhật hàng có sẵn thay vì tạo lại, để không mất focus và chỗ đang cuộn.
+- Hỗn hợp tính bằng mol trên lít. Nhân với thể tích một lần rồi viết bằng `Amount.WriteMoles`.
 
 ## Không được
 

@@ -31,8 +31,14 @@ namespace com.ethnicthv.chemlab.client.editor
             Copy(roots.SelectMany(root => root.GetComponentsInChildren<EventSystem>(true)).First().gameObject, scene);
             foreach (var volume in roots.SelectMany(root => root.GetComponentsInChildren<Volume>(true)))
                 if (volume.isGlobal) Copy(volume.gameObject, scene);
-            EditorSceneManager.CloseScene(main, true);
+            //Note: molecules look as bright as in the laboratory
+            foreach (var light in roots.SelectMany(root => root.GetComponentsInChildren<Light>()))
+                if (light.type == LightType.Directional) Copy(light.gameObject, scene);
+            SceneManager.SetActiveScene(main);
+            var (mode, color) = (RenderSettings.ambientMode, RenderSettings.ambientLight);
             SceneManager.SetActiveScene(scene);
+            (RenderSettings.ambientMode, RenderSettings.ambientLight) = (mode, color);
+            EditorSceneManager.CloseScene(main, true);
 
             new GameObject("Render Program").AddComponent<RenderProgram>();
             var view = new GameObject("Camera").AddComponent<Camera>();
@@ -50,6 +56,9 @@ namespace com.ethnicthv.chemlab.client.editor
             Set(serialized, "label", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Screens + "NameDialog.uxml"));
             Set(serialized, "addToBottle", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Screens + "AddToBottleDialog.uxml"));
             Set(serialized, "search", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Screens + "SearchDialog.uxml"));
+            Set(serialized, "content", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Screens + "ContentWindow.uxml"));
+            Set(serialized, "compound", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Screens + "CompoundWindow.uxml"));
+            Set(serialized, "element", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Screens + "ElementWindow.uxml"));
             Set(serialized, "cameraBox", cameraBox.transform);
             Set(serialized, "moleculeCamera", cameraBox.GetComponentInChildren<Camera>(true));
             serialized.ApplyModifiedPropertiesWithoutUndo();

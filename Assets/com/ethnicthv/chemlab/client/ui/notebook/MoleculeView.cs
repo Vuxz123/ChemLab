@@ -1,8 +1,10 @@
+using System;
 using com.ethnicthv.chemlab.client.core.renderer;
 using com.ethnicthv.chemlab.client.ui.compound;
 using com.ethnicthv.chemlab.engine.api.molecule.formula;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Object = UnityEngine.Object;
 
 namespace com.ethnicthv.chemlab.client.ui.notebook
 {
@@ -24,6 +26,9 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         private Camera _camera;
         private RenderTexture _texture;
         private IFormula _shown;
+
+        /// <summary> The molecule was drawn, so its size and its colors are known </summary>
+        public event Action Framed;
 
         public MoleculeView()
         {
@@ -115,10 +120,13 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
 
         public void Show(IFormula formula)
         {
+            //Note: the player may have turned it and come closer
+            var isShown = _owner == this && _shown == formula && RenderProgram.Instance != null &&
+                          RenderProgram.Instance.HasAnyRenderEntity();
             _shown = formula;
             _owner = this;
             FitTexture();
-            if (RenderProgram.Instance == null) return;
+            if (isShown || RenderProgram.Instance == null) return;
             RenderProgram.Instance.ClearRenderEntity();
             RenderProgram.Instance.RegisterRenderEntity(formula, Vector3.zero);
             FrameSoon();
@@ -149,6 +157,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             if (_owner != this || _shown != formula || _cameraBox == null) return;
             if (RenderProgram.Instance == null || !RenderProgram.Instance.HasAnyRenderEntity()) return;
             MoleculeCamera.Frame(_cameraBox, RenderProgram.Instance.GetBound(0));
+            Framed?.Invoke();
         }
 
         private void OnPointerDown(PointerDownEvent pointer)

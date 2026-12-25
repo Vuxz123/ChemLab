@@ -9,6 +9,7 @@ using com.ethnicthv.chemlab.client.editor;
 using com.ethnicthv.chemlab.client.game.find;
 using com.ethnicthv.chemlab.client.game.reaction;
 using com.ethnicthv.chemlab.client.ui.notebook;
+using com.ethnicthv.chemlab.engine.api.element;
 using com.ethnicthv.chemlab.engine.molecule;
 using NUnit.Framework;
 using UnityEditor;
@@ -49,6 +50,9 @@ namespace com.ethnicthv.chemlab.client.tests
 
             yield return Options_AreWhereTheyLook();
             yield return Dialog_KeepsTheFocus();
+            yield return Windows_AreMovedAndRaised();
+            yield return CompoundWindow_SharesTheCamera();
+            yield return Content_IsRefreshedWhileOpen();
             yield return Search_KeepsTheFocus();
             yield return Pour_CanBeCorrectedWithTheKeyboard();
             yield return AddToBottle_FillsOnlyWhatWasChosen();
@@ -235,6 +239,128 @@ namespace com.ethnicthv.chemlab.client.tests
             yield return Settle();
             Check(thing.GetName() == "New" && !stack.IsViewOpen, "the enter key does not finish the dialog");
             layer.RemoveFromHierarchy();
+        }
+
+        private IEnumerator Windows_AreMovedAndRaised()
+        {
+            var layer = AddLayer();
+            var stack = new ScreenStack();
+            var elements = new ElementWindows(layer, AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(
+                "Assets/com/ethnicthv/assets/ui-toolkit/Screens/ElementWindow.uxml"), stack);
+            elements.OpenNewPanel(Element.Copper);
+            elements.OpenNewPanel(Element.Silver);
+            yield return Settle();
+            var (copper, silver) = (elements.Open[Element.Copper], elements.Open[Element.Silver]);
+            Check(copper.Place != silver.Place, "a second window covers the first one completely");
+
+            //Note: this corner is not covered by the other window
+            var corner = copper.Root.Q("title").worldBound.min + 5 * Vector2.one;
+            Point<PointerDownEvent>(EventType.MouseDown, corner);
+            yield return Settle();
+            Check(stack.Top == copper, "a click does not bring a window to the front");
+            var before = copper.Place;
+            Point<PointerMoveEvent>(EventType.MouseMove, corner + new Vector2(-200, 30));
+            yield return Settle();
+            Check(Vector2.Distance(copper.Place, before + new Vector2(-200, 30)) < 2, $"dragging moved it from {before} to {copper.Place}");
+            Point<PointerMoveEvent>(EventType.MouseMove, new Vector2(-900, -900));
+            yield return Settle();
+            Check(copper.Place == Vector2.zero, $"a window can be dragged out of the screen to {copper.Place}");
+            Point<PointerUpEvent>(EventType.MouseUp, new Vector2(-900, -900));
+            Point<PointerMoveEvent>(EventType.MouseMove, new Vector2(300, 300));
+            yield return Settle();
+            Check(copper.Place == Vector2.zero, "a window follows the pointer after it was released");
+
+            //Note: one click raises the window and presses its button
+            var button = silver.Root.Q("close-button").worldBound.center;
+            Point<PointerDownEvent>(EventType.MouseDown, button);
+            Point<PointerUpEvent>(EventType.MouseUp, button);
+            yield return Settle();
+            Check(!elements.Open.ContainsKey(Element.Silver), "the button of a covered window does nothing");
+            Check(stack.Top == copper, "the other window is not the uppermost one");
+            layer.RemoveFromHierarchy();
+        }
+
+        private static void Submit(VisualElement element)
+        {
+            using var submit = NavigationSubmitEvent.GetPooled();
+            submit.target = element;
+            element.SendEvent(submit);
+        }
+
+        private IEnumerator CompoundWindow_SharesTheCamera()
+        {
+            var camera = Preview.MoleculeCamera;
+            Element? opened = null;
+            Preview.ShowMenu();
+            Preview.Compounds.Select(Molecules.SulfuricAcid);
+            yield return Settle();
+            var root = AddScreen("CompoundWindow");
+            var stack = new ScreenStack();
+            stack.Open(Preview.Compounds);
+            var window = new CompoundWindow(root, stack, Preview.Translator, element => opened = element);
+            window.View.Setup(camera.transform.parent, camera);
+            window.SetDisplayedMolecule(Molecules.Water);
+            window.OpenPanel();
+            yield return Settle();
+            Check(IsDrawnBy(window.View, camera), "the window of a molecule does not have the camera");
+            var colors = RenderProgram.Instance.GetElementColors();
+            var swatches = root.Query(className: "compound-window__swatch").ToList();
+            Check(colors.Count == 2 && swatches.Count == 2, $"water has {colors.Count} colors and {swatches.Count} swatches");
+            Check(swatches[0].resolvedStyle.backgroundColor == colors[Element.Hydrogen] &&
+                  swatches[1].resolvedStyle.backgroundColor == colors[Element.Oxygen], "the swatches have other colors than the atoms");
+
+            Submit(root.Q("elements").Q(className: "lab-row"));
+            Check(opened == Element.Hydrogen, $"the first element opens {opened}");
+
+            camera.transform.localPosition = new Vector3(0, 0, -7);
+            stack.Open(window);
+            yield return Settle();
+            Check(camera.transform.localPosition.z == -7, "raising the window resets the zoom");
+
+            window.ClosePanel();
+            yield return Settle();
+            Check(IsDrawnBy(Preview.Compounds.View, camera), "the page does not get the camera back");
+            Check(RenderProgram.Instance.GetElementColors().ContainsKey(Element.Sulfur), "the page does not get its molecule back");
+            root.RemoveFromHierarchy();
+        }
+
+        private IEnumerator Content_IsRefreshedWhileOpen()
+        {
+            var root = AddScreen("ContentWindow");
+            Molecule opened = null;
+            var vessel = new PreviewVessel("Beaker", 1, 0.5f);
+            var window = new ContentWindow(root, new ScreenStack(), Preview.Translator, _ => "Beaker", molecule => opened = molecule);
+            window.SetupMixtureToDisplay(vessel);
+            window.OpenPanel();
+            yield return Settle();
+            Submit(root.Q("contents").Q(className: "lab-row"));
+            Check(opened == Molecules.Water, "a substance cannot be chosen");
+            vessel.SetVolume(0.25f);
+            var end = Time.realtimeSinceStartup + 0.6f;
+            while (Time.realtimeSinceStartup < end) yield return null;
+            Check(root.Q<PropertyRow>("volume").Value == "250 mL", $"the window still tells {root.Q<PropertyRow>("volume").Value}");
+
+            window.ClosePanel();
+            root.Q<PropertyRow>("volume").Value = "closed";
+            end = Time.realtimeSinceStartup + 0.6f;
+            while (Time.realtimeSinceStartup < end) yield return null;
+            Check(root.Q<PropertyRow>("volume").Value == "closed", "a closed window still looks at the vessel");
+            root.RemoveFromHierarchy();
+        }
+
+        private static VisualElement AddLayer()
+        {
+            var layer = new VisualElement { pickingMode = PickingMode.Ignore };
+            layer.StretchToParentSize();
+            Root.Add(layer);
+            return layer;
+        }
+
+        // The panel looks for what is there itself
+        private static void Point<T>(EventType type, Vector2 position) where T : PointerEventBase<T>, new()
+        {
+            using var pointer = PointerEventBase<T>.GetPooled(new Event { type = type, mousePosition = position, button = 0 });
+            Root.panel.visualTree.SendEvent(pointer);
         }
 
         private IEnumerator Search_KeepsTheFocus()

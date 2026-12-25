@@ -9,6 +9,7 @@ using com.ethnicthv.chemlab.client.game.find;
 using com.ethnicthv.chemlab.client.game.reaction;
 using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.client.ui.notebook;
+using com.ethnicthv.chemlab.engine.api.element;
 using com.ethnicthv.chemlab.engine.molecule;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
@@ -163,6 +164,22 @@ namespace com.ethnicthv.chemlab.client.tests
                 preview.ShowLaboratory();
                 preview.Reactions.OpenPanel(() => new List<ReactionSpot>(), _ => { });
             });
+            yield return ("content", () => ShowContent(preview, new PreviewVessel("Beaker", 1, 0.5f), Molecules.SodiumIon,
+                Molecules.Chloride, Molecules.Ethanol, Molecules.Copper));
+            yield return ("content-long", () => ShowContent(preview, new PreviewVessel(LongName, 1, 0.5f),
+                Molecule.GetAllMolecules().Where(molecule => molecule != Molecules.Water).Take(30).Append(longest).Distinct().ToArray()));
+            yield return ("content-empty", () => ShowContent(preview, new PreviewVessel("Beaker", 1, 0)));
+            yield return ("compound", () => ShowMolecule(preview, Molecules.SulfuricAcid));
+            yield return ("compound-long", () => ShowMolecule(preview, longest));
+            yield return ("element", () => ShowElements(preview, Element.Copper));
+            yield return ("elements", () => ShowElements(preview, Element.Hydrogen, Element.Uranium));
+            yield return ("windows", () =>
+            {
+                ShowContent(preview, new PreviewVessel("Beaker", 1, 0.5f), Molecules.SodiumIon, Molecules.Copper);
+                preview.Compound.SetDisplayedMolecule(Molecules.SulfuricAcid);
+                preview.Compound.OpenPanel();
+                preview.Elements.OpenNewPanel(Element.Sulfur);
+            });
             yield return ("compounds", () => ShowCompounds(preview, "", Molecules.SulfuricAcid));
             yield return ("compounds-empty", () => ShowCompounds(preview, "zzzz", Molecules.SulfuricAcid));
             yield return ("compounds-long", () => ShowCompounds(preview, "", longest));
@@ -175,6 +192,28 @@ namespace com.ethnicthv.chemlab.client.tests
                 new KeyHint("E", "Open the valve"), new KeyHint("Q", "Stop finding") };
             preview.Hud.Point(target != null);
             preview.Hud.Show(target, hints.Take(hintCount), message, labels);
+        }
+
+        private static void ShowContent(NotebookPreview preview, PreviewVessel vessel, params Molecule[] others)
+        {
+            preview.ShowLaboratory();
+            var amount = 2f;
+            foreach (var molecule in others) vessel.GetMixture().AddMoles(molecule, amount /= 3, out _);
+            preview.Content.SetupMixtureToDisplay(vessel);
+            preview.Content.OpenPanel();
+        }
+
+        private static void ShowMolecule(NotebookPreview preview, Molecule molecule)
+        {
+            preview.ShowLaboratory();
+            preview.Compound.SetDisplayedMolecule(molecule);
+            preview.Compound.OpenPanel();
+        }
+
+        private static void ShowElements(NotebookPreview preview, params Element[] elements)
+        {
+            preview.ShowLaboratory();
+            foreach (var element in elements) preview.Elements.OpenNewPanel(element);
         }
 
         private static void ShowPour(NotebookPreview preview, string wrong)
@@ -251,8 +290,10 @@ namespace com.ethnicthv.chemlab.client.tests
         private static bool IsCut(TextElement text)
         {
             //Note: Unity cannot measure tags outside of its own layout, so formulas are only checked for their place
-            if (text.resolvedStyle.textOverflow == TextOverflow.Ellipsis || text.text.Contains('<')) return false;
             var room = text.contentRect.size;
+            //Note: an ellipsis helps only a text that is too wide
+            if (room.y < text.resolvedStyle.fontSize) return true;
+            if (text.resolvedStyle.textOverflow == TextOverflow.Ellipsis || text.text.Contains('<')) return false;
             var isWrapped = text.resolvedStyle.whiteSpace is WhiteSpace.Normal or WhiteSpace.PreWrap;
             var size = text.MeasureTextSize(text.text, room.x + 2, isWrapped ? VisualElement.MeasureMode.AtMost : VisualElement.MeasureMode.Undefined,
                 0, VisualElement.MeasureMode.Undefined);

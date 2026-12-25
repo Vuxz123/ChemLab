@@ -36,7 +36,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public virtual void OnHidden() { }
 
         /// <returns> Whether it was destroyed, or never set </returns>
-        protected static bool IsGone(object thing) => thing == null || thing is Object part && part == null;
+        internal static bool IsGone(object thing) => thing == null || thing is Object part && part == null;
 
         private void KeepFocus(NavigationMoveEvent move)
         {
