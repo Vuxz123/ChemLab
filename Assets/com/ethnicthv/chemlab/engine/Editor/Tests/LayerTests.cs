@@ -137,7 +137,8 @@ namespace com.ethnicthv.chemlab.engine.tests
             var liquid = gas.Condense(2, 298.15f, out var volume);
             Assert.AreEqual(1, liquid.GetMoles(Molecules.Water) * volume, 0.001f);
             Assert.AreEqual(0.018f, volume, 0.0005f);
-            Assert.IsFalse(liquid.ContainMolecule(Molecules.CarbonDioxide));
+            //Note: only as much as this little water can hold
+            Assert.AreEqual(Molecules.CarbonDioxide.GetGasSolubility(298.15f), liquid.GetMoles(Molecules.CarbonDioxide), 0.001f);
             Assert.AreEqual(298.15f, liquid.GetTemperature(), 0.01f);
         }
 

@@ -8,6 +8,14 @@ namespace com.ethnicthv.chemlab.engine.mixture
     {
         [ThreadStatic] private static List<(Molecule, float)> _lostGas;
 
+        [ThreadStatic] private static List<(Molecule, float)> _bubbles;
+
+        // In moles for a liter, of the gas. With less there is no steam to be noticed
+        private const double SmallestBubbles = 1E-7;
+
+        // Near the boiling point there would be more and more steam for the same gas, but then the liquid just boils
+        private const double LeastGasInBubbles = 0.02;
+
         // A little more than the water holds is only a rounding error
         private const double GasPrecision = 0.0001;
 
@@ -102,9 +110,42 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var heat = SetGasStates();
             if (heat == 0) return;
 
+            FindBubbles();
+            foreach (var (molecule, moles) in _bubbles) heat -= moles * molecule.GetLatentHeat();
             Heat((float)heat);
+            //Note: after the heat, or that would make a liquid of it again
+            foreach (var (molecule, moles) in _bubbles)
+                _states[molecule] = Math.Min(1, _states[molecule] + moles / _mixtureComposition[molecule]);
             //Note: there is less of it after this tick, so the reactions with it go on
             _equilibrium = false;
+        }
+
+        /// <summary>
+        /// Find the steam in the bubbles of the gas that leaves, as much as the vapor pressure says. That is how water comes over with
+        /// ammonia long before it boils. Gases that do not dissolve are left out.
+        /// </summary>
+        private void FindBubbles()
+        {
+            _bubbles ??= new List<(Molecule, float)>();
+            _bubbles.Clear();
+            var gas = 0.0;
+            foreach (var (molecule, moles) in _mixtureComposition)
+            {
+                if (molecule.IsSolubleGas) gas += moles * _states[molecule];
+            }
+
+            if (gas < SmallestBubbles) return;
+
+            FindActivities(Layer.Both);
+            var steam = 0.0;
+            foreach (var liquid in _liquids) steam += liquid.GetPressure(_temperature);
+            var left = Math.Max(_pressure - steam, LeastGasInBubbles * _pressure);
+            foreach (var liquid in _liquids)
+            {
+                if (liquid.IsAcid) continue;
+                var moles = Math.Min(gas * liquid.GetPressure(_temperature) / left, liquid.Moles * BoilingStep);
+                if (moles > 0) _bubbles.Add((liquid.Molecule, (float)moles));
+            }
         }
 
         /// <summary>

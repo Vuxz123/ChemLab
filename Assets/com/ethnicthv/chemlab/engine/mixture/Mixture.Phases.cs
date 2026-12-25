@@ -300,8 +300,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
         }
 
         /// <summary>
-        /// Cool down a gas. What boils above this temperature becomes a liquid, the rest is lost. Only hydrogen chloride goes into the
-        /// water that is made, as much as it holds.
+        /// Cool down a gas. What boils above this temperature becomes a liquid, the rest is lost. The water that is made takes as much
+        /// of the gases as it can hold, as if they stay together long enough.
         /// </summary>
         /// <param name="gasVolume"> The liters of the gas </param>
         /// <param name="temperature"> In kelvins </param>
@@ -317,6 +317,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var kilograms = CanCondense(Molecules.Water) ? GetMoles(Molecules.Water) * gasVolume * Molecules.Water.GetMass() / 1000 : 0;
             var acid = Math.Min(GetMoles(Molecules.HydrochloricAcid) * gasVolume, kilograms * (float)AcidFumes.LastMolality);
             volume += acid / Molecules.Proton.GetPureConcentration() + acid / Molecules.Chloride.GetPureConcentration();
+            var gases = FindDissolvedGases(gasVolume, temperature, kilograms, acid);
+            foreach (var (molecule, moles) in gases) volume += (float)moles / molecule.GetPureConcentration();
             var liquid = new Mixture { _temperature = temperature };
             foreach (var (molecule, moles) in _mixtureComposition)
                 if (CanCondense(molecule)) liquid.AddMoles(molecule, moles * gasVolume / volume, out _);
@@ -326,10 +328,39 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 liquid.AddMoles(Molecules.Chloride, acid / volume, out _);
             }
 
+            foreach (var (molecule, moles) in gases)
+            {
+                liquid.AddMoles(molecule, (float)moles / volume, out _);
+                liquid._states[molecule] = 0;
+            }
+
             liquid.UpdateNextBoilingPoints();
             return liquid;
 
             bool CanCondense(Molecule molecule) => molecule.GetBoilingPoint() > temperature;
+        }
+
+        /// <param name="water"> The kilograms that condense </param>
+        /// <param name="acid"> The moles of hydrogen chloride that are already in it </param>
+        private List<(Molecule Molecule, double Moles)> FindDissolvedGases(float gasVolume, float temperature, double water, double acid)
+        {
+            var gases = new List<(Molecule, double)>();
+            if (water <= 0) return gases;
+
+            //Note: once the steam is gone, only the gases are left and share the pressure
+            var all = -acid;
+            foreach (var (molecule, moles) in _mixtureComposition)
+                if (molecule.GetBoilingPoint() <= temperature) all += moles * gasVolume;
+            if (all <= 0) return gases;
+
+            foreach (var (molecule, moles) in _mixtureComposition)
+            {
+                if (!molecule.IsSolubleGas || molecule.GetBoilingPoint() > temperature || moles <= 0) continue;
+                var there = (double)moles * gasVolume;
+                gases.Add((molecule, Math.Min(there, molecule.GetGasSolubility(temperature) * water * Math.Min(1, there / all))));
+            }
+
+            return gases;
         }
 
         private void ScaleReactionResults(float factor, Mixture gas)
