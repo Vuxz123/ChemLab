@@ -57,9 +57,9 @@ namespace com.ethnicthv.chemlab.client.tests
         public void Tools_HaveAPrefabAndTheirVolume()
         {
             var tools = Find<ToolSupply>().Single().GetTools();
-            Assert.AreEqual(31, tools.Count);
+            Assert.AreEqual(33, tools.Count);
             Assert.That(tools.Select(tool => tool.Name), Is.Unique);
-            Assert.That(tools.Select(tool => tool.Name), Is.SupersetOf(new[] { "Beaker", "Bunsen Burner", "Crucible Tongs", "Condenser Stand" }));
+            Assert.That(tools.Select(tool => tool.Name), Is.SupersetOf(new[] { "Beaker", "Bunsen Burner", "Crucible Tongs", "Condenser Stand", "Sample Tube", "Tablet" }));
             Assert.Greater(tools.Single(tool => tool.Name == "Beaker").Volume, 0);
             Assert.IsNull(tools.Single(tool => tool.Name == "Bunsen Burner").Volume);
         }

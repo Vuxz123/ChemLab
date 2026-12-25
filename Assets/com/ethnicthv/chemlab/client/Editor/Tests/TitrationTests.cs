@@ -112,20 +112,9 @@ namespace com.ethnicthv.chemlab.client.tests
             var bottle = Fill(_stand, Find("0.100 M Sodium Hydroxide"), 0.05f);
             _stand.GetComponentInChildren<ToolSlot>().Put(_flask.transform);
             var buret = _stand.GetComponentInChildren<Buret>();
-            StringAssert.StartsWith("0.00 mL", buret.GetReading());
             for (var i = 0; i < 2; i++) buret.LetOneDropFall();
             Assert.AreEqual(0.0001f, _flask.GetComponentInChildren<BottleBehaviour>().GetVolume(), 1E-6f);
             Assert.AreEqual(0.0499f, bottle.GetVolume(), 1E-6f);
-            StringAssert.StartsWith("0.10 mL", buret.GetReading());
-        }
-
-        [Test]
-        public void Scale_CanBeReadWhileLookingAtTheFlask()
-        {
-            Fill(_stand, Find("0.100 M Sodium Hydroxide"), 0.04f);
-            StringAssert.DoesNotContain("on the scale", ToolDescription.Get(Part(_flask)));
-            _stand.GetComponentInChildren<ToolSlot>().Put(_flask.transform);
-            StringAssert.Contains("Titration Stand(Clone): 10.00 mL on the scale", ToolDescription.Get(Part(_flask)));
         }
 
         [Test]

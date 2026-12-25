@@ -52,7 +52,6 @@ namespace com.ethnicthv.chemlab.client.game
         private float _hottest;
         private IHeater _heater;
         private bool _isInFlame;
-        private float _given;
         private readonly LedGas _gas = new();
         private GasTube _tube;
 
@@ -130,9 +129,8 @@ namespace com.ethnicthv.chemlab.client.game
 
         public string Use(GameObject target, float seconds, float usedSeconds)
         {
-            if (usedSeconds <= 0) _given = 0;
             if (target.GetComponentInParent<IFlame>() is not { IsLit: true })
-                return SolidTransfer.Put(Content, target, seconds, usedSeconds, ref _given);
+                return SolidTransfer.Put(Content, target, seconds, usedSeconds);
 
             _isInFlame = true;
             SetHeatPower(FlamePower, FlameTemperature);

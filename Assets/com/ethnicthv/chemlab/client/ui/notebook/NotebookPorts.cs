@@ -21,7 +21,6 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public Camera MoleculeCamera;
 
         public Func<IEnumerable<ToolChoice>> GetTools;
-        public Func<IMixtureContainer, string> GetVesselName;
         public IScreenModes ScreenModes;
         public Action StartAgain;
         public Action Quit;

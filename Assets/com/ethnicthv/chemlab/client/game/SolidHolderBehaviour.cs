@@ -22,7 +22,6 @@ namespace com.ethnicthv.chemlab.client.game
 
         private readonly SolidPortion _portion = new();
         private Vector3 _heapSize;
-        private float _given;
 
         public List<IInteractablePlugin> Plugins { get; } = new();
 
@@ -165,8 +164,7 @@ namespace com.ethnicthv.chemlab.client.game
 
         public string Use(GameObject target, float seconds, float usedSeconds)
         {
-            if (usedSeconds <= 0) _given = 0;
-            var message = SolidTransfer.Put(_portion, target, seconds, usedSeconds, ref _given);
+            var message = SolidTransfer.Put(_portion, target, seconds, usedSeconds);
             UpdateSolid();
             return message;
         }

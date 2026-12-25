@@ -18,7 +18,6 @@ namespace com.ethnicthv.chemlab.client.game.tool
         [SerializeField] private Renderer heap;
 
         private bool _isTaking;
-        private float _total;
         private Vector3 _heapSize;
 
         public SolidPortion Portion { get; } = new();
@@ -37,15 +36,11 @@ namespace com.ethnicthv.chemlab.client.game.tool
 
         public string Use(GameObject target, float seconds, float usedSeconds)
         {
-            if (usedSeconds <= 0)
-            {
-                _isTaking = CanTake(target);
-                _total = 0;
-            }
+            if (usedSeconds <= 0) _isTaking = CanTake(target);
 
             var message = _isTaking
                 ? Take(target, SolidTransfer.GetGrams(seconds, usedSeconds))
-                : SolidTransfer.Put(Portion, target, seconds, usedSeconds, ref _total);
+                : SolidTransfer.Put(Portion, target, seconds, usedSeconds);
             UpdateHeap();
             return message;
         }
@@ -75,7 +70,7 @@ namespace com.ethnicthv.chemlab.client.game.tool
                 SolidTransfer.PlaySound(target.transform.position);
             }
 
-            return $"{Portion.Grams:0.0} g of {Portion.Form.Name.ToLower()} on the spoon";
+            return Portion.Grams >= capacity ? "The spoon is full" : null;
         }
 
         private void UpdateHeap()
@@ -88,7 +83,7 @@ namespace com.ethnicthv.chemlab.client.game.tool
 
         public string GetReading()
         {
-            return Portion.IsEmpty ? "empty" : FormattableString.Invariant($"{Portion.Grams:0.0} g");
+            return Portion.IsEmpty ? "empty" : $"with {Portion.Form.Name.ToLower()}";
         }
 
         public float GetMass() => emptyMass + Portion.Mass;

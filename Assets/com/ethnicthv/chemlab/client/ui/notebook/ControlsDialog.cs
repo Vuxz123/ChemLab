@@ -18,6 +18,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             ["Use"] = new("Hold right", "Use the tool in the hand on what you look at"),
             ["Operate"] = new("E", "Switch, open or close it"),
             ["Options"] = new("F", "More that can be done with it"),
+            ["Level"] = new("Hold C", "Bring the eyes to the level of a liquid, to read the marks"),
             ["Find"] = new("Q", "Find something in the laboratory"),
             ["Time"] = new("T", "Make the time faster"),
             ["Cursor"] = new("Tab", "Free the pointer, and back"),

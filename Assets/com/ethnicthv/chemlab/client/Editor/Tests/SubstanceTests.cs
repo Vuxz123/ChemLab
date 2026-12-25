@@ -133,8 +133,6 @@ namespace com.ethnicthv.chemlab.client.tests
         public void PouringALiquid_FillsTheBottleAndNeverEmptiesTheJar()
         {
             var (bottle, water) = (new FakeBottle(), Get("Water"));
-            for (var i = 0; i < 2; i++) Choose(water, bottle, "Pour 100 mL");
-            Assert.AreEqual(0.2f, bottle.GetVolume(), 0.001f);
             Choose(water, bottle, "Fill up");
             Assert.AreEqual(1, bottle.GetVolume(), 0.001f);
             Assert.AreEqual(Molecules.Water.GetPureConcentration(), bottle.GetMixture().GetMoles(Molecules.Water), 0.5f);
@@ -142,25 +140,26 @@ namespace com.ethnicthv.chemlab.client.tests
         }
 
         [Test]
-        public void PouringALiquid_OffersOnlyWhatFits()
+        public void Jars_NeverTellHowMuchTheyGive()
         {
-            var bottle = new FakeBottle();
-            bottle.SetMixtureAndVolume(Mixture.Pure(Molecules.Water), 0.95f);
-            Assert.That(GetNames(Get("Water"), bottle), Has.Member("Pour 10 mL").And.None.EqualTo("Pour 100 mL"));
+            foreach (var name in new[] { "Water", "Zinc" })
+                Assert.That(GetNames(Get(name), new FakeBottle()), Is.Not.Empty.And.None.Match("[0-9]"));
         }
 
         [Test]
-        public void TakingASolid_AddsItsMass()
+        public void TakingASolid_AddsAboutAsMuch()
         {
             var (dish, zinc) = (new FakeDish(), Get("Zinc"));
-            Choose(zinc, dish, "Add 5 g of powder");
+            Choose(zinc, dish, "Add a spoonful of powder");
             Assert.AreEqual(Molecules.Zinc, dish.Solid);
-            Assert.AreEqual(5 / Molecules.Zinc.GetMass(), dish.Moles, 0.0001f);
+            Assert.AreEqual(5 / Molecules.Zinc.GetMass(), dish.Moles, 0.26f * 5 / Molecules.Zinc.GetMass());
+            Assert.AreNotEqual(5 / Molecules.Zinc.GetMass(), dish.Moles, "it does not have to be weighed");
 
             var bottle = new FakeBottle();
             bottle.SetMixtureAndVolume(Mixture.Pure(Molecules.Water), 0.5f);
-            Choose(zinc, bottle, "Add 5 g of powder");
-            Assert.AreEqual(10 / Molecules.Zinc.GetMass(), bottle.GetMixture().GetMoles(Molecules.Zinc), 0.0001f);
+            Choose(zinc, bottle, "Add a spoonful of powder");
+            //Note: in half a liter
+            Assert.AreEqual(10 / Molecules.Zinc.GetMass(), bottle.GetMixture().GetMoles(Molecules.Zinc), 0.26f * 10 / Molecules.Zinc.GetMass());
         }
 
         [Test]

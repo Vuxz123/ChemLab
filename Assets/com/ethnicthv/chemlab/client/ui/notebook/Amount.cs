@@ -35,5 +35,16 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             var (amount, unit) = rounded >= 1 ? (rounded, "mol") : rounded >= 1e-3 ? (rounded * 1e3, "mmol") : (rounded * 1e6, "µmol");
             return amount.ToString("0.####", CultureInfo.InvariantCulture) + " " + unit;
         }
+
+        /// <returns> With four digits, as "0.05004" </returns>
+        public static string WriteNumber(double number)
+        {
+            if (number <= 0) return "0";
+            var digits = Math.Clamp(3 - (int)Math.Floor(Math.Log10(number)), 0, 10);
+            return Math.Round(number, digits).ToString("0.##########", CultureInfo.InvariantCulture);
+        }
+
+        /// <returns> As "250 mmol/L" </returns>
+        public static string WriteConcentration(float molesPerLiter) => WriteMoles(molesPerLiter) + "/L";
     }
 }

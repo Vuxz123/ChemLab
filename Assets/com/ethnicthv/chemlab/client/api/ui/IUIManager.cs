@@ -17,6 +17,8 @@ namespace com.ethnicthv.chemlab.client.api.ui
         /// <summary> Tells everything about a mixture, so only a machine that measures it may open it </summary>
         public IContentPanelController ContentPanelController { get; }
 
+        /// <summary> The screen of the tablet that the player holds </summary>
+        public TabletWindow Tablet { get; }
 
         /// <summary> What lies on the view of the player </summary>
         public HudView Hud { get; }

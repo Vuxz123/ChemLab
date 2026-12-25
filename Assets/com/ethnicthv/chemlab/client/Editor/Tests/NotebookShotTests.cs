@@ -170,18 +170,27 @@ namespace com.ethnicthv.chemlab.client.tests
                 preview.ShowLaboratory();
                 preview.Reactions.OpenPanel(() => new List<ReactionSpot>(), _ => { });
             });
-            yield return ("content", () => ShowContent(preview, new PreviewVessel("Beaker", 1, 0.5f), Molecules.SodiumIon,
+            yield return ("content", () => ShowContent(preview, "Beaker", Molecules.SodiumIon,
                 Molecules.Chloride, Molecules.Ethanol, Molecules.Copper));
-            yield return ("content-long", () => ShowContent(preview, new PreviewVessel(LongName, 1, 0.5f),
+            yield return ("content-long", () => ShowContent(preview, LongName,
                 Molecule.GetAllMolecules().Where(molecule => molecule != Molecules.Water).Take(30).Append(longest).Distinct().ToArray()));
-            yield return ("content-empty", () => ShowContent(preview, new PreviewVessel("Beaker", 1, 0)));
+            yield return ("content-empty", () => ShowContent(preview, "Beaker"));
+            yield return ("tablet", () => ShowTablet(preview, "home"));
+            yield return ("tablet-moles", () => ShowTablet(preview, "moles"));
+            yield return ("tablet-solution", () => ShowTablet(preview, "solution"));
+            yield return ("tablet-dilution", () => ShowTablet(preview, "dilution"));
+            yield return ("tablet-wrong", () =>
+            {
+                ShowTablet(preview, "moles");
+                preview.Tablet.ShowPhoto(LongName);
+            });
             yield return ("compound", () => ShowMolecule(preview, Molecules.SulfuricAcid));
             yield return ("compound-long", () => ShowMolecule(preview, longest));
             yield return ("element", () => ShowElements(preview, Element.Copper));
             yield return ("elements", () => ShowElements(preview, Element.Hydrogen, Element.Uranium));
             yield return ("windows", () =>
             {
-                ShowContent(preview, new PreviewVessel("Beaker", 1, 0.5f), Molecules.SodiumIon, Molecules.Copper);
+                ShowContent(preview, "Beaker", Molecules.SodiumIon, Molecules.Copper);
                 preview.Compound.SetDisplayedMolecule(Molecules.SulfuricAcid);
                 preview.Compound.OpenPanel();
                 preview.Elements.OpenNewPanel(Element.Sulfur);
@@ -215,13 +224,21 @@ namespace com.ethnicthv.chemlab.client.tests
             preview.Hud.Show(target, hints.Take(hintCount), message, labels);
         }
 
-        private static void ShowContent(NotebookPreview preview, PreviewVessel vessel, params Molecule[] others)
+        private static void ShowContent(NotebookPreview preview, string title, params Molecule[] found)
         {
             preview.ShowLaboratory();
-            var amount = 2f;
-            foreach (var molecule in others) vessel.GetMixture().AddMoles(molecule, amount /= 3, out _);
-            preview.Content.SetupMixtureToDisplay(vessel);
+            preview.Content.SetupResult(title, found.Select((molecule, i) => (molecule, 2 / Mathf.Pow(3, i))).ToList());
             preview.Content.OpenPanel();
+        }
+
+        private static void ShowTablet(NotebookPreview preview, string page)
+        {
+            preview.ShowLaboratory();
+            preview.Tablet.Show(page);
+            preview.Tablet.OpenPanel();
+            foreach (var (name, text) in new[] { ("substance", "0.1 M HCl"), ("grams", "5"), ("concentration", "0.1"), ("volume", "250"),
+                         ("stock", "18"), ("wanted", "1"), ("wanted-volume", "500") })
+                preview.Tablet.Root.Q<LabField>(name).Q<TextField>().value = text;
         }
 
         private static void ShowShell(NotebookPreview preview, Dialog dialog)

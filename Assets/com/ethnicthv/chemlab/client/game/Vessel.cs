@@ -22,6 +22,8 @@ namespace com.ethnicthv.chemlab.client.game
         [SerializeField] private VesselShape shape;
         [SerializeField] private MeshFilter liquid;
         [SerializeField] private Material tubeMaterial;
+        [Tooltip("The lines on the glass, they look forward. Empty if there are none")]
+        [SerializeField] private Transform marks;
 
         /// <summary>
         /// Something that fills a part of the vessel.
@@ -76,8 +78,19 @@ namespace com.ethnicthv.chemlab.client.game
         private Body _sediment;
         private Body _gas;
 
+        // Of the uppermost liquid
+        private float? _surface;
+
         public VesselShape Shape => shape;
         public Material TubeMaterial => tubeMaterial;
+        public Transform Marks => marks;
+
+        /// <summary> Where the liquid ends, or the middle of an empty vessel </summary>
+        public Vector3 Surface => transform.TransformPoint(Vector3.up * (_surface ?? (shape.Bottom + shape.Top) / 2));
+
+        /// <summary> Where the liquid ends if the vessel is filled this far </summary>
+        public static float FindLevel(VesselShape shape, float fill) => shape.FindHeight(fill * FullPart);
+
         public float MouthRadius => shape.GetSmallestRadius(shape.Top);
         public Vector3 Mouth => transform.TransformPoint(Vector3.up * shape.Top);
 
@@ -103,6 +116,7 @@ namespace com.ethnicthv.chemlab.client.game
         public void ShowLiquid(float fill, Color color)
         {
             _liquid ??= new Body(liquid, "Liquid");
+            _surface = GetLevel(fill);
             _liquid.Show(shape, shape.Bottom, GetLevel(fill), color);
         }
 
@@ -120,6 +134,7 @@ namespace com.ethnicthv.chemlab.client.game
             _clearLiquid.Show(shape, boundary, GetLevel(fill), upperColor);
             _boundary ??= CreateBody("Boundary", 0);
             _boundary.Show(shape, lower, boundary, boundaryColor);
+            _surface = GetLevel(fill);
         }
 
         public void HideBoundary()
@@ -166,11 +181,13 @@ namespace com.ethnicthv.chemlab.client.game
             {
                 HideCloudyLiquid();
                 _clearLiquid.Show(shape, shape.Bottom, GetLevel(fill), clearColor);
+                _surface = GetLevel(fill);
                 return;
             }
 
             ShowLiquid(cloudyFill, cloudyColor);
             _clearLiquid.Show(shape, GetLevel(cloudyFill), GetLevel(fill), clearColor);
+            _surface = GetLevel(fill);
         }
 
         /// <summary>
@@ -241,6 +258,7 @@ namespace com.ethnicthv.chemlab.client.game
             HideCloudyLiquid();
             _clearLiquid?.Hide();
             HideBoundary();
+            _surface = null;
         }
 
         private void HideCloudyLiquid()
@@ -261,7 +279,7 @@ namespace com.ethnicthv.chemlab.client.game
 
         private float GetLevel(float fill)
         {
-            return shape.FindHeight(fill * FullPart);
+            return FindLevel(shape, fill);
         }
 
         private void OnDestroy()

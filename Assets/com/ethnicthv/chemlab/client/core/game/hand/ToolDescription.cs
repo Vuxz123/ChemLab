@@ -45,7 +45,8 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
         private static string DescribeOwner(Transform place)
         {
             var owner = place == null ? null : place.GetComponentInParent<IGauge>() as Component;
-            return owner == null ? null : $"{GetName(owner)}: {FindState(owner)}";
+            var state = owner == null ? null : FindState(owner);
+            return state == null ? null : $"{GetName(owner)}: {state}";
         }
 
         private static string FindState(Component thing)

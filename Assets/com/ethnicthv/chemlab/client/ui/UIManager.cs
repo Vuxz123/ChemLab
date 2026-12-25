@@ -40,6 +40,7 @@ namespace com.ethnicthv.chemlab.client.ui
         public IElementPanelManager ElementPanelManager => Notebook.Elements;
         public IOptionsPanelController OptionsPanelController => Notebook.Options;
         public IContentPanelController ContentPanelController => Notebook.Content;
+        public TabletWindow Tablet => Notebook.Tablet;
         public HudView Hud => Notebook.Hud;
         public MarkerView Marker => Notebook.Marker;
         public TimeView Time => Notebook.Time;
@@ -62,7 +63,6 @@ namespace com.ethnicthv.chemlab.client.ui
                 CameraBox = cameraBox,
                 MoleculeCamera = moleculeCamera,
                 GetTools = toolSupply.GetTools,
-                GetVesselName = vessel => ToolDescription.GetName((Component)vessel),
                 ScreenModes = new MonitorModes(),
                 StartAgain = StartAgain,
                 Quit = Quit

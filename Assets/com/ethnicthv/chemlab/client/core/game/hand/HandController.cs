@@ -45,6 +45,11 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
         private readonly PutMotion _putMotion = new();
 
         private GameObject _used;
+
+        // The vessel whose marks are read
+        private Vessel _read;
+        private Vector3 _readFront;
+        private readonly MarkTurn _markTurn = new();
         private HandPose _pose;
         private float _usedSeconds;
         private string _message;
@@ -87,6 +92,7 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
             if (!_player.IsCaptured)
             {
                 EndUse();
+                Read(null);
                 CloseOptions(actions);
                 if (UIManager.Instance.OptionsPanelController.IsOpen) Hud.Show(null, new[] { new KeyHint("Esc", "Close") }, null);
                 else Hud.Hide();
@@ -103,6 +109,8 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
             if (actions.Use.WasPressedThisFrame()) BeginUse(target);
             if (!actions.Use.IsPressed() || _used != null && IsFar(_used)) EndUse();
             KeepUsing();
+            if (actions.Level.WasPressedThisFrame()) Read(LevelView.FindMarked(_used != null ? _used : target));
+            else Read(actions.Level.IsPressed() ? _read : null);
             ShowHud(target, hit);
         }
 
@@ -118,7 +126,7 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
             if (_used == null) Hand.Held.position += CarriedPart * step;
             var bounds = ToolBox.GetBounds(Hand.Held);
             var freeDistance = PointerRaycast.TryHit(out var hit) ? hit.distance : float.PositiveInfinity;
-            var goal = _used == null
+            var goal = _used == null || _pose == HandPose.Rest
                 ? HandPlacement.FindRest(_eyes, bounds, freeDistance)
                 : HandPlacement.FindUse(_eyes.eulerAngles.y, bounds, _pose, HandPlacement.FindPoint(_used, _pose));
             var part = 1 - Mathf.Exp(-speed * Time.deltaTime);
@@ -129,8 +137,8 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
         private void ShowHighlights()
         {
             var isHit = PointerRaycast.TryHit(out var hit);
-            _highlights.ShowTarget(isHit && _used == null ? FindVisibleTarget(hit) : null, Time.deltaTime);
-            if (!isHit || _used != null || Hand.IsEmpty) return;
+            _highlights.ShowTarget(isHit && _used == null && _read == null ? FindVisibleTarget(hit) : null, Time.deltaTime);
+            if (!isHit || _used != null || _read != null || Hand.IsEmpty) return;
             var isFree = Hand.TryFindPlace(hit, _eyes.eulerAngles.y, out var place, out _);
             if (isFree || DropSurface.IsSurface(hit, surfaceLayers)) _highlights.ShowPlace(Hand.Held, place, isFree);
         }
@@ -168,7 +176,7 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
         private static bool IsAnyPressed(GameInteract.GameEnvironmentActions actions)
         {
             return actions.Interact.WasPressedThisFrame() || actions.Operate.WasPressedThisFrame() ||
-                   actions.Options.WasPressedThisFrame() || actions.Use.WasPressedThisFrame();
+                   actions.Options.WasPressedThisFrame() || actions.Use.WasPressedThisFrame() || actions.Level.WasPressedThisFrame();
         }
 
         //Note: a fast player already uses the tool that is still on its way
@@ -203,6 +211,28 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
             var message = _tool.Use(_used, Time.deltaTime, _usedSeconds);
             _usedSeconds += Time.deltaTime;
             if (message != null) Say(message);
+        }
+
+        //Note: the vessel can be gone
+        private void Read(Vessel vessel)
+        {
+            if (vessel == null)
+            {
+                _markTurn.Stop();
+                _read = null;
+                _player.Focus = null;
+                return;
+            }
+
+            if (_read != vessel)
+            {
+                _readFront = LevelView.FindFront(vessel, _eyes.position);
+                if (_markTurn.Begin(vessel, _readFront)) PlaySound(vessel.transform, 0.12f);
+            }
+
+            _read = vessel;
+            _markTurn.Update(Time.deltaTime);
+            _player.Focus = LevelView.Find(vessel, _readFront);
         }
 
         private void EndUse()
@@ -274,9 +304,12 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
                 if (FindOptions(target)?.Any() == true) hints.Add(new KeyHint("F", "More"));
             }
 
+            if (_read == null && LevelView.FindMarked(_used != null ? _used : target) != null) hints.Add(new KeyHint("Hold C", "Look at its level"));
             if (_finder != null && (_finder.IsTracking || hints.Count == 0 && Hand.IsEmpty))
                 hints.Add(new KeyHint("Q", _finder.IsTracking ? "Stop finding" : "Find"));
             Hud.Point(target != null && _used == null && FindVisibleTarget(hit) != null);
+            //Note: a name would cover the marks
+            if (_read != null) target = null;
             Hud.Show(target == null ? null : ToolDescription.Get(target), hints, _messageSeconds > 0 ? _message : ToolDescription.DescribeHeld(Hand.Held),
                 target == null ? null : ToolDescription.GetLabels(target));
         }

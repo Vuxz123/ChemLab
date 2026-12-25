@@ -176,6 +176,15 @@ namespace com.ethnicthv.assets.input
                     ""initialStateCheck"": false
                 },
                 {
+                    ""name"": ""Level"",
+                    ""type"": ""Button"",
+                    ""id"": ""b8d1c7f2-3e64-4c0a-9a57-1f6e0d2b8c35"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
                     ""name"": ""Time"",
                     ""type"": ""Button"",
                     ""id"": ""6b2fac68-31c5-4e0e-9f5c-7a0d3b1c2e41"",
@@ -406,6 +415,17 @@ namespace com.ethnicthv.assets.input
                 },
                 {
                     ""name"": """",
+                    ""id"": ""2c9f4a16-7b0d-4e83-8d15-c3a6f0e97b42"",
+                    ""path"": ""<Keyboard>/c"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Level"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
                     ""id"": ""e4f2d1c0-58a7-4b7e-9d46-6b3c2a1f0e94"",
                     ""path"": ""<Keyboard>/leftShift"",
                     ""interactions"": """",
@@ -431,6 +451,7 @@ namespace com.ethnicthv.assets.input
             m_GameEnvironment_Cursor = m_GameEnvironment.FindAction("Cursor", throwIfNotFound: true);
             m_GameEnvironment_Back = m_GameEnvironment.FindAction("Back", throwIfNotFound: true);
             m_GameEnvironment_Find = m_GameEnvironment.FindAction("Find", throwIfNotFound: true);
+            m_GameEnvironment_Level = m_GameEnvironment.FindAction("Level", throwIfNotFound: true);
             m_GameEnvironment_Time = m_GameEnvironment.FindAction("Time", throwIfNotFound: true);
             m_GameEnvironment_Run = m_GameEnvironment.FindAction("Run", throwIfNotFound: true);
         }
@@ -522,6 +543,7 @@ namespace com.ethnicthv.assets.input
         private readonly InputAction m_GameEnvironment_Cursor;
         private readonly InputAction m_GameEnvironment_Back;
         private readonly InputAction m_GameEnvironment_Find;
+        private readonly InputAction m_GameEnvironment_Level;
         private readonly InputAction m_GameEnvironment_Time;
         private readonly InputAction m_GameEnvironment_Run;
         /// <summary>
@@ -571,6 +593,10 @@ namespace com.ethnicthv.assets.input
             /// Provides access to the underlying input action "GameEnvironment/Find".
             /// </summary>
             public InputAction @Find => m_Wrapper.m_GameEnvironment_Find;
+            /// <summary>
+            /// Provides access to the underlying input action "GameEnvironment/Level".
+            /// </summary>
+            public InputAction @Level => m_Wrapper.m_GameEnvironment_Level;
             /// <summary>
             /// Provides access to the underlying input action "GameEnvironment/Time".
             /// </summary>
@@ -632,6 +658,9 @@ namespace com.ethnicthv.assets.input
                 @Find.started += instance.OnFind;
                 @Find.performed += instance.OnFind;
                 @Find.canceled += instance.OnFind;
+                @Level.started += instance.OnLevel;
+                @Level.performed += instance.OnLevel;
+                @Level.canceled += instance.OnLevel;
                 @Time.started += instance.OnTime;
                 @Time.performed += instance.OnTime;
                 @Time.canceled += instance.OnTime;
@@ -676,6 +705,9 @@ namespace com.ethnicthv.assets.input
                 @Find.started -= instance.OnFind;
                 @Find.performed -= instance.OnFind;
                 @Find.canceled -= instance.OnFind;
+                @Level.started -= instance.OnLevel;
+                @Level.performed -= instance.OnLevel;
+                @Level.canceled -= instance.OnLevel;
                 @Time.started -= instance.OnTime;
                 @Time.performed -= instance.OnTime;
                 @Time.canceled -= instance.OnTime;
@@ -785,6 +817,13 @@ namespace com.ethnicthv.assets.input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnFind(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Level" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnLevel(InputAction.CallbackContext context);
             /// <summary>
             /// Method invoked when associated input action "Time" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
             /// </summary>

@@ -17,12 +17,12 @@ namespace com.ethnicthv.chemlab.client.tests
             return AssetDatabase.LoadAssetAtPath<GameObject>(LabToolBuilder.ToolFolder + name + ".prefab");
         }
 
-        private static IEnumerable<string> ContainerNames => LabToolBuilder.Containers.Select(container => container.Name).Append(LabToolBuilder.CentrifugeTube);
+        private static IEnumerable<string> ContainerNames => LabToolBuilder.Containers.Select(container => container.Name).Append(LabToolBuilder.CentrifugeTube).Append(LabToolBuilder.SampleTube);
 
         private static IEnumerable<string> ToolNames =>
             ContainerNames.Concat(new[] { "Hot Plate", "Bunsen Burner", "Evaporating Dish", "Watch Glass", "Spoon", "Thermometer", "Test Tube Rack", "Iron Stand",
                 "Titration Stand", "Pipet", "Dropper", "pH Meter", "Litmus Paper", "Crucible", "Crucible Tongs", "Flame Test Wire",
-            "Separation Stand", "Filter Stand", "Condenser Stand", "Chalk", "Label Roll" });
+            "Separation Stand", "Filter Stand", "Condenser Stand", "Chalk", "Label Roll", "Tablet" });
 
         [TestCaseSource(nameof(ToolNames))]
         public void Tool_IsSolidAndCanBeTaken(string name)

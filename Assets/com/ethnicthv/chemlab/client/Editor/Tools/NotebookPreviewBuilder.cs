@@ -22,7 +22,7 @@ namespace com.ethnicthv.chemlab.client.editor
 
         public static readonly string[] NamedScreens =
         {
-            "Hud", "ContentWindow", "CompoundWindow", "ElementWindow",
+            "Hud", "ContentWindow", "TabletWindow", "CompoundWindow", "ElementWindow",
             "Menu", "Compounds", "NewCompound", "Reactions", "NewReaction", "Tools",
             "GuessDialog", "NameDialog", "SearchDialog",
             "TitleScreen", "PauseMenu", "SettingsDialog", "ControlsDialog", "ConfirmDialog"

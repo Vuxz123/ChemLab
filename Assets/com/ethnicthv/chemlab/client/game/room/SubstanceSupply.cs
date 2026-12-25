@@ -17,8 +17,9 @@ namespace com.ethnicthv.chemlab.client.game.room
         // The part of a volume that is lost when numbers are rounded
         private const float Rounding = 1E-6f;
 
-        private static readonly int[] Milliliters = { 10, 50, 100, 250, 500 };
-        private static readonly int[] Grams = { 1, 5, 20, 100 };
+        // About as many grams. Nobody hits them exactly, so they have to be weighed
+        private static readonly (string Name, float Grams)[] Helpings = { ("a pinch", 0.5f), ("a spoonful", 5), ("a handful", 40) };
+        private const float Inaccuracy = 0.25f;
 
         private readonly Substance _substance;
         private readonly Mixture _mixture;
@@ -51,11 +52,8 @@ namespace com.ethnicthv.chemlab.client.game.room
             //Note: a container that was filled up still has the rounding left
             if (room <= 2 * Rounding * target.GetMaxVolume()) return CreateNote("The container is full");
 
-            var options = Milliliters.Where(amount => amount / 1000f <= room)
-                .Select(amount => ($"Pour {amount} mL", (Action)(() => PourInto(target, amount / 1000f)))).ToList();
-            //Note: the container may have changed while the options were open
-            options.Add(("Fill up", () => PourInto(target, target.GetMaxVolume() - target.GetVolume())));
-            return options;
+            //Note: less is poured by hand and read at the marks. The container may have changed while the options were open
+            return new List<(string, Action)> { ("Fill up", () => PourInto(target, target.GetMaxVolume() - target.GetVolume())) };
         }
 
         private List<(string, Action)> GetSolidOptions(object target)
@@ -65,8 +63,8 @@ namespace com.ethnicthv.chemlab.client.game.room
             if (target is ISolidReceiver receiver && !receiver.CanReceive(molecule, out var problem)) return CreateNote(problem);
             if (target is not IMixtureContainer && !container.IsSolidEmpty() && !container.ContainsSolidMolecule(molecule))
                 return CreateNote("There is another solid");
-            return Grams.Select(amount => ($"Add {amount} g of {Form.Name.ToLower()}",
-                (Action)(() => container.AddSolidMolecule(molecule, amount / molecule.GetMass(), Form)))).ToList();
+            return Helpings.Select(helping => ($"Add {helping.Name} of {Form.Name.ToLower()}", (Action)(() =>
+                container.AddSolidMolecule(molecule, helping.Grams * GetInaccuracy() / molecule.GetMass(), Form)))).ToList();
         }
 
         private void PourInto(IMixtureContainer target, float amount)
@@ -76,6 +74,8 @@ namespace com.ethnicthv.chemlab.client.game.room
             for (; amount > Volume; amount -= Volume) ((IMixtureContainer)this).TryPourInto(target, Volume);
             ((IMixtureContainer)this).TryPourInto(target, amount);
         }
+
+        private static float GetInaccuracy() => UnityEngine.Random.Range(1 - Inaccuracy, 1 + Inaccuracy);
 
         private static List<(string, Action)> CreateNote(string text)
         {

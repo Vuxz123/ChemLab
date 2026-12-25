@@ -93,3 +93,24 @@
     border-color: var(--ink-soft);
     border-radius: 10px;
 }
+
+.tablet-window {
+    left: 64%;
+    top: 14%;
+    width: 560px;
+    max-height: 80%;
+}
+
+.tablet-window__app {
+    margin-top: var(--space-4);
+    margin-bottom: var(--space-1);
+}
+
+.tablet-window__home {
+    margin-top: var(--space-4);
+    align-self: flex-start;
+}
+
+#moles-page, #solution-page {
+    margin-top: var(--space-4);
+}

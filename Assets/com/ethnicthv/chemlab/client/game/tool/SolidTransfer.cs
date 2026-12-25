@@ -31,10 +31,10 @@ namespace com.ethnicthv.chemlab.client.game.tool
             return target.GetComponentInParent<Sink>() != null ? "Throw away" : null;
         }
 
-        /// <returns> What to tell the player </returns>
-        public static string Put(ISolidPile pile, GameObject target, float seconds, float usedSeconds, ref float total)
+        /// <returns> What to tell the player, but not how much it was: that has to be weighed </returns>
+        public static string Put(ISolidPile pile, GameObject target, float seconds, float usedSeconds)
         {
-            if (pile.Solid == null) return total > 0 ? $"Added {total:0.0} g" : null;
+            if (pile.Solid == null) return null;
 
             var receiver = target.GetComponentInParent<ISolidReceiver>();
             if (receiver != null && !receiver.CanReceive(pile.Solid, out var problem)) return problem;
@@ -42,8 +42,7 @@ namespace com.ethnicthv.chemlab.client.game.tool
             var part = pile.Take(GetGrams(seconds, usedSeconds));
             PlaySound(target.transform.position);
             receiver?.Receive(part.Solid, part.Moles, part.Water, part.Form);
-            total += part.Grams;
-            return receiver == null ? null : $"Added {total:0.0} g";
+            return null;
         }
 
         /// <summary> Call it as long as grains fall </summary>

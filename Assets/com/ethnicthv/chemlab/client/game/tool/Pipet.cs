@@ -35,13 +35,18 @@ namespace com.ethnicthv.chemlab.client.game.tool
 
         public LiquidPortion Content => _content ??= new LiquidPortion(capacity);
 
-        public string GetReading() => VesselReading.Get(Content, "set to ");
+        /// <summary> What it is set to is written on it, but not how much is left in it </summary>
+        public string GetReading()
+        {
+            var state = Content.IsEmpty() ? "empty" : "filled";
+            return volumes.Length == 0 ? state : FormattableString.Invariant($"{state}, set to {1000 * Content.GetMaxVolume():0.#} mL");
+        }
 
         public override string GetUse(GameObject target, out HandPose pose)
         {
             pose = HandPose.Dip;
             if (target.GetComponentInParent<Sink>() != null) return Content.IsEmpty() ? null : "Empty it";
-            if (CanDraw(target)) return $"Draw up {Format(Content.GetMaxVolume())}";
+            if (CanDraw(target)) return "Draw up";
             if (Content.IsEmpty() || FindReceiver(target) == null) return null;
             return isDropwise ? "Add drops" : "Let it out";
         }
@@ -65,7 +70,7 @@ namespace com.ethnicthv.chemlab.client.game.tool
             _wait += seconds;
             if (_isDrawing) Draw(target);
             else return LetOut(FindReceiver(target), target);
-            return $"{Format(Content.GetVolume())} in it";
+            return Pouring.IsFull(Content) ? "It is full" : null;
         }
 
         private void Draw(GameObject target)
@@ -81,13 +86,13 @@ namespace com.ethnicthv.chemlab.client.game.tool
             if (Content.IsEmpty()) return "It is empty";
             if (receiver == null) return null;
             if (Pouring.IsFull(receiver)) return "There is no room";
-            if (_wait < (isDropwise ? DropInterval : Step)) return $"{Format(Content.GetVolume())} left";
+            if (_wait < (isDropwise ? DropInterval : Step)) return null;
 
             var color = Content.GetMixture().GetLiquidColor();
             Pouring.Pour(Content, receiver, isDropwise ? Drop : capacity * Step / FillSeconds);
             _wait = 0;
             if (isDropwise) ShowDrop(target, color);
-            return $"{Format(Content.GetVolume())} left";
+            return null;
         }
 
         private void ShowDrop(GameObject target, Color color)
@@ -133,7 +138,5 @@ namespace com.ethnicthv.chemlab.client.game.tool
         {
             return base.GetMass() + (Content.IsEmpty() ? 0 : Content.GetVolume() * Content.GetMixture().GetMassPerLiter());
         }
-
-        private static string Format(float liters) => $"{1000 * liters:0.00} mL";
     }
 }

@@ -55,9 +55,17 @@ namespace com.ethnicthv.chemlab.client.game.device
         {
             var liquid = gas.Condense(gasVolume, Environment.Instance.Temperature, out var volume);
             if (liquid == null) return;
-            (_vapor, _vaporSeconds) = (gas.GetTemperature(), VaporDuration);
+            (_vapor, _vaporSeconds) = (FindVaporTemperature(gas), VaporDuration);
             volume = Mathf.Min(volume, Capacity - _drips.GetVolume());
             if (volume > 0) ((IMixtureContainer)_drips).AddMixture(liquid, volume);
+        }
+
+        //Note: a thermometer in the vapor is wet, so it is as warm as what condenses on it. Salt water boils hotter than that
+        public static float FindVaporTemperature(Mixture gas)
+        {
+            var temperature = gas.GetTemperature();
+            var dewPoint = gas.GetDewPoint();
+            return float.IsNaN(dewPoint) ? temperature : Mathf.Min(temperature, dewPoint);
         }
 
         public string GetReading()

@@ -25,7 +25,6 @@ namespace com.ethnicthv.chemlab.client.game.tool
         private LineRenderer _stream;
         private LoopSound _sound;
         private float _wait;
-        private float _total;
         private bool _isHeated;
 
         private IMixtureContainer _liquid => GetComponent<ILiquidSource>()?.GetLiquid();
@@ -58,18 +57,15 @@ namespace com.ethnicthv.chemlab.client.game.tool
             return other != null && other != liquid ? "Pour" : null;
         }
 
+        //Note: how much it was has to be read at the marks of the glass
         public string Use(GameObject target, float seconds, float usedSeconds)
         {
-            if (usedSeconds <= 0)
-            {
-                _total = 0;
-                _wait = Step;
-            }
+            if (usedSeconds <= 0) _wait = Step;
 
             if (target.GetComponentInParent<IFlame>() != null) return Heat();
 
             _wait += seconds;
-            if (_wait < Step) return _total > 0 ? GetMessage() : null;
+            if (_wait < Step) return null;
             var rate = Pouring.GetRate(usedSeconds);
             var amount = rate * _wait;
             _wait = 0;
@@ -78,8 +74,8 @@ namespace com.ethnicthv.chemlab.client.game.tool
             var sink = target.GetComponentInParent<Sink>();
             if (sink != null && sink.IsOpen)
             {
-                _total += Pouring.Pour(sink.Water, liquid, Sink.Flow * Step);
-                return Pouring.IsFull(liquid) ? "It is full" : GetMessage("Filled in");
+                Pouring.Pour(sink.Water, liquid, Sink.Flow * Step);
+                return Pouring.IsFull(liquid) ? "It is full" : null;
             }
 
             var color = liquid.IsEmpty() ? Color.clear : liquid.GetPourableMixture().GetLiquidColor();
@@ -92,14 +88,13 @@ namespace com.ethnicthv.chemlab.client.game.tool
                 if (poured <= 0 && Pouring.IsFull(other))
                 {
                     HideStream();
-                    return $"Poured {1000 * _total:0} mL, it is full";
+                    return "It is full";
                 }
             }
 
-            _total += poured;
             if (poured > 0) ShowStream(target, color, rate);
             else HideStream();
-            return GetMessage();
+            return null;
         }
 
         public void EndUse()
@@ -129,11 +124,6 @@ namespace com.ethnicthv.chemlab.client.game.tool
             amount = Mathf.Min(amount, liquid.GetPourableVolume());
             if (amount > 0) liquid.TakeVolume(amount);
             return amount;
-        }
-
-        private string GetMessage(string verb = "Poured")
-        {
-            return _total < 0.01f ? $"{verb} {1000 * _total:0.0} mL" : $"{verb} {1000 * _total:0} mL";
         }
 
         private void ShowStream(GameObject target, Color color, float rate)

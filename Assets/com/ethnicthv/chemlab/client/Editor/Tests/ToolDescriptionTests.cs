@@ -101,14 +101,6 @@ namespace com.ethnicthv.chemlab.client.tests
             Assert.AreEqual(new[] { "Flame Test Wire", "with a sample" }, Read(Part(wire)));
         }
 
-        [Test, SetCulture("vi-VN")]
-        public void SmallVolumes_HaveOneDecimalAndAPoint()
-        {
-            var tube = Create("Pipet");
-            Fill(tube.GetComponentInChildren<Pipet>().Content, 0.0025f);
-            StringAssert.StartsWith("2.5 / ", Read(Part(tube))[1]);
-        }
-
         [Test]
         public void Vessel_OnAPlateTellsWhetherItIsOn()
         {
@@ -127,17 +119,20 @@ namespace com.ethnicthv.chemlab.client.tests
             stand.GetComponentInChildren<ToolSlot>().Put(flask.transform);
             Assert.AreEqual(new[] { "Titration Stand", "the buret is empty" }, Read(Part(stand)));
             Assert.AreEqual("Titration Stand: the buret is empty", Read(Part(flask))[1]);
+            Fill(stand.GetComponentInChildren<BottleBehaviour>(), 0.02f);
+            Assert.AreEqual(new[] { "Titration Stand" }, Read(Part(stand)));
+            Assert.AreEqual(new[] { "Erlenmeyer Flask" }, Read(Part(flask)));
         }
 
         [Test]
-        public void Pipet_TellsItsVolumeButNotTheSubstance()
+        public void Pipet_TellsWhatItIsSetToButNotHowMuchIsLeft()
         {
             var tool = Create("Pipet");
             var pipet = tool.GetComponentInChildren<Pipet>();
             Assert.AreEqual(new[] { "Pipet", "empty, set to 10 mL" }, Read(Part(tool)));
             Fill(pipet.Content, 0.003f);
-            Assert.AreEqual(new[] { "Pipet", "3 / 10 mL" }, Read(Part(tool)));
-            Assert.AreEqual("Pipet: 3 / 10 mL", ToolDescription.DescribeHeld(tool.transform));
+            Assert.AreEqual(new[] { "Pipet", "filled, set to 10 mL" }, Read(Part(tool)));
+            Assert.AreEqual("Pipet: filled, set to 10 mL", ToolDescription.DescribeHeld(tool.transform));
         }
 
         [Test]
@@ -152,12 +147,12 @@ namespace com.ethnicthv.chemlab.client.tests
         }
 
         [Test]
-        public void Spoon_TellsItsMassButNotTheSubstance()
+        public void Spoon_TellsNeitherItsMassNorTheSubstance()
         {
             var tool = Create("Spoon");
             Assert.AreEqual(new[] { "Spoon", "empty" }, Read(Part(tool)));
             tool.GetComponentInChildren<Spoon>().Portion.AddGrams(Molecules.Water, 2.34f);
-            Assert.AreEqual(new[] { "Spoon", "2.3 g" }, Read(Part(tool)));
+            Assert.AreEqual(new[] { "Spoon", "with powder" }, Read(Part(tool)));
         }
 
         [Test]
@@ -180,13 +175,13 @@ namespace com.ethnicthv.chemlab.client.tests
         }
 
         [Test]
-        public void VesselUnderTheTap_TellsWhatRanInButNotHowMuchIsInIt()
+        public void VesselUnderTheTap_DoesNotTellHowMuchRanIn()
         {
             var sink = CreateDevice<Sink>();
             typeof(Sink).GetProperty(nameof(Sink.IsOpen))!.SetValue(sink, true);
             var beaker = Create("Beaker");
             Fill(beaker.GetComponentInChildren<BottleBehaviour>(), 0.5f);
-            StringAssert.StartsWith("Filled in ", beaker.GetComponentInChildren<PouringTool>().Use(sink.gameObject, 0.1f, 0));
+            Assert.IsNull(beaker.GetComponentInChildren<PouringTool>().Use(sink.gameObject, 0.1f, 0));
         }
 
         [Test]

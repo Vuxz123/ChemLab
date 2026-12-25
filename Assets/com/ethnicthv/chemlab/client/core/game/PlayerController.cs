@@ -21,12 +21,20 @@ namespace com.ethnicthv.chemlab.client.core.game
 
         private const float StepVolume = 0.22f;
 
+        // To bend down to something, in seconds
+        private const float FocusDuration = 0.25f;
+
         private readonly CursorCapture _cursor = new();
         private readonly Gait _gait = new();
         private CharacterController _body;
         private GameInteract _gameInteract;
         private PlayerView _view;
         private Vector3 _eyePlace;
+        private Pose _focus;
+        private float _focusPart;
+
+        /// <summary> Where the eyes are instead of above the feet. The player stands still meanwhile </summary>
+        public Pose? Focus { get; set; }
 
         /// <summary> Whether the mouse turns the head </summary>
         public bool IsCaptured => _cursor.IsCaptured;
@@ -74,9 +82,10 @@ namespace com.ethnicthv.chemlab.client.core.game
             Cursor.lockState = IsCaptured ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !IsCaptured;
 
-            if (IsCaptured) Turn(actions.MouseMove.ReadValue<Vector2>() * (degreesPerPixel * GameSettings.MouseSensitivity));
-            var input = !IsCaptured ? Vector2.zero : actions.Walk.ReadValue<Vector2>();
+            if (IsCaptured && Focus == null) Turn(actions.MouseMove.ReadValue<Vector2>() * (degreesPerPixel * GameSettings.MouseSensitivity));
+            var input = !IsCaptured || Focus != null ? Vector2.zero : actions.Walk.ReadValue<Vector2>();
             Walk(input, actions.Run.IsPressed());
+            Bend(Time.deltaTime);
         }
 
         /// <summary>
@@ -92,6 +101,20 @@ namespace com.ethnicthv.chemlab.client.core.game
                 LabSound.Play(EffectAssets.Instance.step, transform.position, StepVolume);
             var bob = ViewMotion.IsOn ? _gait.Bob : Vector2.zero;
             eyes.localPosition = _eyePlace + Quaternion.Euler(0, _view.Yaw, 0) * bob;
+        }
+
+        /// <summary>
+        /// Bring the eyes nearer to the focus, or back. After the player has walked.
+        /// </summary>
+        public void Bend(float seconds)
+        {
+            if (Focus is { } focus) _focus = focus;
+            var wasBent = _focusPart > 0;
+            _focusPart = Mathf.MoveTowards(_focusPart, Focus == null ? 0 : 1, seconds / FocusDuration);
+            if (_focusPart <= 0 && !wasBent) return;
+            var part = Mathf.SmoothStep(0, 1, _focusPart);
+            eyes.SetPositionAndRotation(Vector3.Lerp(eyes.position, _focus.position, part),
+                Quaternion.Slerp(_view.Rotation, _focus.rotation, part));
         }
 
         public void Turn(Vector2 angles)

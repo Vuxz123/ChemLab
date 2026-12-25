@@ -56,7 +56,7 @@ namespace com.ethnicthv.chemlab.client.tests
             yield return Settings_WorkWithTheKeyboard();
             yield return Windows_AreMovedAndRaised();
             yield return CompoundWindow_SharesTheCamera();
-            yield return Content_IsRefreshedWhileOpen();
+            yield return Content_OpensASubstance();
             yield return Search_KeepsTheFocus();
             yield return Guess_CanBeCorrectedWithTheKeyboard();
             yield return Reactions_AreRefreshedWhileOpen();
@@ -370,27 +370,16 @@ namespace com.ethnicthv.chemlab.client.tests
             root.RemoveFromHierarchy();
         }
 
-        private IEnumerator Content_IsRefreshedWhileOpen()
+        private IEnumerator Content_OpensASubstance()
         {
             var root = AddScreen("ContentWindow");
             Molecule opened = null;
-            var vessel = new PreviewVessel("Beaker", 1, 0.5f);
-            var window = new ContentWindow(root, new ScreenStack(), Preview.Translator, _ => "Beaker", molecule => opened = molecule);
-            window.SetupMixtureToDisplay(vessel);
+            var window = new ContentWindow(root, new ScreenStack(), Preview.Translator, molecule => opened = molecule);
+            window.SetupResult("Beaker", new[] { (Molecules.Water, 55f) });
             window.OpenPanel();
             yield return Settle();
             Submit(root.Q("contents").Q(className: "lab-row"));
             Check(opened == Molecules.Water, "a substance cannot be chosen");
-            vessel.SetVolume(0.25f);
-            var end = Time.realtimeSinceStartup + 0.6f;
-            while (Time.realtimeSinceStartup < end) yield return null;
-            Check(root.Q<PropertyRow>("volume").Value == "250 mL", $"the window still tells {root.Q<PropertyRow>("volume").Value}");
-
-            window.ClosePanel();
-            root.Q<PropertyRow>("volume").Value = "closed";
-            end = Time.realtimeSinceStartup + 0.6f;
-            while (Time.realtimeSinceStartup < end) yield return null;
-            Check(root.Q<PropertyRow>("volume").Value == "closed", "a closed window still looks at the vessel");
             root.RemoveFromHierarchy();
         }
 

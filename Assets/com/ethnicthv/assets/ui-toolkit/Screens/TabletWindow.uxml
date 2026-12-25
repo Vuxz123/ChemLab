@@ -1,0 +1,43 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:lab="com.ethnicthv.chemlab.client.ui.notebook">
+    <Style src="Windows.uss" />
+    <ui:VisualElement name="window" class="lab-window window tablet-window">
+        <ui:VisualElement name="header" class="lab-window__header">
+            <ui:Label name="title" class="lab-title window__title" />
+            <ui:Button name="close-button" text="Close" class="lab-button window__close" />
+        </ui:VisualElement>
+        <ui:ScrollView class="window__list">
+            <ui:VisualElement name="home-page">
+                <ui:Button name="moles-app" text="Moles" class="lab-button tablet-window__app" />
+                <ui:Label text="From grams to moles, and back" class="lab-small" />
+                <ui:Button name="solution-app" text="Solution" class="lab-button tablet-window__app" />
+                <ui:Label text="How much to take for a solution" class="lab-small" />
+                <ui:Button name="dilution-app" text="Dilution" class="lab-button tablet-window__app" />
+                <ui:Label text="How much of a strong solution to take for a weaker one" class="lab-small" />
+            </ui:VisualElement>
+            <ui:VisualElement name="substance-part">
+                <lab:LabField name="substance" label="Substance" placeholder="Name, formula or a photo of a label" />
+                <lab:PropertyRow name="formula" label="Formula" />
+                <lab:PropertyRow name="molar-mass" label="Molar mass" />
+            </ui:VisualElement>
+            <ui:VisualElement name="moles-page">
+                <lab:LabField name="grams" label="Mass" unit="g" placeholder="Read it from the scale" />
+                <lab:LabField name="amount" label="Amount" unit="mol" />
+            </ui:VisualElement>
+            <ui:VisualElement name="solution-page">
+                <lab:LabField name="concentration" label="Concentration" unit="mol/L" />
+                <lab:LabField name="volume" label="Volume of the solution" unit="mL" />
+                <lab:PropertyRow name="solution-moles" label="Amount" />
+                <lab:PropertyRow name="solution-grams" label="Weigh" />
+                <lab:PropertyRow name="solution-liquid" label="Or measure" />
+            </ui:VisualElement>
+            <ui:VisualElement name="dilution-page">
+                <lab:LabField name="stock" label="You have" unit="mol/L" />
+                <lab:LabField name="wanted" label="You want" unit="mol/L" />
+                <lab:LabField name="wanted-volume" label="How much of it" unit="mL" />
+                <lab:PropertyRow name="dilution-stock" label="Take" />
+                <lab:PropertyRow name="dilution-water" label="Water up to" />
+            </ui:VisualElement>
+        </ui:ScrollView>
+        <ui:Button name="home-button" text="All apps" class="lab-button tablet-window__home" />
+    </ui:VisualElement>
+</ui:UXML>

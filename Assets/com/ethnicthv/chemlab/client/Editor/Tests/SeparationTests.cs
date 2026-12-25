@@ -135,6 +135,14 @@ namespace com.ethnicthv.chemlab.client.tests
         }
 
         [Test]
+        public void Thermometer_ShowsWhereTheVaporCondenses()
+        {
+            var steam = Mixture.Pure(Molecules.Water);
+            steam.SetTemperature(375.5f);
+            Assert.AreEqual(373.15f, Condenser.FindVaporTemperature(steam), 0.5f, "salt water boils hotter than its steam condenses");
+        }
+
+        [Test]
         public void Condenser_TakesTheTubeOfAFlask()
         {
             _stand = Create("Condenser Stand");

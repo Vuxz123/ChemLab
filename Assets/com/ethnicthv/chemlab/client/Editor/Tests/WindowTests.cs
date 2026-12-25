@@ -3,13 +3,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using com.ethnicthv.chemlab.client.api.core;
-using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.api.ui.element;
 using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.ui.notebook;
 using com.ethnicthv.chemlab.engine.api;
 using com.ethnicthv.chemlab.engine.api.element;
-using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 using NUnit.Framework;
 using UnityEditor;
@@ -180,100 +178,27 @@ namespace com.ethnicthv.chemlab.client.tests
         }
 
         [Test]
-        public void Content_ShowsWhatIsInTheVessel()
+        public void Content_ListsWhatWasFound()
         {
-            var culture = CultureInfo.CurrentCulture;
-            try
-            {
-                CultureInfo.CurrentCulture = new CultureInfo("vi-VN");
-                var vessel = new PreviewVessel("<b>Waste</b>", 1, 0.5f);
-                vessel.GetMixture().SetTemperature(298.65f);
-                var window = OpenContent(vessel);
-                Assert.AreEqual("<b>Waste</b>", window.Root.Q<Label>("title").text);
-                Assert.AreEqual(("25.5", "°C"), ReadProperty(window, "temperature"));
-                Assert.AreEqual("500 mL", ReadProperty(window, "volume").Item1);
-                //Note: 55.5 moles in a liter, and the volume counts once
-                var moles = Amount.WriteMoles(vessel.GetMixture().GetMoles(Molecules.Water) * 0.5f);
-                StringAssert.StartsWith("27.", moles);
-                CollectionAssert.AreEqual(new[] { "Water " + moles }, ReadRows(window, "contents"));
-            }
-            finally
-            {
-                CultureInfo.CurrentCulture = culture;
-            }
-        }
-
-        [Test]
-        public void Content_FollowsTheVessel()
-        {
-            var vessel = new PreviewVessel("Beaker", 1, 1);
-            var mixture = vessel.GetMixture();
-            mixture.AddMoles(Molecules.Ethanol, 1, out _);
-            mixture.AddMoles(Molecules.Acetone, 2, out _);
-            var window = OpenContent(vessel);
-            CollectionAssert.AreEqual(new[] { "Water", "Acetone", "Ethanol" }, ReadRows(window, "contents").Select(row => row.Split(' ')[0]));
-            var water = window.Root.Q("contents").Query(className: "lab-row").First();
-
-            mixture = Mixture.Pure(Molecules.Water);
-            mixture.AddMoles(Molecules.Copper, 5, out _);
-            mixture.AddMoles(Molecules.Ethanol, 1, out _);
-            vessel.SetMixture(mixture);
-            Assert.DoesNotThrow(window.Refresh);
-            var rows = ReadRows(window, "contents");
-            CollectionAssert.AreEqual(new[] { "Water", "Ethanol", "Copper" }, rows.Select(row => row.Split(' ')[0]));
-            Assert.AreEqual("Copper solid, 5 mol", rows[2]);
-            Assert.AreEqual(water, window.Root.Q("contents").Query(className: "lab-row").First(), "the line would lose the focus");
-        }
-
-        [Test]
-        public void Content_OfAnEmptyVessel_TellsIt()
-        {
-            var vessel = new PreviewVessel("Beaker", 1, 0.5f);
-            var window = OpenContent(vessel);
-            vessel.Clear();
-            window.Refresh();
-            Assert.AreEqual(UiText.EmptyVessel, window.Root.Q<Label>("message").text);
-            Assert.AreEqual("0 mL", ReadProperty(window, "volume").Item1);
-            Assert.IsEmpty(ReadRows(window, "contents"));
-
-            vessel.SetMixtureAndVolume(Mixture.Pure(Molecules.Ethanol), 0.1f);
-            window.Refresh();
+            var window = OpenContent("<b>Waste</b>", (Molecules.Water, 55.5f), (Molecules.Ethanol, 0.25f));
+            Assert.AreEqual("<b>Waste</b>", window.Root.Q<Label>("title").text);
+            CollectionAssert.AreEqual(new[] { "Water 55.5 mol/L", "Ethanol 250 mmol/L" }, ReadRows(window, "contents"));
             Assert.AreEqual("", window.Root.Q<Label>("message").text);
-            Assert.AreEqual(1, ReadRows(window, "contents").Count);
         }
 
         [Test]
-        public void Content_OfADestroyedVessel_TellsIt()
+        public void Content_WithoutAnything_TellsIt()
         {
-            var vessel = new GameObject("Beaker").AddComponent<LabVessel>();
-            vessel.SetMixtureAndVolume(Mixture.Pure(Molecules.Water), 0.5f);
-            var window = OpenContent(vessel);
-            Assert.AreEqual(1, ReadRows(window, "contents").Count);
-            Object.DestroyImmediate(vessel.gameObject);
-            Assert.DoesNotThrow(window.Refresh);
-            Assert.AreEqual(UiText.IsGone, window.Root.Q<Label>("message").text);
+            var window = OpenContent("Sample Tube", (Molecules.Water, 55.5f));
+            window.SetupResult("Sample Tube", new List<(Molecule, float)>());
+            Assert.AreEqual(UiText.NothingMeasured, window.Root.Q<Label>("message").text);
             Assert.IsEmpty(ReadRows(window, "contents"));
         }
 
-        private class LabVessel : MonoBehaviour, IMixtureContainer
+        private ContentWindow OpenContent(string title, params (Molecule, float)[] found)
         {
-            private readonly PreviewVessel _inner = new("Beaker", 1, 0);
-            public float GetMaxVolume() => _inner.GetMaxVolume();
-            public float GetVolume() => _inner.GetVolume();
-            public void SetVolume(float volume) => _inner.SetVolume(volume);
-            public Mixture GetMixture() => _inner.GetMixture();
-            public void SetMixture(Mixture mixture) => _inner.SetMixture(mixture);
-            public void SetMixtureAndVolume(Mixture mixture, float volume) => _inner.SetMixtureAndVolume(mixture, volume);
-            public (Mixture mixture, float volume) GetMixtureAndVolume() => _inner.GetMixtureAndVolume();
-            public bool IsEmpty() => _inner.IsEmpty();
-            public void Clear() => _inner.Clear();
-        }
-
-        private ContentWindow OpenContent(IMixtureContainer vessel)
-        {
-            var window = new ContentWindow(Add("ContentWindow"), _stack, _translator,
-                container => (container as PreviewVessel)?.GetName() ?? "Beaker", _ => { });
-            window.SetupMixtureToDisplay(vessel);
+            var window = new ContentWindow(Add("ContentWindow"), _stack, _translator, _ => { });
+            window.SetupResult(title, found);
             window.OpenPanel();
             return window;
         }
@@ -283,12 +208,6 @@ namespace com.ethnicthv.chemlab.client.tests
             var root = Load(screen).Instantiate();
             _layer.Add(root);
             return root;
-        }
-
-        private static (string, string) ReadProperty(Window window, string name)
-        {
-            var row = window.Root.Q<PropertyRow>(name);
-            return (row.Value, row.Unit);
         }
 
         private static List<string> ReadRows(Window window, string list)

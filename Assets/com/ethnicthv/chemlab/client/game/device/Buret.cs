@@ -52,8 +52,8 @@ namespace com.ethnicthv.chemlab.client.game.device
         public string GetReading()
         {
             if (Content.IsEmpty()) return "the buret is empty";
-            var reading = $"{1000 * (Content.GetMaxVolume() - Content.GetVolume()):0.00} mL on the scale";
-            return Receiver == null ? reading + ", nothing below" : reading;
+            //Note: how much has left is read at its marks
+            return Receiver == null ? "nothing below" : null;
         }
 
         protected override void Update()

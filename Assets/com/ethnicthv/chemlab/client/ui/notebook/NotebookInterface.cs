@@ -21,6 +21,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public ToolbarView Toolbar { get; }
 
         public ContentWindow Content { get; }
+        public TabletWindow Tablet { get; }
         public CompoundWindow Compound { get; }
         public ElementWindows Elements { get; }
 
@@ -47,7 +48,9 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             Elements = new ElementWindows(windows, ports.GetScreen("ElementWindow"), Stack);
             Compound = new CompoundWindow(Add(windows, "CompoundWindow"), Stack, ports.Translator, Elements.OpenNewPanel);
             Compound.View.Setup(ports.CameraBox, ports.MoleculeCamera);
-            Content = new ContentWindow(Add(windows, "ContentWindow"), Stack, ports.Translator, ports.GetVesselName, ShowCompound);
+            Content = new ContentWindow(Add(windows, "ContentWindow"), Stack, ports.Translator, ShowCompound);
+            Tablet = new TabletWindow(Add(windows, "TabletWindow"), Stack,
+                text => LabelReader.Find(ports.Translator, Molecule.GetAllMolecules(), text));
 
             Menu = new NotebookMenu(Add(AddLayer(root), "Menu"));
             Compounds = new CompoundsScreen(AddPage("Compounds"), ports.Translator, Molecule.GetAllMolecules);

@@ -34,7 +34,6 @@ namespace com.ethnicthv.chemlab.client.game.tool
         private HeatDisplay _display;
         private Vector3 _pieceSize;
         private bool _isInFlame;
-        private float _given;
 
         public HeatedSolids Content { get; } = new();
         public ReactionLog Reactions => Content.Reactions;
@@ -84,14 +83,10 @@ namespace com.ethnicthv.chemlab.client.game.tool
 
         public override string Use(GameObject target, float seconds, float usedSeconds)
         {
-            if (usedSeconds <= 0)
+            if (usedSeconds <= 0 && Content.IsEmpty)
             {
-                _given = 0;
-                if (Content.IsEmpty)
-                {
-                    TakePiece(target.GetComponentInParent<ISolidSource>());
-                    return Content.Describe();
-                }
+                TakePiece(target.GetComponentInParent<ISolidSource>());
+                return Content.Describe();
             }
 
             _isInFlame = target.GetComponentInParent<IFlame>() is { IsLit: true };
@@ -99,7 +94,7 @@ namespace com.ethnicthv.chemlab.client.game.tool
             //Note: the button is still down after a piece was taken
             return target.GetComponentInParent<ISolidReceiver>() == null && target.GetComponentInParent<Sink>() == null
                 ? null
-                : SolidTransfer.Put(Content, target, seconds, usedSeconds, ref _given);
+                : SolidTransfer.Put(Content, target, seconds, usedSeconds);
         }
 
         public override void EndUse() => _isInFlame = false;

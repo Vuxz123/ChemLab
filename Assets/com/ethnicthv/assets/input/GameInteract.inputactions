@@ -87,6 +87,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "Level",
+                    "type": "Button",
+                    "id": "b8d1c7f2-3e64-4c0a-9a57-1f6e0d2b8c35",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Time",
                     "type": "Button",
                     "id": "6b2fac68-31c5-4e0e-9f5c-7a0d3b1c2e41",
@@ -312,6 +321,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "Time",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "2c9f4a16-7b0d-4e83-8d15-c3a6f0e97b42",
+                    "path": "<Keyboard>/c",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Level",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

@@ -8,6 +8,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
     public static class UiText
     {
         public const string NotAvailable = "N/A";
+        public const string Unknown = "?";
         public const string NothingFound = "Nothing found";
         public const string NoTags = "None";
         public const string NoValences = "None";
@@ -50,6 +51,10 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public const string NoReactants = "Add a reactant";
         public const string NoProducts = "Add a product";
         public const string LookAtTheFields = "Look at the red fields";
+        public const string TabletTitle = "Tablet";
+        public const string NotRecognized = "Not recognized. Write a name or a formula, or measure what it is";
+        public const string NotStronger = "Water cannot make it stronger";
+        public const string NothingMeasured = "Nothing was found in it";
         public const string NoRoom = "There is no room for it";
         public const string OnTheBench = "on the bench";
         public const string OnACounter = "on a counter, there was no room on the bench";

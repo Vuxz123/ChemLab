@@ -116,10 +116,11 @@ Số đo được tính ở màn hình 1920x1080 và tự co theo màn hình. C�
 ## Chất trong bình là điều phải đo
 
 - Giao diện không tự nói trong bình có chất gì, bao nhiêu hay nóng bao nhiêu độ: không ở tooltip, menu tùy chọn hay thông báo. Áp suất cũng vậy. Tooltip chỉ có tên, nhãn người chơi dán và trạng thái của máy.
-- Muốn biết phải dùng dụng cụ: cân, nhiệt kế, máy đo pH, giấy quỳ, que thử lửa, kính hiển vi, vạch chia của buret và pipet.
+- Muốn biết phải dùng dụng cụ: cân, nhiệt kế, máy đo pH, giấy quỳ, que thử lửa, kính hiển vi, vạch chia trên bình (giữ C để hạ mắt ngang mặt chất lỏng), máy đo quang. Không báo số mL hay số gam khi rót, múc hoặc nhỏ giọt.
 - Giao diện cũng không tự đổ chất vào bình. Chất chỉ lấy từ lọ trong kho bằng tay hoặc dụng cụ.
 - Bảng phấn viết `?` cho chất lấy từ lọ giấu tên (`Substance.Secret`) và mọi chất làm lộ nó, cho đến khi người chơi khai đúng. Chuyển chất lỏng qua `TryPourInto` để ghi nhớ này đi theo.
-- `ContentWindow` cho biết hết thành phần, nên chỉ một máy phân tích mới được mở nó. Hiện chưa có máy nào.
+- `ContentWindow` cho biết hết thành phần, nên chỉ máy đo quang (`OpticalAnalyzer`) mới được mở nó, sau khi đã đo một ống mẫu.
+- Máy tính bảng (`TabletWindow`) chỉ tính toán. Ảnh chụp của nó đọc chữ trên nhãn, không đọc chất trong bình: nhãn sai thì kết quả sai.
 
 ## Không được
 

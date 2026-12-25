@@ -156,7 +156,7 @@ namespace com.ethnicthv.chemlab.client.editor
 
             AddMicroscope(parent, new Vector3(x, 0, -17));
             AddScale(parent, new Vector3(x, 0, -10.5f));
-            AddModel(parent, "misc_scale", new Vector3(x + 1, 0, -3.2f), 90);
+            AddAnalyzer(parent, new Vector3(x + 0.8f, 0, -3.2f));
             AddCentrifuge(parent, new Vector3(x + 0.5f, 0, 4.4f));
             AddDesiccator(parent, new Vector3(x + 1, 0, 12));
 
@@ -198,6 +198,7 @@ namespace com.ethnicthv.chemlab.client.editor
             Set(store, "counters", new[] { side });
             AddSign(parent, "SUBSTANCES", new Vector3(0, CabinetHeight + 6.2f, Back - CabinetBack * Scale), 0);
             AddModel(parent, "misc_wash_bottle", new Vector3(-8, 0, z + 3.5f), 0);
+            AddModel(parent, "misc_scale", new Vector3(24, 0, z + 2.5f), 0);
         }
 
         private static void AddEntrance(GameObject parent)
@@ -236,6 +237,48 @@ namespace com.ethnicthv.chemlab.client.editor
             var balance = machine.AddComponent<ElectronicScale>();
             LabToolBuilder.Set(balance, "platform", platform);
             LabToolBuilder.Set(balance, "display", text);
+        }
+
+        // There is no model of it, so it is made of boxes. The sample stands in the hole of the lower part
+        private static void AddAnalyzer(GameObject parent, Vector3 position)
+        {
+            const float width = 5, depth = 4.6f, low = 1.5f, high = 2.9f, front = 2, hole = 0.62f, holeDepth = 0.5f;
+            var machine = LabToolBuilder.AddChild(parent, "Optical Analyzer");
+            machine.transform.localPosition = position;
+            machine.transform.localRotation = Quaternion.Euler(0, 90, 0);
+            var back = depth / 2 - (depth - front) / 2;
+            var step = -depth / 2 + front / 2;
+            AddPart("Back", "LabMachine", new Vector3(0, high / 2, back), new Vector3(width, high, depth - front));
+            AddPart("Foot", "LabPlastic", new Vector3(0, 0.12f, step), new Vector3(width, 0.24f, front));
+            AddPart("Front", "LabMachine", new Vector3(0, (low - holeDepth) / 2 + 0.12f, step), new Vector3(width, low - holeDepth - 0.24f, front));
+
+            //Note: around the hole
+            const float place = -1.5f;
+            var (left, right) = (-width / 2, width / 2);
+            var rim = low - holeDepth / 2;
+            AddPart("Rim", "LabMachine", new Vector3((left + place - hole / 2) / 2, rim, step), new Vector3(place - hole / 2 - left, holeDepth, front));
+            AddPart("Rim", "LabMachine", new Vector3((right + place + hole / 2) / 2, rim, step), new Vector3(right - place - hole / 2, holeDepth, front));
+            foreach (var side in new[] { -1, 1 })
+                AddPart("Rim", "LabPlastic", new Vector3(place, rim, step + side * (front + hole) / 4), new Vector3(hole, holeDepth, (front - hole) / 2));
+            AddPart("Stripe", "LabAccent", new Vector3(0, high + 0.03f, back), new Vector3(width, 0.06f, depth - front));
+
+            machine.AddComponent<SlotGroup>();
+            machine.AddComponent<Control>();
+            AddLandmark(machine, "Optical Analyzer");
+            var holder = LabToolBuilder.AddSlot(machine, "Holder", new Vector3(place, low - holeDepth, step), ToolSlot.ToolKind.Container, hole);
+            var panel = AddPart("Display", "LabPlastic", new Vector3(0.75f, (low + high) / 2, back - (depth - front) / 2 - 0.04f), new Vector3(2.8f, 1, 0.08f));
+            var text = AddMachineText(panel, new Vector3(0, 0, -0.06f), new Vector2(2.7f, 0.9f), 3.2f);
+            text.text = "NO SAMPLE";
+            var analyzer = machine.AddComponent<OpticalAnalyzer>();
+            LabToolBuilder.Set(analyzer, "holder", holder);
+            LabToolBuilder.Set(analyzer, "display", text);
+
+            GameObject AddPart(string name, string material, Vector3 middle, Vector3 size)
+            {
+                var part = AddBox(machine, name, material, middle, size);
+                part.layer = LayerMask.NameToLayer(TableLayer);
+                return part;
+            }
         }
 
         private static TextMeshPro AddMachineText(GameObject parent, Vector3 position, Vector2 size, float fontSize)

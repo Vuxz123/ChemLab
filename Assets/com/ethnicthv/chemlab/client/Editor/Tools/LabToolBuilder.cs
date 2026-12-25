@@ -63,6 +63,48 @@ namespace com.ethnicthv.chemlab.client.editor
         /// <summary> It is made smaller, so that it fits into the centrifuge </summary>
         public const string CentrifugeTube = "Centrifuge Tube";
 
+        /// <summary> For a sample, it fits into the analyzer </summary>
+        public const string SampleTube = "Sample Tube";
+
+        /// <summary> The marks of a glass, in milliliters. The middle and the long ones are multiples </summary>
+        public class GlassScale
+        {
+            public float First, Last, Step, Middle, Long;
+        }
+
+        private struct MarkLine
+        {
+            public float Height;
+
+            /// <summary> 0 is the shortest </summary>
+            public int Rank;
+
+            /// <summary> Null for most </summary>
+            public string Text;
+        }
+
+        /// <summary> The others have none, as the real ones </summary>
+        public static readonly IReadOnlyDictionary<string, GlassScale> Scales = new Dictionary<string, GlassScale>
+        {
+            ["Beaker"] = new() { First = 200, Last = 2000, Step = 100, Middle = 500, Long = 500 },
+            ["Erlenmeyer Flask"] = new() { First = 200, Last = 1000, Step = 50, Middle = 100, Long = 200 },
+            ["Small Erlenmeyer Flask"] = new() { First = 30, Last = 150, Step = 10, Middle = 50, Long = 50 },
+            ["Filtering Flask"] = new() { First = 200, Last = 1000, Step = 50, Middle = 100, Long = 200 },
+            ["Volumetric Flask"] = new() { First = 1500, Last = 1500, Step = 1, Middle = 1500, Long = 1500 },
+            ["Graduated Cylinder"] = new() { First = 10, Last = 500, Step = 5, Middle = 25, Long = 50 },
+            [CentrifugeTube] = new() { First = 1, Last = 15, Step = 1, Middle = 5, Long = 5 }
+        };
+
+        // The model is larger than what light goes through
+        private const float SampleTubeScale = 0.6f;
+
+        // On a thinner glass there is no room for numbers, they are beside it
+        private const float ThinRadius = 0.2f;
+
+        // Around the glass, 180 is the side of the player. The name is beside the marks
+        private const float MarksAngle = 130;
+        private const float NameAngle = 215;
+
         private const string LabelPath = "Assets/com/ethnicthv/assets/game/label/Label.prefab";
 
         // Of the label with the name, as parts of the height of a tool. The first with enough room is taken
@@ -95,8 +137,10 @@ namespace com.ethnicthv.chemlab.client.editor
         private static Dictionary<string, Action<GameObject>> CreateTools()
         {
             var tools = Containers.ToDictionary(container => container.Name,
-                container => (Action<GameObject>)(visual => AddContainer(visual, container.Model, Scale, Strengths.GetValueOrDefault(container.Name))));
-            tools[CentrifugeTube] = visual => AddContainer(visual, "bottle_glassware_centrifuge_tube", 0.66f * Scale);
+                container => (Action<GameObject>)(visual => AddContainer(visual, container.Name, container.Model, Scale)));
+            tools[CentrifugeTube] = visual => AddContainer(visual, CentrifugeTube, "bottle_glassware_centrifuge_tube", 0.66f * Scale);
+            tools[SampleTube] = visual => AddContainer(visual, SampleTube, "bottle_glassware_vial_small", SampleTubeScale * Scale);
+            tools["Tablet"] = AddTablet;
             tools["Spoon"] = AddSpoon;
             tools["Thermometer"] = AddThermometer;
             tools["pH Meter"] = AddPhMeter;
@@ -150,7 +194,7 @@ namespace com.ethnicthv.chemlab.client.editor
             }
         }
 
-        private static void AddContainer(GameObject visual, string modelName, float scale = Scale, float strength = 0)
+        private static void AddContainer(GameObject visual, string name, string modelName, float scale)
         {
             //Note: the caps of the bottles are left out, because gas leaves through the mouth
             var model = AddModel(visual, modelName, part => !part.name.Contains("_cap"), GetGlassMaterial, scale);
@@ -166,14 +210,22 @@ namespace com.ethnicthv.chemlab.client.editor
             Set(bottle, "heatConductivity", 1f);
             Set(bottle, "maxVolume", GetCapacity(shape));
             Set(bottle, "emptyMass", Mathf.Round(GramsPerLiter * Mathf.Pow(GetCapacity(shape), 2 / 3f)));
-            Set(bottle, "strength", strength);
+            Set(bottle, "strength", Strengths.GetValueOrDefault(name));
             visual.AddComponent<PouringTool>();
             Set(bottle, "vessel", vessel);
 
             var burner = visual.AddComponent<ChemicalTubeBurnerPlugin>();
             Set(burner, "bottleBehaviour", bottle);
             Set(burner, "fireEffect", fire);
-            AddName(visual, glass);
+            if (!Scales.TryGetValue(name, out var scaleMarks))
+            {
+                AddName(visual, glass);
+                return;
+            }
+
+            AddMarks(visual, glass, shape, name, GetCapacity(shape), scaleMarks);
+            Set(vessel, "marks", visual.transform.Find("Marks"));
+            AddName(visual, glass, NameAngle);
         }
 
         private static Vessel AddLiquid(GameObject visual, VesselShape shape)
@@ -275,6 +327,39 @@ namespace com.ethnicthv.chemlab.client.editor
             heap.transform.localScale = new Vector3(0.24f, 0.3f, 0.4f);
             Set(visual.AddComponent<Spoon>(), "heap", heap.GetComponent<Renderer>());
             Widen(visual);
+        }
+
+        // It lies on the table with its screen up. There is no model of it
+        private static void AddTablet(GameObject visual)
+        {
+            const float width = 3.3f, length = 2.3f, thickness = 0.12f, border = 0.16f;
+            AddTip(visual, "Case", thickness / 2 * Vector3.up, new Vector3(width, thickness, length), "Cube.fbx", "LabPlastic");
+            AddTip(visual, "Screen", thickness * Vector3.up, new Vector3(width - 2 * border, 0.01f, length - 2 * border), "Cube.fbx", "LabFront");
+            var apps = new[] { ("Moles", "LabAccent"), ("Solution", "LabRed"), ("Dilution", "LabBrass") };
+            for (var i = 0; i < apps.Length; i++)
+            {
+                var place = new Vector3((i - 1) * 0.92f, thickness + 0.01f, 0.12f);
+                AddTip(visual, apps[i].Item1, place, new Vector3(0.6f, 0.01f, 0.6f), "Cube.fbx", apps[i].Item2);
+                AddFlatText(apps[i].Item1, place + new Vector3(0, 0.01f, -0.47f), 1.3f, new Color(0.1f, 0.12f, 0.16f));
+                AddFlatText(apps[i].Item1[..1], place + new Vector3(0, 0.01f, 0), 4, Color.white);
+            }
+
+            var box = visual.AddComponent<BoxCollider>();
+            box.size = new Vector3(width, thickness, length);
+            box.center = thickness / 2 * Vector3.up;
+            Set(visual.AddComponent<Tablet>(), "mass", 480f);
+            visual.AddComponent<Control>();
+            Widen(visual);
+
+            void AddFlatText(string content, Vector3 place, float size, Color color)
+            {
+                var text = AddText(visual, "Text", size);
+                text.rectTransform.sizeDelta = new Vector2(0.92f, 0.5f);
+                text.transform.localPosition = place;
+                text.transform.localRotation = Quaternion.Euler(90, 0, 0);
+                text.color = color;
+                text.text = content;
+            }
         }
 
         private static void AddThermometer(GameObject visual)
@@ -392,7 +477,7 @@ namespace com.ethnicthv.chemlab.client.editor
             var pivot = new Vector3(-11.08f, -tapDepth, 0);
             var knob = AddPart(visual, "Buret Knob", Vector3.zero, Quaternion.identity, model, name => name.EndsWith("knob"), pivot);
             PlaceTap(knob, pivot);
-            AddMarks(visual, shape, (int)milliliters);
+            AddBuretMarks(visual, glass, shape, (int)milliliters);
 
             var bounds = stand.bounds;
             var box = visual.AddComponent<BoxCollider>();
@@ -402,6 +487,7 @@ namespace com.ethnicthv.chemlab.client.editor
             AddBox("Tube", new Vector3(0, origin + length * 20, 0), new Vector3(4, length * 76, 4));
 
             var vessel = AddLiquid(visual, shape);
+            Set(vessel, "marks", visual.transform.Find("Marks"));
             var bottle = visual.AddComponent<BottleBehaviour>();
             Set(bottle, "heatConductivity", 1f);
             Set(bottle, "maxVolume", milliliters / 1000);
@@ -603,23 +689,53 @@ namespace com.ethnicthv.chemlab.client.editor
         /// <summary>
         /// A line for each milliliter that has left, on the side of the player, and a number for each ten.
         /// </summary>
-        private static void AddMarks(GameObject visual, VesselShape shape, int milliliters)
+        private static void AddBuretMarks(GameObject visual, MeshRenderer glass, VesselShape shape, int milliliters)
+        {
+            var lines = Enumerable.Range(0, milliliters + 1).Select(mark => new MarkLine
+            {
+                Height = Vessel.FindLevel(shape, 1 - (float)mark / milliliters),
+                Rank = mark % 10 == 0 ? 2 : mark % 5 == 0 ? 1 : 0, Text = mark % 10 == 0 ? mark.ToString() : null
+            });
+            AddMarks(visual, glass, "Buret Marks", lines, 180, new[] { 60f, 120f, 170f });
+        }
+
+        /// <summary>
+        /// Lines on the front of a container, where that much liquid ends.
+        /// </summary>
+        private static void AddMarks(GameObject visual, MeshRenderer glass, VesselShape shape, string name, float liters, GlassScale scale)
+        {
+            var count = Mathf.RoundToInt((scale.Last - scale.First) / scale.Step);
+            var lines = Enumerable.Range(0, count + 1).Select(i => scale.First + i * scale.Step).Select(mark => new MarkLine
+            {
+                Height = Vessel.FindLevel(shape, mark / CubicCentimetersPerLiter / liters),
+                Rank = mark % scale.Long == 0 ? 2 : mark % scale.Middle == 0 ? 1 : 0,
+                Text = mark % scale.Long == 0 ? mark.ToString("0") : null
+            });
+            AddMarks(visual, glass, name + " Marks", lines, MarksAngle, new[] { 26f, 42f, 60f });
+        }
+
+        /// <param name="glass"> The lines lie on it </param>
+        /// <param name="angle"> Where their middle is, 180 is the side of the player </param>
+        /// <param name="turns"> How far each rank goes around, in degrees </param>
+        private static void AddMarks(GameObject visual, MeshRenderer glass, string name, IEnumerable<MarkLine> lines, float angle, float[] turns)
         {
             const int steps = 10;
-            const float gap = 0.006f;
+            const float gap = 0.006f, far = 10;
+            var thicknesses = new[] { 0.009f, 0.013f, 0.018f };
+            var surface = LabelSurface.Of(visual.transform, new[] { glass.GetComponent<MeshFilter>() });
+            var marks = AddChild(visual, "Marks");
+            marks.transform.localRotation = Quaternion.Euler(0, angle, 0);
             var (vertices, normals, triangles) = (new List<Vector3>(), new List<Vector3>(), new List<int>());
-            for (var mark = 0; mark <= milliliters; mark++)
+            foreach (var line in lines)
             {
-                var height = shape.FindHeight(Vessel.FullPart * (1 - (float)mark / milliliters));
-                var radius = shape.GetSmallestRadius(height) / 0.92f + gap;
-                var (turn, thickness) = mark % 10 == 0 ? (170f, 0.018f) : mark % 5 == 0 ? (120f, 0.014f) : (60f, 0.009f);
+                var turn = turns[line.Rank];
                 for (var i = 0; i <= steps; i++)
                 {
-                    var direction = Quaternion.Euler(0, 180 + turn * ((float)i / steps - 0.5f), 0) * Vector3.forward;
+                    var (place, direction) = FindPlace(line.Height, turn * ((float)i / steps - 0.5f));
                     foreach (var side in new[] { -1, 1 })
                     {
-                        vertices.Add(direction * radius + Vector3.up * (height + side * thickness / 2));
-                        normals.Add(direction);
+                        vertices.Add(marks.transform.InverseTransformPoint(place + side * thicknesses[line.Rank] / 2 * Vector3.up));
+                        normals.Add(marks.transform.InverseTransformDirection(direction));
                     }
 
                     if (i == 0) continue;
@@ -629,22 +745,39 @@ namespace com.ethnicthv.chemlab.client.editor
                     triangles.AddRange(new[] { last - 3, last - 1, last - 2, last - 1, last, last - 2 });
                 }
 
-                if (mark % 10 != 0) continue;
-                var number = AddText(visual, $"Mark {mark}", 1.5f);
-                number.rectTransform.sizeDelta = new Vector2(0.5f, 0.3f);
-                number.transform.localPosition = new Vector3(radius + 0.2f, height, -radius);
+                if (line.Text == null) continue;
+                //Note: to the right of the line, for the one who looks at it
+                const float height = 0.17f, letter = 0.085f;
+                var width = letter * line.Text.Length;
+                var end = FindPlace(line.Height, -turn / 2);
+                var radius = new Vector2(end.Place.x, end.Place.z).magnitude;
+                var (point, normal) = radius < ThinRadius
+                    ? (marks.transform.TransformPoint(new Vector3(-radius - width / 2 - 0.05f, line.Height, 0)), marks.transform.forward)
+                    : FindPlace(line.Height, -turn / 2 - Mathf.Rad2Deg * (width / 2 + 0.05f) / radius);
+                var number = AddText(visual, $"Mark {line.Text}", 1.5f);
+                number.rectTransform.sizeDelta = new Vector2(width + 0.1f, height);
+                number.textWrappingMode = TextWrappingModes.NoWrap;
+                number.transform.localPosition = point + 0.015f * normal;
+                number.transform.localRotation = Quaternion.LookRotation(-normal);
                 number.color = Color.black;
-                number.text = mark.ToString();
+                number.text = line.Text;
             }
 
-            var mesh = new Mesh { name = "Buret Marks" };
+            var mesh = new Mesh { name = name };
             mesh.SetVertices(vertices);
             mesh.SetNormals(normals);
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateBounds();
-            var marks = AddChild(visual, "Marks");
             marks.AddComponent<MeshFilter>().sharedMesh = LabModelPainter.SaveMesh(mesh);
             AddRenderer(marks, GlassOrder + 1, LabMaterials.Get("LabRubber"));
+
+            (Vector3 Place, Vector3 Direction) FindPlace(float height, float turn)
+            {
+                var direction = Quaternion.Euler(0, angle + turn, 0) * Vector3.forward;
+                if (!surface.TryHit(new Ray(height * Vector3.up + far * direction, -direction), far, out var place, out _))
+                    throw new ArgumentException($"There is no glass at {height}", nameof(lines));
+                return (place + gap * direction, direction);
+            }
         }
 
         private static void SetNumbers(Component component, string field, float[] numbers)
@@ -889,13 +1022,15 @@ namespace com.ethnicthv.chemlab.client.editor
         /// <param name="parts"> What the label is on </param>
         /// <param name="height"> Of its middle, as a part of the height of the tool </param>
         /// <param name="size"> It is made smaller if there is no room </param>
+        /// <param name="angle"> Around the tool, 180 is its front </param>
         /// <returns> Null if there is no room at all </returns>
-        internal static Sticker AddSticker(GameObject visual, IEnumerable<MeshFilter> parts, float height, Vector2 size)
+        internal static Sticker AddSticker(GameObject visual, IEnumerable<MeshFilter> parts, float height, Vector2 size, float angle = 180)
         {
             var box = visual.GetComponent<BoxCollider>();
             var surface = LabelSurface.Of(visual.transform, parts);
-            var start = new Vector3(0, height * box.size.y, box.center.z - box.size.z);
-            if (!surface.TryHit(new Ray(start, Vector3.forward), 2 * box.size.z, out var point, out var normal) ||
+            var direction = Quaternion.Euler(0, angle, 0) * Vector3.forward;
+            var start = height * box.size.y * Vector3.up + 2 * box.size.z * direction;
+            if (!surface.TryHit(new Ray(start, -direction), 4 * box.size.z, out var point, out var normal) ||
                 !surface.TryCover(point, normal, Vector3.up, size, out var shape)) return null;
 
             var sticker = AddLabelParts(AddChild(visual, "Label"));
@@ -1026,10 +1161,14 @@ namespace com.ethnicthv.chemlab.client.editor
             return effect;
         }
 
-        private static void AddName(GameObject visual, MeshRenderer body)
+        private static void AddName(GameObject visual, MeshRenderer body, float angle = 180)
         {
             var parts = new[] { body.GetComponent<MeshFilter>() };
-            var label = LabelHeights.Select(height => AddSticker(visual, parts, height, new Vector2(1.7f, 0.75f)))
+            var size = new Vector2(1.7f, 0.75f);
+            //Note: beside marks, it must not go around a narrow glass
+            if (angle != 180 && visual.GetComponent<Vessel>().Shape is var shape)
+                size.x = Mathf.Min(size.x, 1.8f * shape.GetSmallestRadius(Mathf.Lerp(shape.Bottom, shape.Top, LabelHeights[0])));
+            var label = LabelHeights.Select(height => AddSticker(visual, parts, height, size, angle))
                 .FirstOrDefault(sticker => sticker != null);
             Set(visual.AddComponent<NamePlugin>(), "label", label);
         }

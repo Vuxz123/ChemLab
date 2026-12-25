@@ -46,6 +46,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public SubstanceDialog Substances => Notebook.Substances;
         public ReactionDialog Reactions => Notebook.Reactions;
         public ContentWindow Content => Notebook.Content;
+        public TabletWindow Tablet => Notebook.Tablet;
         public CompoundWindow Compound => Notebook.Compound;
         public ElementWindows Elements => Notebook.Elements;
         public GameShell Shell => Notebook.Shell;
@@ -84,7 +85,6 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
                 CameraBox = cameraBox,
                 MoleculeCamera = moleculeCamera,
                 GetTools = () => _tools,
-                GetVesselName = vessel => ((PreviewVessel)vessel).GetName(),
                 ScreenModes = new MonitorModes(),
                 StartAgain = ShowTitle,
                 Quit = () => { }
