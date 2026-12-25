@@ -167,6 +167,6 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             row.Unit = value == UiText.NotAvailable ? null : unit;
         }
 
-        private string GetName(Molecule molecule) => MoleculeNames.Get(_translator, molecule);
+        private string GetName(Molecule molecule) => CompoundDetails.WriteName(_translator, molecule);
     }
 }

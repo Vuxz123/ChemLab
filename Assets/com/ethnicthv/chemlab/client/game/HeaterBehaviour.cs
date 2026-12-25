@@ -12,7 +12,7 @@ using UnityEngine;
 namespace com.ethnicthv.chemlab.client.game
 {
     public class HeaterBehaviour : MonoBehaviour, IInstrument, IHeater, IInteractable, IPluggable, IControlPanel,
-        IHasMass
+        IHasMass, IGauge
     {
         [SerializeField] private TextMeshPro heatModeText;
         [SerializeField] private Renderer onOffIndicator;
@@ -84,6 +84,12 @@ namespace com.ethnicthv.chemlab.client.game
             if (_heatable != null) HeatingUtil.DetachHeater(_heatable, this);
             var heatable = plate.IsFree ? null : plate.Tool.GetComponentInChildren<IHeatable>();
             if (heatable != null) HeatingUtil.AttachHeater(heatable, this);
+        }
+
+        public string GetReading()
+        {
+            var temperature = $"{Temperatures[_level]} °C";
+            return _isOn ? $"on, {temperature}" : $"off, set to {temperature}";
         }
 
         public string GetOperation(int control)

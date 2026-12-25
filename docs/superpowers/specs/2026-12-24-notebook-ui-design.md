@@ -118,7 +118,7 @@ Các sửa đổi này làm mất tham chiếu trong scene cũ, nên chỉ thự
 | HUD | Mũi tên tìm đồ | bám vật, bám mép màn hình, hiện khoảng cách; giữ `MarkerPlace` |
 | HUD | Thanh công cụ | Lab, Menu, bật/tắt Head motion |
 | HUD | Đồng hồ (`TimeHud`) | luôn hiện ở góc trên phải, "Day 1, 08:05  [T] Normal time", màu cam khi tua nhanh; phím T chỉ nhận khi `IsCaptured` |
-| HUD | Tooltip cạnh tâm ngắm | dòng đầu là tên vật, các dòng sau là nhãn màu vàng; ẩn khi cả hai rỗng; không hiện chất bên trong hay thể tích; nhãn do người chơi gõ nên không được hiểu là rich text |
+| HUD | Tooltip cạnh tâm ngắm | dòng đầu là tên vật, các dòng sau là nhãn màu vàng; ẩn khi cả hai rỗng; dòng hai là trạng thái (thể tích, bật hay tắt), không bao giờ nêu tên chất hay nhiệt độ bên trong; nhãn do người chơi gõ nên không được hiểu là rich text |
 | Nổi | Menu tùy chọn | mở giữa màn hình, đóng khi chọn, bấm ngoài, F, chuột phải, Esc |
 | Hộp thoại | Pour, Name, Add to bottle | kiểm tra số liệu như cũ; Name cho để trống để gỡ nhãn, cắt khoảng trắng, dùng chung với cuộn nhãn (`LabelRoll`) |
 | Hộp thoại | Find, Substances, Reactions | lọc khi gõ, Enter chọn kết quả đầu; Reactions làm mới mỗi 0,5 giây |

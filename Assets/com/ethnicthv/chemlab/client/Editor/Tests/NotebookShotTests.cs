@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using com.ethnicthv.chemlab.client.core.game;
+using com.ethnicthv.chemlab.client.core.renderer;
 using com.ethnicthv.chemlab.client.editor;
 using com.ethnicthv.chemlab.client.game.find;
 using com.ethnicthv.chemlab.client.game.reaction;
@@ -71,6 +72,8 @@ namespace com.ethnicthv.chemlab.client.tests
                     if (name is ("compounds" or "compounds-long") && !IsSelectionVisible(preview.Compounds))
                         problems.Add(shot + ": the chosen compound is not visible in the list");
                     if (name.StartsWith("compounds")) CheckCompounds(preview, texture, shot, widths, problems);
+                    if (name.StartsWith("compound") || name == "windows")
+                        problems.AddRange(FindMissingColors(preview.MoleculeCamera.targetTexture).Select(element => $"{shot}: no {element} in its color"));
                     problems.AddRange(FindOutside(document.rootVisualElement).Select(text => $"{shot}: \"{text}\" does not fit"));
                 }
             }
@@ -251,6 +254,21 @@ namespace com.ethnicthv.chemlab.client.tests
             image.ReadPixels(new Rect(0, 0, texture.width, texture.height), 0, 0);
             RenderTexture.active = null;
             return image;
+        }
+
+        // The atoms need the colors that the list beside them explains
+        private static IEnumerable<string> FindMissingColors(RenderTexture texture)
+        {
+            var image = Read(texture);
+            var pixels = image.GetPixels32();
+            Object.Destroy(image);
+            return RenderProgram.Instance.GetElementColors().Where(part => !pixels.Any(pixel => IsClose(pixel, part.Value)))
+                .Select(part => part.Key.ToString()).ToList();
+        }
+
+        private static bool IsClose(Color32 pixel, Color32 color)
+        {
+            return Mathf.Abs(pixel.r - color.r) < 8 && Mathf.Abs(pixel.g - color.g) < 8 && Mathf.Abs(pixel.b - color.b) < 8;
         }
 
         private static int CountColors(Texture2D image)

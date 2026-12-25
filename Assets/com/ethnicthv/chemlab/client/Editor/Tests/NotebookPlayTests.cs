@@ -317,8 +317,18 @@ namespace com.ethnicthv.chemlab.client.tests
             yield return Settle();
             Check(camera.transform.localPosition.z == -7, "raising the window resets the zoom");
 
+            window.SetDisplayedMolecule(Molecules.Water);
+            yield return Settle();
+            swatches = root.Query(className: "compound-window__swatch").ToList();
+            Check(swatches[0].resolvedStyle.backgroundColor == colors[Element.Hydrogen], "the swatches lose their colors when the same molecule is chosen");
+
+            //Note: with another window above it, the page is not the uppermost screen afterwards
+            var layer = AddLayer();
+            new ElementWindows(layer, AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(
+                "Assets/com/ethnicthv/assets/ui-toolkit/Screens/ElementWindow.uxml"), stack).OpenNewPanel(Element.Copper);
             window.ClosePanel();
             yield return Settle();
+            layer.RemoveFromHierarchy();
             Check(IsDrawnBy(Preview.Compounds.View, camera), "the page does not get the camera back");
             Check(RenderProgram.Instance.GetElementColors().ContainsKey(Element.Sulfur), "the page does not get its molecule back");
             root.RemoveFromHierarchy();

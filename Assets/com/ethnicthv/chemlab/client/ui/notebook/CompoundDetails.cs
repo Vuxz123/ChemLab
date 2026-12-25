@@ -2,6 +2,9 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
+using com.ethnicthv.chemlab.client.api.core;
+using com.ethnicthv.chemlab.client.core.game;
+using com.ethnicthv.chemlab.engine.api.molecule;
 using com.ethnicthv.chemlab.engine.equation;
 using com.ethnicthv.chemlab.engine.molecule;
 
@@ -44,6 +47,14 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         }
 
         public static CompoundDetails Of(Molecule molecule) => new(molecule);
+
+        /// <summary>
+        /// For a text that does not know rich tags. A new substance has a formula instead of a name.
+        /// </summary>
+        public static string WriteName(ITranslator translator, IMolecule molecule)
+        {
+            return Regex.Replace(MoleculeNames.Get(translator, molecule), "</?su[bp]>", "");
+        }
 
         /// <summary>
         /// With small numbers and the charge, for a text that knows rich tags.

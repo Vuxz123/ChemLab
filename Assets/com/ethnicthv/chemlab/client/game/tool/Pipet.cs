@@ -11,7 +11,7 @@ namespace com.ethnicthv.chemlab.client.game.tool
     /// <summary>
     /// Draws up an exact volume of a liquid and lets it out somewhere else, all at once or drop by drop.
     /// </summary>
-    public class Pipet : HandheldTool
+    public class Pipet : HandheldTool, IGauge
     {
         public const float Drop = 0.00005f;
 
@@ -34,6 +34,8 @@ namespace com.ethnicthv.chemlab.client.game.tool
         private float _shownVolume = -1;
 
         public LiquidPortion Content => _content ??= new LiquidPortion(capacity);
+
+        public string GetReading() => VesselReading.Get(Content, "set to ");
 
         public override string GetUse(GameObject target, out HandPose pose)
         {

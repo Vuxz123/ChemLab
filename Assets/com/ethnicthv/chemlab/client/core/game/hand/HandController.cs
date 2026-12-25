@@ -276,7 +276,7 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
             if (_finder != null && (_finder.IsTracking || hints.Count == 0 && Hand.IsEmpty))
                 hints.Add(HandHud.Hint("Q", _finder.IsTracking ? "Stop finding" : "Find"));
             hud.Point(target != null && _used == null && FindVisibleTarget(hit) != null);
-            hud.Show(target == null ? null : ToolDescription.Get(target), hints, _messageSeconds > 0 ? _message : null,
+            hud.Show(target == null ? null : ToolDescription.Get(target), hints, _messageSeconds > 0 ? _message : ToolDescription.DescribeHeld(Hand.Held),
                 target == null ? null : ToolDescription.GetLabels(target));
         }
     }

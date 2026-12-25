@@ -102,6 +102,10 @@ namespace com.ethnicthv.chemlab.client.game
         public ReactionLog Reactions { get; } = new();
 
         public GasTube GasTube => _gasTube;
+
+        /// <summary> Where its gas is led to, null if nowhere </summary>
+        public IGasReceiver GasReceiver => _gasTube.IsConnected ? _gasReceiver : null;
+
         public Vector3 GasMouth => vessel.Mouth;
         public Vector3 GasEnd => vessel.Depth;
 

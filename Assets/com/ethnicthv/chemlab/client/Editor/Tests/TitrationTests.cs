@@ -125,7 +125,7 @@ namespace com.ethnicthv.chemlab.client.tests
             Fill(_stand, Find("0.100 M Sodium Hydroxide"), 0.04f);
             StringAssert.DoesNotContain("on the scale", ToolDescription.Get(Part(_flask)));
             _stand.GetComponentInChildren<ToolSlot>().Put(_flask.transform);
-            StringAssert.Contains(" | 10.00 mL on the scale", ToolDescription.Get(Part(_flask)));
+            StringAssert.Contains("Titration Stand(Clone): 10.00 mL on the scale", ToolDescription.Get(Part(_flask)));
         }
 
         [Test]

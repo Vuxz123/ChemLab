@@ -1,25 +1,57 @@
 using System.Linq;
 using UnityEngine;
 using com.ethnicthv.chemlab.client.api.core.game;
-using com.ethnicthv.chemlab.client.core.game;
+using com.ethnicthv.chemlab.client.game;
+using com.ethnicthv.chemlab.client.game.find;
 using com.ethnicthv.chemlab.client.game.label;
 
 namespace com.ethnicthv.chemlab.client.core.game.hand
 {
     public static class ToolDescription
     {
-        /// <returns> What the player sees there, but not what is in it, null if it is only furniture </returns>
+        /// <returns> What the player sees there and its state in the next lines, but not what is in it. Null if it is only furniture </returns>
         public static string Get(GameObject target)
         {
-            var tool = target.GetComponentInParent<IInteractable>();
-            if (tool == null || target.layer != LayerMask.NameToLayer("Draggable")) return null;
+            var (name, state) = Describe(target);
+            return string.IsNullOrEmpty(state) ? name : $"{name}\n{state}";
+        }
 
-            var name = GetName(tool);
-            if (((Component)tool).TryGetComponent<IGauge>(out var gauge)) return $"{name}, {gauge.GetReading()}";
-            if (target.GetComponentInParent<IMixtureContainer>() == null) return name;
+        /// <returns> No name if it is only furniture, and no state if there is nothing to tell </returns>
+        public static (string Name, string State) Describe(GameObject target)
+        {
+            if (target.GetComponentInParent<IInteractable>() is not Component tool) return DescribeDevice(target);
+            if (target.layer != LayerMask.NameToLayer("Draggable")) return default;
+
             //Note: the player looks at the flask during a titration, not at the scale above it
-            var above = target.GetComponentInParent<IGauge>();
-            return above == null ? name : $"{name} | {above.GetReading()}";
+            var lines = new[] { FindState(tool), DescribeOwner(((IInteractable)tool).GetMainTransform().parent) };
+            return (GetName(tool), string.Join("\n", lines.Where(line => line != null)));
+        }
+
+        /// <returns> The state of what is in the hand, null if there is nothing to tell </returns>
+        public static string DescribeHeld(Transform tool)
+        {
+            var held = tool == null ? null : tool.GetComponentInChildren<IInteractable>() as Component;
+            var state = held == null ? null : FindState(held);
+            return state == null ? null : $"{GetName(held)}: {state}";
+        }
+
+        private static (string, string) DescribeDevice(GameObject target)
+        {
+            var device = target.GetComponentInParent<IGauge>() as Component;
+            return device == null ? default : (GetName(device), FindState(device));
+        }
+
+        // What it stands on
+        private static string DescribeOwner(Transform place)
+        {
+            var owner = place == null ? null : place.GetComponentInParent<IGauge>() as Component;
+            return owner == null ? null : $"{GetName(owner)}: {FindState(owner)}";
+        }
+
+        private static string FindState(Component thing)
+        {
+            if (thing.TryGetComponent<IGauge>(out var gauge)) return gauge.GetReading();
+            return thing.TryGetComponent<BottleBehaviour>(out var bottle) ? VesselReading.Get(bottle) : null;
         }
 
         /// <returns> The texts of the labels that the player has stuck on the tool, or on the furniture there </returns>
@@ -37,6 +69,14 @@ namespace com.ethnicthv.chemlab.client.core.game.hand
             var name = tool.GetMainTransform().name;
             var named = ((Component)tool).GetComponentInParent<IHasName>()?.GetName();
             return string.IsNullOrEmpty(named) ? name : $"{named} ({name})";
+        }
+
+        /// <returns> Also for a machine of the room, that cannot be taken </returns>
+        public static string GetName(Component thing)
+        {
+            if (thing.GetComponentInParent<IInteractable>() is { } tool) return GetName(tool);
+            var landmark = thing.GetComponentInParent<Landmark>();
+            return landmark == null ? thing.name : landmark.Title;
         }
     }
 }

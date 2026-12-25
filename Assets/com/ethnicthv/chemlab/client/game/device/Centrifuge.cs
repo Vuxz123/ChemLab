@@ -1,4 +1,5 @@
 using System.Linq;
+using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game.hand;
 using com.ethnicthv.chemlab.client.game.effect;
 using UnityEngine;
@@ -8,7 +9,7 @@ namespace com.ethnicthv.chemlab.client.game.device
     /// <summary>
     /// Presses the solids of a cloudy liquid to the bottom of its tube, so that only the liquid can be poured out.
     /// </summary>
-    public class Centrifuge : MonoBehaviour, IControlPanel
+    public class Centrifuge : MonoBehaviour, IControlPanel, IGauge
     {
         [SerializeField] private Door lid;
         [SerializeField] private Transform rotor;
@@ -21,6 +22,12 @@ namespace com.ethnicthv.chemlab.client.game.device
         private LoopSound _sound;
 
         public bool IsRunning => _rest > 0;
+
+        public string GetReading()
+        {
+            if (IsRunning) return $"{Mathf.CeilToInt(_rest)} s left";
+            return lid.IsOpen ? "the lid is open" : "ready";
+        }
 
         public string GetOperation(int control)
         {

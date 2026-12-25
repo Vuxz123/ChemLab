@@ -105,7 +105,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             //Note: lines that change their place while the player reads would be hard to follow
             foreach (var molecule in molecules.Where(molecule => !_rows.ContainsKey(molecule)).OrderByDescending(mixture.GetMoles).ToList())
             {
-                var row = LabRow.MakeChoice(MoleculeNames.Get(_translator, molecule), null, () => _openMolecule(molecule));
+                var row = LabRow.MakeChoice(CompoundDetails.WriteName(_translator, molecule), null, () => _openMolecule(molecule));
                 _rows.Add(molecule, row);
                 _list.Add(row);
             }

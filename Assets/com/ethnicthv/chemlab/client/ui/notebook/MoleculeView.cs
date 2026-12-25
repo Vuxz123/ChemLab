@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using com.ethnicthv.chemlab.client.core.renderer;
 using com.ethnicthv.chemlab.client.ui.compound;
 using com.ethnicthv.chemlab.engine.api.molecule.formula;
@@ -21,6 +22,9 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         private const long FrameDelay = 100;
 
         private static MoleculeView _owner;
+
+        // All that show a molecule, the last one is seen. The one before gets the camera back
+        private static readonly List<MoleculeView> Showing = new();
 
         private Transform _cameraBox;
         private Camera _camera;
@@ -94,6 +98,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
 
         private void OnDetached()
         {
+            Showing.Remove(this);
             if (_owner == this)
             {
                 _owner = null;
@@ -124,6 +129,8 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             var isShown = _owner == this && _shown == formula && RenderProgram.Instance != null &&
                           RenderProgram.Instance.HasAnyRenderEntity();
             _shown = formula;
+            Showing.Remove(this);
+            Showing.Add(this);
             _owner = this;
             FitTexture();
             if (isShown || RenderProgram.Instance == null) return;
@@ -135,7 +142,10 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public void ClearMolecule()
         {
             _shown = null;
-            if (_owner == this) RenderProgram.Instance?.ClearRenderEntity();
+            Showing.Remove(this);
+            if (_owner != this) return;
+            RenderProgram.Instance?.ClearRenderEntity();
+            if (Showing.Count > 0) Showing[^1].Show(Showing[^1]._shown);
         }
 
         /// <summary>

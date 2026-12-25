@@ -9,7 +9,7 @@ namespace com.ethnicthv.chemlab.client.game.tool
     /// <summary>
     /// Takes solids out of jars, dishes and liquids, and puts them somewhere else.
     /// </summary>
-    public class Spoon : MonoBehaviour, IInteractable, IHandTool, IHasMass
+    public class Spoon : MonoBehaviour, IInteractable, IHandTool, IHasMass, IGauge
     {
         [Tooltip("In grams")]
         [SerializeField] private float capacity = 5;
@@ -82,6 +82,11 @@ namespace com.ethnicthv.chemlab.client.game.tool
             if (Portion.IsEmpty) return;
             heap.material.color = SolidDisplayManager.Instance.GetSolidColor(Portion.Solid);
             heap.transform.localScale = _heapSize * Mathf.Pow(Mathf.Clamp01(Portion.Grams / capacity), 1 / 3f);
+        }
+
+        public string GetReading()
+        {
+            return Portion.IsEmpty ? "empty" : FormattableString.Invariant($"{Portion.Grams:0.0} g");
         }
 
         public float GetMass() => emptyMass + Portion.Mass;

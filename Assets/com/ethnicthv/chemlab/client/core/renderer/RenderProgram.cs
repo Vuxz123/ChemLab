@@ -143,7 +143,8 @@ namespace com.ethnicthv.chemlab.client.core.renderer
             var atoms = new List<GenericAtomModel>(_renderProcessor.GetAtomCount());
             foreach (var (element, elementAtoms) in _renderProcessor.Atoms)
             {
-                var color = _colorAssigner.GetColorForElement(element);
+                //Note: a buffer is not converted, as the property of a material is
+                var color = _colorAssigner.GetColorForElement(element).linear;
                 foreach (var atom in elementAtoms)
                 {
                     _atomRenderData[atoms.Count] = new AtomRenderData

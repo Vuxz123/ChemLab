@@ -53,8 +53,8 @@ Shader "Unlit/Atom"
             fixed4 frag(v2f i) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(i);
-                fixed4 col = UNITY_ACCESS_INSTANCED_PROP(PerUnitData, _Color) * i.positionCS.z;
-                return col;
+                //Note: exactly the color that the list beside the molecule explains, at every distance
+                return UNITY_ACCESS_INSTANCED_PROP(PerUnitData, _Color);
             }
             ENDCG
         }

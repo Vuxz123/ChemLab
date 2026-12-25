@@ -157,6 +157,16 @@ namespace com.ethnicthv.chemlab.client.tests
             CollectionAssert.AreEqual(new[] { "Hydrogen 2", "Oxygen 1" }, ReadRows(window, "elements"));
         }
 
+        [Test]
+        public void Substances_WithoutANameHaveNoTags()
+        {
+            var window = new CompoundWindow(Add("CompoundWindow"), _stack, new FakeTranslator(), _ => { });
+            window.SetDisplayedMolecule(Molecules.SulfuricAcid);
+            var title = window.Root.Q<Label>("title").text;
+            StringAssert.Contains("2", title);
+            StringAssert.DoesNotContain("<", title);
+        }
+
         [TestCase(1.5f, "1.5 mol")]
         [TestCase(1234.5f, "1230 mol")]
         [TestCase(0.25f, "250 mmol")]

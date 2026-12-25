@@ -8,9 +8,15 @@ namespace com.ethnicthv.chemlab.client.game.device
     /// <summary>
     /// Shows how the solid on its stage is built.
     /// </summary>
-    public class Microscope : MonoBehaviour, IControlPanel
+    public class Microscope : MonoBehaviour, IControlPanel, IGauge
     {
         [SerializeField] private ToolSlot stage;
+
+        public string GetReading()
+        {
+            if (stage.IsFree) return "nothing on the stage";
+            return FindSolid() == null ? "the dish is empty" : "ready";
+        }
 
         public string GetOperation(int control)
         {

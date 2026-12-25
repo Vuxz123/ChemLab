@@ -4,7 +4,6 @@ using System.Globalization;
 using System.Linq;
 using com.ethnicthv.chemlab.client.api.core;
 using com.ethnicthv.chemlab.client.api.ui.compound;
-using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.core.renderer;
 using com.ethnicthv.chemlab.engine.api;
 using com.ethnicthv.chemlab.engine.api.element;
@@ -40,8 +39,10 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
 
         public void SetDisplayedMolecule(IMolecule molecule)
         {
+            //Note: it is not drawn again, so new rows would never get their colors
+            if (_molecule == molecule) return;
             _molecule = molecule;
-            SetTitle(MoleculeNames.Get(_translator, molecule));
+            SetTitle(CompoundDetails.WriteName(_translator, molecule));
             Root.Q<Label>("formula").text = molecule is Molecule known ? CompoundDetails.WriteFormula(known) : "";
             _list.Clear();
             _swatches.Clear();

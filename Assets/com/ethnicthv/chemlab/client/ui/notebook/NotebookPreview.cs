@@ -88,7 +88,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             Pour = new PourDialog(Add(root, pour), _stack);
             Label = new NameDialog(Add(root, label), _stack);
             AddToBottle = new AddToBottleDialog(Add(root, addToBottle), _stack, _ => _bottles,
-                molecule => MoleculeNames.Get(Translator, molecule));
+                molecule => CompoundDetails.WriteName(Translator, molecule));
             Find = new FindDialog(Add(root, search), _stack);
             Substances = new SubstanceDialog(Add(root, search), _stack);
             Reactions = new ReactionDialog(Add(root, search), _stack);
