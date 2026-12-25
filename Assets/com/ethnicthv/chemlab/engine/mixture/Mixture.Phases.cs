@@ -123,8 +123,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var newLiquidVolume = 0.0F;
             var newGasVolume = 1.0F;
 
-            var liquidMixture = new Mixture();
-            var gasMixture = new Mixture();
+            var liquidMixture = new Mixture { _pressure = _pressure };
+            var gasMixture = new Mixture { _pressure = _pressure };
 
             foreach (var (molecule, concentration) in _mixtureComposition)
             {
@@ -226,7 +226,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
                 var gasMoles = concentration * proportionGaseous * initialVolume;
                 if (gasMoles < MinimumGasMoles) continue;
-                gas ??= new Mixture();
+                gas ??= new Mixture { _pressure = _pressure };
                 gas.AddMoles(molecule, gasMoles, out _);
                 gas._states[molecule] = 1.0F;
             }

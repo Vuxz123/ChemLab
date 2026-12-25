@@ -83,7 +83,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         private LiquidLayers Split(double organic, double total, float volume)
         {
-            var (oil, water) = (new Mixture { _temperature = _temperature }, new Mixture { _temperature = _temperature });
+            var (oil, water) = (new Mixture { _temperature = _temperature, _pressure = _pressure },
+                new Mixture { _temperature = _temperature, _pressure = _pressure });
             var (oilVolume, waterVolume) = ((float)(volume * organic / total), (float)(volume * (1 - organic / total)));
             double oilMass = 0, waterMass = 0;
             foreach (var (molecule, moles) in _mixtureComposition)

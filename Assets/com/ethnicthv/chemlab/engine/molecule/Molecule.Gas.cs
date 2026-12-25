@@ -7,8 +7,17 @@ namespace com.ethnicthv.chemlab.engine.molecule
     {
         private const double WaterBoilingPoint = 373.15;
 
-        // In kJ for a mole
-        private const double WaterEvaporation = 40.7;
+        // In kJ for a mole, as the latent heat of water
+        private const double WaterEvaporation = 40.65;
+
+        // The rule of Trouton, in J for a mole and a kelvin: how much heat it takes to boil most liquids. For the ones without a
+        // latent heat of their own
+        private const double TroutonConstant = 88;
+
+        private const float NeverBoils = 1E10F;
+
+        // Whether the latent heat is known, and not the same for everything
+        private bool _hasLatentHeat;
 
         // At 25 degrees
         private double _gasSolubility;
@@ -28,14 +37,29 @@ namespace com.ethnicthv.chemlab.engine.molecule
         /// How much of this gas a liter of water holds when there is nothing but the gas and steam above it, in moles.
         /// </summary>
         /// <param name="temperature"> in kelvins </param>
-        public double GetGasSolubility(double temperature)
+        /// <param name="pressure"> Of the gas and the steam together, in atmospheres </param>
+        public double GetGasSolubility(double temperature, double pressure = 1)
         {
             //Note: hot water makes steam that takes the place of the gas, so nothing is left in boiling water
             var steam = Math.Exp(WaterEvaporation / ReactionEnergy.GasConstant * (1 / WaterBoilingPoint - 1 / temperature));
-            if (steam >= 1) return 0;
+            if (steam >= pressure) return 0;
 
-            return (1 - steam) * _gasSolubility * Math.Exp(GasDissolutionEnthalpy / ReactionEnergy.GasConstant *
+            return (pressure - steam) * _gasSolubility * Math.Exp(GasDissolutionEnthalpy / ReactionEnergy.GasConstant *
                 (1 / ReactionEnergy.StandardTemperature - 1 / temperature));
+        }
+
+        /// <summary>
+        /// Calculated with the equation of Clausius and Clapeyron: water boils at 121 degrees with two atmospheres.
+        /// </summary>
+        /// <param name="pressure"> In atmospheres </param>
+        /// <returns> In kelvins </returns>
+        public float GetBoilingPoint(float pressure)
+        {
+            //Note: salts and ions never boil
+            if (pressure == 1 || _boilingPoint <= 0 || _boilingPoint >= NeverBoils) return _boilingPoint;
+
+            var heat = _hasLatentHeat ? _latentHeat : TroutonConstant * _boilingPoint;
+            return (float)(1 / (1.0 / _boilingPoint - ReactionEnergy.GasConstant * 1000 / heat * Math.Log(pressure)));
         }
     }
 }

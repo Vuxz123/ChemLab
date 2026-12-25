@@ -15,7 +15,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public static readonly Molecule Water = Builder().ID("water")
             .Structure(Formula.Deserialize("linear:HOH")).BoilingPoint(100.0F).Density(1000.0F)
-            .SpecificHeatCapacity(4160.0F).Tag(MoleculeTag.Solvent)
+            .SpecificHeatCapacity(4160.0F).LatentHeat(40650.0F).Tag(MoleculeTag.Solvent)
             .Build();
 
         public static readonly Molecule Proton = Builder().ID("proton")

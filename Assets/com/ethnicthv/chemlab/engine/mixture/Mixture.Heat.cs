@@ -163,7 +163,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             _nextLowerBoilingPoint = (0f, null);
             foreach (var molecule in _mixtureComposition.Keys)
             {
-                var bp = molecule.GetBoilingPoint();
+                var bp = GetBoilingPoint(molecule);
                 //Note: at its boiling point, a Molecule can condense only if it has gas and boil only if it has liquid
                 var isAtBoilingPoint = Math.Abs(bp - _temperature) < 0.001;
                 var gasPart = _states.GetValueOrDefault(molecule);

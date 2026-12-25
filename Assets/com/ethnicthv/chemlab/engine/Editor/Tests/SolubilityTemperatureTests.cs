@@ -130,7 +130,8 @@ namespace com.ethnicthv.chemlab.engine.tests
             {
                 var bottle = new Bottle(20, new[] { (salt, 1f) }) { KeepsHeat = true };
                 var coldest = float.MaxValue;
-                for (var i = 0; i < 400 && bottle.Mixture.GetTemperature() < 450; i++)
+                //Note: the heat is for a liter, so the last drops get very little of it
+                for (var i = 0; i < 800 && bottle.Mixture.GetTemperature() < 450; i++)
                 {
                     bottle.Mixture.Heat(100000);
                     bottle.Wait(0.05f);

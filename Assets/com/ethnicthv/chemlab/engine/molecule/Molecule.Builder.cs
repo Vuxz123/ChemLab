@@ -319,6 +319,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
                     _molecule._molarHeatCapacity = 100.0F;
                 }
 
+                _molecule._hasLatentHeat = _hasForcedLatentHeat;
                 if (!_hasForcedLatentHeat)
                 {
                     _molecule._latentHeat = 20000.0F;
