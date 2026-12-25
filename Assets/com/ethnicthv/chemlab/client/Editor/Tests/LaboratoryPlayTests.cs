@@ -73,6 +73,7 @@ namespace com.ethnicthv.chemlab.client.tests
 
             yield return Motion_CanBeTurnedOff();
             yield return Secrets_FollowWhatIsMoved();
+            yield return Fainting_BlursTheView();
             yield return Menu_Works();
             yield return Panels_Open();
             yield return Marker_ShowsTheThing();
@@ -94,6 +95,26 @@ namespace com.ethnicthv.chemlab.client.tests
             toggle.value = wasOn;
             yield return Wait();
             Check(ViewMotion.IsOn == wasOn, "the box does not change the motion back");
+        }
+
+        private IEnumerator Fainting_BlursTheView()
+        {
+            var wasOn = ViewMotion.IsOn;
+            ViewMotion.IsOn = true;
+            foreach (var strength in new[] { 0.3f, 0.7f })
+            {
+                UIManager.Instance.Faint.SetBlur(strength);
+                yield return Shoot($"game-faint-{strength * 10:0}");
+            }
+
+            ViewMotion.IsOn = wasOn;
+            var hasGotUp = false;
+            UIManager.Instance.Faint.WakeUp("You fainted", "There was too much chlorine in the air.", () => hasGotUp = true);
+            yield return Wait();
+            Check(!Player.IsCaptured && Notebook.Stack.Top == Notebook.Faint, "the player cannot read why they fainted");
+            Manager.GoBack();
+            yield return Wait();
+            Check(hasGotUp && Player.IsCaptured, "the player does not get up");
         }
 
         //Note: here and not in the other tests, as the heaps need the colors of the laboratory

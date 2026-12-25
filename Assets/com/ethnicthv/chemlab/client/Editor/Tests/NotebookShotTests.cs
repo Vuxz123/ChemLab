@@ -142,6 +142,16 @@ namespace com.ethnicthv.chemlab.client.tests
                     new Vector2(size.x / 2f, Screen.height - size.y / 2f));
                 preview.Options.OpenPanel();
             });
+            yield return ("faint", () =>
+            {
+                preview.ShowLaboratory();
+                preview.Faint.SetBlur(0.6f);
+            });
+            yield return ("wake-up", () =>
+            {
+                preview.ShowLaboratory();
+                preview.Faint.WakeUp("You fainted", "There was too much chlorine in the air. Work with it in the fume hood, and leave the room when you start to cough.", null);
+            });
             yield return ("guess", () => ShowGuess(preview, null));
             yield return ("guess-error", () => ShowGuess(preview, "NaCl"));
             yield return ("name", () =>

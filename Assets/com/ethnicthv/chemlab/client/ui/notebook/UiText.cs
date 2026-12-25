@@ -34,6 +34,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public const string Quit = "Quit";
         public const string QuitTitle = "Quit the game?";
         public const string StartAgain = "Start over";
+        public const string GetUp = "Get up";
         public const string AgainTitle = "Start with a new laboratory?";
         public const string NothingIsSaved = "The game cannot save yet. Everything in the laboratory will be lost.";
 

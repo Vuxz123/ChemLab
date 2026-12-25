@@ -41,6 +41,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public HudView Hud => Notebook.Hud;
         public OptionsMenu Options => Notebook.Options;
         public GuessDialog Guess => Notebook.Guess;
+        public FaintView Faint => Notebook.Faint;
         public NameDialog Label => Notebook.Label;
         public FindDialog Find => Notebook.Find;
         public SubstanceDialog Substances => Notebook.Substances;

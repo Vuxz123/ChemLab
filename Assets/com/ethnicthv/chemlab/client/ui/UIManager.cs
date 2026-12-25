@@ -7,6 +7,7 @@ using com.ethnicthv.chemlab.client.api.ui.element;
 using com.ethnicthv.chemlab.client.api.ui.options;
 using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.core.game.hand;
+using com.ethnicthv.chemlab.client.game.effect;
 using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.client.ui.notebook;
 using com.ethnicthv.chemlab.engine;
@@ -44,6 +45,7 @@ namespace com.ethnicthv.chemlab.client.ui
         public HudView Hud => Notebook.Hud;
         public MarkerView Marker => Notebook.Marker;
         public TimeView Time => Notebook.Time;
+        public FaintView Faint => Notebook.Faint;
 
         public bool IsViewOpen => Notebook.Stack.IsViewOpen;
 
@@ -64,6 +66,7 @@ namespace com.ethnicthv.chemlab.client.ui
                 MoleculeCamera = moleculeCamera,
                 GetTools = toolSupply.GetTools,
                 ScreenModes = new MonitorModes(),
+                Blur = new BlurredView().Set,
                 StartAgain = StartAgain,
                 Quit = Quit
             });

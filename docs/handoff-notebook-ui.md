@@ -57,4 +57,6 @@ Việc mới lấy `master` làm gốc.
 - `Assets/_VuTH` chưa nằm trong git ở các worktree đã xem. Hỏi người dùng trước khi đụng vào.
 
 ## Việc tiếp theo
-Người dùng đang chơi thử bản `f699136`, chưa có phản hồi. Chưa có việc giao diện nào khác được giao.
+- Người dùng đang chơi thử bản `f699136`, chưa có phản hồi.
+- `docs/superpowers/specs/2026-12-25-unknown-samples-design.md` (lọ giấu tên đổi chất mỗi ván) chờ người dùng duyệt. Đừng viết code trước khi được duyệt.
+- `UIManager.Instance.Faint` (mờ mắt, tỉnh dậy) đã sẵn sàng, chờ phiên Gameplay gọi khi làm khí độc.

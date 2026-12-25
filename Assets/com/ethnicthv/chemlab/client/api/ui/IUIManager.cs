@@ -25,6 +25,9 @@ namespace com.ethnicthv.chemlab.client.api.ui
         public MarkerView Marker { get; }
         public TimeView Time { get; }
 
+        /// <summary> What the player sees when they faint and wake up </summary>
+        public FaintView Faint { get; }
+
         /// <summary> Whether something is open that needs the pointer </summary>
         public bool IsViewOpen { get; }
 

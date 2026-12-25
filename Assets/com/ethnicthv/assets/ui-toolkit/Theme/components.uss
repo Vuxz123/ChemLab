@@ -514,6 +514,12 @@
 
 /* Window and menu that float over the laboratory */
 
+/* Over the view of a player who faints, the code sets how dark it is */
+.lab-faint {
+    background-color: var(--ink);
+    opacity: 0;
+}
+
 /* Between a dialog and the laboratory, takes the clicks */
 .lab-shade {
     position: absolute;

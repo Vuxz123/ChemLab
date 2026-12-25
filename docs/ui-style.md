@@ -58,6 +58,7 @@ Số đo được tính ở màn hình 1920x1080 và tự co theo màn hình. C�
 | Tag, công tắc, lựa chọn, thanh kéo | `lab-tag`, `lab-toggle`, `lab-dropdown`, `lab-slider` |
 | Hộp thoại, bảng nổi | `lab-window` |
 | Lớp tối chặn click sau hộp thoại | `lab-shade` |
+| Lớp tối dần khi người chơi sắp ngất, không chặn click | `lab-faint` |
 | Menu tùy chọn, thông báo ngắn | `lab-menu`, `lab-toast` |
 | Phím bấm, chữ đè lên phòng lab | `lab-key`, `lab-hud-text` |
 | Hàng bấm được | `LabRow.MakeChoice`, nhận cả chuột và Enter |
@@ -76,6 +77,7 @@ Số đo được tính ở màn hình 1920x1080 và tự co theo màn hình. C�
 ## Hộp thoại và HUD
 
 - Hộp thoại kế thừa `Dialog`: tự đặt focus vào `First`, giữ phím Tab và phím mũi tên bên trong, có nút `cancel-button` và `lab-shade`. Hộp thoại có tìm kiếm kế thừa `SearchDialog<T>`.
+- Người chơi ngất: `UIManager.Instance.Faint.SetBlur(0..1)` làm mờ và tối dần, `WakeUp(title, reason, onClosed)` làm rõ lại, đóng mọi màn hình và nói lý do. Không nhấp nháy; khi tắt "Head motion" thì chỉ tối, không mờ.
 - Dữ liệu và việc cần làm truyền vào bằng delegate hoặc interface của game, để test không cần scene.
 - Đọc số bằng `FormReader` (nhận cả `1.5` và `1,5`). Game tính bằng lít, người chơi đọc mL: dùng `Amount.WriteVolume`.
 - Nhập sai thì đặt `Error` của ô, nói rõ giới hạn, giữ hộp thoại mở. Vật có thể đã bị xóa trong lúc hộp thoại mở: kiểm tra bằng `IsGone`.

@@ -22,6 +22,9 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
 
         public Func<IEnumerable<ToolChoice>> GetTools;
         public IScreenModes ScreenModes;
+        /// <summary> Blurs the laboratory, from 0 to 1. Can be null </summary>
+        public Action<float> Blur;
+
         public Action StartAgain;
         public Action Quit;
     }

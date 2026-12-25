@@ -39,6 +39,8 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public ReactionDialog Reactions { get; }
         public OptionsMenu Options { get; }
 
+        public FaintView Faint { get; }
+
         public GameShell Shell { get; }
 
         public NotebookInterface(VisualElement root, NotebookPorts ports)
@@ -77,12 +79,14 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             Toolbar.LaboratoryChosen += () => Stack.Close(Menu);
             Menu.Closed += () => Toolbar.SetMenuOpen(false);
 
+            var faint = AddLayer(root);
             var dialogs = AddLayer(root);
             Guess = new GuessDialog(Add(dialogs, "GuessDialog"), Stack, ports.Translator);
             Label = new NameDialog(Add(dialogs, "NameDialog"), Stack);
             Find = new FindDialog(Add(dialogs, "SearchDialog"), Stack);
             Substances = new SubstanceDialog(Add(dialogs, "SearchDialog"), Stack);
             Reactions = new ReactionDialog(Add(dialogs, "SearchDialog"), Stack);
+            Faint = new FaintView(faint, Add(dialogs, "ConfirmDialog"), Stack, ports.Blur);
             var options = new VisualElement();
             dialogs.Add(options);
             Options = new OptionsMenu(options, Stack);
