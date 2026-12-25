@@ -48,7 +48,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 if (moles <= 0) continue;
 
                 heat += moles * molecule.GetMolarHeatCapacity() * (gas._temperature - _temperature);
-                if (GetBoilingPoint(molecule) >= _temperature) heat += moles * molecule.GetLatentHeat();
+                if (!BecomesGas(molecule)) heat += moles * molecule.GetLatentHeat();
                 else if (hasWater) heat -= moles * molecule.GasDissolutionEnthalpy * 1000.0;
                 AddMoles(molecule, moles, out _);
             }

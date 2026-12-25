@@ -216,7 +216,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 foreach (var member in _check.Acids[f].Members)
                 {
                     //Note: these are done with all of the other gases
-                    if (member.IsSolubleGas || GetBoilingPoint(member) >= _temperature) continue;
+                    if (member.IsSolubleGas || member.BoilsWithOthers || GetBoilingPoint(member) >= _temperature) continue;
                     var moles = GetMoles(member);
                     if (moles > 0 && moles < most) _states[member] = 0.0F;
                 }

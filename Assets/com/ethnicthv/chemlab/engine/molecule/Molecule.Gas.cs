@@ -54,11 +54,23 @@ namespace com.ethnicthv.chemlab.engine.molecule
             return _boilingPoint is > 0 and < NeverBoils ? (float)TroutonConstant * _boilingPoint : NoLatentHeat;
         }
 
+        /// <summary>
+        /// Whether it is a liquid at room temperature. In a mixture these boil together, and not one after the other.
+        /// </summary>
+        public bool BoilsWithOthers => _boilingPoint > ReactionEnergy.StandardTemperature && _boilingPoint < NeverBoils && _gasSolubility <= 0
+                                       && _charge == 0 && !IsSolid();
+
         /// <returns> Of the liquid alone in atmospheres, up to a fifth too high far below the boiling point </returns>
         public double GetVaporPressure(double temperature)
         {
             if (_boilingPoint is <= 0 or >= NeverBoils) return 0;
             return Math.Exp(Math.Max(_latentHeat, EstimateLatentHeat()) / (ReactionEnergy.GasConstant * 1000) * (1 / (double)_boilingPoint - 1 / temperature));
+        }
+
+        /// <summary> How fast the logarithm of the vapor pressure falls with one divided by the temperature </summary>
+        internal double GetVaporSlope()
+        {
+            return Math.Max(_latentHeat, EstimateLatentHeat()) / (ReactionEnergy.GasConstant * 1000);
         }
 
         /// <summary>

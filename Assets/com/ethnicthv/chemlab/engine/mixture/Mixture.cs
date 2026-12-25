@@ -107,6 +107,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 _boiling = _boiling,
                 _nextHigherBoilingPoint = _nextHigherBoilingPoint,
                 _nextLowerBoilingPoint = _nextLowerBoilingPoint,
+                _lowestBoilingPoint = _lowestBoilingPoint,
                 _isMixtureChecked = _isMixtureChecked,
                 _color = _color
             };
@@ -141,14 +142,15 @@ namespace com.ethnicthv.chemlab.engine.mixture
             _temperature = temperature;
             foreach (var molecule in _mixtureComposition.Keys)
             {
-                if (GetBoilingPoint(molecule) < temperature)
-                {
-                    _states[molecule] = 1.0F;
-                }
-                else
-                {
-                    _states[molecule] = 0.0F;
-                }
+                _states[molecule] = !molecule.BoilsWithOthers && GetBoilingPoint(molecule) < temperature ? 1.0F : 0.0F;
+            }
+
+            UpdateNextBoilingPoints();
+            if (!CanBoilAt(temperature) || temperature <= GetBoilingPoint()) return this;
+
+            foreach (var molecule in _mixtureComposition.Keys)
+            {
+                if (GetBoilingPoint(molecule) < temperature) _states[molecule] = 1.0F;
             }
 
             return this;
@@ -189,6 +191,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 CheckMixture();
             }
 
+            BoilOverheated();
             if (!_equilibrium)
             {
                 RunReactions(seconds);
@@ -228,11 +231,12 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
             if (!composition2Mutate.ContainsKey(molecule))
             {
+                var isGas = BecomesGas(molecule);
                 Util.AddMolecule(molecule, moles, _temperature,
                     composition2Mutate, _states,
                     _novelMolecules,
                     out _);
-                _states[molecule] = GetBoilingPoint(molecule) < _temperature ? 1 : 0;
+                _states[molecule] = isGas ? 1 : 0;
                 OnMoleculesChanged();
                 return;
             }
@@ -259,14 +263,15 @@ namespace com.ethnicthv.chemlab.engine.mixture
             if (isSolid) ChangePieces(molecule, GetMoles(molecule), moles, form);
             isMutating = false;
             var isNew = !isSolid && !_mixtureComposition.ContainsKey(molecule);
-            
+            var isGas = BecomesGas(molecule);
+
             var t = Util.AddMoles(molecule, moles, _temperature,
                 _moleculesToRemove,
                 isSolid ? _solidMolecules : GetContent(), _states, _novelMolecules,
                 ref isMutating);
             if (isMutating) OnMoleculesChanged();
             
-            if (GetBoilingPoint(molecule) < _temperature)
+            if (isGas)
             {
                 _states[molecule] = 1.0F;
             }

@@ -36,6 +36,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 _pressure = pressure;
                 ChangeBoiling(old);
                 UpdateNextBoilingPoints();
+                SettleBoiling();
+                UpdateNextBoilingPoints();
                 _equilibrium = false;
             }
         }
@@ -52,7 +54,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var start = isLower ? float.MaxValue : 0;
             foreach (var (molecule, moles) in _mixtureComposition)
             {
-                if (moles <= 0) continue;
+                if (moles <= 0 || molecule.BoilsWithOthers) continue;
                 var (before, now) = (molecule.GetBoilingPoint(oldPressure), GetBoilingPoint(molecule));
                 var gasPart = _states[molecule];
                 //Note: a gas that is dissolved was already above its boiling point, so it does not boil here

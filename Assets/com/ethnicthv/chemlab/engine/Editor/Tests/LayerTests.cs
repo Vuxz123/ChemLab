@@ -142,7 +142,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         }
 
         [Test]
-        public void Ethanol_BoilsOutOfWaterFirst()
+        public void Spirit_GivesStrongerSpirit()
         {
             var (mixture, volume) = Create((Molecules.Water, 0.05f, 0), (Molecules.Ethanol, 0.05f, 0));
             var received = Mixture.CreateMixture();
@@ -160,8 +160,9 @@ namespace com.ethnicthv.chemlab.engine.tests
             }
 
             Assert.AreEqual(0.03f, receivedVolume, 0.002f);
-            Assert.Greater(received.GetMoles(Molecules.Ethanol), 15);
-            Assert.AreEqual(351.6f, mixture.GetTemperature(), 1);
+            //Note: there is water in it too, pure ethanol has 17
+            Assert.That(received.GetMoles(Molecules.Ethanol), Is.InRange(12, 15.5f));
+            Assert.That(mixture.GetTemperature(), Is.InRange(353.5f, 358));
         }
     }
 }

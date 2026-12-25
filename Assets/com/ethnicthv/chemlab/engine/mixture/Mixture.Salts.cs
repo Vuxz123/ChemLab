@@ -100,9 +100,12 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 if (moles > 0) Change(salt, -moles);
             }
 
+            //Note: compared to all salts, as an ion of a rare one can also be a rounding error of the others
+            var all = 0.0;
+            foreach (var salt in _check.Salts) all += GetMoles(salt.Reactants[0].Molecule);
+            var smallest = all * SmallestRest;
             foreach (var salt in _check.Salts)
             {
-                var smallest = GetMoles(salt.Reactants[0].Molecule) * SmallestRest;
                 foreach (var (part, _) in salt.Products)
                 {
                     var rest = GetMoles(part);

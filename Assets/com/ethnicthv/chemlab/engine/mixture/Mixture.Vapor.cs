@@ -94,57 +94,18 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// <param name="found"> Gets the molecule, its pressure in atmospheres and the moles that touch the air, for a liter </param>
         private void FindVapor(Action<Molecule, double, double> found)
         {
-            var hasOil = TryFindOil(out var organic, out var total);
-            var isOilAbove = hasOil && IsOilAbove(organic, total);
-            double particles = 0, volume = 0;
-            foreach (var (molecule, moles) in _mixtureComposition)
+            FindActivities(Layer.Upper);
+            var hasWater = false;
+            foreach (var liquid in _liquids)
             {
-                if (moles <= 0 || _states[molecule] >= 1) continue;
-                var there = moles * GetPart(molecule);
-                particles += there;
-                volume += there / molecule.GetPureConcentration();
+                hasWater |= liquid.Molecule == Molecules.Water;
+                found(liquid.Molecule, liquid.Activity * liquid.Molecule.GetVaporPressure(_temperature), liquid.Moles);
             }
 
-            if (particles <= 0 || volume <= 0) return;
-
-            var water = GetMoles(Molecules.Water) * GetPart(Molecules.Water) / Molecules.Water.GetPureConcentration() / volume;
-            foreach (var (molecule, moles) in _mixtureComposition)
-            {
-                //Note: what is dissolved in the water is done by LoseGas, and what boils leaves as bubbles
-                if (moles <= 0 || molecule.IsSolubleGas || molecule.IsIon() || _states[molecule] >= 1 || Equilibrium.IsGas(molecule, this)) continue;
-                var there = moles * GetPart(molecule);
-                if (there <= 0) continue;
-                var activity = Math.Min(1, there / particles * GetActivity(molecule, water));
-                found(molecule, activity * molecule.GetVaporPressure(_temperature), there);
-            }
-
-            if (hasOil && isOilAbove) return;
+            if (!hasWater) return;
             var fumes = AcidFumes.GetPressure(GetFumingMolality(), _temperature);
             if (fumes > 0) found(Molecules.HydrochloricAcid, fumes, Math.Min(GetMoles(Molecules.Proton), GetMoles(Molecules.Chloride)));
-
-            double GetPart(Molecule molecule)
-            {
-                if (!hasOil) return 1;
-                var part = GetOrganicPart(molecule, organic, total - organic);
-                return isOilAbove ? part : 1 - part;
-            }
         }
-
-        /// <summary>
-        /// How much more an organic molecule leaves the water than its part of it says, as the water pushes it out.
-        /// </summary>
-        /// <param name="water"> The part of the volume that is water </param>
-        private static double GetActivity(Molecule molecule, double water)
-        {
-            var partition = Partition.Get(molecule);
-            if (partition <= Partition.OnlyInWater) return 1;
-            return Math.Pow(10, Math.Max(0, ActivityOfPartition * partition + ActivityStart) * water * water);
-        }
-
-        // For the logarithm of the activity of very little of a molecule in water. Estimated: fits the handbook values of ethanol
-        // (about 4), acetone (7) and benzene (2500), which were not looked up again
-        private const double ActivityOfPartition = 1.15;
-        private const double ActivityStart = 1;
 
         // In moles for a kilogram of water, as if there were as many protons as chloride
         private double GetFumingMolality()
