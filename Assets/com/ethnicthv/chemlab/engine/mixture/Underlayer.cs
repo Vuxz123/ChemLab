@@ -17,8 +17,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
         // In meters. Less than this does not cover the bottom
         private const double ThinnestLayer = 0.0002;
 
-        // What the stream mixes, in meters. Estimated
-        private const double FirstWidth = 0.002;
+        // What the stream mixes, in meters. Estimated: with more, the heat drives all nitric oxide out before there is a brown ring
+        private const double FirstWidth = 0.0015;
 
         // Of an acid in water, in square meters per second. About the one of dilute sulfuric acid
         private const double Diffusion = 2E-9;
@@ -32,6 +32,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
         private const double LitersPerCubicMeter = 1000;
 
         private double _width = FirstWidth;
+
+        // Since it was poured
+        private double _seconds;
 
         /// <summary> Where the two liquids are mixed, null until the first exchange </summary>
         public Mixture Boundary { get; private set; }
@@ -101,6 +104,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
             //Note: as wide as a straight line would be that is as steep as the real profile in the middle
             _width = Math.Sqrt(_width * _width + 4 * Math.PI * Diffusion * seconds);
+            _seconds += seconds;
             var target = _width * area * LitersPerCubicMeter;
             if (target >= volume + Volume) return false;
 
@@ -122,12 +126,16 @@ namespace com.ethnicthv.chemlab.engine.mixture
             LowerVolume -= part;
         }
 
-        private static void Conduct(Mixture one, float volume, Mixture other, float otherVolume, double area, float seconds)
+        private void Conduct(Mixture one, float volume, Mixture other, float otherVolume, double area, float seconds)
         {
             var difference = other.GetTemperature() - one.GetTemperature();
             double capacity = volume * one.GetVolumetricHeatCapacity(), otherCapacity = otherVolume * other.GetVolumetricHeatCapacity();
             if (difference == 0 || capacity <= 0 || otherCapacity <= 0) return;
-            var distance = (volume + otherVolume) / (2 * area * LitersPerCubicMeter);
+            //Note: at first the heat is only close to the boundary, so it does not have to go through half of each layer
+            var density = (capacity / volume + otherCapacity / otherVolume) / 2 * LitersPerCubicMeter;
+            var warmed = Math.Sqrt(Math.PI * HeatConduction * _seconds / density);
+            var distance = Math.Min((volume + otherVolume) / (2 * area * LitersPerCubicMeter),
+                BoundaryVolume / (2 * area * LitersPerCubicMeter) + warmed);
             var shared = capacity * otherCapacity / (capacity + otherCapacity);
             var heat = shared * difference * (1 - Math.Exp(-HeatConduction * area / distance * seconds / shared));
             Heat(one, heat / volume);

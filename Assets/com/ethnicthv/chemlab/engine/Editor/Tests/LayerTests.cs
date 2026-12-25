@@ -137,12 +137,13 @@ namespace com.ethnicthv.chemlab.engine.tests
             var liquid = gas.Condense(2, 298.15f, out var volume);
             Assert.AreEqual(1, liquid.GetMoles(Molecules.Water) * volume, 0.001f);
             Assert.AreEqual(0.018f, volume, 0.0005f);
-            Assert.IsFalse(liquid.ContainMolecule(Molecules.CarbonDioxide));
+            //Note: only as much as this little water can hold
+            Assert.AreEqual(Molecules.CarbonDioxide.GetGasSolubility(298.15f), liquid.GetMoles(Molecules.CarbonDioxide), 0.001f);
             Assert.AreEqual(298.15f, liquid.GetTemperature(), 0.01f);
         }
 
         [Test]
-        public void Ethanol_BoilsOutOfWaterFirst()
+        public void Spirit_GivesStrongerSpirit()
         {
             var (mixture, volume) = Create((Molecules.Water, 0.05f, 0), (Molecules.Ethanol, 0.05f, 0));
             var received = Mixture.CreateMixture();
@@ -160,8 +161,9 @@ namespace com.ethnicthv.chemlab.engine.tests
             }
 
             Assert.AreEqual(0.03f, receivedVolume, 0.002f);
-            Assert.Greater(received.GetMoles(Molecules.Ethanol), 15);
-            Assert.AreEqual(351.6f, mixture.GetTemperature(), 1);
+            //Note: there is water in it too, pure ethanol has 17
+            Assert.That(received.GetMoles(Molecules.Ethanol), Is.InRange(12, 15.5f));
+            Assert.That(mixture.GetTemperature(), Is.InRange(353.5f, 358));
         }
     }
 }

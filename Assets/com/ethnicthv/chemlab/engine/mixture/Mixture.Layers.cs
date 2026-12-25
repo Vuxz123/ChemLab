@@ -81,6 +81,19 @@ namespace com.ethnicthv.chemlab.engine.mixture
             return sum / organic;
         }
 
+        private bool IsOilAbove(double organic, double total)
+        {
+            double oil = 0, water = 0;
+            foreach (var (molecule, moles) in _mixtureComposition)
+            {
+                var part = GetOrganicPart(molecule, organic, total - organic);
+                oil += moles * part * molecule.GetMass();
+                water += moles * (1 - part) * molecule.GetMass();
+            }
+
+            return oil / organic <= water / (total - organic);
+        }
+
         private LiquidLayers Split(double organic, double total, float volume)
         {
             var (oil, water) = (new Mixture { _temperature = _temperature, _pressure = _pressure },

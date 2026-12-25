@@ -134,8 +134,9 @@ namespace com.ethnicthv.chemlab.engine.tests
         public void HotCopperHydroxide_BecomesRedOnlyWithAnAldehyde()
         {
             float Heat(Molecule molecule, float kelvins) => new Bottle((Molecules.CopperHydroxide, 0.05f), (Molecules.SodiumIon, 1), (Molecules.Hydroxide, 1),
-                (molecule, 0.1f)) { Temperature = kelvins }.Wait(120).Moles(Molecules.Copper1Oxide);
-            Assert.Greater(Heat(Read("CCCCCC=O"), 365), 0.015f);
+                (molecule, 0.1f)) { Temperature = kelvins }.Wait(300).Moles(Molecules.Copper1Oxide);
+            //Note: in a warm bath, as boiling water takes the aldehyde away
+            Assert.Greater(Heat(Read("CCCCCC=O"), 350), 0.015f);
             Assert.Less(Heat(Read("CCCCCC=O"), 298), 0.001f);
             Assert.AreEqual(0, Heat(Molecules.Ethanol, 350), 0.0001f);
         }

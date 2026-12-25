@@ -67,6 +67,14 @@ namespace com.ethnicthv.chemlab.engine.mixture
                     totalEnergy += molecule.GetMolarHeatCapacity() * concentration * mixture._temperature * amount;
                 }
 
+                for (var i = 0; i < (mixture._escapedAcids?.Length ?? 0); i++)
+                {
+                    var (acid, moles) = (AcidFumes.All[i].Acid, mixture._escapedAcids[i] * amount);
+                    if (moles <= 0) continue;
+                    moleculesAndMoles[acid] = moleculesAndMoles.GetValueOrDefault(acid, 0) + moles;
+                    totalEnergy += (acid.GetLatentHeat() + acid.GetMolarHeatCapacity() * mixture._temperature) * moles;
+                }
+
                 foreach (var entry in mixture._reactionResults)
                 {
                     reactionResultsAndMoles[entry.Key] =
@@ -111,6 +119,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
             resultMixture.UpdateNextBoilingPoints();
             resultMixture.Heat(totalEnergy / totalAmount);
 
+            //Note: it often has the same content as the first one, if a little was poured in
+            resultMixture._recentChecks = mixtures.First().Key._recentChecks;
             resultMixture.CheckMixture();
             resultMixture.SetGasStates();
             resultMixture.UpdateColor();
@@ -160,6 +170,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 gasMixture.AddMoles(molecule, gasMoles / newGasVolume, out _);
                 gasMixture._states[molecule] = 1.0F;
             }
+
+            if (AddEscapedAcids(ref gasMixture, initialVolume / newGasVolume)) emptyGas = false;
 
             foreach (var (molecule, moles) in _solidMolecules)
             {
@@ -231,6 +243,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 gas._states[molecule] = 1.0F;
             }
 
+            if (AddEscapedAcids(ref gas, initialVolume)) _escapedAcids = null;
+            _wetGas = 0;
+
             var liquidCount = _phaseBuffer.Count;
             var solidVolume = 0.0F;
             foreach (var (molecule, concentration) in _solidMolecules)
@@ -276,7 +291,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
         }
 
         /// <summary>
-        /// Cool down a gas. What boils above this temperature becomes a liquid, the rest is lost.
+        /// Cool down a gas. What boils above this temperature becomes a liquid, the rest is lost. The water that is made takes as much
+        /// of the gases as it can hold, as if they stay together long enough.
         /// </summary>
         /// <param name="gasVolume"> The liters of the gas </param>
         /// <param name="temperature"> In kelvins </param>
@@ -289,13 +305,63 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 if (CanCondense(molecule)) volume += moles * gasVolume / molecule.GetPureConcentration();
             if (volume <= 0) return null;
 
+            var kilograms = CanCondense(Molecules.Water) ? GetMoles(Molecules.Water) * gasVolume * Molecules.Water.GetMass() / 1000 : 0;
+            var ions = new List<(Molecule Ion, float Moles)>();
+            var acid = 0f;
+            foreach (var fumes in AcidFumes.All)
+            {
+                if (CanCondense(fumes.Acid)) continue;
+                var moles = Math.Min(GetMoles(fumes.Acid) * gasVolume, kilograms * 1000 * (float)fumes.MostMolesForGram);
+                if (moles <= 0) continue;
+                acid += moles;
+                ions.Add((fumes.Ion, moles));
+                volume += moles / Molecules.Proton.GetPureConcentration() + moles / fumes.Ion.GetPureConcentration();
+            }
+
+            var gases = FindDissolvedGases(gasVolume, temperature, kilograms, acid);
+            foreach (var (molecule, moles) in gases) volume += (float)moles / molecule.GetPureConcentration();
             var liquid = new Mixture { _temperature = temperature };
             foreach (var (molecule, moles) in _mixtureComposition)
                 if (CanCondense(molecule)) liquid.AddMoles(molecule, moles * gasVolume / volume, out _);
+            if (acid > 0)
+            {
+                liquid.AddMoles(Molecules.Proton, acid / volume, out _);
+                foreach (var (ion, moles) in ions) liquid.AddMoles(ion, moles / volume, out _);
+            }
+
+            foreach (var (molecule, moles) in gases)
+            {
+                liquid.AddMoles(molecule, (float)moles / volume, out _);
+                liquid._states[molecule] = 0;
+            }
+
             liquid.UpdateNextBoilingPoints();
             return liquid;
 
             bool CanCondense(Molecule molecule) => molecule.GetBoilingPoint() > temperature;
+        }
+
+        /// <param name="water"> The kilograms that condense </param>
+        /// <param name="acid"> The moles of the strong acids that are already in it </param>
+        private List<(Molecule Molecule, double Moles)> FindDissolvedGases(float gasVolume, float temperature, double water, double acid)
+        {
+            var gases = new List<(Molecule, double)>();
+            if (water <= 0) return gases;
+
+            //Note: once the steam is gone, only the gases are left and share the pressure
+            var all = -acid;
+            foreach (var (molecule, moles) in _mixtureComposition)
+                if (molecule.GetBoilingPoint() <= temperature) all += moles * gasVolume;
+            if (all <= 0) return gases;
+
+            foreach (var (molecule, moles) in _mixtureComposition)
+            {
+                if (!molecule.IsSolubleGas || molecule.GetBoilingPoint() > temperature || moles <= 0) continue;
+                var there = (double)moles * gasVolume;
+                gases.Add((molecule, Math.Min(there, molecule.GetGasSolubility(temperature) * water * Math.Min(1, there / all))));
+            }
+
+            return gases;
         }
 
         private void ScaleReactionResults(float factor, Mixture gas)

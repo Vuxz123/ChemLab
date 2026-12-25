@@ -17,9 +17,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// <summary>
         /// Let the oxygen of the air react that the water took. As it only comes slowly through the surface, most reactions wait for it.
         /// </summary>
-        private void MeetAir(double seconds, double waterVolume)
+        private void MeetAir(double seconds, double waterVolume, double depth)
         {
-            _missingOxygen *= Math.Exp(-GetSurfaceSpeed() / Depth * seconds);
+            _missingOxygen *= Math.Exp(-GetSurfaceSpeed() / depth * seconds);
             if (!_isMixtureChecked || _check.AirReactions.Count == 0) return;
             if (_airReactions != _check.AirReactions)
             {

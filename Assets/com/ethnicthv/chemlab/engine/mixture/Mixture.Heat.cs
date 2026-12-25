@@ -6,126 +6,121 @@ namespace com.ethnicthv.chemlab.engine.mixture
 {
     public partial class Mixture
     {
+        /// <param name="energyDensity"> In J for a liter, negative to cool it </param>
         public void Heat(float energyDensity)
         {
-            var volumetricHeatCapacity = GetVolumetricHeatCapacity();
+            var capacity = GetVolumetricHeatCapacity();
+            if (capacity == 0.0F || energyDensity / capacity == 0.0F) return;
 
-            if (volumetricHeatCapacity == 0.0F) return;
-
-            var temperatureChange = energyDensity / volumetricHeatCapacity;
-
-            if (temperatureChange == 0.0F) return;
-            Molecule molecule;
-            float liquidConcentration;
-            float energyRequiredToFullyBoil;
-            float boiled;
-            if (temperatureChange > 0.0F) // If the temperature would be increasing
-            {
-                if (_nextHigherBoilingPoint.Item2 != null
-                    && _temperature + temperatureChange >= _nextHigherBoilingPoint.Item1)
-                {
-                    // If a Molecule needs to boil before the temperature can change
-                    temperatureChange =
-                        _nextHigherBoilingPoint.Item1 -
-                        _temperature; // Only increase the temperature by enough to get to the next BP
-                    _temperature += temperatureChange; // Raise the Mixture to the boiling point
-                    energyDensity -=
-                        temperatureChange *
-                        volumetricHeatCapacity; // Energy leftover once the Mixture has been raised to the boiling point
-                    molecule = _nextHigherBoilingPoint.Item2;
-                    liquidConcentration =
-                        GetMoles(molecule) * (1.0F - _states[molecule]); // The moles per bucket of liquid Molecules
-                    energyRequiredToFullyBoil =
-                        liquidConcentration *
-                        molecule.GetLatentHeat(); // The energy density required to boil all remaining liquid
-
-                    if (energyDensity > energyRequiredToFullyBoil)
-                    {
-                        // If there is leftover energy once the Molecule has been boiled
-                        _states[molecule] = 1; // Convert the Molecule fully to gas
-                        UpdateNextBoilingPoints();
-                        _boiling =
-                            false; // If we're just increasing the temperature, then all Molecule are either fully gaseous or liquid
-                        Heat(energyDensity - energyRequiredToFullyBoil); // Continue heating
-                    }
-                    else
-                    {
-                        // If there is no leftover energy and the Molecule is still boiling
-                        boiled = energyDensity /
-                                 (molecule.GetLatentHeat() *
-                                  GetMoles(
-                                      molecule)); // The proportion of all of the Molecule which is additionally boiled
-
-                        if (_states.ContainsKey(molecule))
-                        {
-                            _states[molecule] += boiled;
-                        }
-                        else
-                        {
-                            _states[molecule] = boiled;
-                        }
-
-                        UpdateNextBoilingPoints();
-                        _boiling =
-                            true; // Set the fact that there is a Molecule which will be not fully gaseous or liquid
-                    }
-
-                    _equilibrium = false; // Equilibrium is broken when a Molecule boils
-                }
-                else
-                {
-                    _temperature += temperatureChange;
-                }
-            } // If the temperature would be decreasing
-            else if (_nextLowerBoilingPoint.Item2 != null &&
-                     _temperature + temperatureChange < _nextLowerBoilingPoint.Item1)
-            {
-                // If a Molecule needs to condense before the temperature can change
-                temperatureChange =
-                    _nextLowerBoilingPoint.Item1 -
-                    _temperature; // Only decrease the temperature by enough to get to the next condensation point
-                _temperature += temperatureChange; // Decrease the Mixture to the boiling point
-                energyDensity -=
-                    temperatureChange *
-                    volumetricHeatCapacity; // Additional energy once the Mixture has been lowered to the condensation point
-
-                molecule = _nextLowerBoilingPoint.Item2;
-                liquidConcentration = GetMoles(molecule) * _states[molecule];
-                energyRequiredToFullyBoil =
-                    liquidConcentration *
-                    molecule.GetLatentHeat(); // The energy density which could be released when all remaining gas is condensed
-                if (energyDensity < -energyRequiredToFullyBoil)
-                {
-                    // If there is more energy that needs to be released than the condensation can supply
-                    _states[molecule] = 0; // Convert the Molecule fully to liquid
-                    UpdateNextBoilingPoints();
-                    _boiling = false; // If we're just increasing the temperature, then all Molecule are either fully gaseous or liquid
-                    Heat(energyDensity + energyRequiredToFullyBoil); // Continue cooling
-                }
-                else
-                {
-                    boiled = -energyDensity / (molecule.GetLatentHeat() * GetMoles(molecule));
-                    if (_states.ContainsKey(molecule))
-                    {
-                        _states[molecule] = _states[molecule] + 1.0F - boiled - 1.0F;
-                    }
-                    else
-                    {
-                        _states[molecule] = 1.0F - boiled;
-                    }
-
-                    UpdateNextBoilingPoints();
-                    _boiling = true; // Set the fact that a Molecule is currently not fully gaseous or liquid
-                }
-
-                _equilibrium = false; // Equilibrium is broken when a Molecule condenses
-            }
-            else
-            {
-                _temperature += temperatureChange;
-            }
-
+            //Note: something was added since the last tick
+            if (!_isMixtureChecked) UpdateNextBoilingPoints();
+            if (energyDensity > 0) HeatUp(energyDensity, capacity);
+            else CoolDown(-(double)energyDensity, capacity);
             _temperature = Math.Max(_temperature, 1.0E-4F);
+        }
+
+        private void HeatUp(double energy, double capacity)
+        {
+            var step = 0.0;
+            for (var i = 0;; i++)
+            {
+                var target = (float)(_temperature + energy / capacity);
+                var boilingPoint = CanBoilAt(target) ? GetBoilingPoint() : float.MaxValue;
+                var (gasPoint, gas) = _nextHigherBoilingPoint;
+                if (target < boilingPoint && (gas == null || target < gasPoint))
+                {
+                    _temperature = target;
+                    return;
+                }
+
+                if (gas != null && gasPoint <= boilingPoint)
+                {
+                    energy = FreeGas(gas, gasPoint, energy, capacity);
+                }
+                else
+                {
+                    if (step == 0) step = GetBoilingStep();
+                    energy = Boil(energy, capacity, boilingPoint, i < MostBoilingSteps ? step : double.MaxValue);
+                }
+
+                UpdateNextBoilingPoints();
+                if (energy <= 0) return;
+                if (i <= 2 * MostBoilingSteps) continue;
+
+                //Note: only a rounding error can still be a liquid here, and it must not take all the heat
+                _temperature = (float)(_temperature + energy / capacity);
+                return;
+            }
+        }
+
+        // A liquefied gas, which boils at its own temperature
+        private double FreeGas(Molecule gas, float gasPoint, double energy, double capacity)
+        {
+            energy -= (gasPoint - _temperature) * capacity;
+            _temperature = gasPoint;
+            var moles = GetMoles(gas);
+            var needed = (double)moles * (1.0F - _states[gas]) * gas.GetLatentHeat();
+            _equilibrium = false;
+            _boiling = energy <= needed;
+            if (!_boiling)
+            {
+                _states[gas] = 1;
+                return energy - needed;
+            }
+
+            _states[gas] += (float)(energy / (gas.GetLatentHeat() * moles));
+            return 0;
+        }
+
+        /// <param name="energy"> That it gives away, positive </param>
+        private void CoolDown(double energy, double capacity)
+        {
+            for (var i = 0;; i++)
+            {
+                var target = (float)(_temperature - energy / capacity);
+                var steam = FindSteam(out var hasLiquid, out var isAlone, out var moles);
+                var hasSteam = steam != null || hasLiquid && HasEscapedAcids();
+                var steamPoint = !hasSteam ? 0 : Math.Min(_temperature, GetCondensationPoint(steam, hasLiquid));
+                var (gasPoint, gas) = _nextLowerBoilingPoint;
+                if ((!hasSteam || target >= steamPoint) && (gas == null || target >= gasPoint))
+                {
+                    _temperature = target;
+                    return;
+                }
+
+                if (!hasSteam || gas != null && gasPoint > steamPoint)
+                {
+                    energy = LiquefyGas(gas, gasPoint, energy, capacity);
+                }
+                else
+                {
+                    energy -= (_temperature - steamPoint) * capacity;
+                    _temperature = steamPoint;
+                    var most = isAlone || i > MostBoilingSteps ? double.MaxValue : moles * BoilingStep;
+                    energy -= hasLiquid ? ReturnSteam(energy, most) : CondenseSteam(steam, energy, most);
+                }
+
+                UpdateNextBoilingPoints();
+                if (energy <= 0) return;
+            }
+        }
+
+        private double LiquefyGas(Molecule gas, float gasPoint, double energy, double capacity)
+        {
+            energy -= (_temperature - gasPoint) * capacity;
+            _temperature = gasPoint;
+            var moles = GetMoles(gas);
+            var given = (double)moles * _states[gas] * gas.GetLatentHeat();
+            _equilibrium = false;
+            _boiling = energy <= given;
+            if (!_boiling)
+            {
+                _states[gas] = 0;
+                return energy - given;
+            }
+
+            _states[gas] -= (float)(energy / (gas.GetLatentHeat() * moles));
+            return 0;
         }
 
         /// <summary>
@@ -161,9 +156,16 @@ namespace com.ethnicthv.chemlab.engine.mixture
         {
             _nextHigherBoilingPoint = (float.MaxValue, null);
             _nextLowerBoilingPoint = (0f, null);
+            _lowestBoilingPoint = float.MaxValue;
             foreach (var molecule in _mixtureComposition.Keys)
             {
                 var bp = GetBoilingPoint(molecule);
+                if (molecule.BoilsWithOthers)
+                {
+                    _lowestBoilingPoint = Math.Min(_lowestBoilingPoint, bp);
+                    continue;
+                }
+
                 //Note: at its boiling point, a Molecule can condense only if it has gas and boil only if it has liquid
                 var isAtBoilingPoint = Math.Abs(bp - _temperature) < 0.001;
                 var gasPart = _states.GetValueOrDefault(molecule);

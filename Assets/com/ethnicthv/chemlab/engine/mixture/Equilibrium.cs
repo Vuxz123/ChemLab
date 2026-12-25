@@ -174,6 +174,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         public static bool IsGas(Molecule molecule, Mixture mixture)
         {
+            if (molecule.BoilsWithOthers) return mixture.IsAllGas(molecule);
             return mixture.GetBoilingPoint(molecule) < mixture.GetTemperature();
         }
 

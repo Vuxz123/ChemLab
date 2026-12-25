@@ -8,6 +8,18 @@ namespace com.ethnicthv.chemlab.engine.mixture
     {
         [ThreadStatic] private static List<(Molecule, float)> _lostGas;
 
+        [ThreadStatic] private static List<(Molecule, float)> _bubbles;
+
+        // In moles for a liter, of the gas. With less there is no steam to be noticed
+        private const double SmallestBubbles = 1E-7;
+        private const double SmallestGasGrowth = 0.001;
+
+        // How much gas had already taken its steam, in moles for a liter
+        private double _wetGas;
+
+        // Near the boiling point there would be more and more steam for the same gas, but then the liquid just boils
+        private const double LeastGasInBubbles = 0.02;
+
         // A little more than the water holds is only a rounding error
         private const double GasPrecision = 0.0001;
 
@@ -18,8 +30,11 @@ namespace com.ethnicthv.chemlab.engine.mixture
         // Measured in a tank: https://sjst.psu.ac.th/index.php/article/216/PaperPDFw-Links/download
         private const double AmmoniaSurfaceSpeed = 0.00036;
 
-        // In cm. A Mixture does not know the shape of its glass
+        // In cm. A Mixture does not know the shape of its glass, unless somebody tells LoseGas
         private const double Depth = 5;
+
+        // The last drops are a thin film
+        private const double LeastDepth = 0.01;
 
         // Compared to the pure gas. The air has this much carbon dioxide, and less of the others
         private const double AirPart = 0.0004;
@@ -45,7 +60,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 if (moles <= 0) continue;
 
                 heat += moles * molecule.GetMolarHeatCapacity() * (gas._temperature - _temperature);
-                if (GetBoilingPoint(molecule) >= _temperature) heat += moles * molecule.GetLatentHeat();
+                if (!BecomesGas(molecule)) heat += moles * molecule.GetLatentHeat();
                 else if (hasWater) heat -= moles * molecule.GasDissolutionEnthalpy * 1000.0;
                 AddMoles(molecule, moles, out _);
             }
@@ -55,14 +70,18 @@ namespace com.ethnicthv.chemlab.engine.mixture
         }
 
         /// <summary>
-        /// Let some of the dissolved gas go into the air above the water, without bubbles, and take oxygen from it.
+        /// Let some of the dissolved gas and of the liquids go into the air above, without bubbles, and take oxygen from it.
         /// </summary>
-        public void LoseGas(float seconds)
+        /// <param name="taken"> Called with each molecule that left and its moles for a liter, if somebody wants to know </param>
+        /// <param name="depth"> In cm: the volume in cm³ divided by the area of the surface in cm² </param>
+        public void LoseGas(float seconds, Action<Molecule, float> taken = null, double depth = Depth)
         {
+            depth = Math.Max(depth, LeastDepth);
+            Evaporate(seconds, taken, depth);
             var waterVolume = GetWaterVolume();
             if (waterVolume <= 0) return;
 
-            MeetAir(seconds, waterVolume);
+            MeetAir(seconds, waterVolume, depth);
             _lostGas ??= new List<(Molecule, float)>();
             _lostGas.Clear();
             foreach (var (molecule, moles) in _mixtureComposition)
@@ -73,13 +92,14 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 if (moles <= most * AirPart) continue;
                 //Note: ammonia mostly waits for the air above, so stirring does nothing until the others are as fast
                 var speed = molecule == Molecules.Ammonia ? Math.Max(AmmoniaSurfaceSpeed, GetSurfaceSpeed()) : GetSurfaceSpeed();
-                var part = 1 - Math.Exp(-speed / Depth * seconds);
+                var part = 1 - Math.Exp(-speed / depth * seconds);
                 //Note: what the water cannot hold leaves as bubbles, see SetGasStates
                 _lostGas.Add((molecule, (float)((Math.Min(moles, most) - most * AirPart) * part)));
             }
 
             foreach (var (molecule, moles) in _lostGas)
             {
+                taken?.Invoke(molecule, moles);
                 AddMoles(molecule, -moles, out _);
                 Heat((float)(molecule.GasDissolutionEnthalpy * 1000.0 * moles));
                 _equilibrium = false;
@@ -92,11 +112,52 @@ namespace com.ethnicthv.chemlab.engine.mixture
         private void DissolveGases()
         {
             var heat = SetGasStates();
-            if (heat == 0) return;
+            FindBubbles();
+            if (heat == 0 && _bubbles.Count == 0) return;
 
+            foreach (var (molecule, moles) in _bubbles) heat -= moles * molecule.GetLatentHeat();
             Heat((float)heat);
+            //Note: after the heat, or that would make a liquid of it again
+            foreach (var (molecule, moles) in _bubbles)
+                _states[molecule] = Math.Min(1, _states[molecule] + moles / _mixtureComposition[molecule]);
             //Note: there is less of it after this tick, so the reactions with it go on
             _equilibrium = false;
+        }
+
+        /// <summary>
+        /// Find the steam in the bubbles of the gas that leaves, as much as the vapor pressure says. That is how water comes over with
+        /// ammonia long before it boils. Steam that is already there counts, so gas that nobody takes away does not dry the liquid.
+        /// </summary>
+        private void FindBubbles()
+        {
+            _bubbles ??= new List<(Molecule, float)>();
+            _bubbles.Clear();
+            var gas = 0.0;
+            foreach (var (molecule, moles) in _mixtureComposition)
+            {
+                if (moles > 0 && !molecule.BoilsWithOthers) gas += moles * _states[molecule];
+            }
+
+            //Note: gas that is only waiting to be taken has its steam already
+            if (gas < SmallestBubbles || gas <= _wetGas * (1 + SmallestGasGrowth))
+            {
+                _wetGas = Math.Min(_wetGas, gas);
+                return;
+            }
+
+            _wetGas = gas;
+
+            FindActivities(Layer.Both);
+            var steam = 0.0;
+            foreach (var liquid in _liquids) steam += liquid.GetPressure(_temperature);
+            var left = Math.Max(_pressure - steam, LeastGasInBubbles * _pressure);
+            foreach (var liquid in _liquids)
+            {
+                if (liquid.Acid != null) continue;
+                var there = _mixtureComposition[liquid.Molecule] * _states[liquid.Molecule];
+                var moles = Math.Min(gas * liquid.GetPressure(_temperature) / left - there, liquid.Moles * BoilingStep);
+                if (moles > 0) _bubbles.Add((liquid.Molecule, (float)moles));
+            }
         }
 
         /// <summary>

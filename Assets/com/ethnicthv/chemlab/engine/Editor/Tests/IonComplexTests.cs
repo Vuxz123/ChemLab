@@ -67,16 +67,17 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void Fehling_BecomesRedWithAHotAldehyde()
         {
-            float Heat(string molecule, float kelvins)
+            float Heat(string molecule, float kelvins, float seconds = 600)
             {
                 var bottle = Fehling((Bottle.Read("linear:" + molecule), 0.2f));
                 bottle.Temperature = kelvins;
-                return bottle.Wait(300).Moles(Molecules.Copper1Oxide);
+                return bottle.Wait(seconds).Moles(Molecules.Copper1Oxide);
             }
 
-            Assert.Greater(Heat("CCCCCC=O", 365), 0.03f);
-            Assert.Less(Heat("CCCCCC=O", 298), 0.001f);
-            Assert.AreEqual(0, Heat("CCCCCO", 365), 0.0001f);
+            //Note: in a warm bath, as boiling water takes the aldehyde away
+            Assert.Greater(Heat("CCCCCC=O", 350), 0.03f);
+            Assert.Less(Heat("CCCCCC=O", 298, 300), 0.001f);
+            Assert.AreEqual(0, Heat("CCCCCO", 350), 0.0001f);
         }
 
         // Steel wool takes the silver out of used fixer, and zinc takes the color of the copper complexes
