@@ -359,6 +359,9 @@ namespace com.ethnicthv.chemlab.engine.molecule
             return _burnIntensity;
         }
 
+        /// <summary> A little of it is enough to color a lot of water </summary>
+        public bool IsDye { get; private set; }
+
         public Color GetGasColor()
         {
             return _gasColor;

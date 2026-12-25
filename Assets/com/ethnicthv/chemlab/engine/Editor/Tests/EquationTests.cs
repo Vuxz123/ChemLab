@@ -77,6 +77,7 @@ namespace com.ethnicthv.chemlab.engine.tests
             new object[] { "2NaOH + I2 → NaI + NaIO + H2O", 25, new[] { (Iodine, .05f), (SodiumIon, .5f), (Hydroxide, .5f) } },
             new object[] { "FeS + 2HCl → FeCl2 + H2S↑", 25, new[] { (IronSulfide, .2f), (Proton, 1f), (Chloride, 1f) } },
             new object[] { "H2S + CuSO4 → CuS↓ + H2SO4", 25, new[] { (Copper2Ion, .1f), (Sulfate, .1f), (HydrogenSulfide, .05f) } },
+            new object[] { "C10H7ONa + C6H5N2Cl → C6H5N2C10H6OH↓ + NaCl", 25, new[] { (BenzenediazoniumIon, .02f), (Chloride, .02f), (Naphtholate, .05f), (SodiumIon, .05f) } },
             new object[] { "NH4Cl + NaOH → NaCl + NH3 + H2O", 25, new[] { (Ammonium, .5f), (Chloride, .5f), (SodiumIon, .5f), (Hydroxide, .5f) } }
         };
 

@@ -59,7 +59,20 @@ namespace com.ethnicthv.chemlab.engine.reaction
         /// <returns> What is left of an acid without its proton, null if it is not one </returns>
         public static Molecule FindBase(Molecule acid)
         {
-            return AcidPair.All.Concat(Find(acid)).FirstOrDefault(pair => pair.Acid == acid)?.Base;
+            return FindPair(acid)?.Base;
+        }
+
+        /// <returns> null if it is no acid </returns>
+        internal static AcidPair FindPair(Molecule acid)
+        {
+            return AcidPair.All.Concat(CanHavePairs(acid) ? Find(acid) : new AcidPair[0]).FirstOrDefault(pair => pair.Acid == acid);
+        }
+
+        /// <returns> null if it takes no protons </returns>
+        internal static AcidPair FindPairOfBase(Molecule conjugateBase)
+        {
+            return AcidPair.All.Concat(CanHavePairs(conjugateBase) ? Find(conjugateBase) : new AcidPair[0])
+                .FirstOrDefault(pair => pair.Base == conjugateBase);
         }
 
         private static bool CanHavePairs(Molecule molecule)

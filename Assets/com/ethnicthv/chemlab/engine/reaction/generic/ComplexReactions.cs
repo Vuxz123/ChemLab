@@ -26,7 +26,8 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
 
                 if (hasComplex || fluids.Contains(complex.Metal) && complex.Held.All(part => fluids.Contains(part.Molecule)))
                     yield return new WaterReaction(new Equilibrium(complex.Held.Prepend((complex.Metal, 1)).ToArray(),
-                        new[] { (complex.Complex, 1) }, _ => complex.Constant, 0));
+                        new[] { (complex.Complex, 1) }, complex.GetConstant, complex.GetFullEnthalpy()));
+                if (complex.HoldsGas) continue;
 
                 foreach (var salt in context.Dissolutions)
                 {

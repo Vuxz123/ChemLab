@@ -96,7 +96,8 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public static readonly Molecule NitricOxide = Builder().ID("nitric_oxide")
             .Structure(Formula.Deserialize("linear:N*=O"))
-            .BoilingPoint(-151.8f).UnsolvableGas().Density(1269f).MolarHeatCapacity(29.8f)
+            //Note: from the compilation of Sander: https://webbook.nist.gov/cgi/cbook.cgi?ID=C10102439&Mask=10
+            .BoilingPoint(-151.8f).GasSolubility(0.0019, -12.5).Density(1269f).MolarHeatCapacity(29.8f)
             .Tag(MoleculeTag.AcutelyToxic)
             .Build();
 
@@ -288,6 +289,11 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .Structure(Formula.Deserialize("linear:Fe^2N=C=S")).MolarHeatCapacity(150F)
             .Color(unchecked((int)0xFFA00C0C)).Build();
 
+        // The brown ring that shows nitrate. It takes light at 451 and 585 nm, see IonComplex
+        public static readonly Molecule IronNitrosylIon = Builder().ID("iron_II_nitrosyl_ion")
+            .Structure(Formula.Deserialize("linear:Fe^2N=O")).MolarHeatCapacity(150F)
+            .Color(unchecked((int)0xF0603010)).Build();
+
         // What is left of the dissolved metal ions when the water that they hold loses a proton
         public static readonly Molecule IronHydroxideIon = Builder().ID("iron_III_hydroxide_ion")
             .Structure(Formula.Deserialize("linear:Fe^2O")).MolarHeatCapacity(100F).Color(unchecked((int)0xE0D07818)).Build();
@@ -434,6 +440,26 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public static readonly Molecule Anilinium = Builder().ID("anilinium")
             .Structure(Formula.Deserialize("benzene:N^1")).Build();
+
+        // The numbers of these are from Wikipedia: 2-Naphthol, Sudan I and Solvent Yellow 7
+        public static readonly Molecule Naphthol = Builder().ID("2_naphthol")
+            .Structure(Formula.Deserialize("linear:OC1=CC=C2C=CC=CC2=C1"))
+            .BoilingPoint(285f).Density(1280f).Build();
+
+        public static readonly Molecule Naphtholate = Builder().ID("2_naphtholate")
+            .Structure(Formula.Deserialize("linear:O^-1C1=CC=C2C=CC=CC2=C1")).Build();
+
+        public static readonly Molecule BenzenediazoniumIon = Builder().ID("benzenediazonium_ion")
+            .Structure(Formula.Deserialize("benzene:N^1#N")).Build();
+
+        public static readonly Molecule HydroxyAzobenzene = Builder().ID("4_hydroxyazobenzene")
+            .Structure(Formula.Deserialize("linear:OC1=CC=C(N=NC2=CC=CC=C2)C=C1"))
+            .Density(1200f).Build();
+
+        // It nearly does not dissolve in water, also not in a base
+        public static readonly Molecule SudanI = Builder().ID("sudan_i")
+            .Structure(Formula.Deserialize("linear:OC1=CC=C2C=CC=CC2=C1N=NC3=CC=CC=C3"))
+            .BoilingPoint(443.7f).Density(1200f).Solid().Color(unchecked((int)0xFFE04A10)).Build();
 
         public static readonly Molecule BenzoicAcid = Builder().ID("benzoic_acid")
             .Structure(Formula.Deserialize("benzene:C(=O)OH"))

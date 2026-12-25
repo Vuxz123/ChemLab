@@ -63,6 +63,7 @@ namespace com.ethnicthv.chemlab.engine.reaction
             ReactingReaction.CreateBuilder().Acid(Molecules.SulfuricAcid, Molecules.Hydrogensulfate, -2.18f);
             ReactingReaction.CreateBuilder().Acid(Molecules.HydrobromicAcid, Molecules.Bromide, -9f);
             ReactingReaction.CreateBuilder().Acid(Molecules.Phenol, Molecules.Phenolate, 9.95f, 23.6f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.Naphthol, Molecules.Naphtholate, 9.51f, 23.6f);
             ReactingReaction.CreateBuilder().Acid(Molecules.BenzoicAcid, Molecules.Benzoate, 4.2f, 0.4f);
             ReactingReaction.CreateBuilder().Acid(Molecules.Anilinium, Molecules.Aniline, 4.6f, 30.9f);
 

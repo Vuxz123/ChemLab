@@ -73,6 +73,9 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
             { (Molecules.Iron3Ion, Molecules.HydrogenSulfide), new KnownRate(5) }, { (Molecules.SulfurDioxide, Molecules.HydrogenSulfide), new KnownRate(10) },
             { (Molecules.HydrogenPeroxide, Molecules.HydrogenSulfide), new KnownRate(0.1, protonOrder: 0) },
 
+            // Estimated: slow in a thin acid, but with concentrated sulfuric acid it makes the brown ring within a minute
+            { (Molecules.Nitrate, Molecules.Iron2Ion), new KnownRate(3E-4, protonOrder: 3) },
+
             // Published for nitrous acid with peroxide: https://hero.epa.gov/hero/index.cfm/reference/details/reference_id/1687268,
             // and for nitrite with hypochlorous acid at a pH of 7.2: https://pmc.ncbi.nlm.nih.gov/articles/PMC129398
             { (Molecules.HydrogenPeroxide, Molecules.NitrousAcid), new KnownRate(6.3E3, needsAcid: true) },

@@ -45,7 +45,7 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
             if (!solids.Any(solid => solid.IsMetal)) yield break;
 
             var holders = MetalComplex.FindAll(fluids).Select(complex => new Holder(complex))
-                .Concat(IonComplex.All.Select(complex => new Holder(complex))).Where(holder => fluids.Contains(holder.Complex)).ToList();
+                .Concat(IonComplex.All.Where(complex => !complex.HoldsGas).Select(complex => new Holder(complex))).Where(holder => fluids.Contains(holder.Complex)).ToList();
             foreach (var holder in holders)
             {
                 foreach (var taker in RedoxCouple.All.Where(couple => couple.Reduced.IsMetal && couple.Oxidized == holder.Metal))

@@ -346,7 +346,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 var color = ColorUtil.GetColor(molecule.GetColor());
                 var colorContribution = liquidMoles * color.a;
                 //Note: a little of a colored ion is enough to color a lot of water
-                var isPigment = molecule.GetGasColor() != Color.white;
+                var isPigment = molecule.IsDye || molecule.GetGasColor() != Color.white;
                 if ((molecule.IsIon() || isPigment) && (color.r < 1.0F || color.g < 1.0F || color.b < 1.0F))
                     colorContribution *= IonColorStrength;
                 totalColorContribution += colorContribution;

@@ -22,6 +22,7 @@ namespace com.ethnicthv.chemlab.engine.api.molecule.group
         Amine,
         Ether,
         Halide,
+        Diazonium,
 
         // Carbon to carbon
         Alkene,

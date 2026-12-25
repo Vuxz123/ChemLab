@@ -317,9 +317,11 @@ namespace com.ethnicthv.chemlab.engine.molecule
                     _molecule._latentHeat = 20000.0F;
                 }
 
+                var dyeColor = DyeColors.Find(_molecule);
+                _molecule.IsDye = dyeColor.HasValue;
                 if (_molecule._color == 0)
                 {
-                    _molecule._color = IonColors.Find(_molecule) ?? 553648127;
+                    _molecule._color = dyeColor ?? IonColors.Find(_molecule) ?? 553648127;
                 }
                 
                 _molecule._novel = _novel;

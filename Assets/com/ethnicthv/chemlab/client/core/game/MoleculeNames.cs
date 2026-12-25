@@ -62,7 +62,9 @@ namespace com.ethnicthv.chemlab.client.core.game
 
             // Salts
             { "sodium_chloride", "Sodium Chloride" }, { "potassium_chloride", "Potassium Chloride" },
-            { "potassium_nitrate", "Potassium Nitrate" }, { "sodium_nitrite", "Sodium Nitrite" }, { "sodium_hydroxide", "Sodium Hydroxide" },
+            { "potassium_nitrate", "Potassium Nitrate" }, { "sodium_nitrite", "Sodium Nitrite" }, { "iron_II_nitrosyl_ion", "Iron(II) Nitrosyl Ion" },
+            { "2_naphthol", "2-Naphthol" }, { "2_naphtholate", "2-Naphtholate" }, { "benzenediazonium_ion", "Benzenediazonium Ion" },
+            { "4_hydroxyazobenzene", "4-Hydroxyazobenzene" }, { "sudan_i", "Sudan I" }, { "sodium_hydroxide", "Sodium Hydroxide" },
             { "sodium_carbonate", "Sodium Carbonate" }, { "copper_II_sulfate", "Copper(II) Sulfate" },
             { "zinc_sulfate", "Zinc Sulfate" }, { "silver_nitrate", "Silver Nitrate" },
             { "calcium_chloride", "Calcium Chloride" }, { "barium_chloride", "Barium Chloride" },
