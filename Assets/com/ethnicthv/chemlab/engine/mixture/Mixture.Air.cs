@@ -19,7 +19,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// </summary>
         private void MeetAir(double seconds, double waterVolume)
         {
-            _missingOxygen *= Math.Exp(-SurfaceSpeed / Depth * seconds);
+            _missingOxygen *= Math.Exp(-GetSurfaceSpeed() / Depth * seconds);
             if (!_isMixtureChecked || _check.AirReactions.Count == 0) return;
             if (_airReactions != _check.AirReactions)
             {

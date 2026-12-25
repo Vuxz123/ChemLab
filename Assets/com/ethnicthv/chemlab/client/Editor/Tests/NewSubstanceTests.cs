@@ -58,6 +58,7 @@ namespace com.ethnicthv.chemlab.client.tests
             volume = 1f;
             for (var i = 0; i < seconds * 20; i++)
             {
+                mixture.Stirring = 1;
                 mixture.Tick(out var changed);
                 if (changed) mixture.ReleaseGas(ref volume, out _);
             }

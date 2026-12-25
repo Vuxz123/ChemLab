@@ -5,8 +5,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
 {
     public partial class Mixture
     {
-        // The part of the way to the equilibrium that is left after a normal tick. Chosen: a fine salt dissolves in some
-        // seconds while it is stirred, and the size of its grains makes no difference yet
+        // The part of the way to the equilibrium that is left after a normal tick. Chosen: a powder dissolves in some seconds while it
+        // is stirred strongly. Large pieces and still water are slower, see GetDissolvingSpeed. Making a solid is always as fast
         private const double SaltRest = 0.9;
 
         // Smaller changes, compared to what is there, are only rounding errors
@@ -24,11 +24,11 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// <summary>
         /// Dissolve the solid salts and make solids of the ions that the water cannot hold.
         /// </summary>
-        /// <param name="part"> Which part of the way to the equilibrium to do </param>
-        private void RunSalts(double part)
+        private void RunSalts(float seconds)
         {
             if (_check.Salts.Count == 0) return;
 
+            var part = GetSaltPart(seconds);
             var waterVolume = GetWaterVolume();
             if (waterVolume <= 0.0)
             {
@@ -38,7 +38,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
             foreach (var salt in _check.Salts)
             {
-                if (SaltEquilibria.IsThinHydroxide(salt) && RunHydroxide(salt, waterVolume, part)) continue;
+                if (SaltEquilibria.IsThinHydroxide(salt) && RunHydroxide(salt, waterVolume, seconds)) continue;
 
                 var moles = salt.FindMoles(this, waterVolume);
                 var dissolved = salt.GetPossibleMolesBack(this);
@@ -46,7 +46,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
                 var isLastPart = moles > 0 && moles >= salt.GetPossibleMoles(this) &&
                                  moles < Math.Max(SmallestSolid, SmallestSolidPart * dissolved);
-                React(salt, isLastPart ? moles : moles * part);
+                if (!isLastPart)
+                    moles = moles > 0 ? FindDissolved(salt, moles, Math.Max(dissolved, salt.GetPossibleMoles(this)), seconds) : moles * part;
+                if (moles != 0) React(salt, moles);
             }
 
             foreach (var exchange in _check.SaltExchanges)
@@ -58,7 +60,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 var (solid, count) = exchange.Reactants[0];
                 if (moles * count <= SmallestChange * GetMoles(solid)) continue;
 
-                React(exchange, moles * count < SmallestSolid ? moles : moles * part);
+                if (moles * count >= SmallestSolid) moles = FindDissolved(exchange, moles, GetMoles(solid) / count, seconds);
+                if (moles != 0) React(exchange, moles);
             }
         }
 

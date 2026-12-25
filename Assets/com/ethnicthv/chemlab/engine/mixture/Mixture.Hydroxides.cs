@@ -15,7 +15,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// </remarks>
         /// <returns> Whether it is done. Without ammonia, a solid only appears from the hydroxide that is already there, as
         /// the salts of copper and iron would fall out of clear water otherwise </returns>
-        private bool RunHydroxide(Equilibrium salt, double waterVolume, double part)
+        private bool RunHydroxide(Equilibrium salt, double waterVolume, float seconds)
         {
             var hydroxides = 0;
             // Of the metal, if it loses a proton in water
@@ -63,7 +63,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
             if (Math.Abs(moles) <= smallest) return true;
             var isLastPart = moles > 0 && moles >= solid && moles < Math.Max(SmallestSolid, SmallestSolidPart * dissolved);
-            if (!isLastPart) moles *= part;
+            if (!isLastPart) moles = moles > 0 ? FindDissolved(salt, moles, Math.Max(solid, dissolved), seconds) : moles * GetSaltPart(seconds);
+            if (moles == 0) return true;
 
             Journal?.Add(salt, moles);
             foreach (var (molecule, count) in salt.Reactants) AddMoles(molecule, (float)(-moles * count), out _);

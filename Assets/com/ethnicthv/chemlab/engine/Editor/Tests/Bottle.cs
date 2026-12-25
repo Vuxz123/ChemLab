@@ -15,6 +15,9 @@ namespace com.ethnicthv.chemlab.engine.tests
         public float Temperature = 298.15f;
         public bool KeepsHeat;
 
+        /// <summary> Most tests are about where a reaction stops, so the solids should dissolve soon </summary>
+        public float Stirring = 1;
+
         private readonly Dictionary<Molecule, float> _gas = new();
         private float _volume = 1;
 
@@ -43,6 +46,7 @@ namespace com.ethnicthv.chemlab.engine.tests
             for (var i = 0; i < seconds / step; i++)
             {
                 if (!KeepsHeat) Mixture.SetTemperature(Temperature);
+                Mixture.Stirring = Stirring;
                 Mixture.Tick(out var shouldUpdate, step);
                 if (!shouldUpdate) continue;
 

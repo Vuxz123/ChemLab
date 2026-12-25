@@ -24,6 +24,11 @@ namespace com.ethnicthv.chemlab.engine.mixture
         // Compared to the pure gas. The air has this much carbon dioxide, and less of the others
         private const double AirPart = 0.0004;
 
+        private double GetSurfaceSpeed()
+        {
+            return Interpolate(SurfaceSpeed, SurfaceSpeed * StirredSurfaceSpeed);
+        }
+
         /// <summary>
         /// Lead a gas into this Mixture. What the water cannot hold leaves again with the next tick.
         /// </summary>
@@ -66,7 +71,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
                 var most = molecule.GetGasSolubility(_temperature) * waterVolume;
                 if (moles <= most * AirPart) continue;
-                var speed = molecule == Molecules.Ammonia ? AmmoniaSurfaceSpeed : SurfaceSpeed;
+                //Note: ammonia mostly waits for the air above, so stirring does nothing until the others are as fast
+                var speed = molecule == Molecules.Ammonia ? Math.Max(AmmoniaSurfaceSpeed, GetSurfaceSpeed()) : GetSurfaceSpeed();
                 var part = 1 - Math.Exp(-speed / Depth * seconds);
                 //Note: what the water cannot hold leaves as bubbles, see SetGasStates
                 _lostGas.Add((molecule, (float)((Math.Min(moles, most) - most * AirPart) * part)));

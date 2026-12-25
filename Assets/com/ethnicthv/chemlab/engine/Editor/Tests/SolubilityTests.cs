@@ -27,6 +27,7 @@ namespace com.ethnicthv.chemlab.engine.tests
             {
                 mixture.SetTemperature(298.15f);
                 mixture.DisturbEquilibrium();
+                mixture.Stirring = 1;
                 mixture.Tick(out _);
             }
 
@@ -199,6 +200,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         public void FullWater_ReachesEquilibrium()
         {
             var mixture = Mix((Molecules.Water, Water), (Molecules.SodiumChloride, 10), (Molecules.SilverChloride, 1));
+            mixture.Stirring = 1;
             for (var i = 0; i < 2000 && !(i > 0 && mixture.IsAtEquilibrium()); i++) mixture.Tick(out _);
             Assert.IsTrue(mixture.IsAtEquilibrium());
         }
@@ -252,6 +254,7 @@ namespace com.ethnicthv.chemlab.engine.tests
                 (Molecules.PotassiumIon, 0.2f), (Molecules.SodiumHydroxide, 0.5f), (Molecules.CalciumCarbonate, 0.1f));
             var before = CountAtoms(mixture, volume);
 
+            mixture.Stirring = 1;
             var ticks = 0;
             for (; ticks < 20000 && !(ticks > 0 && mixture.IsAtEquilibrium()); ticks++)
             {

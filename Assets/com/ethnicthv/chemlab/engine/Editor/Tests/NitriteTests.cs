@@ -103,7 +103,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         public void TertiaryHalide_MakesSomeAlkeneInWater()
         {
             var (halide, alkene) = (Bottle.Read("linear:CC(C)(C)Cl"), Bottle.Read("linear:CC(=C)C"));
-            var bottle = new Bottle((halide, 0.1f)).Wait(200);
+            var bottle = new Bottle((halide, 0.1f)).Wait(200).Wait(1500, 0.5f);
             Assert.AreEqual(0.005f, bottle.All(alkene), 0.0015f);
             Assert.AreEqual(0, bottle.TotalCharge(), 0.0005f);
         }

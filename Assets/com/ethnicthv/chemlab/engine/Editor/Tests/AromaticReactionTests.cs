@@ -41,13 +41,14 @@ namespace com.ethnicthv.chemlab.engine.tests
             {
                 mixture.SetTemperature(temperature);
                 mixture.DisturbEquilibrium();
+                mixture.Stirring = 1;
                 mixture.Tick(out _);
             }
         }
 
-        private static Mixture NitratingMixture(Molecule molecule)
+        private static Mixture NitratingMixture(Molecule molecule, float moles = 2)
         {
-            return Mix((molecule, 2), (Registered("nitric_acid"), 6), (Molecules.SulfuricAcid, 9));
+            return Mix((molecule, moles), (Registered("nitric_acid"), 6), (Molecules.SulfuricAcid, 9));
         }
 
         [Test]
@@ -74,8 +75,9 @@ namespace com.ethnicthv.chemlab.engine.tests
         [Test]
         public void Nitration_InALotOfWater_IsSlower()
         {
-            var concentrated = NitratingMixture(Registered("benzene"));
-            var diluted = NitratingMixture(Registered("benzene"));
+            //Note: so little that all of it is dissolved, as drops would have to wait for the acid
+            var concentrated = NitratingMixture(Registered("benzene"), 0.02f);
+            var diluted = NitratingMixture(Registered("benzene"), 0.02f);
             diluted.AddMoles(Molecules.Water, 40, out _);
 
             Run(concentrated, 20, 330);
@@ -90,7 +92,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         {
             var mixture = Mix((Registered("benzene"), 2), (Molecules.Oleum, 8));
 
-            Run(mixture, 300);
+            Run(mixture, 600);
 
             Assert.Greater(mixture.GetMoles(Registered("benzenesulfonic_acid")), 1.5f);
             Assert.Greater(mixture.GetMoles(Molecules.SulfuricAcid), 1.5f);
@@ -155,9 +157,10 @@ namespace com.ethnicthv.chemlab.engine.tests
         {
             float Reacted(string id)
             {
-                var mixture = NitratingMixture(Registered(id));
+                //Note: dissolved, as the drops make all of them wait
+                var mixture = NitratingMixture(Registered(id), 0.02f);
                 Run(mixture, 2);
-                return 2 - mixture.GetMoles(Registered(id));
+                return 0.02f - mixture.GetMoles(Registered(id));
             }
 
             Assert.Greater(Reacted("toluene"), Reacted("benzene") * 5);
