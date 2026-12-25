@@ -12,6 +12,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var capacity = GetVolumetricHeatCapacity();
             if (capacity == 0.0F || energyDensity / capacity == 0.0F) return;
 
+            //Note: something was added since the last tick
+            if (!_isMixtureChecked) UpdateNextBoilingPoints();
             if (energyDensity > 0) HeatUp(energyDensity, capacity);
             else CoolDown(-(double)energyDensity, capacity);
             _temperature = Math.Max(_temperature, 1.0E-4F);

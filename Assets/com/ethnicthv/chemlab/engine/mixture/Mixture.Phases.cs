@@ -67,6 +67,13 @@ namespace com.ethnicthv.chemlab.engine.mixture
                     totalEnergy += molecule.GetMolarHeatCapacity() * concentration * mixture._temperature * amount;
                 }
 
+                if (mixture._escapedAcid > 0)
+                {
+                    var (acid, moles) = (Molecules.HydrochloricAcid, mixture._escapedAcid * amount);
+                    moleculesAndMoles[acid] = moleculesAndMoles.GetValueOrDefault(acid, 0) + moles;
+                    totalEnergy += (acid.GetLatentHeat() + acid.GetMolarHeatCapacity() * mixture._temperature) * moles;
+                }
+
                 foreach (var entry in mixture._reactionResults)
                 {
                     reactionResultsAndMoles[entry.Key] =
@@ -163,6 +170,13 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 gasMixture._states[molecule] = 1.0F;
             }
 
+            if (_escapedAcid * initialVolume >= MinimumGasMoles)
+            {
+                emptyGas = false;
+                gasMixture.AddMoles(Molecules.HydrochloricAcid, _escapedAcid * initialVolume / newGasVolume, out _);
+                gasMixture._states[Molecules.HydrochloricAcid] = 1.0F;
+            }
+
             foreach (var (molecule, moles) in _solidMolecules)
             {
                 var solidMoles = moles * initialVolume;
@@ -233,6 +247,14 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 gas._states[molecule] = 1.0F;
             }
 
+            if (_escapedAcid * initialVolume >= MinimumGasMoles)
+            {
+                gas ??= new Mixture { _pressure = _pressure };
+                gas.AddMoles(Molecules.HydrochloricAcid, _escapedAcid * initialVolume, out _);
+                gas._states[Molecules.HydrochloricAcid] = 1.0F;
+                _escapedAcid = 0;
+            }
+
             var liquidCount = _phaseBuffer.Count;
             var solidVolume = 0.0F;
             foreach (var (molecule, concentration) in _solidMolecules)
@@ -278,7 +300,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
         }
 
         /// <summary>
-        /// Cool down a gas. What boils above this temperature becomes a liquid, the rest is lost.
+        /// Cool down a gas. What boils above this temperature becomes a liquid, the rest is lost. Only hydrogen chloride goes into the
+        /// water that is made, as much as it holds.
         /// </summary>
         /// <param name="gasVolume"> The liters of the gas </param>
         /// <param name="temperature"> In kelvins </param>
@@ -291,9 +314,18 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 if (CanCondense(molecule)) volume += moles * gasVolume / molecule.GetPureConcentration();
             if (volume <= 0) return null;
 
+            var kilograms = CanCondense(Molecules.Water) ? GetMoles(Molecules.Water) * gasVolume * Molecules.Water.GetMass() / 1000 : 0;
+            var acid = Math.Min(GetMoles(Molecules.HydrochloricAcid) * gasVolume, kilograms * (float)AcidFumes.LastMolality);
+            volume += acid / Molecules.Proton.GetPureConcentration() + acid / Molecules.Chloride.GetPureConcentration();
             var liquid = new Mixture { _temperature = temperature };
             foreach (var (molecule, moles) in _mixtureComposition)
                 if (CanCondense(molecule)) liquid.AddMoles(molecule, moles * gasVolume / volume, out _);
+            if (acid > 0)
+            {
+                liquid.AddMoles(Molecules.Proton, acid / volume, out _);
+                liquid.AddMoles(Molecules.Chloride, acid / volume, out _);
+            }
+
             liquid.UpdateNextBoilingPoints();
             return liquid;
 

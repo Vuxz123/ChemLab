@@ -108,6 +108,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 _nextHigherBoilingPoint = _nextHigherBoilingPoint,
                 _nextLowerBoilingPoint = _nextLowerBoilingPoint,
                 _lowestBoilingPoint = _lowestBoilingPoint,
+                _escapedAcid = _escapedAcid,
                 _isMixtureChecked = _isMixtureChecked,
                 _color = _color
             };

@@ -120,6 +120,123 @@ namespace com.ethnicthv.chemlab.engine.tests
             Assert.AreEqual(100 + 2 * 0.51f / (50 * 0.018f), brine.GetBoilingPoint() - Celsius, 0.15f);
         }
 
+        // In parts of the mass
+        private static Mixture Acid(float part)
+        {
+            var molality = part / 36.46f / (100 - part) * 1000;
+            var moles = molality * 50 * 0.018015f;
+            return new Bottle(50, new[] { (Molecules.Proton, moles), (Molecules.Chloride, moles) }).Mixture;
+        }
+
+        private static float GetAcidPart(Mixture mixture, bool isGas)
+        {
+            var acid = mixture.GetMoles(isGas ? Molecules.HydrochloricAcid : Molecules.Chloride) * 36.46f;
+            return 100 * acid / (acid + mixture.GetMoles(Molecules.Water) * 18.015f);
+        }
+
+        // Boils until a part of it is left
+        private static (float Celsius, float Part, float Volume) BoilDown(Mixture mixture, float left, out float acid)
+        {
+            var volume = 1f;
+            acid = 0;
+            for (var i = 0; i < 4000 && volume > left; i++)
+            {
+                mixture.Heat(20000);
+                mixture.Tick(out _);
+                acid += mixture.ReleaseGas(ref volume, out _)?.GetMoles(Molecules.HydrochloricAcid) ?? 0;
+            }
+
+            return (mixture.GetTemperature() - Celsius, GetAcidPart(mixture, false), volume);
+        }
+
+        // It has 20.24 parts and boils at 110 degrees: https://en.wikipedia.org/wiki/Azeotrope_tables
+        [TestCase(5)]
+        [TestCase(20)]
+        [TestCase(36)]
+        public void HydrochloricAcid_EndsAtItsAzeotrope(float part)
+        {
+            var (celsius, last, volume) = BoilDown(Acid(part), 0.08f, out _);
+            TestContext.WriteLine(part + ": " + last + " at " + celsius);
+            Assert.AreEqual(20.24f, last, 1.5f);
+            Assert.AreEqual(110, celsius, 2);
+        }
+
+        // From a search summary of https://en.wikipedia.org/wiki/Hydrochloric_acid. The page has 48 degrees for 38 parts, which is more
+        // than the engine knows
+        [TestCase(10, 103)]
+        [TestCase(20, 108)]
+        [TestCase(30, 90)]
+        [TestCase(32, 84)]
+        [TestCase(34, 71)]
+        [TestCase(36, 61)]
+        public void HydrochloricAcid_BoilsAsMeasured(float part, float celsius)
+        {
+            var found = Acid(part).GetBoilingPoint() - Celsius;
+            TestContext.WriteLine("ACID " + part + ": " + found + " measured " + celsius);
+            Assert.AreEqual(celsius, found, 5);
+        }
+
+        [Test]
+        public void WaterThatWasJustPoured_Boils()
+        {
+            var water = Mixture.CreateMixture();
+            water.AddMoles(Molecules.Water, 55, out _);
+            water.Heat(100 * water.GetVolumetricHeatCapacity());
+            Assert.AreEqual(100, water.GetTemperature() - Celsius, 0.01f);
+        }
+
+        [Test]
+        public void ConcentratedAcid_LosesGasBeforeTheWaterBoils()
+        {
+            var acid = Acid(36);
+            Assert.That(acid.GetBoilingPoint() - Celsius, Is.InRange(45, 70));
+            var before = acid.GetMoles(Molecules.Chloride);
+            var volume = 1f;
+            var gas = Distill(acid, ref volume, 0.01f);
+            Assert.Greater(gas.GetMoles(Molecules.HydrochloricAcid), 5 * gas.GetMoles(Molecules.Water));
+            Assert.AreEqual(before, gas.GetMoles(Molecules.HydrochloricAcid) + acid.GetMoles(Molecules.Chloride) * volume, 0.01f);
+            Assert.AreEqual(acid.GetMoles(Molecules.Proton), acid.GetMoles(Molecules.Chloride), 0.001f);
+        }
+
+        [Test]
+        public void ThinAcid_GivesNearlyOnlyWater()
+        {
+            var (thin, volume) = (Acid(5), 1f);
+            Assert.Less(GetAcidPart(Distill(thin, ref volume, 0.02f), true), 0.5f);
+        }
+
+        [Test]
+        public void SteamOfTheAcid_BecomesAcidAgain()
+        {
+            var (acid, volume) = (Acid(20.24f), 1f);
+            var drops = Distill(acid, ref volume, 0.05f).Condense(1, 298.15f, out _);
+            Assert.AreEqual(20.24f, GetAcidPart(drops, false), 2);
+            Assert.AreEqual(drops.GetMoles(Molecules.Proton), drops.GetMoles(Molecules.Chloride), 0.001f);
+        }
+
+        [Test]
+        public void BoilingAcidDry_LeavesNothing()
+        {
+            var acid = Acid(20);
+            var before = acid.GetMoles(Molecules.Chloride);
+            var volume = BoilDown(acid, 1E-7f, out var gas).Volume;
+            Assert.Less(volume, 1E-7f);
+            Assert.AreEqual(before, gas, before * 0.01f);
+        }
+
+        // Before it is released, it is still counted
+        [Test]
+        public void EscapedAcid_StaysThereWhenItIsMixed()
+        {
+            var acid = Acid(30);
+            var before = acid.GetMoles(Molecules.Chloride);
+            acid.Heat((acid.GetBoilingPoint() - acid.GetTemperature()) * acid.GetVolumetricHeatCapacity() + 30000);
+            Assert.Greater(acid.SeparatePhases(1).GasMixture.GetMoles(Molecules.HydrochloricAcid), 0.1f);
+            var (all, volume) = Mixture.Mix(new Dictionary<Mixture, float> { { acid.Copy(), 1 }, { Mixture.Pure(Molecules.Water), 1 } });
+            all.Tick(out _);
+            Assert.AreEqual(before, (all.GetMoles(Molecules.Chloride) + all.GetMoles(Molecules.HydrochloricAcid)) * volume, 0.01f);
+        }
+
         [Test]
         public void BoilingAndCooling_TakesAndGivesTheSameHeat()
         {

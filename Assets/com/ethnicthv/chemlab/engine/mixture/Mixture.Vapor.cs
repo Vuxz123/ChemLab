@@ -95,24 +95,23 @@ namespace com.ethnicthv.chemlab.engine.mixture
         private void FindVapor(Action<Molecule, double, double> found)
         {
             FindActivities(Layer.Upper);
-            var hasWater = false;
-            foreach (var liquid in _liquids)
-            {
-                hasWater |= liquid.Molecule == Molecules.Water;
-                found(liquid.Molecule, liquid.Activity * liquid.Molecule.GetVaporPressure(_temperature), liquid.Moles);
-            }
-
-            if (!hasWater) return;
-            var fumes = AcidFumes.GetPressure(GetFumingMolality(), _temperature);
-            if (fumes > 0) found(Molecules.HydrochloricAcid, fumes, Math.Min(GetMoles(Molecules.Proton), GetMoles(Molecules.Chloride)));
+            foreach (var liquid in _liquids) found(liquid.Molecule, liquid.GetPressure(_temperature), liquid.Moles);
         }
 
         // In moles for a kilogram of water, as if there were as many protons as chloride
         private double GetFumingMolality()
         {
-            var kilograms = GetMoles(Molecules.Water) * Molecules.Water.GetMass() / 1000.0;
-            if (kilograms <= 0) return 0;
-            return Math.Sqrt((double)GetMoles(Molecules.Proton) * GetMoles(Molecules.Chloride)) / kilograms;
+            var protons = GetMoles(Molecules.Proton);
+            if (protons <= 0) return 0;
+            var kilograms = GetWaterKilograms();
+            return kilograms <= 0 ? 0 : Math.Sqrt((double)protons * GetMoles(Molecules.Chloride)) / kilograms;
+        }
+
+        // Only what is still a liquid
+        private double GetWaterKilograms()
+        {
+            var water = GetMoles(Molecules.Water);
+            return water <= 0 ? 0 : water * (1.0 - _states[Molecules.Water]) * Molecules.Water.GetMass() / 1000;
         }
     }
 }
