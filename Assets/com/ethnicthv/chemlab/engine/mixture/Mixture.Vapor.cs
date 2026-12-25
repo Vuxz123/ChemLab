@@ -9,7 +9,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
     {
         // In cm for a second: how fast the vapor goes away above a liquid that nobody fans. Estimated: an open vessel
         // loses some millimeters of water in a day
-        private const double VaporSpeed = 0.2;
+        private const double VaporSpeed = 0.237;
 
         // Of a mole of gas at one atmosphere, in liters for a kelvin
         private const double GasVolume = 0.0820574;

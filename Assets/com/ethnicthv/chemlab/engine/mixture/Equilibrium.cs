@@ -130,7 +130,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             {
                 //Note: there is always enough of them, or they leave as bubbles, so their amount makes no difference
                 var isGas = IsGas(molecule, mixture);
-                if (molecule.IsSolid() || molecule == Molecules.Water || (isGas && !molecule.IsSolubleGas)) continue;
+                if (molecule.IsSolid() || molecule.IsColloid || molecule == Molecules.Water || (isGas && !molecule.IsSolubleGas)) continue;
 
                 var isHydroxide = molecule == Molecules.Hydroxide;
                 parts[length++] = new Part(mixture.GetMoles(molecule), count, isHydroxide,

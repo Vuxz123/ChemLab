@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using com.ethnicthv.chemlab.engine.molecule;
+using com.ethnicthv.chemlab.engine.reaction;
 
 namespace com.ethnicthv.chemlab.engine.mixture
 {
@@ -16,6 +17,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         // What holds back the water of the last layer, and how strong it is
         [ThreadStatic] private static List<(AcidFumes Holder, double Part)> _holders;
+
+        // The same for the salts, see SaltWater
+        [ThreadStatic] private static (double Hold, double Fading) _salts;
+        [ThreadStatic] private static List<(Molecule Ion, double Moles)> _ions;
 
         /// <summary> As ions, for a liter. As if there were as many protons as the others </summary>
         private double GetAcidIons(AcidFumes acid)
@@ -60,12 +65,13 @@ namespace com.ethnicthv.chemlab.engine.mixture
         }
 
         /// <summary>
-        /// Find what holds the water back more than its number of particles does, into <see cref="_holders"/>.
+        /// Find what holds the water back more than its number of particles does, into <see cref="_holders"/>. The salts are for later.
         /// </summary>
         private void FindHolders()
         {
             _holders ??= new List<(AcidFumes, double)>();
             _holders.Clear();
+            _salts = (0, 0);
             var lye = GetLyePart();
             if (lye > 0) _holders.Add((AcidFumes.Lye, lye));
             foreach (var acid in AcidFumes.All)
@@ -77,7 +83,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         private static double GetHeldPart(double temperature)
         {
-            var held = 1.0;
+            var held = Math.Exp(-_salts.Hold * (1 - _salts.Fading * (1 / ReactionEnergy.StandardTemperature - 1 / temperature)));
             foreach (var (holder, part) in _holders) held *= holder.GetWaterPart(part, temperature);
             return held;
         }
@@ -85,7 +91,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         // In kJ for a mole
         private static double GetHoldingEnthalpy()
         {
-            var enthalpy = 0.0;
+            var enthalpy = _salts.Hold * _salts.Fading * ReactionEnergy.GasConstant;
             foreach (var (holder, part) in _holders) enthalpy += holder.GetWaterEnthalpy(part);
             return enthalpy;
         }

@@ -26,10 +26,11 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// </summary>
         private void RunSalts(float seconds)
         {
+            var waterVolume = GetWaterVolume();
+            if (waterVolume <= 0) DryColloid();
             if (_check.Salts.Count == 0) return;
 
             var part = GetSaltPart(seconds);
-            var waterVolume = GetWaterVolume();
             if (waterVolume <= 0.0)
             {
                 CrystallizeAll();
@@ -86,6 +87,15 @@ namespace com.ethnicthv.chemlab.engine.mixture
             Journal?.Add(equilibrium, moles);
             foreach (var (molecule, count) in equilibrium.Reactants) AddMoles(molecule, (float)(-moles * count), SolidForm.Precipitate, out _);
             foreach (var (molecule, count) in equilibrium.Products) AddMoles(molecule, (float)(moles * count), SolidForm.Precipitate, out _);
+        }
+
+        // Without water its pieces lie on each other
+        private void DryColloid()
+        {
+            var colloid = GetMoles(Molecules.IronHydroxideColloid);
+            if (colloid <= 0) return;
+            AddMoles(Molecules.IronHydroxideColloid, -colloid, out _);
+            AddMoles(Molecules.IronTrihydroxide, colloid, SolidForm.Precipitate, out _);
         }
 
         /// <summary>

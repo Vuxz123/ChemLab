@@ -365,6 +365,12 @@ namespace com.ethnicthv.chemlab.engine.molecule
         /// <summary> A little of it is enough to color a lot of water </summary>
         public bool IsDye { get; private set; }
 
+        /// <summary>
+        /// Pieces of a solid that are so small that they float in the water and never sink. The water stays clear, but the way of a
+        /// light through it can be seen.
+        /// </summary>
+        public bool IsColloid { get; private set; }
+
         public Color GetGasColor()
         {
             return _gasColor;

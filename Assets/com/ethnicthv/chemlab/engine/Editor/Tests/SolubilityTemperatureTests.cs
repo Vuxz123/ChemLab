@@ -131,14 +131,16 @@ namespace com.ethnicthv.chemlab.engine.tests
             {
                 var bottle = new Bottle(20, new[] { (salt, 1f) }) { KeepsHeat = true };
                 var coldest = float.MaxValue;
-                //Note: the heat is for a liter, so the last drops get very little of it
-                for (var i = 0; i < 800 && bottle.Mixture.GetTemperature() < 450; i++)
+                //Note: the heat is for a liter, so the last drops get very little of it. It is so much that the crystals grow too slowly,
+                // so calcium chloride gets far too hot before it is dry
+                for (var i = 0; i < 800 && bottle.Mixture.GetTemperature() < 600; i++)
                 {
                     bottle.Mixture.Heat(100000);
                     bottle.Wait(0.05f);
                     if (i > 20) coldest = System.Math.Min(coldest, bottle.Mixture.GetTemperature());
                 }
 
+                bottle.Wait(20);
                 Assert.Greater(coldest, 290, salt.GetFullID());
                 Assert.AreEqual(1, bottle.Moles(salt), 0.01f, salt.GetFullID());
                 Assert.IsFalse(bottle.Mixture.GetMolecules().Any(molecule => molecule.IsIon()), salt.GetFullID());

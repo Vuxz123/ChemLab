@@ -9,7 +9,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
     // room temperature leaves at its own boiling point
     public partial class Mixture
     {
-        // The water in a solution full of salt still has this part of its vapor pressure. The one of table salt, and taken for all
+        // What is mixed with the water still has this part of its vapor pressure in a solution full of salt. The one of water with
+        // table salt, and taken for all. For the water itself see SaltWater
         private const double LeastPart = 0.75;
 
         // Two liquids that do not mix boil earlier than each of them, but never by more than this, in kelvins
@@ -28,6 +29,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         // The last bit is only a rounding error
         private const double SmallestLiquid = 1E-6;
+
+        // Salt would hold the last drop forever, however small it is. With less water than this for a mole of the crystals, it is dry
+        private const double LastDrop = 1E-3;
 
         // A liquid that is hotter than it can be boils at once, in kelvins
         private const float MostOverheating = 0.01F;
@@ -68,10 +72,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
             }
 
             /// <summary> See <see cref="Molecule.GetVaporSlope"/> </summary>
-            public double GetSlope()
+            public double GetSlope(double temperature)
             {
                 if (Acid != null) return Acid.GetEnthalpy(AcidPart) / ReactionEnergy.GasConstant;
-                return Molecule.GetVaporSlope() + (IsHeld ? GetHoldingEnthalpy() / ReactionEnergy.GasConstant : 0);
+                return Molecule.GetVaporSlope(temperature) + (IsHeld ? GetHoldingEnthalpy() / ReactionEnergy.GasConstant : 0);
             }
 
             /// <returns> In J for a mole </returns>
@@ -144,7 +148,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         private void AddLayer(Func<Molecule, double> getPart, bool isWetOil = false)
         {
-            double liquid = 0, solutes = 0, sizes = 0, water = 0, repulsion = 0;
+            double liquid = 0, solutes = 0, neutral = 0, sizes = 0, water = 0, repulsion = 0;
+            _ions ??= new List<(Molecule, double)>();
+            _ions.Clear();
             foreach (var (molecule, all) in _mixtureComposition)
             {
                 var moles = all * (1.0 - _states[molecule]) * getPart(molecule);
@@ -152,11 +158,13 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 if (!molecule.BoilsWithOthers)
                 {
                     solutes += moles;
+                    if (molecule.GetCharge() == 0) neutral += moles;
+                    else if (molecule != Molecules.Proton && molecule != Molecules.Hydroxide) _ions.Add((molecule, moles));
                     continue;
                 }
 
                 liquid += moles;
-                if (isWetOil) solutes += moles * Attraction.GetWaterInOil(molecule);
+                if (isWetOil) neutral += moles * Attraction.GetWaterInOil(molecule);
                 var attraction = Attraction.Get(molecule);
                 sizes += moles * attraction.Size;
                 repulsion += moles * attraction.Size * attraction.Repulsion;
@@ -176,21 +184,32 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 acids += ions + GetAcidMolecules(acid);
             }
 
+            if (isWetOil) solutes += neutral;
             solutes = Math.Max(0, solutes);
             _layerMoles = acids + liquid + solutes;
             if (liquid <= 0) return;
 
             water /= sizes;
             repulsion /= sizes;
-            var particles = liquid + Math.Min(solutes, liquid * (1 / LeastPart - 1));
+            var most = liquid * (1 / LeastPart - 1);
+            var particles = liquid + Math.Min(solutes, most);
+            var waterParticles = particles;
+            //Note: the ions hold only the water back so much
+            if (GetWaterGrams() > 0 && _ions.Count > 0 && solutes > neutral)
+            {
+                _salts = SaltWater.Find(_ions, (solutes - neutral) / liquid);
+                waterParticles = liquid + Math.Min(neutral, most);
+            }
+
             foreach (var (molecule, all) in _mixtureComposition)
             {
                 var part = getPart(molecule);
                 var moles = all * (1.0 - _states[molecule]) * part;
                 if (moles <= 0 || !molecule.BoilsWithOthers || AcidFumes.Find(molecule) is { IsLiquid: true }) continue;
                 var attraction = Attraction.Get(molecule);
-                var activity = Math.Min(1, moles / particles * attraction.GetStrength(water, repulsion));
-                var isHeld = molecule == Molecules.Water && _holders.Count > 0;
+                var isWater = molecule == Molecules.Water;
+                var activity = Math.Min(1, moles / (isWater ? waterParticles : particles) * attraction.GetStrength(water, repulsion));
+                var isHeld = isWater && (_holders.Count > 0 || _salts.Hold > 0);
                 _liquids.Add(new LiquidPart { Molecule = molecule, Moles = moles, Activity = activity, IsHeld = isHeld });
             }
         }
@@ -245,7 +264,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 {
                     var pressure = liquid.GetPressure(temperature);
                     sum += pressure;
-                    slope += pressure * liquid.GetSlope();
+                    slope += pressure * liquid.GetSlope(temperature);
                 }
 
                 var next = 1 / (1 / temperature + Math.Log(sum / _pressure) * sum / slope);
@@ -261,7 +280,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
         {
             var pressure = acid.GetPressure(ReactionEnergy.StandardTemperature);
             if (pressure <= 0) return float.MaxValue;
-            var alone = 1 / (1 / ReactionEnergy.StandardTemperature - Math.Log(_pressure / pressure) / acid.GetSlope());
+            var alone = 1 / (1 / ReactionEnergy.StandardTemperature - Math.Log(_pressure / pressure) / acid.GetSlope(ReactionEnergy.StandardTemperature));
             return alone > 0 ? (float)alone : float.MaxValue;
         }
 
@@ -295,6 +314,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
             var steam = Math.Min(energy * sum / heat, mostMoles);
             var isLeft = false;
+            var drop = _salts.Hold > 0 ? FindLastDrop() : 0;
             foreach (var liquid in _liquids)
             {
                 var boiled = Math.Min(liquid.Moles, steam * liquid.Pressure / sum);
@@ -306,7 +326,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                     continue;
                 }
 
-                var isGone = liquid.Moles - boiled < SmallestLiquid * liquid.Moles;
+                var isGone = liquid.Moles - boiled < Math.Max(SmallestLiquid * liquid.Moles, liquid.IsHeld ? drop : 0);
                 _states[liquid.Molecule] = isGone
                     ? 1
                     : (float)(_states[liquid.Molecule] + boiled / _mixtureComposition[liquid.Molecule]);
@@ -316,6 +336,17 @@ namespace com.ethnicthv.chemlab.engine.mixture
             _boiling = isLeft;
             _equilibrium = false;
             return energy > smallest ? energy : 0;
+        }
+
+        // In moles for a liter. The crystals are for a liter of the liquid too, so there are more and more while it boils away
+        private double FindLastDrop()
+        {
+            var crystals = 0.0;
+            foreach (var solid in _solidMolecules) crystals += solid.Value;
+            //Note: acid and lye really keep their water, but not if there is only a trace of them, as the one that acetate makes
+            var holders = (double)Math.Max(0, GetMoles(Molecules.Hydroxide));
+            foreach (var acid in AcidFumes.All) holders += GetAcidIons(acid) + GetAcidMolecules(acid);
+            return holders < LastDrop * crystals ? LastDrop * crystals : 0;
         }
 
         /// <summary>

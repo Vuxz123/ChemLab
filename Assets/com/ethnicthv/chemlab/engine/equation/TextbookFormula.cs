@@ -94,6 +94,7 @@ namespace com.ethnicthv.chemlab.engine.equation
             [Molecules.Thiocyanate] = "SCN",
             [Molecules.IronThiocyanateIon] = "[Fe(SCN)]",
             [Molecules.IronHydroxideIon] = "[Fe(OH)]",
+            [Molecules.IronHydroxideColloid] = "Fe(OH)3",
             [Molecules.AluminumHydroxideIon] = "[Al(OH)]",
             [Molecules.ChromiumHydroxideIon] = "[Cr(OH)]",
             [Molecules.SilverThiosulfateIon] = "[Ag(S2O3)2]",

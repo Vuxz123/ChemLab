@@ -99,6 +99,7 @@ namespace com.ethnicthv.chemlab.engine.equation
         {
             Metal,
             Solid,
+            Colloid,
             Salt,
             OrganicSalt,
             Organic,
@@ -111,14 +112,14 @@ namespace com.ethnicthv.chemlab.engine.equation
 
         //Note: the substance that is added to the others comes first, and what leaves comes last
         private static readonly Kind[] ReactantOrder =
-            { Kind.Metal, Kind.Gas, Kind.Organic, Kind.Solid, Kind.OrganicSalt, Kind.Salt, Kind.Base, Kind.Other, Kind.Acid, Kind.Water };
+            { Kind.Metal, Kind.Gas, Kind.Organic, Kind.Solid, Kind.Colloid, Kind.OrganicSalt, Kind.Salt, Kind.Base, Kind.Other, Kind.Acid, Kind.Water };
 
         //Note: H+ + OH-, but Ag+ + Cl-
         private static readonly Kind[] IonOrder =
-            { Kind.Metal, Kind.Gas, Kind.Organic, Kind.Solid, Kind.Acid, Kind.OrganicSalt, Kind.Salt, Kind.Base, Kind.Other, Kind.Water };
+            { Kind.Metal, Kind.Gas, Kind.Organic, Kind.Solid, Kind.Colloid, Kind.Acid, Kind.OrganicSalt, Kind.Salt, Kind.Base, Kind.Other, Kind.Water };
 
         private static readonly Kind[] ProductOrder =
-            { Kind.Solid, Kind.OrganicSalt, Kind.Organic, Kind.Salt, Kind.Base, Kind.Acid, Kind.Metal, Kind.Other, Kind.Gas, Kind.Water };
+            { Kind.Solid, Kind.Colloid, Kind.OrganicSalt, Kind.Organic, Kind.Salt, Kind.Base, Kind.Acid, Kind.Metal, Kind.Other, Kind.Gas, Kind.Water };
 
         private static ReactionEquation Create(ReactionStep step, Mixture mixture, double temperature)
         {
@@ -189,6 +190,7 @@ namespace com.ethnicthv.chemlab.engine.equation
             if (molecule == Molecules.Proton) return Kind.Acid;
             if (molecule == Molecules.Hydroxide) return Kind.Base;
             if (molecule.IsIon()) return GetSaltKind(molecule);
+            if (molecule.IsColloid) return Kind.Colloid;
             if (molecule.IsSolid()) return molecule.IsMetal ? Kind.Metal : Kind.Solid;
             if (molecule == Molecules.AceticAcid || molecule == Molecules.BenzoicAcid || molecule == Molecules.HypochlorousAcid ||
                 molecule == Molecules.NitrousAcid) return Kind.Acid;

@@ -28,6 +28,7 @@ namespace com.ethnicthv.chemlab.engine.reaction
             program.RegisterReaction(new ComplexRedoxReactions());
             program.RegisterReaction(new Copper1Reaction());
             program.RegisterReaction(new SulfurReactions());
+            program.RegisterReaction(new ColloidReactions());
         }
     }
 }
