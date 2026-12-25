@@ -13,7 +13,7 @@ Viết ngày 2026-12-25, tại commit `f699136` của nhánh `feature/notebook-u
 - Bỏ "Add to Bottle" ở trang Compounds và hộp thoại Pour (gõ số mL). Còn "Pour All" và "Fill up"; các mức mL có sẵn đã bỏ ở phần đo đạc (`7fd0a8e`).
 - Bảng phấn viết ngay khi chọn bình, phần chưa biết là `?`. Chạm phấn vào bảng để khai chất đó.
 
-Test client tại `f699136`: 912/912 qua.
+Test client: 912/912 qua tại `f699136`, 975/975 qua tại `a8a53e1` (`master` sau khi gộp giao diện, engine và phần đo đạc).
 
 ## Yêu cầu người dùng đã nói rõ
 - Thành phần trong bình chỉ biết được qua dụng cụ đo.
@@ -46,8 +46,11 @@ Vật chứa mới cần có một `SecretContents`, xóa nó khi rỗng, và nh
 - Khi bảng còn `?`, muốn viết phản ứng khác thì phải xóa bảng trước.
 - Lỗi nhỏ để lại: phản ứng thuận nghịch mất lý do lỗi khi tạo; hộp thoại tìm chất viết "H8C3O"; đóng cửa sổ thì focus nhảy sang nút Close của cửa sổ kế; bấm Esc trong lúc đang kéo; vài ảnh trong `images/ui` không còn dùng.
 
-## Đang diễn ra ở phiên khác
-Phiên Gameplay làm phần đo đạc trên `feature/measuring`: vạch chia trên bình, máy đo quang, máy tính bảng. Họ đã gộp `f699136` vào `master` trên máy cùng engine mới, nên `master` trên máy đi trước remote. Phiên đó báo `ContentWindow` ở đấy chỉ hiện kết quả máy đo quang và `NotebookPorts.GetVesselName` đã bỏ. Việc mới nên lấy `master` làm gốc; xem `git log origin/master..master` trước.
+## Phần của các phiên khác, đã có trong `master`
+- Đo đạc (phiên Gameplay): vạch chia trên bình, máy đo quang, máy tính bảng. `ContentWindow` chỉ hiện kết quả của máy đo quang, `NotebookPorts.GetVesselName` đã bỏ.
+- Engine: xem `docs/ENGINE_HANDOFF.md`.
+
+Việc mới lấy `master` làm gốc.
 
 ## Lưu ý khi làm việc
 - Mỗi thư mục dự án chỉ mở được một Unity. Editor đang mở thì chạy test ở worktree khác, và đừng gộp hay đổi nhánh ngay dưới nó.
