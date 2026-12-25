@@ -13,9 +13,12 @@ namespace com.ethnicthv.chemlab.engine.molecule
             return Molecule.Builder.Create(false);
         }
 
+        //Note: the latent heats are measured at the boiling point or near it, most of them from https://webbook.nist.gov. Oxygen,
+        // bromine, iodine, hydrogen and ammonia are from https://en.wikipedia.org/wiki/Enthalpy_of_vaporization. The one of acetic acid is
+        // small as its steam stays together in pairs. Without a value it is estimated, see Molecule.EstimateLatentHeat
         public static readonly Molecule Water = Builder().ID("water")
             .Structure(Formula.Deserialize("linear:HOH")).BoilingPoint(100.0F).Density(1000.0F)
-            .SpecificHeatCapacity(4160.0F).Tag(MoleculeTag.Solvent)
+            .SpecificHeatCapacity(4160.0F).LatentHeat(40650.0F).Tag(MoleculeTag.Solvent)
             .Build();
 
         public static readonly Molecule Proton = Builder().ID("proton")
@@ -56,7 +59,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public static readonly Molecule Hydrogen = Builder().ID("hydrogen")
             .Structure(Formula.Deserialize("linear:HH"))
-            .BoilingPointInKelvins(20.271f)
+            .BoilingPointInKelvins(20.271f).LatentHeat(899f)
             .UnsolvableGas()
             .Density(70.85f)
             .MolarHeatCapacity(28.84f)
@@ -66,25 +69,25 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public static readonly Molecule Oxygen = Builder().ID("oxygen")
             .Structure(Formula.Deserialize("linear:O=O"))
-            .BoilingPointInKelvins(90.19f).UnsolvableGas().Density(1141f).MolarHeatCapacity(29.4f)
+            .BoilingPointInKelvins(90.19f).LatentHeat(6820f).UnsolvableGas().Density(1141f).MolarHeatCapacity(29.4f)
             .Build();
 
         public static readonly Molecule Nitrogen = Builder().ID("nitrogen")
             .Structure(Formula.Deserialize("linear:N#N"))
-            .BoilingPointInKelvins(77.36f).UnsolvableGas().Density(807f).MolarHeatCapacity(29.1f)
+            .BoilingPointInKelvins(77.36f).LatentHeat(5600f).UnsolvableGas().Density(807f).MolarHeatCapacity(29.1f)
             .Build();
 
         //Note: its carbon has two electrons that no bond uses
         public static readonly Molecule CarbonMonoxide = Builder().ID("carbon_monoxide")
             .Structure(Formula.Deserialize("linear:C**=O"))
-            .BoilingPoint(-191.5f).UnsolvableGas().Density(789f).MolarHeatCapacity(29.1f)
+            .BoilingPoint(-191.5f).LatentHeat(6000f).UnsolvableGas().Density(789f).MolarHeatCapacity(29.1f)
             .Tag(MoleculeTag.AcutelyToxic)
             .Build();
 
         //Note: water would take some of it, but here it only comes from dry crystals
         public static readonly Molecule NitrousOxide = Builder().ID("nitrous_oxide")
             .Structure(Formula.Deserialize("linear:N^-1=N^1=O"))
-            .BoilingPoint(-88.5f).UnsolvableGas().Density(1223f).MolarHeatCapacity(38.6f)
+            .BoilingPoint(-88.5f).LatentHeat(16500f).UnsolvableGas().Density(1223f).MolarHeatCapacity(38.6f)
             .Build();
 
         public static readonly Molecule Chlorine = Builder().ID("chlorine")
@@ -110,17 +113,17 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public static readonly Molecule SulfurDioxide = Builder().ID("sulfur_dioxide")
             .Structure(Formula.Deserialize("linear:O=S=O"))
-            .BoilingPoint(-10f).Density(1435f).MolarHeatCapacity(39.9f).GasSolubility(1.4, -26.2)
+            .BoilingPoint(-10f).LatentHeat(24900f).Density(1435f).MolarHeatCapacity(39.9f).GasSolubility(1.4, -26.2)
             .Tag(MoleculeTag.AcutelyToxic).Tag(MoleculeTag.AcidRain).Tag(MoleculeTag.Smelly)
             .Build();
 
         public static readonly Molecule CarbonDioxide = Builder().ID("carbon_dioxide")
             .Structure(Formula.Deserialize("linear:O=C=O"))
-            .BoilingPoint(-78.5f).Density(1101f).MolarHeatCapacity(37.1f).GasSolubility(0.034, -19.75)
+            .BoilingPoint(-78.5f).LatentHeat(25200f).Density(1101f).MolarHeatCapacity(37.1f).GasSolubility(0.034, -19.75)
             .Build();
 
         public static readonly Molecule HydrochloricAcid = Builder().ID("hydrochloric_acid")
-            .Structure(Formula.Deserialize("linear:ClH")).BoilingPoint(-85.05f)
+            .Structure(Formula.Deserialize("linear:ClH")).BoilingPoint(-85.05f).LatentHeat(16200f)
             .Density(1490f).SpecificHeatCapacity(798.1f)
             .Tag(MoleculeTag.AcutelyToxic).Tag(MoleculeTag.OzoneDepleter)
             .Build();
@@ -152,7 +155,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public static readonly Molecule AceticAcid = Builder().ID("acetic_acid")
             .Structure(Formula.Deserialize("linear:CC(=O)OH"))
-            .BoilingPoint(118.5f).Density(1049f).MolarHeatCapacity(123.1f)
+            .BoilingPoint(118.5f).LatentHeat(23700f).Density(1049f).MolarHeatCapacity(123.1f)
             .Tag(MoleculeTag.Smelly).Tag(MoleculeTag.Smog)
             .Build();
 
@@ -169,7 +172,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule Ammonia = Builder()
             .ID("ammonia")
             .Structure(Formula.Deserialize("linear:N"))
-            .BoilingPoint(-33.34f)
+            .BoilingPoint(-33.34f).LatentHeat(23350f)
             .Density(900f) // Ammonium hydroxide has a density of ~0.9gcm^-3
             .MolarHeatCapacity(80f)
             .GasSolubility(28, -34)
@@ -183,7 +186,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public static readonly Molecule NitricAcid = Builder().ID("nitric_acid")
             .Structure(Formula.Deserialize("linear:HON^1(=O)O^-1"))
-            .BoilingPoint(83f).Density(1512f).MolarHeatCapacity(109.9f)
+            .BoilingPoint(83f).LatentHeat(38600f).Density(1512f).MolarHeatCapacity(109.9f)
             .Tag(MoleculeTag.AcutelyToxic).Tag(MoleculeTag.AcidRain)
             .Build();
 
@@ -193,7 +196,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public static readonly Molecule Bromine = Builder().ID("bromine")
             .Structure(Formula.Deserialize("linear:BrBr"))
-            .BoilingPoint(58.8f).Density(3102.8f).MolarHeatCapacity(75.7f)
+            .BoilingPoint(58.8f).LatentHeat(30000f).Density(3102.8f).MolarHeatCapacity(75.7f)
             .Color(unchecked((int)0xC08C2A0F)).GasColor(new Color(0.65f, 0.25f, 0.1f))
             .Tag(MoleculeTag.AcutelyToxic).Tag(MoleculeTag.OzoneDepleter)
             .Build();
@@ -210,7 +213,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
         //Note: it is never a crystal here, what does not dissolve is a dark liquid
         public static readonly Molecule Iodine = Builder().ID("iodine")
             .Structure(Formula.Deserialize("linear:II"))
-            .BoilingPoint(184.3f).Density(4930f).MolarHeatCapacity(54.4f)
+            .BoilingPoint(184.3f).LatentHeat(41600f).Density(4930f).MolarHeatCapacity(54.4f)
             .Color(unchecked((int)0xE08A3A10)).GasColor(new Color(0.55f, 0.2f, 0.65f))
             .Tag(MoleculeTag.AcutelyToxic)
             .Build();
@@ -263,7 +266,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .Structure(Formula.Deserialize("linear:IO^-1")).Build();
 
         public static readonly Molecule HydrogenSulfide = Builder().ID("hydrogen_sulfide")
-            .Structure(Formula.Deserialize("linear:S")).BoilingPoint(-60.3f).Density(949f).MolarHeatCapacity(34.2f)
+            .Structure(Formula.Deserialize("linear:S")).BoilingPoint(-60.3f).LatentHeat(19500f).Density(949f).MolarHeatCapacity(34.2f)
             .GasSolubility(0.1, -19.1).Tag(MoleculeTag.AcutelyToxic).Tag(MoleculeTag.Smelly).Build();
 
         public static readonly Molecule Hydrogensulfide = Builder().ID("hydrogensulfide")
@@ -333,13 +336,13 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public static readonly Molecule Benzene = Builder().ID("benzene")
             .Structure(Formula.Deserialize("benzene:"))
-            .BoilingPoint(80.1f).Density(876.5f).MolarHeatCapacity(134.8f)
+            .BoilingPoint(80.1f).LatentHeat(30720f).Density(876.5f).MolarHeatCapacity(134.8f)
             .Tag(MoleculeTag.AcutelyToxic).Tag(MoleculeTag.Solvent).Tag(MoleculeTag.Smelly)
             .Build();
 
         public static readonly Molecule Toluene = Builder().ID("toluene")
             .Structure(Formula.Deserialize("benzene:C"))
-            .BoilingPoint(110.6f).Density(866.9f).MolarHeatCapacity(157.3f)
+            .BoilingPoint(110.6f).LatentHeat(33180f).Density(866.9f).MolarHeatCapacity(157.3f)
             .Tag(MoleculeTag.Solvent).Tag(MoleculeTag.Smelly)
             .Build();
 
@@ -369,7 +372,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public static readonly Molecule Glycerol = Builder().ID("glycerol")
             .Structure(Formula.Deserialize("linear:OCC(O)CO"))
-            .BoilingPoint(290f).Density(1261f).MolarHeatCapacity(219f).Build();
+            .BoilingPoint(290f).LatentHeat(78500f).Density(1261f).MolarHeatCapacity(219f).Build();
 
         public static readonly Molecule Acetaldehyde = Builder().ID("acetaldehyde")
             .Structure(Formula.Deserialize("linear:CC=O"))
@@ -393,11 +396,11 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public static readonly Molecule Ethylene = Builder().ID("ethylene")
             .Structure(Formula.Deserialize("linear:C=C"))
-            .BoilingPoint(-103.7f).Density(568f).Build();
+            .BoilingPoint(-103.7f).LatentHeat(13540f).Density(568f).Build();
 
         public static readonly Molecule Acetylene = Builder().ID("acetylene")
             .Structure(Formula.Deserialize("linear:C#C"))
-            .BoilingPoint(-84.7f).Density(613f).Build();
+            .BoilingPoint(-84.7f).LatentHeat(16800f).Density(613f).Build();
 
         public static readonly Molecule Bromoethane = Builder().ID("bromoethane")
             .Structure(Formula.Deserialize("linear:CCBr"))
@@ -417,7 +420,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public static readonly Molecule Acetamide = Builder().ID("acetamide")
             .Structure(Formula.Deserialize("linear:CC(=O)N"))
-            .BoilingPoint(221.2f).Density(1159f).MolarHeatCapacity(91.3f).Build();
+            .BoilingPoint(221.2f).LatentHeat(63800f).Density(1159f).MolarHeatCapacity(91.3f).Build();
 
         public static readonly Molecule SalicylicAcid = Builder().ID("salicylic_acid")
             .Structure(Formula.Deserialize("benzene:C(=O)OH,OH"))
@@ -433,7 +436,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public static readonly Molecule Phenol = Builder().ID("phenol")
             .Structure(Formula.Deserialize("benzene:OH"))
-            .BoilingPoint(181.7f).Density(1070f).MolarHeatCapacity(220.9f)
+            .BoilingPoint(181.7f).LatentHeat(46800f).Density(1070f).MolarHeatCapacity(220.9f)
             .Tag(MoleculeTag.AcutelyToxic).Tag(MoleculeTag.Smelly)
             .Build();
 
@@ -442,7 +445,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public static readonly Molecule Aniline = Builder().ID("aniline")
             .Structure(Formula.Deserialize("benzene:N"))
-            .BoilingPoint(184.1f).Density(1021.7f).MolarHeatCapacity(191.9f)
+            .BoilingPoint(184.1f).LatentHeat(42440f).Density(1021.7f).MolarHeatCapacity(191.9f)
             .Tag(MoleculeTag.AcutelyToxic).Tag(MoleculeTag.Smelly)
             .Build();
 
@@ -452,7 +455,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
         // The numbers of these are from Wikipedia: 2-Naphthol, Sudan I and Solvent Yellow 7
         public static readonly Molecule Naphthol = Builder().ID("2_naphthol")
             .Structure(Formula.Deserialize("linear:OC1=CC=C2C=CC=CC2=C1"))
-            .BoilingPoint(285f).Density(1280f).Build();
+            .BoilingPoint(285f).LatentHeat(61800f).Density(1280f).Build();
 
         public static readonly Molecule Naphtholate = Builder().ID("2_naphtholate")
             .Structure(Formula.Deserialize("linear:O^-1C1=CC=C2C=CC=CC2=C1")).Build();
@@ -466,17 +469,17 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public static readonly Molecule Chlorobenzene = Builder().ID("chlorobenzene")
             .Structure(Formula.Deserialize("benzene:Cl"))
-            .BoilingPoint(131.7f).Density(1106f).MolarHeatCapacity(150.1f)
+            .BoilingPoint(131.7f).LatentHeat(35190f).Density(1106f).MolarHeatCapacity(150.1f)
             .Tag(MoleculeTag.Smelly).Build();
 
         public static readonly Molecule Iodobenzene = Builder().ID("iodobenzene")
             .Structure(Formula.Deserialize("benzene:I"))
-            .BoilingPoint(188.4f).Density(1831f).MolarHeatCapacity(158.7f)
+            .BoilingPoint(188.4f).LatentHeat(41100f).Density(1831f).MolarHeatCapacity(158.7f)
             .Tag(MoleculeTag.Smelly).Build();
 
         public static readonly Molecule Propylamine = Builder().ID("propylamine")
             .Structure(Formula.Deserialize("linear:CCCN"))
-            .BoilingPoint(47.8f).Density(717f).MolarHeatCapacity(162.5f)
+            .BoilingPoint(47.8f).LatentHeat(29550f).Density(717f).MolarHeatCapacity(162.5f)
             .Tag(MoleculeTag.Smelly).Build();
 
         public static readonly Molecule Propylammonium = Builder().ID("propylammonium")
@@ -484,7 +487,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public static readonly Molecule Propanol = Builder().ID("1_propanol")
             .Structure(Formula.Deserialize("linear:CCCO"))
-            .BoilingPoint(97.2f).Density(803f).MolarHeatCapacity(144f).Build();
+            .BoilingPoint(97.2f).LatentHeat(41440f).Density(803f).MolarHeatCapacity(144f).Build();
 
         // It nearly does not dissolve in water, also not in a base
         public static readonly Molecule SudanI = Builder().ID("sudan_i")
@@ -837,7 +840,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .Color(unchecked((int)0xFFF2E03C)).Tag(MoleculeTag.Smelly).Build();
 
         public static readonly Molecule Chloroform = Builder().ID("chloroform")
-            .Structure(Formula.Deserialize("linear:ClC(Cl)Cl")).BoilingPoint(61.2f).Density(1489f).MolarHeatCapacity(114f)
+            .Structure(Formula.Deserialize("linear:ClC(Cl)Cl")).BoilingPoint(61.2f).LatentHeat(29240f).Density(1489f).MolarHeatCapacity(114f)
             .Tag(MoleculeTag.Smelly).Build();
 
         // Oxides

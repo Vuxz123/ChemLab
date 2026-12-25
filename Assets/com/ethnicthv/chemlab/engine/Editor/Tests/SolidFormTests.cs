@@ -55,7 +55,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         {
             float After(SolidForm form, float seconds)
             {
-                var bottle = new Bottle((Molecules.Copper2Ion, 0.1f), (Molecules.Sulfate, 0.1f));
+                var bottle = new Bottle((Molecules.Copper2Ion, 0.1f), (Molecules.Sulfate, 0.1f)) { Stirring = 0 };
                 bottle.Mixture.AddSolid(Molecules.Zinc, 0.05f, form);
                 var surface = bottle.Mixture.GetSurface(Molecules.Zinc);
                 return (float)(bottle.Wait(seconds).Moles(Molecules.Copper) / surface / seconds);

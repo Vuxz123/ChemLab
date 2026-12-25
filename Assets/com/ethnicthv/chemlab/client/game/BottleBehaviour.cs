@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game;
+using com.ethnicthv.chemlab.client.core.game.hand;
 using com.ethnicthv.chemlab.client.game.effect;
 using com.ethnicthv.chemlab.client.game.reaction;
 using com.ethnicthv.chemlab.client.ui;
@@ -27,6 +28,22 @@ namespace com.ethnicthv.chemlab.client.game
         [SerializeField] private Vessel vessel;
         [Tooltip("A tap lets out the lower layer first, and no solid is left behind in the vessel")]
         [SerializeField] private bool emptiesFromBelow;
+        [Tooltip("How many atmospheres more inside than outside break it. 0 if no stopper fits")]
+        [SerializeField] private float strength;
+
+        // In cm². The inside of a tube of 5 mm, and the widest mouth that a stopper fits
+        private const float TubeOpening = 0.2f;
+        private const float WidestOpening = 25;
+
+        // More pressure than this pushes a gas tube off, in atmospheres. Estimated
+        private const float TubeHold = 0.5f;
+
+        // In atmospheres
+        private const float SmallestOverpressure = 0.005f;
+
+        // Of the size, there is always some room for the gas
+        private const float SmallestRoom = 0.02f;
+        private const float BurstStrength = 2.5f;
 
         // Of the size, this stays with the solids on the bottom when the liquid is poured out
         private const float Residue = 0.005f;
@@ -47,6 +64,17 @@ namespace com.ethnicthv.chemlab.client.game
         // In liters. More of it at once stirs up what is in the vessel
         private const float GentlePour = 0.001f;
 
+        // How much each of them stirs, from 0 to 1. Estimated
+        private const float StirringByHand = 1;
+        private const float StirringByPouring = 0.6f;
+        private const float StirringBySolids = 0.2f;
+
+        // Bubbles already stir the metal that they come from, and the engine counts that
+        private const float MostStirringByBubbles = 0.5f;
+
+        // The liquid comes to rest, in seconds of the laboratory. Estimated
+        private const float StirringDuration = 8;
+
         private const float SecondsPerTick = TickClock.SecondsPerTick;
         private const float ColorChange = 0.2f;
 
@@ -64,9 +92,11 @@ namespace com.ethnicthv.chemlab.client.game
         private Underlayer.Simulation _simulateLayer;
         private float _stepSeconds;
         private float _litersInStep;
+        private float _stirring;
         private bool _hasReacted;
 
         private float _environmentTemperature;
+        private float _opening;
         private float _liquidFill;
         private float _sedimentFill;
         private Color _sedimentColor;
@@ -83,6 +113,9 @@ namespace com.ethnicthv.chemlab.client.game
         private float _celsius;
 
         private readonly BottleGas _gas = new();
+        private readonly GasPressure _pressure = new();
+        private readonly SolidForms _forms = new();
+        private Stopper _stopper;
         private GasFlow _flow;
         private GasFlow _ledFlow;
         private readonly Sedimentation _sediment = new();
@@ -115,9 +148,23 @@ namespace com.ethnicthv.chemlab.client.game
         /// <summary> The heavy liquid that was poured in gently and lies under the rest, null if there is none </summary>
         public Underlayer Underlayer => _underlayer;
 
+        /// <summary> Of the gas inside, in atmospheres. 1 is as much as outside </summary>
+        public float Pressure => (float)_pressure.Pressure;
+
+        public bool IsClosed => _pressure.IsClosed;
+
+        /// <summary> Solids without any liquid </summary>
+        public bool IsDry => !IsEmpty() && _contents.GetMixtureComposition().Count == 0;
+
+        private bool _canBeClosed => strength > 0 && vessel.GetOpening(maxVolume) <= WidestOpening;
+
+        private float _gasRoom => Mathf.Max(maxVolume / Vessel.FullPart - (IsEmpty() ? 0 : GetVolume()), SmallestRoom * maxVolume);
+
         private void Awake()
         {
+            _stopper = new Stopper(vessel);
             _flow = new GasFlow(maxVolume);
+            _opening = vessel.GetOpening(maxVolume);
             _ledFlow = new GasFlow(maxVolume);
             _display = new ReactionDisplay(vessel);
             _gasTubeDisplay = new GasTubeDisplay(transform);
@@ -157,7 +204,7 @@ namespace com.ethnicthv.chemlab.client.game
             }
 
             var flow = _ledFlow.LitersPerSecond > _flow.LitersPerSecond ? _ledFlow : _flow;
-            _display.ShowGas(flow, _liquidFill, maxVolume, _celsius, _gasTube.IsConnected);
+            _display.ShowGas(flow, _liquidFill, maxVolume, _celsius, _gasTube.IsConnected || IsClosed);
             _display.ShowFlakes(_liquidFill, _flakes, _flakeColor);
         }
 
@@ -166,6 +213,8 @@ namespace com.ethnicthv.chemlab.client.game
         {
             if (_gasTube.IsConnected) _gasTubeDisplay.Show(vessel.TubeMaterial, vessel.Mouth, _gasReceiver);
             else _gasTubeDisplay.Hide();
+            //Note: not during a tick, as a vessel that bursts leaves the list of the ticks
+            CheckPressure();
         }
 
         private void LeadGasTo(IGasReceiver other)
@@ -174,11 +223,84 @@ namespace com.ethnicthv.chemlab.client.game
             _gasTube.LeadTo(other.GasTube);
         }
 
+        private void DetachTube()
+        {
+            _gasTube.Detach();
+            FreeGas();
+        }
+
+        /// <summary> Put a stopper on, so that no gas gets out </summary>
+        public void Close()
+        {
+            _gas.Clear();
+            _pressure.Close(_gasRoom, IsEmpty() ? Environment.Instance.Temperature : _contents.GetTemperature());
+            _stopper.PutOn();
+        }
+
+        public void Open()
+        {
+            FreeGas();
+            _stopper.TakeOff();
+        }
+
+        private void FreeGas()
+        {
+            var gas = _pressure.Open(out var volume);
+            if (gas != null) _gas.Add(gas, volume);
+        }
+
+        /// <summary> The weakest part gives way: the tube, a loose stopper, or the glass </summary>
+        private void CheckPressure()
+        {
+            var over = (float)_pressure.Overpressure;
+            if (IsClosed)
+            {
+                var most = _stopper.IsTied ? strength : Mathf.Min(Stopper.Hold, strength);
+                _stopper.Show(over, most);
+                if (over <= most) return;
+                if (_stopper.IsTied || strength < Stopper.Hold)
+                {
+                    Burst();
+                    return;
+                }
+
+                FreeGas();
+                _stopper.FlyAway();
+            }
+            else if (_gasTube.IsConnected && over > TubeHold)
+            {
+                LabSound.Play(EffectAssets.Instance.pop, vessel.Mouth, 0.7f);
+                DetachTube();
+            }
+        }
+
+        /// <summary> The glass breaks, and everything in it is lost </summary>
+        private void Burst()
+        {
+            var tool = GetMainTransform();
+            var bottom = vessel.transform.TransformPoint(Vector3.up * vessel.Shape.Bottom);
+            var room = new Bounds((bottom + vessel.Mouth) / 2, 2 * vessel.MouthRadius * Vector3.one);
+            room.Encapsulate(bottom);
+            room.Encapsulate(vessel.Mouth);
+            GlassBurst.Show(vessel.TubeMaterial, room, _liquidFill > 0 ? _liquidColor : Color.clear, BurstStrength);
+            var slot = ToolSlot.FindOf(tool);
+            //Note: so the heater knows that it is gone
+            if (slot != null) slot.Release();
+            tool.gameObject.SetActive(false);
+            Destroy(tool.gameObject);
+        }
+
         /// <summary>
         /// The gas bubbles through the liquid. What does not dissolve is released with the next tick.
         /// </summary>
         private void ReceiveGas(Mixture gas, float gasVolume)
         {
+            if (IsClosed && IsEmpty())
+            {
+                _pressure.Step(gas, gasVolume, SecondsPerTick, _gasRoom, _environmentTemperature, 0, out _, out _);
+                return;
+            }
+
             //Note: steam becomes water, so there must be some room left
             if (IsEmpty() || GetVolume() >= maxVolume)
             {
@@ -252,8 +374,16 @@ namespace com.ethnicthv.chemlab.client.game
             //Note: what is in it has to be measured, no option tells it
             var options = new List<(string name, Action onClick)>();
 
-            if (_sediment.LyingPart > 0 || Layers != null || _underlayer != null) options.Add(("Stir up", Stir));
-            if (_gasTube.IsConnected) options.Add(("Remove gas tube", _gasTube.Detach));
+            if (!IsEmpty() && !IsDry) options.Add(("Stir", () => Stir(StirringByHand)));
+            if (_gasTube.IsConnected) options.Add(("Remove gas tube", DetachTube));
+            else if (!IsClosed && _canBeClosed) options.Add(("Put a stopper on", Close));
+            if (IsClosed)
+            {
+                options.Add(("Take the stopper off", Open));
+                options.Add((_stopper.IsTied ? "Untie the stopper" : "Tie the stopper down", () => _stopper.IsTied = !_stopper.IsTied));
+            }
+
+            if (IsDry && !IsClosed) options.Add(("Empty it", Clear));
 
             _pluggable.ForEachPlugin(plugin =>
             {
@@ -302,6 +432,7 @@ namespace com.ethnicthv.chemlab.client.game
             if (other == null) return null;
 
             var options = new List<(string name, Action onClick)>();
+            if (IsClosed) return options;
             if (other.GetComponentInParent<IGasReceiver>() is { } receiver && _gasTube.CanLeadTo(receiver.GasTube))
                 options.Add(("Lead gas into", () => LeadGasTo(receiver)));
 
@@ -323,7 +454,8 @@ namespace com.ethnicthv.chemlab.client.game
 
         public float GetMaxVolume()
         {
-            return maxVolume;
+            //Note: nothing goes through a stopper, so it is as if it was full
+            return IsClosed ? GetVolume() : maxVolume;
         }
 
         public float GetVolume()
@@ -380,11 +512,15 @@ namespace com.ethnicthv.chemlab.client.game
         public void SetMixture(Mixture mixture)
         {
             (_contents, _underlayer, _everything) = (mixture, null, null);
-            Stir();
+            Stir(StirringByPouring);
         }
 
-        private void Stir()
+        /// <summary> How much the liquid moves now, from 0 to 1 </summary>
+        public float Stirring => Mathf.Max(_stirring, MostStirringByBubbles * GetBubbles());
+
+        private void Stir(float strength)
         {
+            _stirring = Mathf.Max(_stirring, strength);
             MixUnderlayer();
             _sediment.Stir();
             _layers.Stir();
@@ -411,6 +547,7 @@ namespace com.ethnicthv.chemlab.client.game
 
         public float GetPourableVolume()
         {
+            if (IsClosed || IsDry) return 0;
             if (_underlayer != null) return emptiesFromBelow ? _underlayer.LowerVolume : _volume;
             if (Layers is { } layers) return emptiesFromBelow ? layers.LowerVolume : layers.UpperVolume;
             if (emptiesFromBelow) return _volume;
@@ -491,20 +628,45 @@ namespace com.ethnicthv.chemlab.client.game
             var taken = solid == null
                 ? 0
                 : _contents.TakeSolid(solid, grams / solid.GetMass() / _volume) * _volume * solid.GetMass();
+            if (IsDry) ShrinkDry(solid, taken);
             water = Mathf.Min(Wetness * taken, 1000 * GetPourableVolume());
             if (water > 0) TakeVolume(water / 1000);
             return taken;
         }
 
+        //Note: without a liquid, the volume is the one of the solids
+        private void ShrinkDry(Molecule solid, float grams)
+        {
+            var rest = _volume - grams / solid.GetMass() / solid.GetPureConcentration();
+            if (rest <= 0 || !_contents.HasSolids())
+            {
+                Clear();
+                return;
+            }
+
+            _contents.ScaleSolids(_volume / rest);
+            _volume = rest;
+        }
+
+        public SolidForm GetForm()
+        {
+            return _forms.Get(FindSolid());
+        }
+
         public bool CanReceive(Molecule solid, out string problem)
         {
-            problem = IsEmpty() ? "There is no liquid in it" : null;
+            problem = IsClosed ? "There is a stopper on it" : IsFullOfSolids() ? "It is full" : null;
             return problem == null;
         }
 
-        public void Receive(Molecule solid, float moles, float water)
+        private bool IsFullOfSolids()
         {
-            AddSolidMolecule(solid, moles);
+            return (IsEmpty() || IsDry) && _volume >= maxVolume;
+        }
+
+        public void Receive(Molecule solid, float moles, float water, SolidForm form)
+        {
+            AddSolidMolecule(solid, moles, form);
         }
 
         public void SetMixtureAndVolume(Mixture mixture, float volume)
@@ -525,6 +687,7 @@ namespace com.ethnicthv.chemlab.client.game
 
         public void Clear()
         {
+            _forms.Clear();
             SetMixtureAndVolume(null, 0);
         }
 
@@ -553,7 +716,7 @@ namespace com.ethnicthv.chemlab.client.game
             for (var i = 0; i < steps; i++) SimulateStep(seconds, SecondsPerTick / steps);
 
             if (_underlayer != null && IsStirred()) MixUnderlayer();
-            _liquidFill = IsEmpty() ? 0 : GetVolume() / maxVolume;
+            _liquidFill = IsEmpty() || IsDry ? 0 : GetVolume() / maxVolume;
             _ledFlow.Add(_ledGas, _ledVolume, SecondsPerTick);
             _ledGas = null;
             FindSediment();
@@ -582,6 +745,14 @@ namespace com.ethnicthv.chemlab.client.game
             var releasedVolume = 0f;
             _everything = null;
             (_stepSeconds, _litersInStep) = (seconds, GetVolume());
+            var stirring = Stirring;
+            _stirring *= Mathf.Exp(-seconds / StirringDuration);
+            if (_contents != null)
+            {
+                _contents.Stirring = stirring;
+                SetPressure(_contents);
+            }
+
             if (_contents != null && _underlayer != null)
             {
                 var risen = _underlayer.Simulate(_simulateLayer ??= SimulateLiquid, out var risenVolume);
@@ -590,15 +761,11 @@ namespace com.ethnicthv.chemlab.client.game
 
             if (_contents != null)
             {
-                //Note: with a tube, the bottle is closed
-                if (!_gasTube.IsConnected) _contents.LoseGas(seconds);
+                //Note: with a tube, the bottle is closed too
+                if (!_gasTube.IsConnected && !IsClosed) _contents.LoseGas(seconds);
                 var gas = SimulateLiquid(_contents, ref _volume, out var gasVolume, _underlayer == null);
-                if (_hasReacted)
-                {
-                    if (_gasTube.IsConnected) _gasTube.Put(gas, gasVolume);
-                    else _gas.Collect(gas, gasVolume);
-                    (released, releasedVolume) = (gas, gasVolume);
-                }
+                if (_hasReacted) (released, releasedVolume) = (gas, gasVolume);
+                LetGasOut(released, releasedVolume, seconds);
             }
 
             if (_underlayer != null)
@@ -608,6 +775,23 @@ namespace com.ethnicthv.chemlab.client.game
             }
 
             _flow.Add(released, releasedVolume, shownSeconds);
+        }
+
+        //Note: a new pressure wakes up a liquid that is at rest, so small changes are left out
+        private void SetPressure(Mixture liquid)
+        {
+            var pressure = Pressure < 1 + SmallestOverpressure && !IsClosed ? 1 : Pressure;
+            if (pressure == 1 || Mathf.Abs(liquid.Pressure - pressure) > SmallestOverpressure) liquid.Pressure = pressure;
+        }
+
+        private void LetGasOut(Mixture gas, float gasVolume, float seconds)
+        {
+            var kelvins = _contents.GetTemperature();
+            var opening = _gasTube.IsConnected ? TubeOpening : _opening;
+            _pressure.Step(gas, gasVolume, seconds, _gasRoom, kelvins, opening, out var free, out var freeVolume);
+            if (IsClosed && _pressure.Condense(_gasRoom, kelvins, out var drops) is { } liquid) _contents.AddGas(liquid, drops, _volume);
+            if (_gasTube.IsConnected) _gasTube.Put(free, freeVolume);
+            else if (free != null || _hasReacted && !IsClosed) _gas.Collect(free, freeVolume);
         }
 
         /// <summary>
@@ -633,6 +817,9 @@ namespace com.ethnicthv.chemlab.client.game
                 liquid.DisturbEquilibrium();
             }
 
+            SetPressure(liquid);
+            //Note: layers are only there as long as nothing stirs them
+            if (_underlayer != null) liquid.Stirring = 0;
             liquid.Journal = Reactions.Journal;
             liquid.Tick(out _hasReacted, _stepSeconds);
             // Note: remove Gas from the mixture
@@ -648,8 +835,13 @@ namespace com.ethnicthv.chemlab.client.game
 
         private bool IsStirred()
         {
+            return GetBubbles() > StirringBubbles;
+        }
+
+        private float GetBubbles()
+        {
             var strongest = Mathf.Max(_flow.LitersPerSecond, _ledFlow.LitersPerSecond);
-            return ReactionDisplay.GetStrength(strongest, maxVolume) > StirringBubbles;
+            return ReactionDisplay.GetStrength(strongest, maxVolume);
         }
 
         private void FindSediment()
@@ -709,15 +901,26 @@ namespace com.ethnicthv.chemlab.client.game
                 return;
             }
 
-            if (IsEmpty())
+            _forms.Set(solidMolecule, form);
+            if (IsEmpty() || IsDry)
             {
-                this.LogWarning("Cannot add solid to an empty bottle");
+                AddDry(solidMolecule, moles, form);
                 return;
             }
 
             MixUnderlayer();
             _contents.AddSolid(solidMolecule, moles / _volume, form);
+            _stirring = Mathf.Max(_stirring, StirringBySolids);
             _sediment.Stir();
+        }
+
+        private void AddDry(Molecule solid, float moles, SolidForm form)
+        {
+            var added = Mixture.CreateMixture();
+            added.AddSolid(solid, solid.GetPureConcentration(), form);
+            var volume = moles / solid.GetPureConcentration();
+            if (!IsEmpty()) (added, volume) = Mixture.Mix(new Dictionary<Mixture, float> { { _contents, _volume }, { added, volume } });
+            SetMixtureAndVolume(added, volume);
         }
 
         public void RemoveSolidMolecule(Molecule solidMolecule)

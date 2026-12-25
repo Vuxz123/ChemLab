@@ -23,7 +23,16 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// <returns> null if everything is mixed </returns>
         public LiquidLayers FindLayers(float volume)
         {
-            double water = 0, organic = 0;
+            return TryFindOil(out var organic, out var total) ? Split(organic, total, volume) : null;
+        }
+
+        /// <param name="organic"> The volume of the organic layer in a liter of this </param>
+        /// <param name="total"> The one of both layers </param>
+        /// <returns> false if everything is mixed </returns>
+        private bool TryFindOil(out double organic, out double total)
+        {
+            var water = 0.0;
+            organic = total = 0;
             var hasSolvent = false;
             foreach (var (molecule, moles) in _mixtureComposition)
             {
@@ -34,9 +43,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 hasSolvent |= partition >= SmallestPartition;
             }
 
-            if (!hasSolvent || water <= 0) return null;
+            if (!hasSolvent || water <= 0) return false;
 
-            var total = water + organic;
+            total = water + organic;
             for (var i = 0; i < LayerSteps; i++)
             {
                 var next = 0.0;
@@ -44,12 +53,11 @@ namespace com.ethnicthv.chemlab.engine.mixture
                     next += moles / molecule.GetPureConcentration() * GetOrganicPart(molecule, organic, total - organic);
                 var change = Math.Abs(next - organic);
                 organic = next;
-                if (organic < SmallestLayer * total) return null;
+                if (organic < SmallestLayer * total) return false;
                 if (change < LayerPrecision * total) break;
             }
 
-            if (total - organic < SmallestLayer * total || GetPartition(organic, total) < SmallestPartition) return null;
-            return Split(organic, total, volume);
+            return total - organic >= SmallestLayer * total && GetPartition(organic, total) >= SmallestPartition;
         }
 
         private static double GetOrganicPart(Molecule molecule, double organic, double water)
@@ -75,7 +83,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         private LiquidLayers Split(double organic, double total, float volume)
         {
-            var (oil, water) = (new Mixture { _temperature = _temperature }, new Mixture { _temperature = _temperature });
+            var (oil, water) = (new Mixture { _temperature = _temperature, _pressure = _pressure },
+                new Mixture { _temperature = _temperature, _pressure = _pressure });
             var (oilVolume, waterVolume) = ((float)(volume * organic / total), (float)(volume * (1 - organic / total)));
             double oilMass = 0, waterMass = 0;
             foreach (var (molecule, moles) in _mixtureComposition)

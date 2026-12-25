@@ -241,6 +241,8 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
             var givesHydrogen = taker == RedoxCouple.Hydrogen;
             if (giver.IsPassiveMetal)
                 return mixture => (givesHydrogen ? GetHydrogenSlowing(mixture) : 1) * GetPassiveSlowing(mixture);
+            var waiting = MetalSpeed.GetSlowing(taker, giver);
+            if (waiting != null) return mixture => GetHydrogenSlowing(mixture) * waiting(mixture);
             return givesHydrogen ? GetHydrogenSlowing : null;
         }
 

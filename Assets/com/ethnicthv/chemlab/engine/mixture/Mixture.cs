@@ -102,6 +102,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var copy = new Mixture
             {
                 _temperature = _temperature,
+                _pressure = _pressure,
                 _equilibrium = _equilibrium,
                 _boiling = _boiling,
                 _nextHigherBoilingPoint = _nextHigherBoilingPoint,
@@ -140,7 +141,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             _temperature = temperature;
             foreach (var molecule in _mixtureComposition.Keys)
             {
-                if (molecule.GetBoilingPoint() < temperature)
+                if (GetBoilingPoint(molecule) < temperature)
                 {
                     _states[molecule] = 1.0F;
                 }
@@ -231,6 +232,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                     composition2Mutate, _states,
                     _novelMolecules,
                     out _);
+                _states[molecule] = GetBoilingPoint(molecule) < _temperature ? 1 : 0;
                 OnMoleculesChanged();
                 return;
             }
@@ -256,6 +258,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             var isSolid = molecule.IsSolid();
             if (isSolid) ChangePieces(molecule, GetMoles(molecule), moles, form);
             isMutating = false;
+            var isNew = !isSolid && !_mixtureComposition.ContainsKey(molecule);
             
             var t = Util.AddMoles(molecule, moles, _temperature,
                 _moleculesToRemove,
@@ -263,9 +266,13 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 ref isMutating);
             if (isMutating) OnMoleculesChanged();
             
-            if (molecule.GetBoilingPoint() < _temperature)
+            if (GetBoilingPoint(molecule) < _temperature)
             {
                 _states[molecule] = 1.0F;
+            }
+            else if (isNew)
+            {
+                _states[molecule] = 0.0F;
             }
 
             return t;

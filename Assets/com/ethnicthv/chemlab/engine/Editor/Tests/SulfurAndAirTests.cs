@@ -15,6 +15,7 @@ namespace com.ethnicthv.chemlab.engine.tests
         /// <summary> With air above the water </summary>
         private static Bottle Open(Bottle bottle, float seconds, float step)
         {
+            bottle.Stirring = 0;
             for (var i = 0; i < seconds / step; i++)
             {
                 bottle.Mixture.LoseGas(step);

@@ -321,7 +321,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
                 if (!_hasForcedLatentHeat)
                 {
-                    _molecule._latentHeat = 20000.0F;
+                    _molecule._latentHeat = _molecule.EstimateLatentHeat();
                 }
 
                 var dyeColor = DyeColors.Find(_molecule);

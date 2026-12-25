@@ -23,6 +23,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         // For each of the reactions of the check, in seconds. See SmallestStep
         private double[] _reactionWaiting;
+        private double[] _reactionSpeeds;
         private List<IReactingReaction> _slowReactions;
 
         private ContentCheck _check;
@@ -174,17 +175,24 @@ namespace com.ethnicthv.chemlab.engine.mixture
             {
                 _slowReactions = _check.Reactions;
                 _reactionWaiting = new double[_slowReactions.Count];
+                _reactionSpeeds = new double[_slowReactions.Count];
             }
 
+            UpdateOil(seconds);
+            for (var i = 0; i < _slowReactions.Count; i++)
+            {
+                //Note: all Reactions need their Item catalysts
+                _reactionSpeeds[i] = HasAll(_slowReactions[i].GetSolidReactantsAndCatalysts()) ? CalculateReactionRate(_slowReactions[i], 1) : 0;
+            }
+
+            LimitByLayers(_slowReactions, _reactionSpeeds);
             var isWaiting = false;
             for (var i = 0; i < _slowReactions.Count; i++)
             {
                 var possibleReaction = _slowReactions[i];
-                if (!HasAll(possibleReaction.GetSolidReactantsAndCatalysts()))
-                    continue; // Check all Reactions have the necessary Item catalysts
-
                 //Note: a slow reaction waits until it changes enough to be noticed, or it would never happen
-                double speed = CalculateReactionRate(possibleReaction, 1);
+                var speed = _reactionSpeeds[i];
+                if (speed <= 0) continue;
                 var smallest = GetSmallestStep(possibleReaction);
                 if (speed * LongestWait < smallest) continue;
                 _reactionWaiting[i] += seconds;
@@ -237,9 +245,8 @@ namespace com.ethnicthv.chemlab.engine.mixture
             RunAcids();
             RunComplexes();
             RunWaterReactions(seconds);
-            var saltPart = 1 - Math.Pow(SaltRest, seconds / TickClock.SecondsPerTick);
-            RunSalts(saltPart);
-            RunFastReactions(saltPart);
+            RunSalts(seconds);
+            RunFastReactions(seconds);
             DissolveGases();
 
             // Check now if we have actually reached equilibrium or if that was a false assumption at the start

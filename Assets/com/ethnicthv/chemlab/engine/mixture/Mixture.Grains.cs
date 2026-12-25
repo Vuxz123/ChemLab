@@ -10,9 +10,6 @@ namespace com.ethnicthv.chemlab.engine.mixture
         // In cm. A surface without any thickness would be endless
         private const double SmallestPiece = 0.0000001;
 
-        // Of water that nobody stirs, in cm. Calculated from how fast an acid gets to magnesium, see MetalSpeed
-        private const double StillLayer = 0.028;
-
         // A solid that is not in the list is a powder. For a mole, so there is nothing to change when the volume does
         private Dictionary<Molecule, Pieces> _pieces;
 
@@ -53,12 +50,17 @@ namespace com.ethnicthv.chemlab.engine.mixture
 
         /// <summary>
         /// How easily something that is dissolved gets to the surface, compared to the speed at which it moves. In 1/cm: it
-        /// gets to small grains from all sides, and has to go through the still water at large pieces.
+        /// gets to small grains from all sides, and has to go through the still water at large pieces. Stirring makes that thinner.
         /// </summary>
         internal double GetReach(Molecule solid)
         {
-            var diameter = 6 * SolidForm.GetMolarVolume(solid) / GetPieces(solid).Surface;
-            return 1 / StillLayer + 2 / diameter;
+            return 1 / GetLayerWidth() + 2 / GetDiameter(solid);
+        }
+
+        /// <summary> Of a grain with this surface, in cm </summary>
+        private double GetDiameter(Molecule solid)
+        {
+            return 6 * SolidForm.GetMolarVolume(solid) / GetPieces(solid).Surface;
         }
 
         private Pieces GetPieces(Molecule solid)

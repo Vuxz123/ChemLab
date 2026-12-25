@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using com.ethnicthv.chemlab.engine.api.element;
+using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 
 namespace com.ethnicthv.chemlab.engine.reaction.generic
@@ -25,6 +26,10 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
             { Element.Iron, new MetalSpeed(8.7E-9, 42) },
             { Element.Aluminum, new MetalSpeed(2.4E-9, 47) }
         };
+
+        // The most that an acid gives magnesium, for a centimeter of the way: half of how fast protons move in water, 9.3E-5 cm² for a
+        // second. In a strong acid the bubbles already stir more than a rod does, so only a thin one gets faster by stirring
+        private const double AcidReach = 4.65E-8;
 
         // Estimated from the ones above: the other metals are faster the more energy the reaction gives
         private const double OtherAcidRate = 2E-9;
@@ -63,6 +68,21 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
             Rate = rate;
             ActivationEnergy = activationEnergy;
             Order = order;
+        }
+
+        /// <summary>
+        /// For magnesium, which waits for the acid: how many times slower it is than it was measured, less than 1 if it is stirred.
+        /// </summary>
+        /// <returns> null if the metal itself is slower than what gets to it </returns>
+        public static Func<Mixture, double> GetSlowing(RedoxCouple taker, RedoxCouple giver)
+        {
+            if (taker != RedoxCouple.Hydrogen || giver.Reduced != Molecules.Magnesium) return null;
+            var rate = InAcid[Element.Magnesium].Rate;
+            return mixture =>
+            {
+                var still = rate * mixture.GetMoles(Molecules.Proton);
+                return still <= 0 ? 1 : still / Math.Max(still, AcidReach * mixture.GetReachOfStirring());
+            };
         }
 
         /// <param name="giver"> The one of the metal </param>

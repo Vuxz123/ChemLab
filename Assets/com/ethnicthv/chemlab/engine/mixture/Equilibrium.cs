@@ -21,6 +21,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
         /// </summary>
         public readonly double Enthalpy;
 
+        // In atmospheres. Boiling water keeps none, but a reaction needs a number
+        private const double LeastGas = 0.001;
+
         private readonly Func<double, double> _getConstant;
 
         /// <param name="getConstant"> The equilibrium constant at a temperature in kelvins </param>
@@ -133,7 +136,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 parts[length++] = new Part(mixture.GetMoles(molecule), count, isHydroxide,
                     isHydroxide ? mixture.GetMoles(Molecules.Proton) / waterVolume : 0,
                     isHydroxide ? Mixture.GetWaterProduct(mixture.GetTemperature()) : 0,
-                    isGas, isGas ? molecule.GetGasSolubility(mixture.GetTemperature()) : 0);
+                    isGas, isGas ? molecule.GetGasSolubility(mixture.GetTemperature()) : 0, isGas ? GetMostGas(molecule, mixture) : 1);
             }
 
             return length;
@@ -146,21 +149,32 @@ namespace com.ethnicthv.chemlab.engine.mixture
             {
                 var concentration = part.GetConcentration(waterVolume, part.Count * moles);
                 //Note: compared to the gas above the water, as the energies are the ones of a gas
-                if (part.IsGas) concentration = GetGasPart(concentration, part.GasSolubility);
+                if (part.IsGas) concentration = GetGasPart(concentration, part.GasSolubility, part.MostGas);
                 for (var n = 0; n < part.Count; n++) product *= concentration;
             }
 
             return product;
         }
 
-        private static double GetGasPart(double concentration, double solubility)
+        private static double GetGasPart(double concentration, double solubility, double most)
         {
-            return concentration >= solubility ? 1 : concentration / solubility;
+            return concentration >= solubility * most ? most : concentration / solubility;
+        }
+
+        /// <returns> The pressure that the gas has when the water is full of it, in atmospheres </returns>
+        private static double GetMostGas(Molecule molecule, Mixture mixture)
+        {
+            var pressure = mixture.Pressure;
+            //Note: with more, the part of the steam is left out, as it would make a gas in nearly boiling water far too strong
+            if (pressure >= 1) return pressure;
+            var temperature = mixture.GetTemperature();
+            var open = molecule.GetGasSolubility(temperature);
+            return open <= 0 ? pressure : Math.Max(LeastGas, molecule.GetGasSolubility(temperature, pressure) / open);
         }
 
         public static bool IsGas(Molecule molecule, Mixture mixture)
         {
-            return molecule.GetBoilingPoint() < mixture.GetTemperature();
+            return mixture.GetBoilingPoint(molecule) < mixture.GetTemperature();
         }
 
         /// <summary> A Molecule of one side, as it is in the Mixture before the reaction </summary>
@@ -169,6 +183,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             public readonly int Count;
             public readonly bool IsGas;
             public readonly double GasSolubility;
+            public readonly double MostGas;
 
             private readonly double _moles;
             private readonly bool _isHydroxide;
@@ -178,8 +193,9 @@ namespace com.ethnicthv.chemlab.engine.mixture
             /// <param name="protons"> The concentration of the protons, only needed for hydroxide </param>
             /// <param name="waterProduct"> See <see cref="Mixture.GetWaterProduct"/>, only needed for hydroxide </param>
             public Part(double moles, int count, bool isHydroxide, double protons, double waterProduct,
-                bool isGas, double gasSolubility)
+                bool isGas, double gasSolubility, double mostGas)
             {
+                MostGas = mostGas;
                 _moles = moles;
                 Count = count;
                 _isHydroxide = isHydroxide;

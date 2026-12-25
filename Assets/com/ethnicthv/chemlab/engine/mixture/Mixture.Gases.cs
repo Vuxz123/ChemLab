@@ -24,6 +24,11 @@ namespace com.ethnicthv.chemlab.engine.mixture
         // Compared to the pure gas. The air has this much carbon dioxide, and less of the others
         private const double AirPart = 0.0004;
 
+        private double GetSurfaceSpeed()
+        {
+            return Interpolate(SurfaceSpeed, SurfaceSpeed * StirredSurfaceSpeed);
+        }
+
         /// <summary>
         /// Lead a gas into this Mixture. What the water cannot hold leaves again with the next tick.
         /// </summary>
@@ -40,7 +45,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 if (moles <= 0) continue;
 
                 heat += moles * molecule.GetMolarHeatCapacity() * (gas._temperature - _temperature);
-                if (molecule.GetBoilingPoint() >= _temperature) heat += moles * molecule.GetLatentHeat();
+                if (GetBoilingPoint(molecule) >= _temperature) heat += moles * molecule.GetLatentHeat();
                 else if (hasWater) heat -= moles * molecule.GasDissolutionEnthalpy * 1000.0;
                 AddMoles(molecule, moles, out _);
             }
@@ -64,9 +69,10 @@ namespace com.ethnicthv.chemlab.engine.mixture
             {
                 if (!molecule.IsSolubleGas || !Equilibrium.IsGas(molecule, this) || moles <= 0) continue;
 
-                var most = molecule.GetGasSolubility(_temperature) * waterVolume;
+                var most = molecule.GetGasSolubility(_temperature, _pressure) * waterVolume;
                 if (moles <= most * AirPart) continue;
-                var speed = molecule == Molecules.Ammonia ? AmmoniaSurfaceSpeed : SurfaceSpeed;
+                //Note: ammonia mostly waits for the air above, so stirring does nothing until the others are as fast
+                var speed = molecule == Molecules.Ammonia ? Math.Max(AmmoniaSurfaceSpeed, GetSurfaceSpeed()) : GetSurfaceSpeed();
                 var part = 1 - Math.Exp(-speed / Depth * seconds);
                 //Note: what the water cannot hold leaves as bubbles, see SetGasStates
                 _lostGas.Add((molecule, (float)((Math.Min(moles, most) - most * AirPart) * part)));
@@ -107,7 +113,7 @@ namespace com.ethnicthv.chemlab.engine.mixture
             {
                 if (!molecule.IsSolubleGas || !Equilibrium.IsGas(molecule, this) || moles <= 0) continue;
 
-                var most = molecule.GetGasSolubility(_temperature) * waterVolume;
+                var most = molecule.GetGasSolubility(_temperature, _pressure) * waterVolume;
                 var gasPart = moles <= most * (1 + GasPrecision) ? 0 : 1 - most / moles;
                 _states[molecule] = (float)gasPart;
                 heat += moles * gasPart * molecule.GasDissolutionEnthalpy * 1000.0;

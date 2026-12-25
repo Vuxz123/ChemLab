@@ -4,6 +4,7 @@ using com.ethnicthv.chemlab.client.game.effect;
 using com.ethnicthv.chemlab.client.game.reaction;
 using com.ethnicthv.chemlab.engine;
 using com.ethnicthv.chemlab.engine.api;
+using com.ethnicthv.chemlab.engine.mixture;
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -115,7 +116,9 @@ namespace com.ethnicthv.chemlab.client.game.tool
             if (solid is not { IsMetal: true }) return;
             //Note: the tips are cold again until the next piece, or it would burn in the jar
             Content.Sample.Cool();
-            Content.Sample.Add(solid, source.TakeSolid(pieceMass, out var water) / solid.GetMass(), water);
+            //Note: what stays between the tips is not a powder
+            var form = source.GetForm() == SolidForm.Powder ? SolidForm.Ribbon : source.GetForm();
+            Content.Add(solid, source.TakeSolid(pieceMass, out var water) / solid.GetMass(), water, form);
             LabSound.Play(EffectAssets.Instance.click, transform.position, 0.4f);
         }
 

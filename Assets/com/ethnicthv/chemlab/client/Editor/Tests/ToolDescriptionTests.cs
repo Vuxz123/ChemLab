@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Reflection;
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game.hand;
 using com.ethnicthv.chemlab.client.editor;
@@ -15,6 +16,8 @@ namespace com.ethnicthv.chemlab.client.tests
 {
     public class ToolDescriptionTests
     {
+        private const BindingFlags Hidden = BindingFlags.NonPublic | BindingFlags.Instance;
+
         private readonly System.Collections.Generic.List<GameObject> _things = new();
 
         [TearDown]
@@ -93,7 +96,7 @@ namespace com.ethnicthv.chemlab.client.tests
         {
             var wire = Create("Flame Test Wire");
             Assert.AreEqual(new[] { "Flame Test Wire", "clean" }, Read(Part(wire)));
-            typeof(FlameWire).GetField("_rest", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+            typeof(FlameWire).GetField("_rest", Hidden)
                 .SetValue(wire.GetComponentInChildren<FlameWire>(), 1);
             Assert.AreEqual(new[] { "Flame Test Wire", "with a sample" }, Read(Part(wire)));
         }
@@ -155,6 +158,35 @@ namespace com.ethnicthv.chemlab.client.tests
             Assert.AreEqual(new[] { "Spoon", "empty" }, Read(Part(tool)));
             tool.GetComponentInChildren<Spoon>().Portion.AddGrams(Molecules.Water, 2.34f);
             Assert.AreEqual(new[] { "Spoon", "2.3 g" }, Read(Part(tool)));
+        }
+
+        [Test]
+        public void ClosedVessel_DoesNotTellItsPressure()
+        {
+            var bottle = Create("Erlenmeyer Flask").GetComponentInChildren<BottleBehaviour>();
+            //Note: nothing does that outside of the play mode
+            typeof(BottleBehaviour).GetMethod("Awake", Hidden)!.Invoke(bottle, null);
+            Fill(bottle, 0.1f);
+            bottle.GetOptions().First(option => option.name == "Put a stopper on").onClick();
+            CollectionAssert.Contains(bottle.GetOptions().Select(option => option.name), "Take the stopper off");
+        }
+
+        [Test]
+        public void HeatedVessel_DoesNotTellItsTemperature()
+        {
+            var (tube, burner) = (Create("Test Tube"), Create("Bunsen Burner"));
+            Fill(tube.GetComponentInChildren<BottleBehaviour>(), 0.005f);
+            Assert.AreEqual("Heating", tube.GetComponentInChildren<PouringTool>().Use(Part(burner), 0.1f, 0));
+        }
+
+        [Test]
+        public void VesselUnderTheTap_TellsWhatRanInButNotHowMuchIsInIt()
+        {
+            var sink = CreateDevice<Sink>();
+            typeof(Sink).GetProperty(nameof(Sink.IsOpen))!.SetValue(sink, true);
+            var beaker = Create("Beaker");
+            Fill(beaker.GetComponentInChildren<BottleBehaviour>(), 0.5f);
+            StringAssert.StartsWith("Filled in ", beaker.GetComponentInChildren<PouringTool>().Use(sink.gameObject, 0.1f, 0));
         }
 
         [Test]

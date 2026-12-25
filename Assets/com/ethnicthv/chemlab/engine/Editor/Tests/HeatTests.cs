@@ -199,6 +199,7 @@ namespace com.ethnicthv.chemlab.engine.tests
 
         private static void Tick(Mixture mixture, int seconds)
         {
+            mixture.Stirring = 1;
             for (var i = 0; i < 20 * seconds; i++) mixture.Tick(out _);
         }
 

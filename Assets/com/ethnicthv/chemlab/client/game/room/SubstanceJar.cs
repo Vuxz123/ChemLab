@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.game.label;
+using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 using UnityEngine;
 
@@ -69,6 +71,11 @@ namespace com.ethnicthv.chemlab.client.game.room
             return _substance.IsSolid ? _substance.Molecule : null;
         }
 
+        public SolidForm GetForm()
+        {
+            return _supply.Form;
+        }
+
         public float TakeSolid(float grams, out float water)
         {
             water = 0;
@@ -90,10 +97,18 @@ namespace com.ethnicthv.chemlab.client.game.room
         {
             var options = new List<(string name, Action onClick)>();
             if (_substance.Secret != null && label.Text != _substance.Secret) options.Add(("Show the answer", ShowSecret));
+            options.AddRange(GetForms());
             if (_isExtra) options.Add(("Remove", () => Destroy(transform.parent.gameObject)));
             else if (transform.parent.position != _home.position)
                 options.Add(("Put back", () => transform.parent.SetPositionAndRotation(_home.position, _home.rotation)));
             return options;
+        }
+
+        private IEnumerable<(string name, Action onClick)> GetForms()
+        {
+            if (!_substance.IsSolid) return Enumerable.Empty<(string, Action)>();
+            return SolidForm.FindFor(_substance.Molecule).Where(form => form != _supply.Form)
+                .Select(form => ($"Take {form.Name.ToLower()}", (Action)(() => _supply.Form = form)));
         }
 
         private void ShowSecret()

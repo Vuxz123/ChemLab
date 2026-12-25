@@ -6,6 +6,7 @@ using com.ethnicthv.chemlab.client.game;
 using com.ethnicthv.chemlab.client.game.effect;
 using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.client.game.tool;
+using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 using NUnit.Framework;
 using UnityEditor;
@@ -62,12 +63,12 @@ namespace com.ethnicthv.chemlab.client.tests
         {
             var crucible = _crucible.GetComponentInChildren<Crucible>();
             var empty = crucible.GetMass();
-            crucible.Receive(Molecules.CalciumCarbonate, 0.1f, 0);
+            crucible.Receive(Molecules.CalciumCarbonate, 0.1f, 0, SolidForm.Powder);
             Assert.IsTrue(crucible.CanReceive(Molecules.Copper, out _));
-            crucible.Receive(Molecules.Copper, 0.01f, 0);
+            crucible.Receive(Molecules.Copper, 0.01f, 0, SolidForm.Powder);
             Assert.AreEqual(empty + 10.009f + 0.635f, crucible.GetMass(), 0.01f);
             Assert.AreEqual(Molecules.CalciumCarbonate, crucible.FindSolid());
-            crucible.Receive(Molecules.Copper, 1, 0);
+            crucible.Receive(Molecules.Copper, 1, 0, SolidForm.Powder);
             Assert.IsFalse(crucible.CanReceive(Molecules.Copper, out var problem));
             Assert.IsNotNull(problem);
         }
@@ -112,9 +113,9 @@ namespace com.ethnicthv.chemlab.client.tests
             var tongs = _other.GetComponentInChildren<Tongs>();
             var crucible = _crucible.GetComponentInChildren<Crucible>();
             Assert.IsNull(tongs.GetUse(crucible.gameObject, out _));
-            crucible.Receive(Molecules.CalciumOxide, 0.01f, 0);
+            crucible.Receive(Molecules.CalciumOxide, 0.01f, 0, SolidForm.Powder);
             Assert.IsNull(tongs.GetUse(crucible.gameObject, out _));
-            crucible.Receive(Molecules.Magnesium, 0.2f, 0);
+            crucible.Receive(Molecules.Magnesium, 0.2f, 0, SolidForm.Powder);
             Assert.AreEqual("Take a piece", tongs.GetUse(crucible.gameObject, out _));
         }
 

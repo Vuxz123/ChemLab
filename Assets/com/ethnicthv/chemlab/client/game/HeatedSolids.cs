@@ -1,4 +1,5 @@
 using com.ethnicthv.chemlab.client.game.reaction;
+using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 using com.ethnicthv.chemlab.engine.solid;
 
@@ -16,6 +17,7 @@ namespace com.ethnicthv.chemlab.client.game
 
         public SolidSample Sample { get; } = new();
         public ReactionLog Reactions { get; } = new();
+        public SolidForms Forms { get; } = new();
 
         public Molecule Solid => Sample.FindMain();
         public bool IsEmpty => Sample.IsEmpty;
@@ -28,13 +30,26 @@ namespace com.ethnicthv.chemlab.client.game
             Sample.Journal = Reactions.Journal;
         }
 
+        public void Add(Molecule solid, float moles, float water, SolidForm form)
+        {
+            if (moles <= 0) return;
+            Forms.Set(solid, form);
+            Sample.Add(solid, moles, water);
+        }
+
+        public void Clear()
+        {
+            Sample.Clear();
+            Forms.Clear();
+        }
+
         public SolidPortion Take(float grams)
         {
             var part = new SolidPortion();
             var solid = Solid;
             if (solid == null || grams <= 0) return part;
             var (moles, water) = Sample.Take(solid, grams / solid.GetMass());
-            part.Add(solid, moles, water);
+            part.Add(solid, moles, water, Forms.Get(solid));
             return part;
         }
 

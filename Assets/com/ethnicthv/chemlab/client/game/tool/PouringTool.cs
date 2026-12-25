@@ -52,7 +52,7 @@ namespace com.ethnicthv.chemlab.client.game.tool
                 return CanFill(liquid) ? "Fill with water" : null;
             }
 
-            if (liquid == null || liquid.IsEmpty()) return null;
+            if (liquid == null || liquid.IsEmpty() || liquid.GetPourableVolume() <= 0) return null;
             if (sink != null) return "Pour away";
             var other = target.GetComponentInParent<IMixtureContainer>();
             return other != null && other != liquid ? "Pour" : null;
@@ -79,7 +79,7 @@ namespace com.ethnicthv.chemlab.client.game.tool
             if (sink != null && sink.IsOpen)
             {
                 _total += Pouring.Pour(sink.Water, liquid, Sink.Flow * Step);
-                return Pouring.IsFull(liquid) ? "It is full" : $"{1000 * liquid.GetVolume():0} mL";
+                return Pouring.IsFull(liquid) ? "It is full" : GetMessage("Filled in");
             }
 
             var color = liquid.IsEmpty() ? Color.clear : liquid.GetPourableMixture().GetLiquidColor();
@@ -120,7 +120,7 @@ namespace com.ethnicthv.chemlab.client.game.tool
             var liquid = _liquid;
             if (!_isHeated) GetComponent<IHeatable>().SetHeatPower(FlamePower, FlameTemperature);
             _isHeated = true;
-            return liquid.IsEmpty() ? "It is empty" : $"{liquid.GetMixture().GetTemperature() - 273.15f:0} °C";
+            return liquid.IsEmpty() ? "It is empty" : "Heating";
         }
 
         private static float PourAway(IMixtureContainer liquid, float amount)
@@ -131,9 +131,9 @@ namespace com.ethnicthv.chemlab.client.game.tool
             return amount;
         }
 
-        private string GetMessage()
+        private string GetMessage(string verb = "Poured")
         {
-            return _total < 0.01f ? $"Poured {1000 * _total:0.0} mL" : $"Poured {1000 * _total:0} mL";
+            return _total < 0.01f ? $"{verb} {1000 * _total:0.0} mL" : $"{verb} {1000 * _total:0} mL";
         }
 
         private void ShowStream(GameObject target, Color color, float rate)

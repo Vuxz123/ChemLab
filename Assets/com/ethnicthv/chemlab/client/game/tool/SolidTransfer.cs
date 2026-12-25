@@ -41,7 +41,7 @@ namespace com.ethnicthv.chemlab.client.game.tool
 
             var part = pile.Take(GetGrams(seconds, usedSeconds));
             PlaySound(target.transform.position);
-            receiver?.Receive(part.Solid, part.Moles, part.Water);
+            receiver?.Receive(part.Solid, part.Moles, part.Water, part.Form);
             total += part.Grams;
             return receiver == null ? null : $"Added {total:0.0} g";
         }

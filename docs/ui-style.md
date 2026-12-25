@@ -115,7 +115,7 @@ Số đo được tính ở màn hình 1920x1080 và tự co theo màn hình. C�
 
 ## Chất trong bình là điều phải đo
 
-- Giao diện không tự nói trong bình có chất gì, bao nhiêu hay nóng bao nhiêu độ: không ở tooltip, menu tùy chọn hay thông báo. Tooltip chỉ có tên, nhãn người chơi dán và trạng thái của máy.
+- Giao diện không tự nói trong bình có chất gì, bao nhiêu hay nóng bao nhiêu độ: không ở tooltip, menu tùy chọn hay thông báo. Áp suất cũng vậy. Tooltip chỉ có tên, nhãn người chơi dán và trạng thái của máy.
 - Muốn biết phải dùng dụng cụ: cân, nhiệt kế, máy đo pH, giấy quỳ, que thử lửa, kính hiển vi, vạch chia của buret và pipet.
 - `ContentWindow` cho biết hết thành phần, nên chỉ một máy phân tích mới được mở nó. Hiện chưa có máy nào.
 

@@ -16,6 +16,9 @@ namespace com.ethnicthv.chemlab.client.game
         private const float TubeEnd = 0.15f;
         private const float BubbleRoom = 0.8f;
 
+        // In a square meter
+        private const float SquareCentimeters = 10000;
+
         [SerializeField] private VesselShape shape;
         [SerializeField] private MeshFilter liquid;
         [SerializeField] private Material tubeMaterial;
@@ -130,10 +133,20 @@ namespace com.ethnicthv.chemlab.client.game
         /// <param name="liters"> How much the vessel holds </param>
         public float GetArea(float fill, float liters)
         {
-            //Note: the models are not as big as what they hold
-            var scale = Mathf.Pow(liters / 1000 / (FullPart * shape.Volume), 2f / 3);
-            return scale * shape.GetArea(GetLevel(fill));
+            return GetScale(liters) * shape.GetArea(GetLevel(fill));
         }
+
+        /// <summary>
+        /// The area of the opening, in square centimeters.
+        /// </summary>
+        /// <param name="liters"> How much the vessel holds </param>
+        public float GetOpening(float liters)
+        {
+            return SquareCentimeters * GetScale(liters) * shape.GetArea(shape.Top);
+        }
+
+        //Note: the models are not as big as what they hold
+        private float GetScale(float liters) => Mathf.Pow(liters / 1000 / (FullPart * shape.Volume), 2f / 3);
 
         /// <summary>
         /// Show a liquid whose solids sink: it becomes clear from the top.
