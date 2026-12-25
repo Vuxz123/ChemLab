@@ -28,10 +28,20 @@ namespace com.ethnicthv.chemlab.engine.reaction
         /// <summary> The molecules of water that the acid takes to lose its proton, as carbon dioxide does </summary>
         public readonly int Water;
 
+        /// <summary> A metal ion, whose water loses the proton. Its base is the ion with one hydroxide </summary>
+        public readonly bool IsMetalIon;
+
+        /// <summary> Whether the base takes protons even from water that is only a little sour, as hydrogencarbonate does </summary>
+        public bool HasStrongBase => !IsMetalIon && _constant <= WeakestAcid;
+
+        // A pKa of 6. Chosen: ammonia and carbonate make hydroxides of metals, but acetate does not
+        private const double WeakestAcid = 1E-6;
+
         private AcidPair(Molecule acid, Molecule conjugateBase, double pKa, double? enthalpy)
         {
             Acid = acid;
             Base = conjugateBase;
+            IsMetalIon = acid.GetAtoms().Count == 1 && acid.GetAtoms()[0].GetProperty().Group == ElementGroup.Metals;
             _constant = Math.Pow(10, -pKa);
             Water = conjugateBase.GetMolecularFormula().GetValueOrDefault(Element.Oxygen) -
                     acid.GetMolecularFormula().GetValueOrDefault(Element.Oxygen);

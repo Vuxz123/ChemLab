@@ -45,7 +45,7 @@ namespace com.ethnicthv.chemlab.client.core.game
 
             // Negative ions
             { "chloride", "Chloride" }, { "bromide", "Bromide" }, { "sulfate", "Sulfate" },
-            { "hydrogensulfate", "Hydrogen Sulfate" }, { "nitrate", "Nitrate" }, { "nitrite", "Nitrite" },
+            { "hydrogensulfate", "Hydrogen Sulfate" }, { "nitrate", "Nitrate" }, { "nitrite", "Nitrite" }, { "nitrous_acid", "Nitrous Acid" }, { "chlorate", "Chlorate" },
             { "oxide", "Oxide" }, { "peroxide", "Peroxide" }, { "carbonate", "Carbonate" },
             { "hydrogencarbonate", "Hydrogen Carbonate" }, { "sulfite", "Sulfite" },
             { "hydrogensulfite", "Hydrogen Sulfite" },
@@ -62,7 +62,9 @@ namespace com.ethnicthv.chemlab.client.core.game
 
             // Salts
             { "sodium_chloride", "Sodium Chloride" }, { "potassium_chloride", "Potassium Chloride" },
-            { "potassium_nitrate", "Potassium Nitrate" }, { "sodium_hydroxide", "Sodium Hydroxide" },
+            { "potassium_nitrate", "Potassium Nitrate" }, { "sodium_nitrite", "Sodium Nitrite" }, { "iron_II_nitrosyl_ion", "Iron(II) Nitrosyl Ion" },
+            { "2_naphthol", "2-Naphthol" }, { "2_naphtholate", "2-Naphtholate" }, { "benzenediazonium_ion", "Benzenediazonium Ion" },
+            { "4_hydroxyazobenzene", "4-Hydroxyazobenzene" }, { "sudan_i", "Sudan I" }, { "sodium_hydroxide", "Sodium Hydroxide" },
             { "sodium_carbonate", "Sodium Carbonate" }, { "copper_II_sulfate", "Copper(II) Sulfate" },
             { "zinc_sulfate", "Zinc Sulfate" }, { "silver_nitrate", "Silver Nitrate" },
             { "calcium_chloride", "Calcium Chloride" }, { "barium_chloride", "Barium Chloride" },
@@ -95,6 +97,10 @@ namespace com.ethnicthv.chemlab.client.core.game
             { "aspirin", "Aspirin" }, { "tributyrin", "Tributyrin" }, { "potassium_iodide", "Potassium Iodide" },
             { "potassium_permanganate", "Potassium Permanganate" }, { "potassium_dichromate", "Potassium Dichromate" },
             { "sodium_thiosulfate", "Sodium Thiosulfate" }, { "copper_I_iodide", "Copper(I) Iodide" },
+            { "copper_I_chloride", "Copper(I) Chloride" }, { "copper_I_bromide", "Copper(I) Bromide" },
+            { "dichlorocuprate_I_ion", "Dichlorocuprate(I) Ion" }, { "dibromocuprate_I_ion", "Dibromocuprate(I) Ion" },
+            { "chlorobenzene", "Chlorobenzene" }, { "iodobenzene", "Iodobenzene" }, { "1_propanol", "1-Propanol" },
+            { "propylamine", "Propylamine" }, { "propylammonium", "Propylammonium" },
 
             // Peroxide, manganese, sulfides and complexes
             { "hydrogen_peroxide", "Hydrogen Peroxide" }, { "hydroperoxide", "Hydroperoxide" }, { "hypoiodite", "Hypoiodite" },
@@ -105,8 +111,15 @@ namespace com.ethnicthv.chemlab.client.core.game
             { "lead_II_iodide", "Lead(II) Iodide" }, { "chromite", "Chromite" }, { "plumbite", "Plumbite" },
             { "chromium_III_chloride", "Chromium(III) Chloride" }, { "chromium_III_hydroxide", "Chromium(III) Hydroxide" },
             { "thiocyanate", "Thiocyanate" }, { "iron_III_thiocyanate_ion", "Iron(III) Thiocyanate Ion" },
+            { "carbon_monoxide", "Carbon Monoxide" }, { "nitrogen", "Nitrogen" }, { "nitrous_oxide", "Nitrous Oxide" },
+            { "ammonium_nitrate", "Ammonium Nitrate" }, { "ammonium_dichromate", "Ammonium Dichromate" },
+            { "chromium_III_oxide", "Chromium(III) Oxide" },
+            { "iron_III_hydroxide_ion", "Iron(III) Hydroxide Ion" }, { "aluminum_hydroxide_ion", "Aluminum Hydroxide Ion" },
+            { "chromium_III_hydroxide_ion", "Chromium(III) Hydroxide Ion" },
+            { "silver_thiosulfate_ion", "Silver Thiosulfate Ion" }, { "tartrate", "Tartrate" },
+            { "copper_II_tartrate_ion", "Copper(II) Tartrate Ion" }, { "potassium_sodium_tartrate", "Potassium Sodium Tartrate" },
             { "potassium_thiocyanate", "Potassium Thiocyanate" }, { "ammonium_chloride", "Ammonium Chloride" },
-            { "copper_I_oxide", "Copper(I) Oxide" }, { "iodoform", "Iodoform" }, { "sulfur", "Sulfur" }, { "chloroform", "Chloroform" }
+            { "copper_I_oxide", "Copper(I) Oxide" }, { "iodoform", "Iodoform" }, { "sulfur", "Sulfur" }, { "charcoal", "Charcoal (Carbon)" }, { "chloroform", "Chloroform" }
         };
 
         // Of single atoms with a negative charge

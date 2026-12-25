@@ -20,13 +20,16 @@ namespace com.ethnicthv.chemlab.engine.solid
 
         // Of the heat of a flame, the most goes away as light and with the hot air
         private const double KeptHeat = 0.12;
-        private const double HottestFlame = 2000;
+        private const double HottestFlame = OxideReductions.HottestFlame;
 
         // In moles, less than that is only the rounding
         private const float Smallest = 1E-6f;
 
         // Of everything that has the temperature of the solids, in J/K
         private double _capacity;
+
+        // In moles for a second
+        private double _gasFlow;
 
         private readonly Dictionary<Molecule, float> _solids = new();
         private readonly Dictionary<Molecule, float> _released = new();
@@ -45,6 +48,9 @@ namespace com.ethnicthv.chemlab.engine.solid
 
         /// <summary> What burns with a flame now, null if nothing does </summary>
         public Combustion Flame { get; private set; }
+
+        /// <summary> What is led over the solids instead of the air, null if there is only air </summary>
+        public Molecule Gas { get; private set; }
 
         /// <summary> Remembers what happens here, null if nobody wants to know </summary>
         public ReactionJournal Journal { get; set; }
@@ -68,6 +74,18 @@ namespace com.ethnicthv.chemlab.engine.solid
             _capacity += added;
             Put(solid, moles);
             Water += water;
+        }
+
+        /// <summary>
+        /// Lead a gas over the solids until it is stopped. It keeps the air away, so nothing burns. Hydrogen and carbon monoxide take the
+        /// oxygen of hot oxides. What does not react leaves again, see <see cref="Released"/>.
+        /// </summary>
+        /// <param name="gas"> null to let the air come back </param>
+        /// <param name="flow"> In moles for a second. A liter for a minute is about 0.0007 </param>
+        public void LeadGas(Molecule gas, double flow)
+        {
+            Gas = flow > 0 ? gas : null;
+            _gasFlow = Gas == null ? 0 : flow;
         }
 
         /// <summary> As if it had been left alone for a long time </summary>
@@ -104,6 +122,7 @@ namespace com.ethnicthv.chemlab.engine.solid
             _released.Clear();
             Water = 0;
             Flame = null;
+            LeadGas(null, 0);
         }
 
         /// <param name="seconds"> How long the step is, a small part of a second </param>
@@ -120,7 +139,11 @@ namespace com.ethnicthv.chemlab.engine.solid
             var capacity = vesselCapacity + WaterHeatCapacity * Water +
                            _solids.Sum(entry => entry.Key.GetMolarHeatCapacity() * entry.Value);
             _capacity = capacity;
-            if (capacity <= 0) return;
+            if (capacity <= 0)
+            {
+                if (Gas != null) Release(Gas, (float)(_gasFlow * seconds));
+                return;
+            }
 
             if (Temperature < hottest) Temperature = Math.Min(hottest, Temperature + power * seconds / capacity);
             //Note: never further than the temperature of the room
@@ -129,12 +152,35 @@ namespace com.ethnicthv.chemlab.engine.solid
 
             DryUp(capacity);
             var solids = _solids.Keys.ToList();
-            foreach (var metal in solids.Where(solid => solid.IsMetal))
+            if (Gas != null) MeetGas(solids, seconds, capacity);
+            foreach (var metal in solids.Where(solid => solid.IsMetal || solid == Molecules.Charcoal))
             {
-                foreach (var other in solids.Where(solid => !solid.IsMetal)) React(HeatReactions.Find(metal, other), seconds, capacity);
+                foreach (var other in solids.Where(solid => !solid.IsMetal && solid != metal)) React(HeatReactions.Find(metal, other), seconds, capacity);
             }
 
             foreach (var solid in solids) React(HeatReactions.Find(solid), seconds, capacity);
+        }
+
+        private void MeetGas(List<Molecule> solids, double seconds, double capacity)
+        {
+            var left = _gasFlow * seconds;
+            foreach (var solid in solids)
+            {
+                if (HeatReactions.FindWithGas(solid, Gas) is not { } reaction || !_solids.TryGetValue(solid, out var present)) continue;
+                var most = left * reaction.GetUsedPart(Temperature) / reaction.OtherCount;
+                left -= Apply(reaction, Math.Min(reaction.GetSpeed(Temperature, present) * seconds, most), present, capacity) * reaction.OtherCount;
+            }
+
+            if (left > 0) Release(Gas, (float)left);
+        }
+
+        /// <summary>
+        /// Whether glowing charcoal is there, which would take the oxygen of the air back from a metal at once.
+        /// </summary>
+        private bool IsKeptByCharcoal(HeatReaction burning)
+        {
+            return burning.Solid.IsMetal && _solids.ContainsKey(Molecules.Charcoal) &&
+                   HeatReactions.Find(Molecules.Charcoal, burning.Products[0].Molecule) is { } back && Temperature >= back.LowestTemperature;
         }
 
         private void DryUp(double capacity)
@@ -151,21 +197,31 @@ namespace com.ethnicthv.chemlab.engine.solid
             if (reaction == null || !_solids.TryGetValue(reaction.Solid, out var present)) return;
             var (solid, other) = (reaction.Solid, reaction.Other);
             //Note: the melted slag of a thermite covers the metal, so that it does not burn
-            if (other == null && reaction.Combustion != null && _solids.ContainsKey(HeatReactions.Slag)) return;
+            if (reaction.NeedsAir && (Gas != null && Gas != Molecules.Oxygen || _solids.ContainsKey(HeatReactions.Slag) || IsKeptByCharcoal(reaction)))
+                return;
             var otherMoles = 0f;
             if (other != null && !_solids.TryGetValue(other, out otherMoles)) return;
 
             var moles = reaction.GetSpeed(Temperature, present) * seconds;
-            if (moles <= 0) return;
+            if (other != null) moles = Math.Min(moles, otherMoles / reaction.OtherCount);
+            Apply(reaction, moles, present, capacity);
+        }
+
+        /// <param name="moles"> How much of the solid would react </param>
+        /// <param name="present"> How much of it there is, in moles </param>
+        /// <returns> How much of it did </returns>
+        private double Apply(HeatReaction reaction, double moles, double present, double capacity)
+        {
+            if (moles <= 0) return 0;
             //Note: it cannot take more heat than there is above the temperature that it needs
             if (reaction.Enthalpy > 0)
                 moles = Math.Min(moles, (Temperature - reaction.LowestTemperature) * capacity / (1000 * reaction.Enthalpy));
-            if (moles >= present - Smallest || present < 100 * Smallest) moles = present;
+            if (moles <= 0) return 0;
+            if (moles >= present - Smallest || present < 100 * Smallest && reaction.Other == null) moles = present;
 
-            if (other != null) moles = Math.Min(moles, otherMoles / reaction.OtherCount);
             Journal?.Add(reaction, moles);
-            Take(solid, (float)moles);
-            if (other != null) Take(other, (float)(moles * reaction.OtherCount));
+            Take(reaction.Solid, (float)moles);
+            if (reaction.Other is { } other && other.IsSolid()) Take(other, (float)(moles * reaction.OtherCount));
             foreach (var (molecule, count) in reaction.Products)
             {
                 if (molecule.IsSolid()) Put(molecule, (float)(moles * count));
@@ -174,11 +230,12 @@ namespace com.ethnicthv.chemlab.engine.solid
 
             var heat = -1000 * reaction.Enthalpy * moles;
             //Note: nothing leaves with the hot air when the oxygen comes from an oxide
-            if (reaction.Combustion != null && other == null) heat *= KeptHeat;
+            if (reaction.NeedsAir) heat *= KeptHeat;
             var warmer = Temperature + heat / capacity;
             Temperature = heat > 0 ? Math.Max(Temperature, Math.Min(warmer, HottestFlame)) : warmer;
             if (reaction.Combustion is { HasFlame: true } flame && (Flame == null || Flame.Brightness < flame.Brightness))
                 Flame = flame;
+            return moles;
         }
 
         private void Release(Molecule gas, float moles)

@@ -41,6 +41,10 @@ namespace com.ethnicthv.chemlab.engine.reaction
             //Note: slow with most ions, the fast ones are in RedoxReactions
             Balance(Molecules.Permanganate, Molecules.ManganeseIon, 0.001), Balance(Molecules.Dichromate, Molecules.ChromiumIon, 0.001),
             Balance(Molecules.Nitrate, Molecules.NitricOxide, 0.01),
+            //Note: nitrous acid takes and gives electrons. With itself it is in NitrogenOxideReactions
+            Balance(Molecules.NitrousAcid, Molecules.NitricOxide, 0.01, way: RedoxWay.OnlyTakes),
+            Balance(Molecules.Nitrate, Molecules.NitrousAcid, way: RedoxWay.OnlyGives),
+            Balance(Molecules.Nitrate, Molecules.Nitrite, way: RedoxWay.OnlyGives),
             //Note: only the molecules that did not lose their proton give this gas, and there are many of them only in a
             //concentrated acid. The two gases are the same at about 6 moles for a liter
             Balance(Molecules.NitricAcid, Molecules.NitrogenDioxide, 0.024, 2),

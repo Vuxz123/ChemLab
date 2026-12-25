@@ -58,6 +58,15 @@ namespace com.ethnicthv.chemlab.client.game
         }
 
         /// <summary>
+        /// The area of the inside at this height.
+        /// </summary>
+        public float GetArea(float height)
+        {
+            var ring = FindRing(height);
+            return GetArea(ring, GetPart(ring, height));
+        }
+
+        /// <summary>
         /// The volume from the bottom up to the height.
         /// </summary>
         public float GetVolume(float height)

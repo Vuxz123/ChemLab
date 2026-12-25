@@ -11,7 +11,7 @@ namespace com.ethnicthv.chemlab.engine.molecule.group
 {
     /// <summary>
     /// Finds the functional groups of a formula. The result depends only on the formula, so it is found once, when the
-    /// Molecule is built. Charged atoms are not part of any group, as they react in another way.
+    /// Molecule is built. Charged atoms are not part of any group but diazonium, as they react in another way.
     /// </summary>
     public class FunctionalGroupFinder
     {
@@ -38,6 +38,7 @@ namespace com.ethnicthv.chemlab.engine.molecule.group
                 finder.CheckAtom(atom);
             }
 
+            finder.CheckDiazonium();
             finder.CheckCarbonBonds();
             return finder._groups;
         }
@@ -163,6 +164,17 @@ namespace com.ethnicthv.chemlab.engine.molecule.group
             if (neighbors.Any(atom => IsCarbonyl(atom, out _))) return;
 
             Add(MoleculeGroup.Amine, new AmineFunctionalGroup(nitrogen, hydrogens));
+        }
+
+        private void CheckDiazonium()
+        {
+            foreach (var nitrogen in _structure.Keys.Where(atom => atom.GetElement() == Element.Nitrogen && atom.FormalCharge == 1))
+            {
+                var outer = GetNeighbors(nitrogen, Bond.BondType.Triple).FirstOrDefault(IsNeutral(Element.Nitrogen));
+                var carbon = GetNeighbors(nitrogen, Bond.BondType.Single).FirstOrDefault(IsInAromaticRing);
+                if (outer != null && carbon != null)
+                    Add(MoleculeGroup.Diazonium, new DiazoniumFunctionalGroup(carbon, nitrogen, outer));
+            }
         }
 
         private void CheckHalogen(Atom halogen)

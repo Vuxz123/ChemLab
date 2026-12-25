@@ -10,6 +10,7 @@ namespace com.ethnicthv.chemlab.engine.reaction.generic
 {
     /// <summary>
     /// Bromine and chlorine open a double or triple bond and stay on both of its carbons, so bromine water loses its color.
+    /// Iodine does not do it, as the product would fall apart again.
     /// </summary>
     public sealed class HalogenAddition : OrganicReaction
     {

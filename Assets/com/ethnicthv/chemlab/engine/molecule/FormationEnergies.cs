@@ -34,7 +34,8 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 ("O=C=O", -393.51, -394.36), ("HON^1(=O)O^-1", -174.1, -80.7), ("OS(=O)(=O)O", -813.99, -690.00),
                 ("ClH", -92.31, -95.30), ("HBr", -36.3, -53.43), ("N", -45.9, -16.5),
 
-                ("O=O", 0, 0), ("S**", 0, 0),
+                ("O=O", 0, 0), ("S**", 0, 0), ("C****", 0, 0), ("N#N", 0, 0),
+                ("C**=O", -110.52, -137.15), ("N^-1=N^1=O", 81.6, 103.7),
 
                 // Read from the tables of the NBS, technical notes 270-3 and 270-4. Iodine is the one in water, as it is never a
                 // crystal here. These are not from there, and were not compared to a source: bromate, the chromium ion, and the
@@ -44,9 +45,14 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 ("O^-1Cr(=O)(=O)OCr(=O)(=O)O^-1", -1490.3, -1301.2), ("Cr^3", -256.0, -215.5),
                 ("O^-1S(=S)(=O)O^-1", -652.3, -522.5), ("O^-1S(=O)(=O)SSS(=O)(=O)O^-1", -1224.2, -1040.4),
                 ("Cu^1", 71.67, 50.00), ("Cu^1.I^-1", -67.8, -69.5),
+                //Note: calculated from the constants and enthalpies of minteq.v4.dat of PHREEQC and the ions here
+                ("Cu^1.Cl^-1", -138.1, -119.6), ("Cu^1.Br^-1", -104.6, -101.3),
                 ("OO", -191.17, -134.10), ("OO^-1", -160.33, -67.36), ("IO^-1", -107.5, -38.5),
                 ("Mn^4.O^-2.O^-2", -520.0, -465.2), ("O^-1Mn(=O)(=O)O^-1", -652.7, -500.8),
                 ("Cu^1.Cu^1.O^-2", -168.6, -146.0), ("S", -20.6, -33.6), ("S^-1", -17.6, 12.1),
+
+                // Calculated from the constants and enthalpies of llnl.dat of PHREEQC: https://github.com/usgs-coupled/phreeqc3
+                ("ON=O", -119.38, -50.6), ("O=NO^-1", -104.6, -32.2), ("O=Cl(=O)O^-1", -103.97, -7.9),
 
                 // Positive ions
                 ("H^1", 0, 0), ("Li^1", -278.47, -292.92), ("Na^1", -240.34, -261.95), ("K^1", -252.14, -282.51),
@@ -109,7 +115,10 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 ("Cu^2.O^-2", -157.3, -129.7), ("Zn^2.O^-2", -350.5, -320.5), ("Cd^2.O^-2", -258.4, -228.7),
                 ("Pb^2.O^-2", -217.3, -187.9), ("Fe^3.Fe^3.O^-2.O^-2.O^-2", -824.2, -742.2),
                 ("Al^3.Al^3.O^-2.O^-2.O^-2", -1675.7, -1582.3),
-                ("Fe^2.Fe^3.Fe^3.O^-2.O^-2.O^-2.O^-2", -1118.4, -1015.4), ("Na^1.Na^1.O^-1O^-1", -510.9, -447.7)
+                ("Fe^2.Fe^3.Fe^3.O^-2.O^-2.O^-2.O^-2", -1118.4, -1015.4), ("Na^1.Na^1.O^-1O^-1", -510.9, -447.7),
+                // From OpenStax
+                ("Cr^3.Cr^3.O^-2.O^-2.O^-2", -1139.7, -1058.1),
+                ("N^1.N^1.O^-1Cr(=O)(=O)OCr(=O)(=O)O^-1", -1806.7, null)
             }.ToDictionary(entry => Formula.Deserialize("linear:" + entry.Code).Serialize(),
                 entry => (entry.Enthalpy, entry.Gibbs));
 

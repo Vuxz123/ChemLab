@@ -28,6 +28,8 @@ namespace com.ethnicthv.chemlab.engine.equation
             [Molecules.NitricAcid] = "HNO3",
             [Molecules.Nitrate] = "NO3",
             [Molecules.Nitrite] = "NO2",
+            [Molecules.NitrousAcid] = "HNO2",
+            [Molecules.Chlorate] = "ClO3",
             [Molecules.CarbonDioxide] = "CO2",
             [Molecules.Hydrogencarbonate] = "HCO3",
             [Molecules.Carbonate] = "CO3",
@@ -54,10 +56,23 @@ namespace com.ethnicthv.chemlab.engine.equation
             [Molecules.Phenolate] = "C6H5O",
             [Molecules.Aniline] = "C6H5NH2",
             [Molecules.Anilinium] = "C6H5NH3",
+            [Molecules.IronNitrosylIon] = "[Fe(NO)]",
+            [Molecules.BenzenediazoniumIon] = "C6H5N2",
+            [Molecules.Naphthol] = "C10H7OH",
+            [Molecules.Naphtholate] = "C10H7O",
+            [Molecules.HydroxyAzobenzene] = "C6H5N2C6H4OH",
+            [Molecules.SudanI] = "C6H5N2C10H6OH",
             [Molecules.BenzoicAcid] = "C6H5COOH",
             [Molecules.Benzoate] = "C6H5COO",
             [Molecules.Nitrobenzene] = "C6H5NO2",
             [Molecules.Bromobenzene] = "C6H5Br",
+            [Molecules.Chlorobenzene] = "C6H5Cl",
+            [Molecules.Iodobenzene] = "C6H5I",
+            [Molecules.Propylamine] = "C3H7NH2",
+            [Molecules.Propylammonium] = "C3H7NH3",
+            [Molecules.Propanol] = "C3H7OH",
+            [Molecules.DichlorocuprateIon] = "[CuCl2]",
+            [Molecules.DibromocuprateIon] = "[CuBr2]",
             [Molecules.BenzenesulfonicAcid] = "C6H5SO3H",
             [Molecules.Iodine] = "I2",
             [Molecules.Triiodide] = "I3",
@@ -78,8 +93,17 @@ namespace com.ethnicthv.chemlab.engine.equation
             [Molecules.Plumbite] = "[Pb(OH)3]",
             [Molecules.Thiocyanate] = "SCN",
             [Molecules.IronThiocyanateIon] = "[Fe(SCN)]",
+            [Molecules.IronHydroxideIon] = "[Fe(OH)]",
+            [Molecules.AluminumHydroxideIon] = "[Al(OH)]",
+            [Molecules.ChromiumHydroxideIon] = "[Cr(OH)]",
+            [Molecules.SilverThiosulfateIon] = "[Ag(S2O3)2]",
+            [Molecules.Tartrate] = "C4H4O6",
+            [Molecules.CopperTartrateIon] = "[Cu(OH)2(C4H4O6)]",
             [Molecules.Iodoform] = "CHI3",
             [Molecules.Sulfur] = "S",
+            [Molecules.Charcoal] = "C",
+            [Molecules.CarbonMonoxide] = "CO",
+            [Molecules.NitrousOxide] = "N2O",
             [Molecules.Chloroform] = "CHCl3",
             [Molecules.Methanol] = "CH3OH",
             [Molecules.Isopropanol] = "(CH3)2CHOH",
@@ -145,7 +169,7 @@ namespace com.ethnicthv.chemlab.engine.equation
         {
             var atoms = ion.GetMolecularFormula();
             return atoms.ContainsKey(Element.Carbon) && ion != Molecules.Carbonate && ion != Molecules.Hydrogencarbonate &&
-                   ion != Molecules.Thiocyanate && ion != Molecules.IronThiocyanateIon;
+                   ion != Molecules.Thiocyanate && ion != Molecules.IronThiocyanateIon && ion != Molecules.CopperTartrateIon;
         }
 
         private static string WritePart(Molecule ion, int count)

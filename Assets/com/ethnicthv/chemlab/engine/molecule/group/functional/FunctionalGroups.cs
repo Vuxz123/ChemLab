@@ -49,6 +49,11 @@ namespace com.ethnicthv.chemlab.engine.molecule.group.functional
     public record NitrileFunctionalGroup(Atom Carbon, Atom Nitrogen) : IFunctionalGroup;
 
     /// <summary>
+    /// The N2+ of an aromatic ring, with the nitrogen next to the ring first.
+    /// </summary>
+    public record DiazoniumFunctionalGroup(Atom Carbon, Atom Nitrogen, Atom OuterNitrogen) : IFunctionalGroup;
+
+    /// <summary>
     /// C=C or C#C.
     /// </summary>
     public record UnsaturatedFunctionalGroup(Atom First, Atom Second) : IFunctionalGroup;

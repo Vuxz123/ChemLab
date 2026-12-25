@@ -64,17 +64,21 @@ namespace com.ethnicthv.chemlab.engine.tests
             new object[] { "C6H5OH + NaOH → C6H5ONa + H2O", 25, new[] { (Phenol, .3f), (SodiumIon, .3f), (Hydroxide, .3f) } },
             new object[] { "AgCl + 2NH3 → [Ag(NH3)2]Cl", 25, new[] { (SilverChloride, .02f), (Ammonia, 3f) } },
             new object[] { "2KI + Br2 → 2KBr + I2", 25, new[] { (Bromine, .05f), (PotassiumIon, .11f), (Iodide, .11f) } },
+            new object[] { "2NO2 + 2NaOH → NaNO2 + NaNO3 + H2O", 25, new[] { (NitrogenDioxide, .1f), (SodiumIon, .5f), (Hydroxide, .5f) } },
             new object[] { "2Na2S2O3 + I2 → Na2S4O6 + 2NaI", 25, new[] { (Iodine, .05f), (SodiumIon, .4f), (Thiosulfate, .2f) } },
             new object[] { "2CuSO4 + 4KI → 2CuI↓ + 2K2SO4 + I2", 25, new[] { (Copper2Ion, .1f), (Sulfate, .1f), (PotassiumIon, .2f), (Iodide, .2f) } },
             new object[] { "K2Cr2O7 + 2KOH → 2K2CrO4 + H2O", 25, new[] { (Dichromate, .1f), (PotassiumIon, .6f), (Hydroxide, .4f) } },
             new object[] { "10FeSO4 + 2KMnO4 + 8H2SO4 → 5Fe2(SO4)3 + K2SO4 + 2MnSO4 + 8H2O", 25,
                 new[] { (Permanganate, .02f), (PotassiumIon, .02f), (Iron2Ion, .2f), (Sulfate, .2f), (SulfuricAcid, .5f) } },
             new object[] { "Na2S2O3 + 2HCl → S↓ + 2NaCl + SO2↑ + H2O", 25, new[] { (SodiumIon, .4f), (Thiosulfate, .2f), (Proton, 1f), (Chloride, 1f) } },
+            new object[] { "AgBr + 2Na2S2O3 → Na3[Ag(S2O3)2] + NaBr", 25, new[] { (SilverBromide, .05f), (SodiumIon, 1f), (Thiosulfate, .5f) } },
             new object[] { "2H2O2 → O2↑ + 2H2O", 25, new[] { (HydrogenPeroxide, 1f), (ManganeseDioxide, .1f) } },
             new object[] { "2KMnO4 + 3MnSO4 + 2H2O → 5MnO2↓ + K2SO4 + 2H2SO4", 25, new[] { (Permanganate, .02f), (PotassiumIon, .02f), (ManganeseIon, .03f), (Sulfate, .03f) } },
             new object[] { "2NaOH + I2 → NaI + NaIO + H2O", 25, new[] { (Iodine, .05f), (SodiumIon, .5f), (Hydroxide, .5f) } },
             new object[] { "FeS + 2HCl → FeCl2 + H2S↑", 25, new[] { (IronSulfide, .2f), (Proton, 1f), (Chloride, 1f) } },
             new object[] { "H2S + CuSO4 → CuS↓ + H2SO4", 25, new[] { (Copper2Ion, .1f), (Sulfate, .1f), (HydrogenSulfide, .05f) } },
+            new object[] { "C10H7ONa + C6H5N2Cl → C6H5N2C10H6OH↓ + NaCl", 25, new[] { (BenzenediazoniumIon, .02f), (Chloride, .02f), (Naphtholate, .05f), (SodiumIon, .05f) } },
+            new object[] { "C6H5N2Cl + NaI → C6H5I + NaCl + N2↑", 25, new[] { (BenzenediazoniumIon, .1f), (Chloride, .1f), (SodiumIon, .5f), (Iodide, .5f) } },
             new object[] { "NH4Cl + NaOH → NaCl + NH3 + H2O", 25, new[] { (Ammonium, .5f), (Chloride, .5f), (SodiumIon, .5f), (Hydroxide, .5f) } }
         };
 
@@ -97,6 +101,15 @@ namespace com.ethnicthv.chemlab.engine.tests
             Assert.Contains("CuSO4 + 4NH3 → [Cu(NH3)4]SO4", names);
         }
 
+        //Note: at first the carbonate becomes hydrogencarbonate
+        [Test]
+        public void IronAndCarbonate_MakeTheHydroxide()
+        {
+            var names = Run(new Bottle((Iron3Ion, .2f), (Chloride, .6f), (SodiumIon, .6f), (Carbonate, .3f)), 4).Select(equation => equation.Plain).ToList();
+            Assert.Contains("2FeCl3 + 3Na2CO3 + 3H2O → 2Fe(OH)3↓ + 6NaCl + 3CO2↑", names, string.Join(" | ", names));
+            Assert.IsFalse(names.Any(name => name.Contains("NaOH")), string.Join(" | ", names));
+        }
+
         [Test]
         public void HotAmmonia_LeavesTheWater()
         {
@@ -107,6 +120,30 @@ namespace com.ethnicthv.chemlab.engine.tests
         }
 
         //Note: it takes days, so it only does a step every few seconds
+        [Test]
+        public void WarmAmmoniumNitrite_MakesNitrogen()
+        {
+            var bottle = new Bottle((SodiumIon, 1f), (Nitrite, 1f), (Ammonium, 1f), (Chloride, 1f)) { Temperature = 353.15f };
+            CollectionAssert.Contains(Run(bottle, 10).Select(equation => equation.Plain), "NH4Cl + NaNO2 → NaCl + N2↑ + 2H2O");
+        }
+
+        //Note: nitrous acid also breaks up by itself there
+        [Test]
+        public void AmineAndNitrite_MakeAnAlcoholAndNitrogen()
+        {
+            var bottle = new Bottle((Propylammonium, .3f), (Chloride, .3f), (SodiumIon, .5f), (Nitrite, .5f), (NitrousAcid, .1f));
+            var equations = Run(bottle, 10).Select(equation => equation.Plain).ToList();
+            CollectionAssert.Contains(equations, "C3H7NH3Cl + NaNO2 → C3H7OH + NaCl + N2↑ + H2O", string.Join(" | ", equations));
+        }
+
+        [Test]
+        public void NitriteAndPermanganate_MakeNitrate()
+        {
+            var bottle = new Bottle((Permanganate, .02f), (PotassiumIon, .12f), (Nitrite, .1f), (SulfuricAcid, .2f));
+            CollectionAssert.Contains(Run(bottle, 4).Select(equation => equation.Plain),
+                "2KMnO4 + 5KNO2 + 3H2SO4 → K2SO4 + 5KNO3 + 2MnSO4 + 3H2O");
+        }
+
         [Test]
         public void SlowReaction_StaysThere()
         {

@@ -359,6 +359,12 @@ namespace com.ethnicthv.chemlab.engine.molecule
             return _burnIntensity;
         }
 
+        /// <summary> How strongly it colors a liquid, compared to other molecules of its kind </summary>
+        public float ColorStrength { get; private set; } = 1;
+
+        /// <summary> A little of it is enough to color a lot of water </summary>
+        public bool IsDye { get; private set; }
+
         public Color GetGasColor()
         {
             return _gasColor;

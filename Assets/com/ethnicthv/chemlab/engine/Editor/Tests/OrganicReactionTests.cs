@@ -24,14 +24,14 @@ namespace com.ethnicthv.chemlab.engine.tests
         // The half-lives and rates of Mabey and Mill (1978), at 25 degrees
         [TestCase("CC(=O)OCC", 1.097E-4, 2000, TestName = "Ethyl acetate in acid")]
         [TestCase("CC(=O)OC(C)C", 0.6E-4, 2000, TestName = "Isopropyl acetate in acid")]
-        [TestCase("CC(C)(C)Cl", 3.02E-2, 20, TestName = "Tert-butyl chloride")]
+        [TestCase("CC(C)(C)Cl", 3.02E-2, 20, 0.01f, TestName = "Tert-butyl chloride")]
         [TestCase("CCBr", 2.64E-7, 500000, TestName = "Ethyl bromide")]
         [TestCase("CC(=O)N", 8.36E-6, 20000, TestName = "Acetamide in acid")]
         [TestCase("CC(=O)OC(=O)C", 2.6E-3, 200, TestName = "Acetic anhydride")]
-        public void InAcid_IsAsFastAsMeasured(string code, double expected, float seconds)
+        public void InAcid_IsAsFastAsMeasured(string code, double expected, float seconds, float acid = 1)
         {
             var molecule = Read(code);
-            var bottle = new Bottle((molecule, 0.01f), (Molecules.Proton, 1), (Molecules.Chloride, 1));
+            var bottle = new Bottle((molecule, 0.01f), (Molecules.Proton, acid), (Molecules.Chloride, acid));
             var speed = FindSpeed(bottle, molecule, seconds, seconds / 1000);
             Assert.AreEqual(expected, speed, expected * 0.08);
         }

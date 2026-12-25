@@ -86,7 +86,7 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
             public Builder BoilingPoint(float boilingPoint)
             {
-                return BoilingPointInKelvins(boilingPoint + 273.0F);
+                return BoilingPointInKelvins(boilingPoint + 273.15F);
             }
 
             public Builder BoilingPointInKelvins(float boilingPoint)
@@ -166,6 +166,13 @@ namespace com.ethnicthv.chemlab.engine.molecule
             {
                 _molecule._gasSolubility = solubility;
                 _molecule.GasDissolutionEnthalpy = enthalpy;
+                return this;
+            }
+
+            /// <param name="strength"> See <see cref="Molecule.ColorStrength"/> </param>
+            public Builder ColorStrength(float strength)
+            {
+                _molecule.ColorStrength = strength;
                 return this;
             }
 
@@ -317,9 +324,11 @@ namespace com.ethnicthv.chemlab.engine.molecule
                     _molecule._latentHeat = 20000.0F;
                 }
 
+                var dyeColor = DyeColors.Find(_molecule);
+                _molecule.IsDye = dyeColor.HasValue;
                 if (_molecule._color == 0)
                 {
-                    _molecule._color = IonColors.Find(_molecule) ?? 553648127;
+                    _molecule._color = dyeColor ?? IonColors.Find(_molecule) ?? 553648127;
                 }
                 
                 _molecule._novel = _novel;

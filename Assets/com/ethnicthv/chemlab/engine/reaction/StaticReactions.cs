@@ -58,16 +58,28 @@ namespace com.ethnicthv.chemlab.engine.reaction
             ReactingReaction.CreateBuilder().Acid(Molecules.SulfurDioxide, Molecules.Hydrogensulfite, 1.85f);
             ReactingReaction.CreateBuilder().Acid(Molecules.Hydrogensulfite, Molecules.Sulfite, 7.2f);
             ReactingReaction.CreateBuilder().Acid(Molecules.NitricAcid, Molecules.Nitrate, -1.3f);
+            //Note: from llnl.dat of PHREEQC, as its energies
+            ReactingReaction.CreateBuilder().Acid(Molecules.NitrousAcid, Molecules.Nitrite, 3.22f);
             ReactingReaction.CreateBuilder().Acid(Molecules.SulfuricAcid, Molecules.Hydrogensulfate, -2.18f);
             ReactingReaction.CreateBuilder().Acid(Molecules.HydrobromicAcid, Molecules.Bromide, -9f);
             ReactingReaction.CreateBuilder().Acid(Molecules.Phenol, Molecules.Phenolate, 9.95f, 23.6f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.Naphthol, Molecules.Naphtholate, 9.51f, 23.6f);
             ReactingReaction.CreateBuilder().Acid(Molecules.BenzoicAcid, Molecules.Benzoate, 4.2f, 0.4f);
             ReactingReaction.CreateBuilder().Acid(Molecules.Anilinium, Molecules.Aniline, 4.6f, 30.9f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.Propylammonium, Molecules.Propylamine, 10.6f, 57.5f);
 
             //Note: these are calculated from the energies of the NBS
             ReactingReaction.CreateBuilder().Acid(Molecules.HydrogenPeroxide, Molecules.Hydroperoxide, 11.69f);
             ReactingReaction.CreateBuilder().Acid(Molecules.HydrogenSulfide, Molecules.Hydrogensulfide, 6.99f);
             ReactingReaction.CreateBuilder().Acid(Molecules.Hydrogensulfide, Molecules.Sulfide, 12.55f);
+
+            // Small metal ions with three charges pull so much at the water around them that it loses a proton. The constants are from
+            // Brown and Ekberg, and Hummel and Thoenen, as in https://en.wikipedia.org/wiki/Hydrolysis_constant. The heats of iron and
+            // aluminum are from https://github.com/usgs-coupled/phreeqc3/blob/master/database/phreeqc.dat, and the one of chromium is
+            // the difference of two in minteq.v4.dat next to it
+            ReactingReaction.CreateBuilder().Acid(Molecules.Iron3Ion, Molecules.IronHydroxideIon, 2.2f, 43.5f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.AluminumIon, Molecules.AluminumHydroxideIon, 4.98f, 48.1f);
+            ReactingReaction.CreateBuilder().Acid(Molecules.ChromiumIon, Molecules.ChromiumHydroxideIon, 3.6f, 51.7f);
 
             AromaticReactions.Register();
             OrganicReactions.Register();

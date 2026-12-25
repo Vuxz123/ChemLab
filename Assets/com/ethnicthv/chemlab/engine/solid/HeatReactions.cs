@@ -14,8 +14,7 @@ namespace com.ethnicthv.chemlab.engine.solid
     public static class HeatReactions
     {
         // Of steam, in kJ. The energy of the water itself is the one of the liquid
-        private const double SteamEnthalpy = -241.82;
-        private const double SteamGibbs = -228.57;
+        internal static readonly FormationEnergy Steam = new(-241.82, -228.57);
 
         // For salts without published energies: what a mole of the gas usually takes, and its entropy
         private const double UsualEnthalpy = 80;
@@ -63,6 +62,19 @@ namespace com.ethnicthv.chemlab.engine.solid
         private const double AmmoniumSalt = 330;
         private const double Permanganate = 470;
 
+        // In kelvins, where it starts to burn by itself: https://www.engineeringtoolbox.com/fuels-ignition-temperatures-d_171.html
+        private const double CharcoalFire = 622;
+
+        // In kelvins, it breaks up from about 210 degrees on: https://en.wikipedia.org/wiki/Ammonium_nitrate. The speed is estimated
+        private const double AmmoniumNitrate = 483;
+        private static readonly SlowStart AmmoniumNitrateStart = new(0.0005, AmmoniumNitrate, 160);
+
+        // It breaks up from about 180 degrees on, and goes on by itself from 225: https://cameochemicals.noaa.gov/chemical/2425.
+        // The speed is estimated so that it does
+        private const double AmmoniumDichromate = 453;
+        private static readonly SlowStart AmmoniumDichromateStart = new(0.01, 498, 150);
+        private static readonly Combustion Volcano = new(0, 0.8f, new Color(1, 0.5f, 0.15f), true);
+
         /// <returns> null if it only gets hot </returns>
         public static HeatReaction Find(Molecule solid)
         {
@@ -76,16 +88,34 @@ namespace com.ethnicthv.chemlab.engine.solid
 
         /// <summary>
         /// A metal that becomes an oxide with the oxygen of another one, as aluminum with rust. The energy of both oxides decides.
+        /// Charcoal does it too, and leaves as a gas.
         /// </summary>
+        /// <param name="metal"> Or charcoal </param>
         /// <param name="oxide"> Or sulfur, which becomes a sulfide with the metal </param>
         /// <returns> null if nothing happens </returns>
         public static HeatReaction Find(Molecule metal, Molecule oxide)
         {
-            if (!metal.IsMetal || !oxide.IsSalt && oxide != Molecules.Sulfur) return null;
+            var isCharcoal = metal == Molecules.Charcoal;
+            if (!metal.IsMetal && !isCharcoal || !oxide.IsSalt && (isCharcoal || oxide != Molecules.Sulfur)) return null;
             lock (Reactions)
             {
                 if (!Displacements.TryGetValue((metal, oxide), out var reaction))
-                    Displacements[(metal, oxide)] = reaction = oxide == Molecules.Sulfur ? FindSulfide(metal) : FindDisplacement(metal, oxide);
+                    Displacements[(metal, oxide)] = reaction = isCharcoal ? OxideReductions.FindWithCharcoal(oxide) :
+                        oxide == Molecules.Sulfur ? FindSulfide(metal) : FindDisplacement(metal, oxide);
+                return reaction;
+            }
+        }
+
+        /// <summary>
+        /// Hydrogen or carbon monoxide that is led over a hot oxide, and takes its oxygen.
+        /// </summary>
+        /// <returns> For a mole of the oxide, null if nothing happens </returns>
+        public static HeatReaction FindWithGas(Molecule oxide, Molecule gas)
+        {
+            lock (Reactions)
+            {
+                if (!Displacements.TryGetValue((oxide, gas), out var reaction))
+                    Displacements[(oxide, gas)] = reaction = OxideReductions.FindWithGas(oxide, gas);
                 return reaction;
             }
         }
@@ -127,7 +157,7 @@ namespace com.ethnicthv.chemlab.engine.solid
                 Sulfide, Glow, Molecules.Sulfur, 1.0 / count);
         }
 
-        private static Molecule GetMetal(Element element)
+        internal static Molecule GetMetal(Element element)
         {
             return Molecule.Builder.Create(true)
                 .Structure(formula.Formula.Deserialize("linear:" + api.ElementProperty.GetElementProperty(element).Symbol)).Build();
@@ -137,6 +167,8 @@ namespace com.ethnicthv.chemlab.engine.solid
         {
             if (metal == Molecules.Sulfur)
                 return Burn(metal, Molecules.SulfurDioxide, 1, 505, new Combustion(0.1, 0.4f, new Color(0.25f, 0.35f, 1)));
+            if (metal == Molecules.Charcoal)
+                return Burn(metal, Molecules.CarbonDioxide, 1, CharcoalFire, new Combustion(0.01, 0.5f, new Color(1, 0.4f, 0.12f)));
             if (metal == Molecules.Magnesium)
                 return Burn(metal, Molecules.MagnesiumOxide, 1, 745, new Combustion(0.25, 5, new Color(0.95f, 0.97f, 1)));
             if (metal == Molecules.Sodium)
@@ -222,6 +254,11 @@ namespace com.ethnicthv.chemlab.engine.solid
             if (ion == Molecules.Bromide) return Create(salt, AmmoniumSalt, (Molecules.Ammonia, count), (Molecules.HydrobromicAcid, ions));
             if (ion == Molecules.Hydrogencarbonate || ion == Molecules.Carbonate)
                 return Create(salt, AmmoniumSalt, (Molecules.Ammonia, count), (Molecules.CarbonDioxide, ions), (Molecules.Water, ions));
+            if (ion == Molecules.Nitrate)
+                return Create(salt, AmmoniumNitrate, null, AmmoniumNitrateStart, (Molecules.NitrousOxide, ions), (Molecules.Water, 2 * ions));
+            if (ion == Molecules.Dichromate)
+                return Create(salt, AmmoniumDichromate, Volcano, AmmoniumDichromateStart, (Molecules.ChromiumTrioxide, ions),
+                    (Molecules.Nitrogen, ions), (Molecules.Water, 4 * ions));
             return null;
         }
 
@@ -232,6 +269,12 @@ namespace com.ethnicthv.chemlab.engine.solid
 
         private static HeatReaction Create(Molecule salt, double lowestTemperature, params (Molecule Molecule, double Count)[] products)
         {
+            return Create(salt, lowestTemperature, null, null, products);
+        }
+
+        private static HeatReaction Create(Molecule salt, double lowestTemperature, Combustion glow, SlowStart start,
+            params (Molecule Molecule, double Count)[] products)
+        {
             //Note: the crystals decide here, and not what the solubility tells about the energy
             var published = FormationEnergies.Find(salt.GetFormula().Serialize());
             var gases = products.Where(product => !product.Molecule.IsSolid()).Sum(product => product.Count);
@@ -241,20 +284,20 @@ namespace com.ethnicthv.chemlab.engine.solid
             {
                 enthalpy = UsualEnthalpy * gases;
                 gibbs = enthalpy - UsualEntropy * gases * ReactionEnergy.StandardTemperature;
-                return new HeatReaction(salt, products, enthalpy, gibbs, lowestTemperature);
+                return new HeatReaction(salt, products, enthalpy, gibbs, lowestTemperature, glow, needsAir: false, start: start);
             }
 
             (enthalpy, gibbs) = (-energy.Enthalpy, -(published.Gibbs ?? energy.Gibbs));
             foreach (var (molecule, count) in products)
             {
                 var product = molecule == Molecules.Water
-                    ? new FormationEnergy(SteamEnthalpy, SteamGibbs)
+                    ? Steam
                     : molecule.GetFormationEnergy().Value;
                 enthalpy += count * product.Enthalpy;
                 gibbs += count * product.Gibbs;
             }
 
-            return new HeatReaction(salt, products, enthalpy, gibbs, lowestTemperature);
+            return new HeatReaction(salt, products, enthalpy, gibbs, lowestTemperature, glow, needsAir: false, start: start);
         }
     }
 }

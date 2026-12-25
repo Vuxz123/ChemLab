@@ -69,6 +69,24 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .BoilingPointInKelvins(90.19f).UnsolvableGas().Density(1141f).MolarHeatCapacity(29.4f)
             .Build();
 
+        public static readonly Molecule Nitrogen = Builder().ID("nitrogen")
+            .Structure(Formula.Deserialize("linear:N#N"))
+            .BoilingPointInKelvins(77.36f).UnsolvableGas().Density(807f).MolarHeatCapacity(29.1f)
+            .Build();
+
+        //Note: its carbon has two electrons that no bond uses
+        public static readonly Molecule CarbonMonoxide = Builder().ID("carbon_monoxide")
+            .Structure(Formula.Deserialize("linear:C**=O"))
+            .BoilingPoint(-191.5f).UnsolvableGas().Density(789f).MolarHeatCapacity(29.1f)
+            .Tag(MoleculeTag.AcutelyToxic)
+            .Build();
+
+        //Note: water would take some of it, but here it only comes from dry crystals
+        public static readonly Molecule NitrousOxide = Builder().ID("nitrous_oxide")
+            .Structure(Formula.Deserialize("linear:N^-1=N^1=O"))
+            .BoilingPoint(-88.5f).UnsolvableGas().Density(1223f).MolarHeatCapacity(38.6f)
+            .Build();
+
         public static readonly Molecule Chlorine = Builder().ID("chlorine")
             .Structure(Formula.Deserialize("linear:ClCl"))
             .BoilingPoint(-34f).Density(1562f).MolarHeatCapacity(33.9f).LatentHeat(20410f).GasSolubility(0.062, -25)
@@ -78,7 +96,8 @@ namespace com.ethnicthv.chemlab.engine.molecule
 
         public static readonly Molecule NitricOxide = Builder().ID("nitric_oxide")
             .Structure(Formula.Deserialize("linear:N*=O"))
-            .BoilingPoint(-151.8f).UnsolvableGas().Density(1269f).MolarHeatCapacity(29.8f)
+            //Note: from the compilation of Sander: https://webbook.nist.gov/cgi/cbook.cgi?ID=C10102439&Mask=10
+            .BoilingPoint(-151.8f).GasSolubility(0.0019, -12.5).Density(1269f).MolarHeatCapacity(29.8f)
             .Tag(MoleculeTag.AcutelyToxic)
             .Build();
 
@@ -270,6 +289,41 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .Structure(Formula.Deserialize("linear:Fe^2N=C=S")).MolarHeatCapacity(150F)
             .Color(unchecked((int)0xFFA00C0C)).Build();
 
+        // The brown ring that shows nitrate. It takes light at 451 and 585 nm, see IonComplex
+        public static readonly Molecule IronNitrosylIon = Builder().ID("iron_II_nitrosyl_ion")
+            .Structure(Formula.Deserialize("linear:Fe^2N=O")).MolarHeatCapacity(150F)
+            //Note: a few millimoles in a liter are brown between a lot of pale green iron. Estimated
+            .Color(unchecked((int)0xF0603010)).ColorStrength(150).Build();
+
+        // What is left of the dissolved metal ions when the water that they hold loses a proton
+        public static readonly Molecule IronHydroxideIon = Builder().ID("iron_III_hydroxide_ion")
+            .Structure(Formula.Deserialize("linear:Fe^2O")).MolarHeatCapacity(100F).Color(unchecked((int)0xE0D07818)).Build();
+
+        public static readonly Molecule AluminumHydroxideIon = Builder().ID("aluminum_hydroxide_ion")
+            .Structure(Formula.Deserialize("linear:Al^2O")).MolarHeatCapacity(100F).Build();
+
+        public static readonly Molecule ChromiumHydroxideIon = Builder().ID("chromium_III_hydroxide_ion")
+            .Structure(Formula.Deserialize("linear:Cr^2O")).MolarHeatCapacity(100F).Color(unchecked((int)0xA0206848)).Build();
+
+        // What fixer makes of the silver salts of a photo
+        public static readonly Molecule SilverThiosulfateIon = Builder().ID("silver_thiosulfate_ion")
+            .Structure(Formula.Deserialize("linear:O^-1S(=O)(=O)SAg^-1SS(=O)(=O)O^-1")).MolarHeatCapacity(300F).Build();
+
+        // What hydrochloric and hydrobromic acid make of the copper(I) salts
+        public static readonly Molecule DichlorocuprateIon = Builder().ID("dichlorocuprate_I_ion")
+            .Structure(Formula.Deserialize("linear:ClCu^-1Cl")).MolarHeatCapacity(150F).Build();
+
+        public static readonly Molecule DibromocuprateIon = Builder().ID("dibromocuprate_I_ion")
+            .Structure(Formula.Deserialize("linear:BrCu^-1Br")).MolarHeatCapacity(150F).Build();
+
+        public static readonly Molecule Tartrate = Builder().ID("tartrate")
+            .Structure(Formula.Deserialize("linear:O^-1C(=O)C(O)C(O)C(=O)O^-1")).Build();
+
+        // The deep blue of Fehling's solution
+        public static readonly Molecule CopperTartrateIon = Builder().ID("copper_II_tartrate_ion")
+            .Structure(Formula.Deserialize("linear:OCu^-1(O)O^1C(C(=O)O^-1)C(O)C(=O)O^-1")).MolarHeatCapacity(400F)
+            .Color(unchecked((int)0xF01838B0)).Build();
+
         // Always dissolved here, as it is only used as a catalyst
         public static readonly Molecule IronTribromide = Builder().ID("iron_III_bromide")
             .Structure(Formula.Deserialize("linear:BrFe(Br)Br"))
@@ -395,6 +449,48 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule Anilinium = Builder().ID("anilinium")
             .Structure(Formula.Deserialize("benzene:N^1")).Build();
 
+        // The numbers of these are from Wikipedia: 2-Naphthol, Sudan I and Solvent Yellow 7
+        public static readonly Molecule Naphthol = Builder().ID("2_naphthol")
+            .Structure(Formula.Deserialize("linear:OC1=CC=C2C=CC=CC2=C1"))
+            .BoilingPoint(285f).Density(1280f).Build();
+
+        public static readonly Molecule Naphtholate = Builder().ID("2_naphtholate")
+            .Structure(Formula.Deserialize("linear:O^-1C1=CC=C2C=CC=CC2=C1")).Build();
+
+        public static readonly Molecule BenzenediazoniumIon = Builder().ID("benzenediazonium_ion")
+            .Structure(Formula.Deserialize("benzene:N^1#N")).Build();
+
+        public static readonly Molecule HydroxyAzobenzene = Builder().ID("4_hydroxyazobenzene")
+            .Structure(Formula.Deserialize("linear:OC1=CC=C(N=NC2=CC=CC=C2)C=C1"))
+            .Density(1200f).Build();
+
+        public static readonly Molecule Chlorobenzene = Builder().ID("chlorobenzene")
+            .Structure(Formula.Deserialize("benzene:Cl"))
+            .BoilingPoint(131.7f).Density(1106f).MolarHeatCapacity(150.1f)
+            .Tag(MoleculeTag.Smelly).Build();
+
+        public static readonly Molecule Iodobenzene = Builder().ID("iodobenzene")
+            .Structure(Formula.Deserialize("benzene:I"))
+            .BoilingPoint(188.4f).Density(1831f).MolarHeatCapacity(158.7f)
+            .Tag(MoleculeTag.Smelly).Build();
+
+        public static readonly Molecule Propylamine = Builder().ID("propylamine")
+            .Structure(Formula.Deserialize("linear:CCCN"))
+            .BoilingPoint(47.8f).Density(717f).MolarHeatCapacity(162.5f)
+            .Tag(MoleculeTag.Smelly).Build();
+
+        public static readonly Molecule Propylammonium = Builder().ID("propylammonium")
+            .Structure(Formula.Deserialize("linear:CCCN^1")).Build();
+
+        public static readonly Molecule Propanol = Builder().ID("1_propanol")
+            .Structure(Formula.Deserialize("linear:CCCO"))
+            .BoilingPoint(97.2f).Density(803f).MolarHeatCapacity(144f).Build();
+
+        // It nearly does not dissolve in water, also not in a base
+        public static readonly Molecule SudanI = Builder().ID("sudan_i")
+            .Structure(Formula.Deserialize("linear:OC1=CC=C2C=CC=CC2=C1N=NC3=CC=CC=C3"))
+            .BoilingPoint(443.7f).Density(1200f).Solid().Color(unchecked((int)0xFFE04A10)).Build();
+
         public static readonly Molecule BenzoicAcid = Builder().ID("benzoic_acid")
             .Structure(Formula.Deserialize("benzene:C(=O)OH"))
             .BoilingPoint(249.2f).Density(1265f).MolarHeatCapacity(146.7f)
@@ -492,6 +588,13 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule Nitrite = Builder().ID("nitrite")
             .Structure(Formula.Deserialize("linear:O=NO^-1")).Build();
 
+        //Note: it is only known in water
+        public static readonly Molecule NitrousAcid = Builder().ID("nitrous_acid")
+            .Structure(Formula.Deserialize("linear:ON=O")).BoilingPoint(100f).Color(unchecked((int)0x30A8D8F0)).Build();
+
+        public static readonly Molecule Chlorate = Builder().ID("chlorate")
+            .Structure(Formula.Deserialize("linear:O=Cl(=O)O^-1")).Build();
+
         // Water turns these into hydroxide at once, so they are only in solids
 
         public static readonly Molecule Manganese4Ion = Builder().ID("manganese_IV_ion")
@@ -536,6 +639,11 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule PotassiumNitrate = Builder().ID("potassium_nitrate")
             .Structure(Formula.Deserialize("linear:K^1.O^-1N^1(=O)O^-1")).Density(2109f)
             .Solubility(38.3).SolubilityAt((0, 13.3), (40, 63.9), (60, 110), (100, 246)).Build();
+
+        //Note: the numbers are from https://en.wikipedia.org/wiki/Sodium_nitrite
+        public static readonly Molecule SodiumNitrite = Builder().ID("sodium_nitrite")
+            .Structure(Formula.Deserialize("linear:Na^1.O=NO^-1")).Density(2168f).Color(unchecked((int)0xFFFBF8E8))
+            .Solubility(84.8).SolubilityAt((0, 71.4), (100, 160)).Build();
 
         public static readonly Molecule SodiumHydroxide = Builder().ID("sodium_hydroxide")
             .Structure(Formula.Deserialize("linear:Na^1.O^-1")).Density(2130f)
@@ -626,6 +734,11 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule PotassiumThiocyanate = Builder().ID("potassium_thiocyanate")
             .Structure(Formula.Deserialize("linear:K^1.N^-1=C=S")).Density(1886f).Solubility(217).Build();
 
+        // Rochelle salt
+        public static readonly Molecule PotassiumSodiumTartrate = Builder().ID("potassium_sodium_tartrate")
+            .Structure(Formula.Deserialize("linear:K^1.Na^1.O^-1C(=O)C(O)C(O)C(=O)O^-1.HOH.HOH.HOH.HOH")).Density(1790f)
+            .Solubility(66).SolubilityAt((0, 26)).Build();
+
         public static readonly Molecule SodiumSulfide = Builder().ID("sodium_sulfide")
             .Structure(Formula.Deserialize("linear:Na^1.Na^1.S^-2")).Density(1856f).Solubility(18.6)
             .Color(unchecked((int)0xFFF0E4B8)).Build();
@@ -639,6 +752,14 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule AmmoniumChloride = Builder().ID("ammonium_chloride")
             .Structure(Formula.Deserialize("linear:N^1.Cl^-1")).Density(1519f).Build();
 
+        //Note: the solubilities of these two are handbook values that were not looked up again
+        public static readonly Molecule AmmoniumNitrate = Builder().ID("ammonium_nitrate")
+            .Structure(Formula.Deserialize("linear:N^1.O^-1N^1(=O)O^-1")).Density(1725f).Solubility(192).Build();
+
+        public static readonly Molecule AmmoniumDichromate = Builder().ID("ammonium_dichromate")
+            .Structure(Formula.Deserialize("linear:N^1.N^1.O^-1Cr(=O)(=O)OCr(=O)(=O)O^-1")).Density(2115f)
+            .Solubility(35.6f).Color(unchecked((int)0xFFF06A10)).Build();
+
         // Salts that nearly do not dissolve
 
         public static readonly Molecule IronSulfide = Builder().ID("iron_II_sulfide")
@@ -650,6 +771,15 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule ChromiumTrihydroxide = Builder().ID("chromium_III_hydroxide")
             .Structure(Formula.Deserialize("linear:Cr^3.O^-1.O^-1.O^-1")).Density(3110f)
             .SolubilityProduct(6.7E-31).Color(unchecked((int)0xFF7C9A84)).Build();
+
+        // The products of their solubility are from minteq.v4.dat of PHREEQC, 10^-6.73 and 10^-8.3
+        public static readonly Molecule Copper1Chloride = Builder().ID("copper_I_chloride")
+            .Structure(Formula.Deserialize("linear:Cu^1.Cl^-1")).Density(4140f)
+            .SolubilityProduct(1.9E-7).Color(unchecked((int)0xFFF1F3EA)).Build();
+
+        public static readonly Molecule Copper1Bromide = Builder().ID("copper_I_bromide")
+            .Structure(Formula.Deserialize("linear:Cu^1.Br^-1")).Density(4980f)
+            .SolubilityProduct(5E-9).Color(unchecked((int)0xFFF0EFDC)).Build();
 
         public static readonly Molecule CopperIodide = Builder().ID("copper_I_iodide")
             .Structure(Formula.Deserialize("linear:Cu^1.I^-1")).Density(5670f)
@@ -696,6 +826,11 @@ namespace com.ethnicthv.chemlab.engine.molecule
             .Structure(Formula.Deserialize("linear:S**")).BoilingPoint(444.6f).Density(2070f).MolarHeatCapacity(22.6f).Solid()
             .Color(unchecked((int)0xFFF4E23A)).Build();
 
+        // Pure carbon as a powder
+        public static readonly Molecule Charcoal = Builder().ID("charcoal")
+            .Structure(Formula.Deserialize("linear:C****")).BoilingPoint(3642f).Density(1900f).MolarHeatCapacity(8.5f).Solid()
+            .Color(unchecked((int)0xFF1C1A1A)).Build();
+
         // Yellow crystals that are not made of ions
         public static readonly Molecule Iodoform = Builder().ID("iodoform")
             .Structure(Formula.Deserialize("linear:IC(I)I")).BoilingPoint(218f).Density(4008f).Solid()
@@ -732,6 +867,10 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static readonly Molecule IronTrioxide = Builder().ID("iron_III_oxide")
             .Structure(Formula.Deserialize("linear:Fe^3.Fe^3.O^-2.O^-2.O^-2")).Density(5250f)
             .Color(unchecked((int)0xFF96321E)).Build();
+
+        public static readonly Molecule ChromiumTrioxide = Builder().ID("chromium_III_oxide")
+            .Structure(Formula.Deserialize("linear:Cr^3.Cr^3.O^-2.O^-2.O^-2")).Density(5220f)
+            .Color(unchecked((int)0xFF4A7A45)).Build();
 
         public static readonly Molecule Magnetite = Builder().ID("iron_II_III_oxide")
             .Structure(Formula.Deserialize("linear:Fe^2.Fe^3.Fe^3.O^-2.O^-2.O^-2.O^-2")).Density(5170f)
