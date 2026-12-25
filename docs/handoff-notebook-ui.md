@@ -1,0 +1,59 @@
+# Hand-off: giao diện sổ tay phòng thí nghiệm
+
+Viết ngày 2026-12-25, tại commit `f699136` của nhánh `feature/notebook-ui`. Nếu code mới hơn nói khác thì tin code.
+
+## Đọc trước
+1. `docs/ui-style.md`: luật bắt buộc của giao diện, kèm lệnh chạy test và chụp ảnh.
+2. `docs/superpowers/specs/2026-12-24-notebook-ui-design.md`: thiết kế toàn bộ giao diện.
+3. `docs/superpowers/specs/2026-12-25-chalkboard-known-substances-design.md`: bảng phấn và chất chưa biết.
+
+## Đã xong
+- Toàn bộ giao diện chuyển từ uGUI sang UI Toolkit: màn hình chính, tạm dừng, cài đặt, HUD, menu tùy chọn, hộp thoại, các trang và cửa sổ thông tin. Scene chơi là `Assets/Scenes/MainScene 1.unity`, scene xem thử là `NotebookPreview.unity`.
+- Giao diện không nói trong bình có gì, bao nhiêu hay nóng bao nhiêu.
+- Bỏ "Add to Bottle" ở trang Compounds và hộp thoại Pour (gõ số mL). Còn "Pour All", các mức mL có sẵn và "Fill up".
+- Bảng phấn viết ngay khi chọn bình, phần chưa biết là `?`. Chạm phấn vào bảng để khai chất đó.
+
+Test client tại `f699136`: 912/912 qua.
+
+## Yêu cầu người dùng đã nói rõ
+- Thành phần trong bình chỉ biết được qua dụng cụ đo.
+- Bảng phấn viết những gì đã biết, còn lại để `?`. Chất từ lọ có nhãn tính là đã biết, người chơi chỉ khai phần còn lại.
+- Không có "Add to Bottle", không có hộp thoại Pour.
+
+## Bảng phấn: code ở đâu
+Trong `Assets/com/ethnicthv/chemlab/client`:
+
+| File | Việc |
+|---|---|
+| `game/room/Substance.cs` | `Secret`, `IsUnknown`, `FindOut`, `TryFindOut` (so tên hoặc công thức) |
+| `game/room/SecretContents.cs` | các chất giấu tên mà một bình đã nhận |
+| `api/core/game/IMixtureContainer.cs` | `Secrets`, được `TryPourInto` chuyển đi theo chất lỏng |
+| `game/reaction/EquationMask.cs` | đổi các chất làm lộ đáp án thành `?` |
+| `game/reaction/BoardPage.cs`, `Chalkboard.cs` | các dòng trên bảng, viết lại mỗi khung hình |
+| `game/tool/Chalk.cs`, `ui/notebook/GuessDialog.cs` | chạm phấn vào bảng để khai |
+
+Vật chứa mới cần có một `SecretContents`, xóa nó khi rỗng, và nhận chất lỏng qua `TryPourInto`.
+
+## Agent tự quyết, người dùng chưa xác nhận
+- Mọi chất chứa nguyên tố của chất giấu tên (trừ H và O) đều thành `?`, kể cả muối clorua từ lọ có nhãn.
+- `?` không kèm hệ số, nhưng giữ mũi tên kết tủa và khí.
+- "Start over" đổi nồng độ của Unknown Acid và coi nó là chưa biết trở lại.
+
+## Hạn chế đã biết
+- Chất rắn lấy ra và chất qua bình ngưng không mang ghi nhớ "chưa biết": chưng cất Unknown Acid rồi cho phản ứng thì bảng viết rõ HCl.
+- Việc chuyển ghi nhớ qua ống dẫn khí giữa hai bình có trong code nhưng chưa có test riêng.
+- Không chặn đoán mò.
+- Khi bảng còn `?`, muốn viết phản ứng khác thì phải xóa bảng trước.
+- Lỗi nhỏ để lại: phản ứng thuận nghịch mất lý do lỗi khi tạo; hộp thoại tìm chất viết "H8C3O"; đóng cửa sổ thì focus nhảy sang nút Close của cửa sổ kế; bấm Esc trong lúc đang kéo; vài ảnh trong `images/ui` không còn dùng.
+
+## Đang diễn ra ở phiên khác
+Phiên Gameplay làm phần đo đạc trên `feature/measuring`: vạch chia trên bình, máy đo quang, máy tính bảng. Họ đã gộp `f699136` vào `master` trên máy cùng engine mới, nên `master` trên máy đi trước remote. Phiên đó báo `ContentWindow` ở đấy chỉ hiện kết quả máy đo quang và `NotebookPorts.GetVesselName` đã bỏ. Việc mới nên lấy `master` làm gốc; xem `git log origin/master..master` trước.
+
+## Lưu ý khi làm việc
+- Mỗi thư mục dự án chỉ mở được một Unity. Editor đang mở thì chạy test ở worktree khác, và đừng gộp hay đổi nhánh ngay dưới nó.
+- Unity tự sửa vài file mỗi lần mở (`UniversalRP.asset`, font dự phòng LiberationSans, `ProjectSettings/*`, ba file `.meta` của thư mục rỗng). Đừng commit chúng.
+- Cả bộ test client mất khoảng 4 đến 5 phút. Lọc theo lớp trong lúc làm, chạy hết trước khi commit.
+- `Assets/_VuTH` chưa nằm trong git ở các worktree đã xem. Hỏi người dùng trước khi đụng vào.
+
+## Việc tiếp theo
+Người dùng đang chơi thử bản `f699136`, chưa có phản hồi. Chưa có việc giao diện nào khác được giao.
