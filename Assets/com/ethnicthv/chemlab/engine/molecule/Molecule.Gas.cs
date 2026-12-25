@@ -54,18 +54,26 @@ namespace com.ethnicthv.chemlab.engine.molecule
             return _boilingPoint is > 0 and < NeverBoils ? (float)TroutonConstant * _boilingPoint : NoLatentHeat;
         }
 
+        /// <returns> Of the liquid alone in atmospheres, up to a fifth too high far below the boiling point </returns>
+        public double GetVaporPressure(double temperature)
+        {
+            if (_boilingPoint is <= 0 or >= NeverBoils) return 0;
+            return Math.Exp(Math.Max(_latentHeat, EstimateLatentHeat()) / (ReactionEnergy.GasConstant * 1000) * (1 / (double)_boilingPoint - 1 / temperature));
+        }
+
         /// <summary>
         /// Calculated with the equation of Clausius and Clapeyron: water boils at 121 degrees with two atmospheres.
         /// </summary>
         /// <param name="pressure"> In atmospheres </param>
+        /// <param name="heatPart"> How much more heat it takes to boil, as it is colder than the boiling point </param>
         /// <returns> In kelvins </returns>
-        public float GetBoilingPoint(float pressure)
+        public float GetBoilingPoint(float pressure, double heatPart = 1)
         {
             //Note: salts and ions never boil
-            if (pressure == 1 || _boilingPoint <= 0 || _boilingPoint >= NeverBoils) return _boilingPoint;
+            if (pressure == 1 && heatPart == 1 || _boilingPoint <= 0 || _boilingPoint >= NeverBoils) return _boilingPoint;
 
             //Note: steam that stays together in pairs takes less heat, but the boiling point changes as for the others
-            var heat = Math.Max(_latentHeat, EstimateLatentHeat());
+            var heat = Math.Max(_latentHeat, EstimateLatentHeat()) * heatPart;
             return (float)(1 / (1.0 / _boilingPoint - ReactionEnergy.GasConstant * 1000 / heat * Math.Log(pressure)));
         }
     }

@@ -18,8 +18,11 @@ namespace com.ethnicthv.chemlab.engine.mixture
         // Measured in a tank: https://sjst.psu.ac.th/index.php/article/216/PaperPDFw-Links/download
         private const double AmmoniaSurfaceSpeed = 0.00036;
 
-        // In cm. A Mixture does not know the shape of its glass
+        // In cm. A Mixture does not know the shape of its glass, unless somebody tells LoseGas
         private const double Depth = 5;
+
+        // The last drops are a thin film
+        private const double LeastDepth = 0.01;
 
         // Compared to the pure gas. The air has this much carbon dioxide, and less of the others
         private const double AirPart = 0.0004;
@@ -55,14 +58,18 @@ namespace com.ethnicthv.chemlab.engine.mixture
         }
 
         /// <summary>
-        /// Let some of the dissolved gas go into the air above the water, without bubbles, and take oxygen from it.
+        /// Let some of the dissolved gas and of the liquids go into the air above, without bubbles, and take oxygen from it.
         /// </summary>
-        public void LoseGas(float seconds)
+        /// <param name="taken"> Called with each molecule that left and its moles for a liter, if somebody wants to know </param>
+        /// <param name="depth"> In cm: the volume in cm³ divided by the area of the surface in cm² </param>
+        public void LoseGas(float seconds, Action<Molecule, float> taken = null, double depth = Depth)
         {
+            depth = Math.Max(depth, LeastDepth);
+            Evaporate(seconds, taken, depth);
             var waterVolume = GetWaterVolume();
             if (waterVolume <= 0) return;
 
-            MeetAir(seconds, waterVolume);
+            MeetAir(seconds, waterVolume, depth);
             _lostGas ??= new List<(Molecule, float)>();
             _lostGas.Clear();
             foreach (var (molecule, moles) in _mixtureComposition)
@@ -73,13 +80,14 @@ namespace com.ethnicthv.chemlab.engine.mixture
                 if (moles <= most * AirPart) continue;
                 //Note: ammonia mostly waits for the air above, so stirring does nothing until the others are as fast
                 var speed = molecule == Molecules.Ammonia ? Math.Max(AmmoniaSurfaceSpeed, GetSurfaceSpeed()) : GetSurfaceSpeed();
-                var part = 1 - Math.Exp(-speed / Depth * seconds);
+                var part = 1 - Math.Exp(-speed / depth * seconds);
                 //Note: what the water cannot hold leaves as bubbles, see SetGasStates
                 _lostGas.Add((molecule, (float)((Math.Min(moles, most) - most * AirPart) * part)));
             }
 
             foreach (var (molecule, moles) in _lostGas)
             {
+                taken?.Invoke(molecule, moles);
                 AddMoles(molecule, -moles, out _);
                 Heat((float)(molecule.GasDissolutionEnthalpy * 1000.0 * moles));
                 _equilibrium = false;

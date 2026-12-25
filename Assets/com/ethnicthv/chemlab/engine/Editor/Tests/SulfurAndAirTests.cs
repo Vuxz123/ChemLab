@@ -18,7 +18,10 @@ namespace com.ethnicthv.chemlab.engine.tests
             bottle.Stirring = 0;
             for (var i = 0; i < seconds / step; i++)
             {
-                bottle.Mixture.LoseGas(step);
+                //Note: somebody fills up the water that dries
+                var water = 0f;
+                bottle.Mixture.LoseGas(step, (molecule, moles) => water += molecule == Molecules.Water ? moles : 0);
+                bottle.Add(Molecules.Water, water * bottle.Volume);
                 bottle.Wait(step, step);
             }
 
