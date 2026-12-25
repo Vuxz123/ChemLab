@@ -10,14 +10,14 @@ namespace com.ethnicthv.chemlab.engine.molecule
         // In kJ for a mole, as the latent heat of water
         private const double WaterEvaporation = 40.65;
 
-        // The rule of Trouton, in J for a mole and a kelvin: how much heat it takes to boil most liquids. For the ones without a
-        // latent heat of their own
+        // The rule of Trouton, in J for a mole and a kelvin: how much heat it takes to boil most liquids. Ones with hydrogen bonds
+        // take up to a quarter more
         private const double TroutonConstant = 88;
 
         private const float NeverBoils = 1E10F;
 
-        // Whether the latent heat is known, and not the same for everything
-        private bool _hasLatentHeat;
+        // Of what never boils, so it makes no difference
+        private const float NoLatentHeat = 20000;
 
         // At 25 degrees
         private double _gasSolubility;
@@ -48,6 +48,12 @@ namespace com.ethnicthv.chemlab.engine.molecule
                 (1 / ReactionEnergy.StandardTemperature - 1 / temperature));
         }
 
+        /// <returns> In J for a mole </returns>
+        private float EstimateLatentHeat()
+        {
+            return _boilingPoint is > 0 and < NeverBoils ? (float)TroutonConstant * _boilingPoint : NoLatentHeat;
+        }
+
         /// <summary>
         /// Calculated with the equation of Clausius and Clapeyron: water boils at 121 degrees with two atmospheres.
         /// </summary>
@@ -58,7 +64,8 @@ namespace com.ethnicthv.chemlab.engine.molecule
             //Note: salts and ions never boil
             if (pressure == 1 || _boilingPoint <= 0 || _boilingPoint >= NeverBoils) return _boilingPoint;
 
-            var heat = _hasLatentHeat ? _latentHeat : TroutonConstant * _boilingPoint;
+            //Note: steam that stays together in pairs takes less heat, but the boiling point changes as for the others
+            var heat = Math.Max(_latentHeat, EstimateLatentHeat());
             return (float)(1 / (1.0 / _boilingPoint - ReactionEnergy.GasConstant * 1000 / heat * Math.Log(pressure)));
         }
     }

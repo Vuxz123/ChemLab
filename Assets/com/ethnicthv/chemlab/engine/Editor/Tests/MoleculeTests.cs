@@ -30,6 +30,24 @@ namespace com.ethnicthv.chemlab.engine.tests
             Assert.AreEqual(74.9f, Molecules.Water.GetMolarHeatCapacity(), 0.5f);
         }
 
+        // Handbook values that were not looked up again
+        [TestCase("linear:CCCCCC", 28900)]
+        [TestCase("benzene:Br", 37900)]
+        [TestCase("linear:CCOCC", 26500)]
+        public void LatentHeat_IsNearTheOneOfAHandbook(string code, float expected)
+        {
+            var molecule = Molecule.Builder.Create(true).Structure(Formula.Deserialize(code)).Build();
+            Assert.AreEqual(expected, molecule.GetLatentHeat(), expected * 0.15f);
+        }
+
+        [Test]
+        public void EveryLiquid_NeedsARealisticHeatToBoil()
+        {
+            //Note: between the steam in pairs of acetic acid and the hydrogen bonds of glycerol
+            foreach (var molecule in new[] { Molecules.Benzene, Molecules.AceticAcid, Molecules.Glycerol, Molecules.Nitrobenzene, Molecules.SulfuricAcid })
+                Assert.That(molecule.GetLatentHeat() / molecule.GetBoilingPoint(), Is.InRange(55, 145), molecule.GetFullID());
+        }
+
         [Test]
         public void EstimatedBoilingPoint_Alcohol_IncludesHydrogenBonding()
         {
