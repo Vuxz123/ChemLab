@@ -10,6 +10,9 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
     /// </summary>
     public class PourDialog : Dialog, IPouringPanelController
     {
+        // Compared with the whole container
+        private const float Rounding = 1e-6f;
+
         private readonly LabField _amount;
         private readonly Label _advice;
 
@@ -63,7 +66,13 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             if (IsGone(_source) || IsGone(_target)) return UiText.IsGone;
             if (!Amount.TryRead(_amount.Value, out var amount)) return UiText.NotAnAmount;
             liters = Amount.ToLiters(amount, Math.Min(Available, Room));
-            if (liters <= Math.Min(Available, Room)) return null;
+            if (liters <= Math.Min(Available, Room))
+            {
+                //Note: by rounding, what fills the target can be a little too much
+                if (_target.GetVolume() + liters > _target.GetMaxVolume()) liters -= Rounding * _target.GetMaxVolume();
+                return null;
+            }
+
             return Available < Room
                 ? UiText.OnlyThere(Amount.WriteVolume(Available))
                 : UiText.OnlyRoomFor(Amount.WriteVolume(Room));

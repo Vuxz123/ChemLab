@@ -11,9 +11,9 @@
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement class="hud__corner" picking-mode="Ignore">
-            <ui:Button name="laboratory-button" text="Lab" class="lab-tab hud__button" />
-            <ui:Button name="menu-button" text="Menu" class="lab-tab hud__button" />
-            <ui:Toggle name="motion" text="Head motion" class="lab-toggle hud__motion" />
+            <ui:Button name="laboratory-button" text="Lab" class="lab-tab hud__button" focusable="false" />
+            <ui:Button name="menu-button" text="Menu" class="lab-tab hud__button" focusable="false" />
+            <ui:Toggle name="motion" text="Head motion" class="lab-toggle hud__motion" focusable="false" />
             <ui:VisualElement name="time" class="hud__time" picking-mode="Ignore">
                 <ui:Label name="time-now" class="lab-hud-text" picking-mode="Ignore" />
                 <ui:Label name="time-key" text="T" class="lab-key" picking-mode="Ignore" />

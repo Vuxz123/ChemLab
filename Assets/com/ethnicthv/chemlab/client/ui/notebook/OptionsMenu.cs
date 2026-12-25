@@ -7,7 +7,8 @@ using UnityEngine.UIElements;
 namespace com.ethnicthv.chemlab.client.ui.notebook
 {
     /// <summary>
-    /// What can be done with a thing. A click beside it closes it.
+    /// What can be done with a thing. A click beside it does not close it here, because the same click would then
+    /// act in the laboratory: whoever reads the clicks there asks <see cref="Contains"/> and closes it.
     /// </summary>
     public class OptionsMenu : IScreen, IOptionsPanelController
     {
@@ -29,10 +30,6 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             _stack = stack;
             root.StretchToParentSize();
             root.style.display = DisplayStyle.None;
-            root.RegisterCallback<PointerDownEvent>(pointer =>
-            {
-                if (pointer.target == Root) ClosePanel();
-            });
             _box.AddToClassList("lab-menu");
             _box.style.position = Position.Absolute;
             _box.RegisterCallback<GeometryChangedEvent>(_ => Place());

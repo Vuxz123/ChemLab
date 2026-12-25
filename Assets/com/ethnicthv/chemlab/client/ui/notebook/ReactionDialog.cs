@@ -56,6 +56,8 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
 
         protected override (string, string) Describe(ReactionSpot spot) => (spot.Name, spot.Describe());
 
+        protected override object GetIdentity(ReactionSpot spot) => spot.Owner;
+
         protected override void Choose(ReactionSpot spot)
         {
             ClosePanel();

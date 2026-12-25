@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using com.ethnicthv.chemlab.client.api.ui;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -5,7 +6,7 @@ using UnityEngine.UIElements;
 namespace com.ethnicthv.chemlab.client.ui.notebook
 {
     /// <summary>
-    /// A window in the middle of the view. Clicks and the tab key stay in it.
+    /// A window in the middle of the view. Clicks, the tab key and the arrow keys stay in it.
     /// </summary>
     public abstract class Dialog : IScreen, IOpenablePanel, ICloseablePanel
     {
@@ -39,16 +40,40 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
 
         private void KeepFocus(NavigationMoveEvent move)
         {
-            if (move.direction is not (NavigationMoveEvent.Direction.Next or NavigationMoveEvent.Direction.Previous)) return;
-            var parts = Root.Query().Where(part => part.canGrabFocus && !part.delegatesFocus && part.tabIndex >= 0).ToList();
+            var parts = new List<VisualElement>();
+            FindParts(Root, parts);
             if (parts.Count == 0) return;
-            var index = parts.IndexOf(Root.focusController.focusedElement as VisualElement);
-            var step = move.direction == NavigationMoveEvent.Direction.Next ? 1 : -1;
+            var focused = Root.focusController.focusedElement as VisualElement;
+            var index = focused == null ? -1 : parts.FindIndex(part => part == focused || part.Contains(focused));
+            var isTab = move.direction is NavigationMoveEvent.Direction.Next or NavigationMoveEvent.Direction.Previous;
+            if (!isTab && index >= 0 && parts[index] is (TextField or BaseVerticalCollectionView))
+            {
+                //Note: they use the arrow keys themselves
+                Root.focusController.IgnoreEvent(move);
+                return;
+            }
+
+            var step = move.direction is NavigationMoveEvent.Direction.Previous or NavigationMoveEvent.Direction.Up
+                or NavigationMoveEvent.Direction.Left ? -1 : 1;
             //Note: without a focus in it, the first or the last one is next
             var next = index < 0 ? step > 0 ? 0 : parts.Count - 1 : (index + step + parts.Count) % parts.Count;
             parts[next].Focus();
             move.StopPropagation();
             Root.focusController.IgnoreEvent(move);
+        }
+
+        // In the order of the tab key
+        private static void FindParts(VisualElement element, List<VisualElement> parts)
+        {
+            //Note: text fields, lists and buttons are one part each, whatever they are made of
+            var isWhole = element is BindableElement || !element.delegatesFocus;
+            if (isWhole && element.canGrabFocus && element.tabIndex >= 0)
+            {
+                parts.Add(element);
+                return;
+            }
+
+            foreach (var child in element.hierarchy.Children()) FindParts(child, parts);
         }
     }
 }

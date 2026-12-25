@@ -132,6 +132,13 @@ namespace com.ethnicthv.chemlab.client.tests
         }
 
         [Test]
+        public void Toolbar_DoesNotTakeTheKeyboard([Values("laboratory-button", "menu-button", "motion")] string part)
+        {
+            //Note: the keys to walk would move a focus too, and enter would press the button
+            Assert.IsFalse(_root.Q(part).focusable);
+        }
+
+        [Test]
         public void Toolbar_ShowsWhereThePlayerIs()
         {
             var toolbar = new ToolbarView(_root, () => true, _ => { });

@@ -75,10 +75,13 @@ Số đo được tính ở màn hình 1920x1080 và tự co theo màn hình. C�
 
 ## Hộp thoại và HUD
 
-- Hộp thoại kế thừa `Dialog`: tự đặt focus vào `First`, giữ phím Tab bên trong, có nút `cancel-button` và `lab-shade`. Hộp thoại có tìm kiếm kế thừa `SearchDialog<T>`.
+- Hộp thoại kế thừa `Dialog`: tự đặt focus vào `First`, giữ phím Tab và phím mũi tên bên trong, có nút `cancel-button` và `lab-shade`. Hộp thoại có tìm kiếm kế thừa `SearchDialog<T>`.
 - Dữ liệu và việc cần làm truyền vào bằng delegate hoặc interface của game, để test không cần scene.
 - Đọc số bằng `Amount.TryRead` (nhận cả `1.5` và `1,5`). Người chơi viết mL, game tính bằng lít: dùng `Amount.ToLiters` và `Amount.WriteVolume`.
 - Nhập sai thì đặt `Error` của ô, nói rõ giới hạn, giữ hộp thoại mở. Vật có thể đã bị xóa trong lúc hộp thoại mở: kiểm tra bằng `IsGone`.
+- Enter trong ô nhập chỉ làm việc mà nút chính ghi rõ. Nếu còn phải chọn (như Add to bottle), Enter đưa focus tới danh sách.
+- Menu nổi không tự đóng khi bấm ra ngoài: cùng cú bấm đó sẽ tác động vào phòng thí nghiệm. Code đọc chuột của game hỏi `Contains` rồi mới đóng.
+- Nút trên HUD đặt `focusable="false"`, vì phím đi lại cũng di chuyển focus.
 - Chữ trên HUD luôn có nền `--ink`, không che giữa màn hình, và không nhận click (`picking-mode="Ignore"`).
 
 ## Không được

@@ -122,6 +122,19 @@ namespace com.ethnicthv.chemlab.client.tests
             Assert.Greater(target.GetVolume(), 0.0333f);
         }
 
+        [Test]
+        public void Pour_FillsATargetToTheTop()
+        {
+            //Note: with floats, 0.016 + (0.05 - 0.016) is more than 0.05
+            var target = new Vessel(0.05f, 0.016f);
+            var dialog = OpenPour(new Vessel(1, 0.5f), target);
+            StringAssert.Contains("34 mL", _root.Q<Label>("advice").text);
+            Write("amount", "34");
+            dialog.Pour();
+            Assert.AreEqual("", _root.Q<LabField>("amount").Error);
+            Assert.AreEqual(0.05f, target.GetVolume(), 1e-6f);
+        }
+
         [TestCase("abc", "number")]
         [TestCase("", "number")]
         [TestCase("-5", "number")]
@@ -245,7 +258,7 @@ namespace com.ethnicthv.chemlab.client.tests
             var dialog = OpenAdd(Molecules.Water);
             Assert.AreEqual(UiText.NoEmptyBottle, _root.Q<Label>("advice").text);
             Write("amount", "10");
-            Assert.DoesNotThrow(dialog.AddToFirst);
+            Assert.DoesNotThrow(dialog.GoToBottles);
         }
 
         [Test]

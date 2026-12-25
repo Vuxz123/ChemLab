@@ -52,6 +52,9 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         protected abstract (string Text, string Detail) Describe(T item);
         protected abstract void Choose(T item);
 
+        /// <returns> What stays the same when the item is looked up again </returns>
+        protected virtual object GetIdentity(T item) => item;
+
         public override void OpenPanel()
         {
             _search.Value = "";
@@ -62,6 +65,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
 
         public void Search(string text)
         {
+            _list.ClearSelection();
             ShowResults(text);
             if (_shown.Count > 0) _list.schedule.Execute(() => _list.ScrollToItem(0));
         }
@@ -71,8 +75,13 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         /// </summary>
         public void Refresh()
         {
+            var selected = _list.selectedItem is T item ? GetIdentity(item) : null;
             _all = GetAll();
             ShowResults(_search.Value);
+            if (selected == null) return;
+            var index = _shown.FindIndex(other => Equals(GetIdentity(other), selected));
+            if (index >= 0) _list.SetSelection(index);
+            else _list.ClearSelection();
         }
 
         public void ChooseFirst()

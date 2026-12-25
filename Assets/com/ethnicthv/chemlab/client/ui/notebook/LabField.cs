@@ -20,8 +20,10 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         /// <summary> The player has typed. A value set by code does not count </summary>
         public event Action<string> Changed;
 
-        /// <summary> The enter key was pressed </summary>
+        /// <summary> The enter key was pressed. Holding it does not count again </summary>
         public event Action Submitted;
+
+        private bool _isEnterHeld;
 
         public LabField()
         {
@@ -42,6 +44,12 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
 
             _input.RegisterValueChangedCallback(change => Changed?.Invoke(change.newValue));
             _input.RegisterCallback<KeyDownEvent>(OnKeyDown, TrickleDown.TrickleDown);
+            _input.RegisterCallback<KeyUpEvent>(key =>
+            {
+                if (IsEnter(key.keyCode)) _isEnterHeld = false;
+            }, TrickleDown.TrickleDown);
+            //Note: the key may be released somewhere else
+            _input.RegisterCallback<FocusOutEvent>(_ => _isEnterHeld = false);
             Label = Unit = null;
         }
 
@@ -87,8 +95,17 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
 
         private void OnKeyDown(KeyDownEvent key)
         {
-            if (key.keyCode is KeyCode.Return or KeyCode.KeypadEnter) Submitted?.Invoke();
+            var isKey = IsEnter(key.keyCode);
+            if (!isKey && key.character is not ('\n' or '\r')) return;
+            //Note: the text field would leave its text, so that nothing can be typed anymore
+            key.StopPropagation();
+            if (!isKey || _isEnterHeld) return;
+            _isEnterHeld = true;
+            Submitted?.Invoke();
+            if (!string.IsNullOrEmpty(Error)) _input.SelectAll();
         }
+
+        private static bool IsEnter(KeyCode key) => key is KeyCode.Return or KeyCode.KeypadEnter;
 
         internal static void SetText(Label label, string text)
         {

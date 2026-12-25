@@ -39,7 +39,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             _title.enableRichText = false;
             _advice = root.Q<Label>("advice");
             _bottles = root.Q<ScrollView>("bottles");
-            _amount.Submitted += AddToFirst;
+            _amount.Submitted += GoToBottles;
             _amount.Changed += _ => _amount.Error = null;
         }
 
@@ -58,9 +58,18 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             base.OpenPanel();
         }
 
-        public void AddToFirst()
+        /// <summary>
+        /// The amount is written, now the player chooses a container.
+        /// </summary>
+        public void GoToBottles()
         {
-            if (_shown.Count > 0) AddTo(0);
+            _amount.Error = Amount.TryRead(_amount.Value, out _) ? null : UiText.NotAnAmount;
+            if (!string.IsNullOrEmpty(_amount.Error) || _shown.Count == 0) return;
+            //Note: later, so that the same key does not choose the container too
+            _bottles.schedule.Execute(() =>
+            {
+                if (_bottles.childCount > 0) _bottles[0].Focus();
+            });
         }
 
         /// <param name="index"> Of the shown containers </param>

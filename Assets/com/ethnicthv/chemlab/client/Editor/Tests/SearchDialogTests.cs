@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.Serialization;
 using com.ethnicthv.chemlab.client.game.find;
 using com.ethnicthv.chemlab.client.game.reaction;
 using com.ethnicthv.chemlab.client.game.room;
@@ -100,6 +102,57 @@ namespace com.ethnicthv.chemlab.client.tests
             _words.OpenPanel();
             Assert.AreEqual("", _root.Q<LabField>("search").Value);
             Assert.AreEqual(3, _words.Shown.Count);
+        }
+
+        [Test]
+        public void Selection_IsForgottenWithANewSearch()
+        {
+            var list = _root.Q<ListView>("list");
+            list.selectedIndex = 1;
+            _words.Search("Wa");
+            Assert.AreEqual(-1, list.selectedIndex);
+
+            list.selectedIndex = 1;
+            _words.ClosePanel();
+            _words.OpenPanel();
+            Assert.AreEqual(-1, list.selectedIndex);
+        }
+
+        [Test]
+        public void Selection_FollowsItsItem()
+        {
+            var list = _root.Q<ListView>("list");
+            list.selectedIndex = 0;
+            _words.All.Insert(0, "Salt");
+            _words.Refresh();
+            Assert.AreEqual("Water", list.selectedItem);
+
+            _words.All.Remove("Water");
+            _words.Refresh();
+            Assert.AreEqual(-1, list.selectedIndex);
+        }
+
+        [Test]
+        public void Reactions_KeepTheSelectedVessel()
+        {
+            var (a, b) = (CreateItem("A", 1).Place, CreateItem("B", 2).Place);
+            var spots = new List<ReactionSpot> { CreateSpot(a), CreateSpot(b) };
+            var dialog = new ReactionDialog(Load(), _stack);
+            dialog.OpenPanel(() => spots, _ => { });
+            var list = _root.Q<ListView>("list");
+            list.selectedIndex = 0;
+            //Note: every look at the laboratory makes new ones
+            spots = new List<ReactionSpot> { CreateSpot(b), CreateSpot(a) };
+            dialog.Refresh();
+            Assert.AreEqual(1, list.selectedIndex);
+        }
+
+        // Real ones need a vessel in which something reacts
+        private static ReactionSpot CreateSpot(Component owner)
+        {
+            var spot = (ReactionSpot)FormatterServices.GetUninitializedObject(typeof(ReactionSpot));
+            typeof(ReactionSpot).GetField("<Owner>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(spot, owner);
+            return spot;
         }
 
         [Test]
