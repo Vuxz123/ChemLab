@@ -34,9 +34,7 @@ namespace com.ethnicthv.chemlab.client.game.device
         public string GetReading()
         {
             if (Content.IsEmpty()) return "the funnel is empty";
-            var reading = Content.Layers is { } layers
-                ? $"{1000 * layers.UpperVolume:0.0} mL above {1000 * layers.LowerVolume:0.0} mL"
-                : $"{1000 * Content.GetVolume():0.0} mL";
+            var reading = Content.Layers == null ? "one layer" : "two layers";
             return Receiver == null ? reading + ", nothing below" : reading;
         }
 

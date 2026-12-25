@@ -23,7 +23,7 @@ namespace com.ethnicthv.chemlab.client.game.device
             if (Content.IsEmpty()) return "the paper is clean";
             var solid = Content.FindSolid();
             var grams = solid == null ? 0 : Content.GetVolume() * Content.GetMixture().GetMoles(solid) * solid.GetMass();
-            var reading = grams < 0.01f ? "no solid on the paper" : $"{grams:0.00} g {MoleculeNames.Get(Translator.Instance, solid)}";
+            var reading = grams < 0.01f ? "no solid on the paper" : "solid on the paper";
             return Receiver == null ? reading + ", nothing below" : reading;
         }
 

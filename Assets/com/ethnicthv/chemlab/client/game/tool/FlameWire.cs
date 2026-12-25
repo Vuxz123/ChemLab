@@ -19,7 +19,6 @@ namespace com.ethnicthv.chemlab.client.game.tool
         [SerializeField] private Renderer tip;
 
         private Dictionary<Molecule, float> _content = new();
-        private string _name;
         private float _rest;
         private Color _tipColor = Color.clear;
 
@@ -34,7 +33,7 @@ namespace com.ethnicthv.chemlab.client.game.tool
             if (!IsClean) tip.material.color = _tipColor;
         }
 
-        public string GetReading() => IsClean ? "clean" : $"with {_name}";
+        public string GetReading() => IsClean ? "clean" : "with a sample";
 
         public override string GetUse(GameObject target, out HandPose pose)
         {
@@ -55,7 +54,7 @@ namespace com.ethnicthv.chemlab.client.game.tool
             }
 
             Dip(target);
-            return IsClean ? null : $"Some {_name} is on it";
+            return IsClean ? null : "Some of it is on the wire";
         }
 
         private string Burn(IFlame flame, float seconds)
@@ -64,23 +63,20 @@ namespace com.ethnicthv.chemlab.client.game.tool
             if (color != null) flame.Tint(color.Value, Mathf.Clamp01(2 * _rest));
             if (IsClean) return "It is clean, the flame keeps its color";
             _rest -= seconds / Duration;
-            return color == null ? $"{_name} does not color the flame" : null;
+            return color == null ? "It does not color the flame" : null;
         }
 
         private void Dip(GameObject target)
         {
-            var name = target.GetComponentInParent<IInteractable>().GetMainTransform().name;
             if (FindSalt(target) is { } salt)
             {
                 _content = new Dictionary<Molecule, float> { { salt, 1 } };
-                _name = MoleculeNames.Get(Translator.Instance, salt);
                 _tipColor = SolidDisplayManager.Instance.GetSolidColor(salt);
             }
             else if (FindLiquid(target) is { } liquid)
             {
                 var mixture = liquid.GetMixture();
                 _content = mixture.GetMolecules().ToDictionary(molecule => molecule, molecule => mixture.GetMoles(molecule));
-                _name = $"the liquid of the {name}";
                 _tipColor = mixture.GetLiquidColor();
             }
 

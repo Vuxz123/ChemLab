@@ -83,7 +83,7 @@ namespace com.ethnicthv.chemlab.client.tests
             var funnel = FillWithLayers(_stand, 0.2f);
             _stand.GetComponentInChildren<ToolSlot>().Put(_beaker.transform);
             var beaker = _beaker.GetComponentInChildren<BottleBehaviour>();
-            StringAssert.Contains("mL above", _stand.GetComponentInChildren<SeparatoryFunnel>().GetReading());
+            StringAssert.Contains("two layers", _stand.GetComponentInChildren<SeparatoryFunnel>().GetReading());
             Assert.AreEqual(0.1f, funnel.GetPourableVolume(), 0.002f);
             Pouring.Pour(funnel, beaker, 1);
             Assert.Greater(beaker.GetMixture().GetMoles(Molecules.Water), 54);

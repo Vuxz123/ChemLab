@@ -1,5 +1,3 @@
-using System.Linq;
-using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.game.reaction;
 using com.ethnicthv.chemlab.engine.molecule;
 using com.ethnicthv.chemlab.engine.solid;
@@ -15,7 +13,6 @@ namespace com.ethnicthv.chemlab.client.game
 
         // In Celsius degrees, it is not worth a word below it
         private const float WarmTemperature = 40;
-        private const int MostNames = 2;
 
         public SolidSample Sample { get; } = new();
         public ReactionLog Reactions { get; } = new();
@@ -41,14 +38,11 @@ namespace com.ethnicthv.chemlab.client.game
             return part;
         }
 
-        /// <returns> As "2.1 g Calcium Carbonate + 1.6 g Calcium Oxide, 850 °C" </returns>
+        /// <returns> What can be seen, as "a solid, hot". What it is and how much has to be measured </returns>
         public string Describe()
         {
-            var solids = Sample.Solids.Select(entry => (entry.Key, Grams: entry.Value * entry.Key.GetMass()))
-                .OrderByDescending(entry => entry.Grams).Where((entry, i) => i == 0 || i < MostNames && entry.Grams >= 0.01f)
-                .Select(entry => $"{entry.Grams:0.00} g {MoleculeNames.Get(Translator.Instance, entry.Key)}");
-            var text = IsEmpty ? "empty" : string.Join(" + ", solids);
-            return Celsius < WarmTemperature ? text : $"{text}, {Celsius:0} °C";
+            var text = IsEmpty ? "empty" : "a solid";
+            return Celsius < WarmTemperature ? text : text + ", hot";
         }
     }
 }

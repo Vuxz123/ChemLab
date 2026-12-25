@@ -153,7 +153,7 @@ namespace com.ethnicthv.chemlab.client.tests
             Assert.AreEqual(visual, owner);
             LoadRoll().Stick(owner, shape, "Waste");
             Assert.AreEqual("Waste", ToolDescription.GetLabels(visual.gameObject));
-            StringAssert.StartsWith("Beaker(Clone)\nempty", ToolDescription.Get(visual.gameObject));
+            Assert.AreEqual("Beaker(Clone)", ToolDescription.Get(visual.gameObject));
             Assert.AreEqual("Waste", Sticker.FindAt(visual.GetComponent<Collider>(), ray).Text);
             Assert.IsNull(Sticker.FindAt(visual.GetComponent<Collider>(), new Ray(new Vector3(0, 1.2f, 10), Vector3.back)), "from behind");
         }

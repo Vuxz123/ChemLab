@@ -49,21 +49,60 @@ namespace com.ethnicthv.chemlab.client.tests
         private static string[] Read(GameObject target) => ToolDescription.Get(target).Split('\n');
 
         [Test]
-        public void Vessel_TellsHowFullItIs()
+        public void Vessel_TellsNothingAboutWhatIsInIt()
         {
             var beaker = Create("Beaker");
+            Assert.AreEqual(new[] { "Beaker" }, Read(Part(beaker)));
             var bottle = beaker.GetComponentInChildren<BottleBehaviour>();
-            var most = 1000 * bottle.GetMaxVolume();
-            Assert.AreEqual(new[] { "Beaker", FormattableString($"empty, {most:0} mL") }, Read(Part(beaker)));
             Fill(bottle, 0.12f);
-            Assert.AreEqual(new[] { "Beaker", FormattableString($"120 / {most:0} mL") }, Read(Part(beaker)));
+            Assert.AreEqual(new[] { "Beaker" }, Read(Part(beaker)));
+            Assert.IsNull(ToolDescription.DescribeHeld(beaker.transform));
+            CollectionAssert.DoesNotContain(bottle.GetOptions().Select(option => option.name), "View content");
+        }
+
+        [Test]
+        public void Solids_AreSeenButNotNamedOrMeasured([Values("Crucible", "Crucible Tongs")] string name)
+        {
+            var tool = Create(name);
+            Assert.AreEqual(new[] { name, "empty" }, Read(Part(tool)));
+            var content = name == "Crucible" ? tool.GetComponentInChildren<Crucible>().Content : tool.GetComponentInChildren<Tongs>().Content;
+            content.Sample.Add(Molecules.CalciumCarbonate, 0.02f, 0);
+            Assert.AreEqual(new[] { name, "a solid" }, Read(Part(tool)));
+        }
+
+        [Test]
+        public void Filter_ShowsTheSolidButDoesNotNameIt()
+        {
+            var stand = Create("Filter Stand");
+            var mixture = Mixture.Pure(Molecules.Water);
+            mixture.AddMoles(Molecules.CalciumCarbonate, 0.5f, out _);
+            stand.GetComponentInChildren<BottleBehaviour>().SetMixtureAndVolume(mixture, 0.1f);
+            Assert.AreEqual(new[] { "Filter Stand", "solid on the paper, nothing below" }, Read(Part(stand)));
+        }
+
+        [Test]
+        public void SeparatoryFunnel_ShowsItsLayersWithoutVolumes()
+        {
+            var stand = Create("Separation Stand");
+            Fill(stand.GetComponentInChildren<BottleBehaviour>(), 0.1f);
+            Assert.AreEqual(new[] { "Separation Stand", "one layer, nothing below" }, Read(Part(stand)));
+        }
+
+        [Test]
+        public void FlameWire_DoesNotNameTheSalt()
+        {
+            var wire = Create("Flame Test Wire");
+            Assert.AreEqual(new[] { "Flame Test Wire", "clean" }, Read(Part(wire)));
+            typeof(FlameWire).GetField("_rest", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .SetValue(wire.GetComponentInChildren<FlameWire>(), 1);
+            Assert.AreEqual(new[] { "Flame Test Wire", "with a sample" }, Read(Part(wire)));
         }
 
         [Test, SetCulture("vi-VN")]
         public void SmallVolumes_HaveOneDecimalAndAPoint()
         {
-            var tube = Create("Test Tube");
-            Fill(tube.GetComponentInChildren<BottleBehaviour>(), 0.0025f);
+            var tube = Create("Pipet");
+            Fill(tube.GetComponentInChildren<Pipet>().Content, 0.0025f);
             StringAssert.StartsWith("2.5 / ", Read(Part(tube))[1]);
         }
 
@@ -73,9 +112,9 @@ namespace com.ethnicthv.chemlab.client.tests
             var (plate, beaker) = (Create("Hot Plate"), Create("Beaker"));
             Assert.AreEqual(new[] { "Hot Plate", "off, set to 150 °C" }, Read(Part(plate)));
             plate.GetComponentInChildren<ToolSlot>().Put(beaker.transform);
-            Assert.AreEqual("Hot Plate: off, set to 150 °C", Read(Part(beaker))[2]);
+            Assert.AreEqual("Hot Plate: off, set to 150 °C", Read(Part(beaker))[1]);
             plate.GetComponentInChildren<HeaterBehaviour>().Operate(1);
-            Assert.AreEqual("Hot Plate: off, set to 200 °C", Read(Part(beaker))[2]);
+            Assert.AreEqual("Hot Plate: off, set to 200 °C", Read(Part(beaker))[1]);
         }
 
         [Test]
@@ -84,7 +123,7 @@ namespace com.ethnicthv.chemlab.client.tests
             var (stand, flask) = (Create("Titration Stand"), Create("Erlenmeyer Flask"));
             stand.GetComponentInChildren<ToolSlot>().Put(flask.transform);
             Assert.AreEqual(new[] { "Titration Stand", "the buret is empty" }, Read(Part(stand)));
-            Assert.AreEqual("Titration Stand: the buret is empty", Read(Part(flask))[2]);
+            Assert.AreEqual("Titration Stand: the buret is empty", Read(Part(flask))[1]);
         }
 
         [Test]
@@ -104,9 +143,9 @@ namespace com.ethnicthv.chemlab.client.tests
             var (flask, beaker) = (Create("Filtering Flask"), Create("Beaker"));
             var lead = flask.GetComponentInChildren<BottleBehaviour>().GetDropOptions(Part(beaker)).First(option => option.name == "Lead gas into");
             lead.onClick();
-            StringAssert.EndsWith(" mL, gas goes to Beaker", Read(Part(flask))[1]);
+            Assert.AreEqual(new[] { "Filtering Flask", "gas goes to Beaker" }, Read(Part(flask)));
             Object.DestroyImmediate(beaker);
-            StringAssert.EndsWith(" mL", Read(Part(flask))[1]);
+            Assert.AreEqual(new[] { "Filtering Flask" }, Read(Part(flask)));
         }
 
         [Test]
@@ -137,9 +176,7 @@ namespace com.ethnicthv.chemlab.client.tests
 
             var beaker = Create("Beaker");
             scale.GetComponentInChildren<ToolSlot>().Put(beaker.transform);
-            StringAssert.IsMatch(@"^Electronic Scale: \d+\.\d\d g$", Read(Part(beaker))[2]);
+            StringAssert.IsMatch(@"^Electronic Scale: \d+\.\d\d g$", Read(Part(beaker))[1]);
         }
-
-        private static string FormattableString(System.FormattableString text) => System.FormattableString.Invariant(text);
     }
 }

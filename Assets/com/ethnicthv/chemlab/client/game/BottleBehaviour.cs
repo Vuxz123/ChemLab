@@ -249,10 +249,8 @@ namespace com.ethnicthv.chemlab.client.game
 
         public List<(string name, Action onClick)> GetOptions()
         {
-            var options = new List<(string name, Action onClick)>
-            {
-                ("View content", ViewContent),
-            };
+            //Note: what is in it has to be measured, no option tells it
+            var options = new List<(string name, Action onClick)>();
 
             if (_sediment.LyingPart > 0 || Layers != null || _underlayer != null) options.Add(("Stir up", Stir));
             if (_gasTube.IsConnected) options.Add(("Remove gas tube", _gasTube.Detach));
@@ -676,12 +674,6 @@ namespace com.ethnicthv.chemlab.client.game
             var layer = (lyingGrams + metalGrams) / SedimentGramsPerLiter / maxVolume;
             _sedimentFill = Mathf.Clamp(ThinnestSediment + layer, 0, 0.9f);
             _sedimentColor = SolidDisplayManager.Instance.GetSolidColor(metalGrams > lyingGrams ? metal : salt);
-        }
-
-        private void ViewContent()
-        {
-            UIManager.Instance.ContentPanelController.SetupMixtureToDisplay(this);
-            UIManager.Instance.ContentPanelController.OpenPanel();
         }
 
         private static void PourAll(IMixtureContainer original, IMixtureContainer target)
