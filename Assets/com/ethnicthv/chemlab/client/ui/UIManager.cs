@@ -87,6 +87,7 @@ namespace com.ethnicthv.chemlab.client.ui
             var engine = ChemLabEngine.Instance;
             Destroy(engine.gameObject);
             while (engine != null) yield return null;
+            SubstanceCatalog.RenewUnknownAcid();
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 

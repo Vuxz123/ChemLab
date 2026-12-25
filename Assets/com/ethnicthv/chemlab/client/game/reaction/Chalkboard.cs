@@ -7,7 +7,7 @@ namespace com.ethnicthv.chemlab.client.game.reaction
 {
     /// <summary>
     /// Shows the reactions of a vessel as equations, and goes on with it while it reacts. It is written with a chalk and
-    /// wiped by hand.
+    /// wiped by hand. What the player still has to find out is only a question mark.
     /// </summary>
     public class Chalkboard : MonoBehaviour, IOperable, IUsePoint
     {
@@ -82,9 +82,9 @@ namespace com.ethnicthv.chemlab.client.game.reaction
             {
                 var row = _page.Rows[i];
                 var strength = row is { IsRunning: false } ? WeakStrength : 1;
-                lines[i].Write(row == null ? "" : lines[i].Join(row.Equation.Reactants, row.Equation.Products, row.Equation.Condition));
+                lines[i].Write(row == null ? "" : lines[i].Join(row.Reactants, row.Products, row.Condition));
                 lines[i].SetStrength(strength);
-                ionicLines[i].Write(row?.Equation.Ionic is { } ionic ? ionicLines[i].Join(ionic.Reactants, ionic.Products, "") : "");
+                ionicLines[i].Write(row?.Ionic is { } ionic ? ionicLines[i].Join(ionic.Reactants, ionic.Products, "") : "");
                 ionicLines[i].SetStrength(IonicStrength * strength);
             }
         }

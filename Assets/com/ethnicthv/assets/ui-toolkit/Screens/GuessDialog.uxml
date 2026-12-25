@@ -3,11 +3,12 @@
     <ui:VisualElement class="dialog">
         <ui:VisualElement class="lab-shade" />
         <ui:VisualElement name="window" class="lab-window dialog__window">
-            <ui:Label text="Pour" class="lab-title" />
-            <lab:LabField name="amount" label="How much?" unit="mL" />
+            <ui:Label text="What is the ?" class="lab-title" />
+            <lab:LabField name="answer" label="Name or formula" />
+            <ui:Label text="Test it first, then write it here" class="lab-small" />
             <ui:VisualElement class="dialog__buttons">
                 <ui:Button name="cancel-button" text="Cancel" class="lab-button" />
-                <ui:Button name="pour-button" text="Pour" class="lab-button lab-button--primary" />
+                <ui:Button name="write-button" text="Write" class="lab-button lab-button--primary" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

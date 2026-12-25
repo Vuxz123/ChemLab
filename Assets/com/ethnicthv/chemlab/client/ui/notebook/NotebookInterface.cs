@@ -31,7 +31,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public NewReactionScreen NewReaction { get; }
         public ToolsScreen Tools { get; }
 
-        public PourDialog Pour { get; }
+        public GuessDialog Guess { get; }
         public NameDialog Label { get; }
         public FindDialog Find { get; }
         public SubstanceDialog Substances { get; }
@@ -75,7 +75,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             Menu.Closed += () => Toolbar.SetMenuOpen(false);
 
             var dialogs = AddLayer(root);
-            Pour = new PourDialog(Add(dialogs, "PourDialog"), Stack);
+            Guess = new GuessDialog(Add(dialogs, "GuessDialog"), Stack, ports.Translator);
             Label = new NameDialog(Add(dialogs, "NameDialog"), Stack);
             Find = new FindDialog(Add(dialogs, "SearchDialog"), Stack);
             Substances = new SubstanceDialog(Add(dialogs, "SearchDialog"), Stack);

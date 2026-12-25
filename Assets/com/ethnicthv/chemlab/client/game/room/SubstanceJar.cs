@@ -37,7 +37,7 @@ namespace com.ethnicthv.chemlab.client.game.room
         private float _openUntil;
 
         /// <summary> Null while the player has to find out what is in it </summary>
-        public string Formula => _substance.Secret != null && label.Text != _substance.Secret ? null : _substance.Formula;
+        public string Formula => _substance.IsUnknown ? null : _substance.Formula;
 
         /// <param name="substance">What is in the jar</param>
         /// <param name="isExtra">Whether the jar has no place of its own in the cabinets</param>
@@ -113,6 +113,7 @@ namespace com.ethnicthv.chemlab.client.game.room
 
         private void ShowSecret()
         {
+            _substance.FindOut();
             label.Text = transform.parent.name = _substance.Secret;
         }
 

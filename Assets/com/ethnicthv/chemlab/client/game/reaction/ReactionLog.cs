@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.engine.equation;
 using com.ethnicthv.chemlab.engine.mixture;
 
@@ -24,6 +25,9 @@ namespace com.ethnicthv.chemlab.client.game.reaction
         {
             public ReactionEquation Equation { get; internal set; }
 
+            /// <summary> What the player had to find out in the vessel while it reacted </summary>
+            public SecretContents Secrets { get; } = new();
+
             /// <summary> Since it stopped in seconds, 0 while it goes on </summary>
             public float Age { get; internal set; }
 
@@ -31,6 +35,9 @@ namespace com.ethnicthv.chemlab.client.game.reaction
         }
 
         public ReactionJournal Journal { get; } = new();
+
+        /// <summary> What is in the vessel now that the player has to find out </summary>
+        public SecretContents Secrets { get; } = new();
 
         /// <summary> The ones that go on first, and the fastest of them at the start </summary>
         public IReadOnlyList<Entry> Entries => _entries;
@@ -70,6 +77,7 @@ namespace com.ethnicthv.chemlab.client.game.reaction
                 var entry = _entries.Find(known => known.Equation.Plain == equation.Plain);
                 if (entry == null) _entries.Add(entry = new Entry());
                 entry.Equation = equation;
+                entry.Secrets.Add(Secrets);
                 entry.Age = 0;
             }
 

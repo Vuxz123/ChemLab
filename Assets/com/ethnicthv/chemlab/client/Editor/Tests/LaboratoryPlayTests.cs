@@ -7,6 +7,7 @@ using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.game;
 using com.ethnicthv.chemlab.client.game.find;
+using com.ethnicthv.chemlab.client.game.reaction;
 using com.ethnicthv.chemlab.client.ui;
 using com.ethnicthv.chemlab.client.ui.notebook;
 using com.ethnicthv.chemlab.engine;
@@ -112,10 +113,8 @@ namespace com.ethnicthv.chemlab.client.tests
 
         private IEnumerator Panels_Open()
         {
-            var bottles = Object.FindObjectsByType<BottleBehaviour>(FindObjectsSortMode.None);
-            UIManager.Instance.Utility.PouringPanelController.SetupPanel(bottles[0], bottles[1]);
-            UIManager.Instance.Utility.PouringPanelController.OpenPanel();
-            Check(Notebook.Stack.Top == Notebook.Pour, "the pouring did not open");
+            UIManager.Instance.Utility.GuessPanelController.OpenPanel(Object.FindFirstObjectByType<Chalkboard>());
+            Check(Notebook.Stack.Top == Notebook.Guess, "the question of the board did not open");
             Notebook.Stack.CloseAll();
 
             var finder = Object.FindFirstObjectByType<LabFinder>();

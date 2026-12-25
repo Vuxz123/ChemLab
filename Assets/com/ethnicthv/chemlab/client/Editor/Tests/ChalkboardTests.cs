@@ -2,8 +2,10 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.Serialization;
 using com.ethnicthv.chemlab.client.editor;
+using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.game;
 using com.ethnicthv.chemlab.client.game.reaction;
+using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.client.game.tool;
 using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
@@ -159,6 +161,80 @@ namespace com.ethnicthv.chemlab.client.tests
             Assert.IsNull(board.GetOperation());
         }
 
+        private static Substance CreateUnknown()
+        {
+            return new Substance("Unknown Acid", Molecules.HydrochloricAcid, (Molecules.Proton, 0.5f), (Molecules.Chloride, 0.5f)).WithSecret("0.5 M");
+        }
+
+        [Test]
+        public void Board_WritesOnlyWhatIsKnown()
+        {
+            _object = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(LabRoomBuilder.RoomPath));
+            var board = _object.GetComponentInChildren<Chalkboard>();
+            var acid = CreateUnknown();
+            _log.Secrets.Add(new SecretContents(acid));
+            AddAcidAndBase();
+            Wait(1);
+            board.Follow("Beaker", _object.transform, _log);
+            string Read(int line) => board.GetComponentsInChildren<TextMeshPro>()[line].text;
+            Assert.That(Read(1), Does.StartWith("NaOH + ? ").And.EndsWith("? + H<sub>2</sub>O"));
+            Assert.That(Read(2), Does.StartWith("H<sup>+</sup> + OH<sup>-</sup>"));
+            CollectionAssert.AreEqual(new[] { acid }, board.Page.FindUnknown());
+            var chalk = AssetDatabase.LoadAssetAtPath<GameObject>(LabToolBuilder.ToolFolder + "Chalk.prefab").GetComponentInChildren<Chalk>();
+            Assert.AreEqual("Write what the ? is", chalk.GetUse(board.gameObject, out _));
+
+            acid.FindOut();
+            board.Follow("Beaker", _object.transform, _log);
+            Assert.That(Read(1), Does.StartWith("NaOH + HCl").And.Contains("NaCl"));
+            Assert.IsEmpty(board.Page.FindUnknown());
+            Assert.AreEqual("Write a reaction", chalk.GetUse(board.gameObject, out _));
+        }
+
+        [Test]
+        public void Board_DoesNotTellMoreWhenTheVesselIsEmptied()
+        {
+            _log.Secrets.Add(new SecretContents(CreateUnknown()));
+            AddAcidAndBase();
+            Wait(1);
+            _log.Secrets.Clear();
+            var page = new BoardPage();
+            page.Update(_log.Entries);
+            Assert.AreEqual("NaOH + ?", page.Rows[0].Reactants);
+        }
+
+        [TestCase("Zn + 2HCl", "Zn + ?")]
+        [TestCase("ZnCl<sub>2</sub> + H<sub>2</sub>↑", "? + H<sub>2</sub>↑")]
+        [TestCase("AgCl↓ + HNO<sub>3</sub>", "?↓ + HNO<sub>3</sub>")]
+        [TestCase("Ag<sup>+</sup> + Cl<sup>-</sup>", "Ag<sup>+</sup> + ?")]
+        [TestCase("C<sub>6</sub>H<sub>6</sub> + CaO", "C<sub>6</sub>H<sub>6</sub> + CaO")]
+        public void Mask_HidesWhatTellsTheSecret(string side, string expected)
+        {
+            Assert.AreEqual(expected, EquationMask.Hide(side, new[] { CreateUnknown() }));
+            Assert.AreEqual(side, EquationMask.Hide(side, new Substance[0]));
+        }
+
+        [Test]
+        public void UnknownSubstance_IsRememberedWhereItIsPoured()
+        {
+            var acid = CreateUnknown();
+            IMixtureContainer jar = new SubstanceSupply(acid), pipet = new LiquidPortion(0.01f);
+            var beaker = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(LabToolBuilder.ToolFolder + "Beaker.prefab"));
+            _object = beaker;
+            IMixtureContainer bottle = beaker.GetComponentInChildren<BottleBehaviour>();
+            Assert.IsTrue(jar.TryPourInto(pipet, 0.01f));
+            Assert.IsTrue(pipet.TryPourInto(bottle, 0.01f));
+            CollectionAssert.AreEqual(new[] { acid }, bottle.Secrets.FindUnknown());
+            Assert.IsEmpty(pipet.Secrets.FindUnknown(), "nothing is left in it");
+            bottle.TakeVolume(0.004f);
+            Assert.IsNotEmpty(bottle.Secrets.FindUnknown());
+            bottle.TakeVolume(1);
+            Assert.IsEmpty(bottle.Secrets.FindUnknown());
+
+            IMixtureContainer water = new SubstanceSupply(new Substance("Water", Molecules.Water));
+            water.TryPourInto(bottle, 0.01f);
+            Assert.IsEmpty(bottle.Secrets.FindUnknown());
+        }
+
         [Test]
         public void Chalk_IsOnlyUsedOnTheBoard()
         {
@@ -173,7 +249,7 @@ namespace com.ethnicthv.chemlab.client.tests
         public void Font_HasAllSigns()
         {
             var font = ChalkFont.Get();
-            foreach (var letter in "ABZaz09()[]+-" + ChalkFont.Signs) Assert.IsTrue(font.HasCharacter(letter, true), letter.ToString());
+            foreach (var letter in "ABZaz09()[]+-?" + ChalkFont.Signs) Assert.IsTrue(font.HasCharacter(letter, true), letter.ToString());
         }
     }
 }

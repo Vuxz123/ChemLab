@@ -6,7 +6,7 @@ using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.core.game.hand;
 using com.ethnicthv.chemlab.client.game.effect;
 using com.ethnicthv.chemlab.client.game.reaction;
-using com.ethnicthv.chemlab.client.ui;
+using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.engine;
 using com.ethnicthv.chemlab.engine.api;
 using com.ethnicthv.chemlab.engine.mixture;
@@ -133,6 +133,7 @@ namespace com.ethnicthv.chemlab.client.game
         private GasTube _gasTube => _tube ??= new GasTube(ReceiveGas);
 
         public ReactionLog Reactions { get; } = new();
+        public SecretContents Secrets => Reactions.Secrets;
 
         public GasTube GasTube => _gasTube;
 
@@ -194,7 +195,7 @@ namespace com.ethnicthv.chemlab.client.game
 
         private void UpdateGas()
         {
-            _gasTube.Deliver();
+            if (_gasTube.Deliver() != null && GasReceiver is BottleBehaviour other) other.Secrets.Add(Secrets);
             //Note: also from an empty bottle, or it would burn forever
             if (_gas.HasGas) _gas.Escape();
             if (IsEmpty())
@@ -441,7 +442,6 @@ namespace com.ethnicthv.chemlab.client.game
             if (otherInstrument is IMixtureContainer mixtureContainer)
             {
                 options.Insert(0, ("Pour All", () => PourAll(this, mixtureContainer)));
-                options.Insert(1, ("Pour", () => Pour(this, mixtureContainer)));
             }
             
             _pluggable.ForEachPlugin(plugin =>
@@ -688,6 +688,7 @@ namespace com.ethnicthv.chemlab.client.game
         public void Clear()
         {
             _forms.Clear();
+            Secrets.Clear();
             SetMixtureAndVolume(null, 0);
         }
 
@@ -874,12 +875,6 @@ namespace com.ethnicthv.chemlab.client.game
             {
                 LogUtils.LogWarning("Cannot pour all: the original is empty or the target has not enough room");
             }
-        }
-
-        private static void Pour(IMixtureContainer original, IMixtureContainer target)
-        {
-            UIManager.Instance.Utility.PouringPanelController.SetupPanel(original, target);
-            UIManager.Instance.Utility.PouringPanelController.OpenPanel();
         }
 
         public void AddSolidMolecule(Molecule solidMolecule, float moles)

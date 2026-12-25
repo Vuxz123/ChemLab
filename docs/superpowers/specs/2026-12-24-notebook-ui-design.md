@@ -120,7 +120,7 @@ Các sửa đổi này làm mất tham chiếu trong scene cũ, nên chỉ thự
 | HUD | Đồng hồ (`TimeHud`) | luôn hiện ở góc trên phải, "Day 1, 08:05  [T] Normal time", màu cam khi tua nhanh; phím T chỉ nhận khi `IsCaptured` |
 | HUD | Tooltip cạnh tâm ngắm | dòng đầu là tên vật, các dòng sau là nhãn màu vàng; ẩn khi cả hai rỗng; dòng hai là trạng thái của máy (bật hay tắt), không bao giờ nêu tên chất, thể tích hay nhiệt độ bên trong; nhãn do người chơi gõ nên không được hiểu là rich text |
 | Nổi | Menu tùy chọn | mở giữa màn hình, đóng khi chọn, bấm ngoài, F, chuột phải, Esc |
-| Hộp thoại | Pour, Name | (Add to bottle đã bỏ ngày 2026-12-25 theo yêu cầu người dùng) kiểm tra số liệu như cũ; Name cho để trống để gỡ nhãn, cắt khoảng trắng, dùng chung với cuộn nhãn (`LabelRoll`) |
+| Hộp thoại | Name, câu hỏi của bảng phấn | (Add to bottle và Pour đã bỏ ngày 2026-12-25 theo yêu cầu người dùng) Name cho để trống để gỡ nhãn, cắt khoảng trắng, dùng chung với cuộn nhãn (`LabelRoll`) |
 | Hộp thoại | Find, Substances, Reactions | lọc khi gõ, Enter chọn kết quả đầu; Reactions làm mới mỗi 0,5 giây |
 | Bảng | Thành phần bình | nhiệt độ, thể tích, danh sách chất cập nhật theo tick; bấm chất để xem phân tử; từ 2026-12-25 bình không mở bảng này nữa, vì thành phần phải được đo |
 | Bảng | Phân tử | mô hình 3D, danh sách nguyên tố có màu |

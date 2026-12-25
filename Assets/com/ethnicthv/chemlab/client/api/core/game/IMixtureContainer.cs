@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.engine.mixture;
 
 namespace com.ethnicthv.chemlab.client.api.core.game
@@ -33,9 +34,10 @@ namespace com.ethnicthv.chemlab.client.api.core.game
         }
 
         /// <summary>
-        /// Pour an amount of this container's content into the target, keeping what the target already holds.
-        /// Nothing changes if there is not enough content, or not enough room in the target.
+        /// What in it the player still has to find out. Null if the container does not remember it.
         /// </summary>
+        public SecretContents Secrets => null;
+
         /// <summary>
         /// What comes out when it is tilted.
         /// </summary>
@@ -53,12 +55,17 @@ namespace com.ethnicthv.chemlab.client.api.core.game
             else Clear();
         }
 
+        /// <summary>
+        /// Pour an amount of this container's content into the target, keeping what the target already holds.
+        /// Nothing changes if there is not enough content, or not enough room in the target.
+        /// </summary>
         public bool TryPourInto(IMixtureContainer target, float amount)
         {
             if (target == this || IsEmpty() || amount <= 0 || amount > GetPourableVolume()) return false;
             if (target.GetVolume() + amount > target.GetMaxVolume()) return false;
 
             target.AddMixture(GetPourableMixture(), amount);
+            if (Secrets != null) target.Secrets?.Add(Secrets);
             TakeVolume(amount);
             return true;
         }

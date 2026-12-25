@@ -1,8 +1,9 @@
 using System.Collections.Generic;
-using System.Linq;
+using com.ethnicthv.chemlab.client.api.core;
 using com.ethnicthv.chemlab.client.api.core.game;
+using com.ethnicthv.chemlab.client.core.game;
+using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.client.ui.notebook;
-using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 using NUnit.Framework;
 using UnityEditor;
@@ -18,27 +19,12 @@ namespace com.ethnicthv.chemlab.client.tests
     {
         private const string Screens = "Assets/com/ethnicthv/assets/ui-toolkit/Screens/";
 
-        private class Vessel : IMixtureContainer
+        private class Names : ITranslator
         {
-            private Mixture _mixture;
-            private float _volume;
-            private readonly float _maxVolume;
-
-            public Vessel(float maxVolume, float volume = 0)
-            {
-                _maxVolume = maxVolume;
-                if (volume > 0) SetMixtureAndVolume(Mixture.Pure(Molecules.Water), volume);
-            }
-
-            public float GetMaxVolume() => _maxVolume;
-            public float GetVolume() => _volume;
-            public void SetVolume(float volume) => _volume = volume;
-            public Mixture GetMixture() => _mixture;
-            public void SetMixture(Mixture mixture) => _mixture = mixture;
-            public void SetMixtureAndVolume(Mixture mixture, float volume) => (_mixture, _volume) = (mixture, volume);
-            public (Mixture mixture, float volume) GetMixtureAndVolume() => (_mixture, _volume);
-            public bool IsEmpty() => _mixture == null;
-            public void Clear() => (_mixture, _volume) = (null, 0);
+            private readonly Dictionary<string, string> _names = new();
+            public string Translate(string key) => _names[key];
+            public void AddTranslation(string key, string value) => _names[key] = value;
+            public bool HasTranslation(string key) => _names.ContainsKey(key);
         }
 
         private class Thing : IHasName
@@ -63,103 +49,40 @@ namespace com.ethnicthv.chemlab.client.tests
             _stack = new ScreenStack();
         }
 
-        [TestCase("1.5", 1.5f)]
-        [TestCase("1,5", 1.5f)]
-        [TestCase(" 20 ", 20)]
-        public void Amount_Reads(string text, float expected)
+        [TestCase("HCl")]
+        [TestCase(" hcl ")]
+        [TestCase("hydrochloric acid")]
+        public void Guess_ThatIsRightClosesTheDialog(string answer)
         {
-            Assert.IsTrue(Amount.TryRead(text, out var amount));
-            Assert.AreEqual(expected, amount, 1e-6f);
-        }
-
-        [Test]
-        public void Amount_Refuses([Values(null, "", "abc", "-1", "0", "NaN", "Infinity", "1e99", "1,000.5",
-            "99999999999999999999999999999999999999999999999")] string text)
-        {
-            Assert.IsFalse(Amount.TryRead(text, out _));
-        }
-
-        [Test]
-        public void Pour_MovesTheAmountAndCloses()
-        {
-            var (source, target) = (new Vessel(1, 0.5f), new Vessel(1, 0.1f));
-            var dialog = OpenPour(source, target);
-            Assert.IsTrue(_stack.IsViewOpen);
-            Write("amount", "200");
-            dialog.Pour();
-            Assert.AreEqual(0.3f, source.GetVolume(), 1e-5f);
-            Assert.AreEqual(0.3f, target.GetVolume(), 1e-5f);
+            var (acid, dialog) = OpenGuess();
+            Write("answer", answer);
+            dialog.Answer();
+            Assert.IsFalse(acid.IsUnknown);
             Assert.IsFalse(_stack.IsViewOpen);
         }
 
-        [Test]
-        public void Pour_DoesNotTellWhatIsInTheVessels()
+        [TestCase("HNO3", UiText.WrongAnswer)]
+        [TestCase("Cl", UiText.WrongAnswer)]
+        [TestCase("Unknown Acid", UiText.WrongAnswer)]
+        [TestCase("  ", UiText.IsMissing)]
+        public void Guess_ThatIsWrongTellsNothingElse(string answer, string message)
         {
-            OpenPour(new Vessel(1, 0.5f), new Vessel(0.25f, 0.1f));
-            foreach (var label in _root.Query<Label>().ToList()) StringAssert.DoesNotMatch(@"\d", label.text);
-        }
-
-        [Test]
-        public void Pour_CanMoveAllThatItOffers()
-        {
-            var (source, target) = (new Vessel(1, 0.0333333f), new Vessel(1));
-            var dialog = OpenPour(source, target);
-            Write("amount", "33.33");
-            dialog.Pour();
-            Assert.IsFalse(_stack.IsViewOpen);
-            Assert.Greater(target.GetVolume(), 0.0333f);
-        }
-
-        [Test]
-        public void Pour_FillsATargetToTheTop()
-        {
-            //Note: with floats, 0.016 + (0.05 - 0.016) is more than 0.05
-            var target = new Vessel(0.05f, 0.016f);
-            var dialog = OpenPour(new Vessel(1, 0.5f), target);
-            Write("amount", "34");
-            dialog.Pour();
-            Assert.AreEqual("", _root.Q<LabField>("amount").Error);
-            Assert.AreEqual(0.05f, target.GetVolume(), 1e-6f);
-        }
-
-        [TestCase("abc", "number")]
-        [TestCase("", "number")]
-        [TestCase("-5", "number")]
-        [TestCase("600", "not enough room")]
-        [TestCase("400", "not enough room")]
-        public void Pour_TellsWhatIsWrong(string amount, string message)
-        {
-            var (source, target) = (new Vessel(1, 0.5f), new Vessel(0.4f, 0.1f));
-            var dialog = OpenPour(source, target);
-            Write("amount", amount);
-            dialog.Pour();
-            StringAssert.Contains(message, _root.Q<LabField>("amount").Error);
-            StringAssert.DoesNotContain("mL", _root.Q<LabField>("amount").Error);
-            Assert.AreEqual(0.5f, source.GetVolume());
-            Assert.AreEqual(0.1f, target.GetVolume());
+            var (acid, dialog) = OpenGuess();
+            Write("answer", answer);
+            dialog.Answer();
+            Assert.IsTrue(acid.IsUnknown);
             Assert.IsTrue(_stack.IsViewOpen);
+            Assert.AreEqual(message, _root.Q<LabField>("answer").Error);
         }
 
-        [Test]
-        public void Pour_TellsTheSmallerLimit()
+        private (Substance, GuessDialog) OpenGuess()
         {
-            var dialog = OpenPour(new Vessel(1, 0.1f), new Vessel(1, 0.5f));
-            Write("amount", "600");
-            dialog.Pour();
-            Assert.AreEqual("There is not that much", _root.Q<LabField>("amount").Error);
-        }
-
-        [Test]
-        public void Reopening_ForgetsTheOldTextAndError()
-        {
-            var dialog = OpenPour(new Vessel(1, 0.5f), new Vessel(1));
-            Write("amount", "abc");
-            dialog.Pour();
-            dialog.ClosePanel();
-            dialog.SetupPanel(new Vessel(1, 0.5f), new Vessel(1));
-            dialog.OpenPanel();
-            Assert.AreEqual("", _root.Q<LabField>("amount").Value);
-            Assert.AreEqual("", _root.Q<LabField>("amount").Error);
+            var acid = new Substance("Unknown Acid", Molecules.HydrochloricAcid, (Molecules.Proton, 1), (Molecules.Chloride, 1)).WithSecret("1 M");
+            var names = new Names();
+            MoleculeNames.AddTo(names);
+            var dialog = new GuessDialog(Load("GuessDialog"), _stack, names);
+            dialog.OpenPanel(new[] { acid });
+            return (acid, dialog);
         }
 
         [Test]
@@ -193,18 +116,10 @@ namespace com.ethnicthv.chemlab.client.tests
         }
 
         [Test]
-        public void Dialogs_CloseWithTheirButton([Values("PourDialog", "NameDialog")] string screen)
+        public void Dialogs_CloseWithTheirButton([Values("GuessDialog", "NameDialog")] string screen)
         {
             Assert.IsNotNull(Load(screen).Q<Button>("cancel-button"));
             Assert.IsNotNull(_root.Q(className: "lab-shade"), "clicks would go through to the laboratory");
-        }
-
-        private PourDialog OpenPour(IMixtureContainer source, IMixtureContainer target)
-        {
-            var dialog = new PourDialog(Load("PourDialog"), _stack);
-            dialog.SetupPanel(source, target);
-            dialog.OpenPanel();
-            return dialog;
         }
 
         private NameDialog OpenName(IHasName thing)

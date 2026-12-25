@@ -18,8 +18,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public const string EmptyVessel = "It is empty";
         public const string Traces = "traces";
         public const string NotAnAmount = "Write a number above 0";
-        public const string CannotPour = "This cannot be poured";
-        public const string NotEmptyAnymore = "It is not empty anymore";
+        public const string WrongAnswer = "That is not right";
 
         public const string FindTitle = "Find";
         public const string ChooseThing = "Choose what you want to find";
@@ -58,8 +57,6 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
 
         public static string Solid(string amount) => $"solid, {amount}";
         public static string Several(int count) => $"{count} of them";
-        public const string NotThatMuch = "There is not that much";
-        public const string NotEnoughRoom = "There is not enough room for it";
         public static string ScreenSize(Vector2Int size) => $"{size.x} x {size.y}";
         public static string NotAWholeNumber(int least) => $"Write a whole number, at least {least}";
         public static string IsAdded(string name) => $"{name} was added";

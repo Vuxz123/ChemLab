@@ -9,6 +9,7 @@ using com.ethnicthv.chemlab.client.core.renderer;
 using com.ethnicthv.chemlab.client.editor;
 using com.ethnicthv.chemlab.client.game.find;
 using com.ethnicthv.chemlab.client.game.reaction;
+using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.client.ui.notebook;
 using com.ethnicthv.chemlab.engine.api.element;
 using com.ethnicthv.chemlab.engine.molecule;
@@ -57,7 +58,7 @@ namespace com.ethnicthv.chemlab.client.tests
             yield return CompoundWindow_SharesTheCamera();
             yield return Content_IsRefreshedWhileOpen();
             yield return Search_KeepsTheFocus();
-            yield return Pour_CanBeCorrectedWithTheKeyboard();
+            yield return Guess_CanBeCorrectedWithTheKeyboard();
             yield return Reactions_AreRefreshedWhileOpen();
             foreach (var kind in new[] { "lab-button", "lab-button--primary", "lab-button--danger", "lab-tab" })
             foreach (var state in new[] { "Hover", "Active", "Focus" })
@@ -419,28 +420,29 @@ namespace com.ethnicthv.chemlab.client.tests
             layer.RemoveFromHierarchy();
         }
 
-        private IEnumerator Pour_CanBeCorrectedWithTheKeyboard()
+        private IEnumerator Guess_CanBeCorrectedWithTheKeyboard()
         {
-            var layer = AddScreen("PourDialog");
+            var layer = AddScreen("GuessDialog");
             var stack = new ScreenStack();
-            var dialog = new PourDialog(layer, stack);
-            dialog.SetupPanel(new PreviewVessel("A", 1, 0.5f), new PreviewVessel("B", 0.25f, 0.1f));
-            dialog.OpenPanel();
+            var acid = SubstanceCatalog.GetAll(Preview.Translator, new Molecule[0]).First(substance => substance.IsUnknown);
+            var dialog = new GuessDialog(layer, stack, Preview.Translator);
+            dialog.OpenPanel(new[] { acid });
             yield return Settle();
-            var amount = layer.Q<LabField>("amount");
-            Type(layer, "900");
+            var answer = layer.Q<LabField>("answer");
+            Type(layer, "NaCl");
             yield return Settle();
-            Check(amount.Value == "900", $"typing 900 wrote '{amount.Value}'");
+            Check(answer.Value == "NaCl", $"typing NaCl wrote '{answer.Value}'");
             PressEnter(layer);
             ReleaseEnter(layer);
             yield return Settle();
-            Check(amount.Error != "", "900 mL are not refused");
-            Type(layer, "150");
+            Check(answer.Error == UiText.WrongAnswer, "a wrong answer is not refused");
+            Type(layer, "HCl");
             yield return Settle();
-            Check(amount.Value == "150", $"after a wrong amount, typing 150 wrote '{amount.Value}'");
+            Check(answer.Value == "HCl", $"after a wrong answer, typing HCl wrote '{answer.Value}'");
             PressEnter(layer);
             yield return Settle();
-            Check(!stack.IsViewOpen, "the corrected amount is not poured");
+            Check(!stack.IsViewOpen && !acid.IsUnknown, "the right answer is not taken");
+            SubstanceCatalog.RenewUnknownAcid();
             layer.RemoveFromHierarchy();
         }
 

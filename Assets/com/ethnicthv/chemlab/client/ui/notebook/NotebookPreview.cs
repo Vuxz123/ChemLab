@@ -40,7 +40,7 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
         public NotebookInterface Notebook { get; private set; }
         public HudView Hud => Notebook.Hud;
         public OptionsMenu Options => Notebook.Options;
-        public PourDialog Pour => Notebook.Pour;
+        public GuessDialog Guess => Notebook.Guess;
         public NameDialog Label => Notebook.Label;
         public FindDialog Find => Notebook.Find;
         public SubstanceDialog Substances => Notebook.Substances;

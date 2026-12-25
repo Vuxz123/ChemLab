@@ -1,4 +1,5 @@
 using com.ethnicthv.chemlab.client.api.core.game;
+using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.engine.mixture;
 
 namespace com.ethnicthv.chemlab.client.game
@@ -14,6 +15,8 @@ namespace com.ethnicthv.chemlab.client.game
         /// <summary> In liters </summary>
         public float MaxVolume { get; set; }
 
+        public SecretContents Secrets { get; } = new();
+
         public LiquidPortion(float maxVolume)
         {
             MaxVolume = maxVolume;
@@ -27,6 +30,11 @@ namespace com.ethnicthv.chemlab.client.game
         public void SetMixtureAndVolume(Mixture mixture, float volume) => (_mixture, _volume) = (mixture, volume);
         public (Mixture mixture, float volume) GetMixtureAndVolume() => (_mixture, _volume);
         public bool IsEmpty() => _mixture == null || _volume <= 0;
-        public void Clear() => SetMixtureAndVolume(null, 0);
+
+        public void Clear()
+        {
+            SetMixtureAndVolume(null, 0);
+            Secrets.Clear();
+        }
     }
 }

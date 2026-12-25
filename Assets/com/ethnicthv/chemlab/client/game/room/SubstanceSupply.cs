@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using com.ethnicthv.chemlab.client.api.core.game;
-using com.ethnicthv.chemlab.client.ui;
 using com.ethnicthv.chemlab.engine.mixture;
 
 namespace com.ethnicthv.chemlab.client.game.room
@@ -27,9 +26,12 @@ namespace com.ethnicthv.chemlab.client.game.room
         /// <summary> Of the pieces of a solid that are taken out </summary>
         public SolidForm Form { get; set; } = SolidForm.Powder;
 
+        public SecretContents Secrets { get; }
+
         public SubstanceSupply(Substance substance)
         {
             _substance = substance;
+            Secrets = substance.Secret == null ? new SecretContents() : new SecretContents(substance);
             if (!substance.IsSolid) _mixture = substance.CreateMixture();
         }
 
@@ -51,7 +53,6 @@ namespace com.ethnicthv.chemlab.client.game.room
 
             var options = Milliliters.Where(amount => amount / 1000f <= room)
                 .Select(amount => ($"Pour {amount} mL", (Action)(() => PourInto(target, amount / 1000f)))).ToList();
-            options.Add(("Pour ...", () => OpenPouringPanel(target)));
             //Note: the container may have changed while the options were open
             options.Add(("Fill up", () => PourInto(target, target.GetMaxVolume() - target.GetVolume())));
             return options;
@@ -74,12 +75,6 @@ namespace com.ethnicthv.chemlab.client.game.room
             //Note: a big container takes more than a whole jar
             for (; amount > Volume; amount -= Volume) ((IMixtureContainer)this).TryPourInto(target, Volume);
             ((IMixtureContainer)this).TryPourInto(target, amount);
-        }
-
-        private void OpenPouringPanel(IMixtureContainer target)
-        {
-            UIManager.Instance.Utility.PouringPanelController.SetupPanel(this, target);
-            UIManager.Instance.Utility.PouringPanelController.OpenPanel();
         }
 
         private static List<(string, Action)> CreateNote(string text)

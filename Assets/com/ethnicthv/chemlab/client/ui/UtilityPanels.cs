@@ -8,7 +8,7 @@ namespace com.ethnicthv.chemlab.client.ui
     /// </summary>
     public class UtilityPanels
     {
-        public IPouringPanelController PouringPanelController { get; }
+        public GuessDialog GuessPanelController { get; }
         public INamingPanelController NamingPanelController { get; }
         public SubstanceDialog SubstancePanelController { get; }
         public FindDialog FindPanelController { get; }
@@ -16,7 +16,7 @@ namespace com.ethnicthv.chemlab.client.ui
 
         public UtilityPanels(NotebookInterface notebook)
         {
-            PouringPanelController = notebook.Pour;
+            GuessPanelController = notebook.Guess;
             NamingPanelController = notebook.Label;
             SubstancePanelController = notebook.Substances;
             FindPanelController = notebook.Find;

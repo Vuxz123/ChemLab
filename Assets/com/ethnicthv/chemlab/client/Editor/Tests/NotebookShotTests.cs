@@ -142,8 +142,8 @@ namespace com.ethnicthv.chemlab.client.tests
                     new Vector2(size.x / 2f, Screen.height - size.y / 2f));
                 preview.Options.OpenPanel();
             });
-            yield return ("pour", () => ShowPour(preview, null));
-            yield return ("pour-error", () => ShowPour(preview, "900"));
+            yield return ("guess", () => ShowGuess(preview, null));
+            yield return ("guess-error", () => ShowGuess(preview, "NaCl"));
             yield return ("name", () =>
             {
                 preview.ShowLaboratory();
@@ -244,14 +244,13 @@ namespace com.ethnicthv.chemlab.client.tests
             foreach (var element in elements) preview.Elements.OpenNewPanel(element);
         }
 
-        private static void ShowPour(NotebookPreview preview, string wrong)
+        private static void ShowGuess(NotebookPreview preview, string wrong)
         {
             preview.ShowLaboratory();
-            preview.Pour.SetupPanel(new PreviewVessel("A", 1, 0.5f), new PreviewVessel("B", 0.25f, 0.1f));
-            preview.Pour.OpenPanel();
+            preview.Guess.OpenPanel(SubstanceCatalog.GetAll(preview.Translator, new Molecule[0]).Where(substance => substance.IsUnknown).ToList());
             if (wrong == null) return;
-            preview.Pour.Root.Q<LabField>("amount").Value = wrong;
-            preview.Pour.Pour();
+            preview.Guess.Root.Q<LabField>("answer").Value = wrong;
+            preview.Guess.Answer();
         }
 
         private static void ShowNewCompound(NotebookPreview preview, string title, string formula, string density, bool isWrong)

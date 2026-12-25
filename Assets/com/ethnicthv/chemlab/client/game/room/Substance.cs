@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using com.ethnicthv.chemlab.client.api.core;
+using com.ethnicthv.chemlab.client.core.game;
+using com.ethnicthv.chemlab.engine.equation;
 using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 
@@ -25,6 +28,10 @@ namespace com.ethnicthv.chemlab.client.game.room
         /// <summary> What the player has to find out, null if the name says it all </summary>
         public string Secret { get; private set; }
 
+        /// <summary> The player has to find it out, and did not until now </summary>
+        public bool IsUnknown => Secret != null && !_isFoundOut;
+
+        private bool _isFoundOut;
         private Indicator _indicator;
         private float _indicatorGrams;
 
@@ -88,6 +95,21 @@ namespace com.ethnicthv.chemlab.client.game.room
         {
             Secret = secret;
             return this;
+        }
+
+        public void FindOut() => _isFoundOut = true;
+
+        /// <param name="answer"> The name or the formula of the substance, as the player writes it </param>
+        /// <returns> Whether it is right </returns>
+        public bool TryFindOut(string answer, ITranslator translator)
+        {
+            answer = answer.Trim();
+            var formula = TextbookFormula.Write(Molecule);
+            var isRight = string.Equals(answer, formula, StringComparison.OrdinalIgnoreCase) ||
+                          string.Equals(answer, MoleculeNames.Get(translator, Molecule), StringComparison.OrdinalIgnoreCase) ||
+                          ChemicalFormula.Count(answer) is { } atoms && ChemicalFormula.HasSameAtoms(atoms, ChemicalFormula.Count(formula));
+            if (isRight) FindOut();
+            return isRight;
         }
 
         public Mixture CreateMixture()

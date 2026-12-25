@@ -81,7 +81,7 @@ namespace com.ethnicthv.chemlab.client.game.room
 
         /// <summary> Another concentration for each game </summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        private static void RenewUnknownAcid()
+        public static void RenewUnknownAcid()
         {
             _unknownAcid = CreateUnknownAcid();
         }
