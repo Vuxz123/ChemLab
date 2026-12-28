@@ -13,7 +13,7 @@ namespace com.ethnicthv.chemlab.client.tests
 {
     public class SubstanceTests
     {
-        private class FakeTranslator : ITranslator
+        internal class FakeTranslator : ITranslator
         {
             private readonly Dictionary<string, string> _map = new();
             public string Translate(string key) => _map.TryGetValue(key, out var value) ? value : key;

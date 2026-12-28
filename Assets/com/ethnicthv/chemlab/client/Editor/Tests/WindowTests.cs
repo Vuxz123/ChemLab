@@ -187,6 +187,14 @@ namespace com.ethnicthv.chemlab.client.tests
         }
 
         [Test]
+        public void Content_WritesAQuestionMarkForTheUnknown()
+        {
+            var window = OpenContent("Sample Tube", (Molecules.Water, 55.5f), (null, 0.25f));
+            CollectionAssert.AreEqual(new[] { "Water 55.5 mol/L", "? 250 mmol/L" }, ReadRows(window, "contents"));
+            Assert.IsFalse(window.Root.Q("contents").Query(className: "lab-row").Last().focusable, "there is nothing to look at");
+        }
+
+        [Test]
         public void Content_WithoutAnything_TellsIt()
         {
             var window = OpenContent("Sample Tube", (Molecules.Water, 55.5f));

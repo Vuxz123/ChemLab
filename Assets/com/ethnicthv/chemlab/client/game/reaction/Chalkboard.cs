@@ -82,9 +82,11 @@ namespace com.ethnicthv.chemlab.client.game.reaction
             {
                 var row = _page.Rows[i];
                 var strength = row is { IsRunning: false } ? WeakStrength : 1;
-                lines[i].Write(row == null ? "" : lines[i].Join(row.Reactants, row.Products, row.Condition));
+                var text = row?.Text ?? default;
+                lines[i].Write(row == null ? "" : lines[i].Join(text.Reactants, text.Products, text.Condition));
                 lines[i].SetStrength(strength);
-                ionicLines[i].Write(row?.Ionic is { } ionic ? ionicLines[i].Join(ionic.Reactants, ionic.Products, "") : "");
+                //Note: the ions tell a weak acid from a strong one
+                ionicLines[i].Write(row?.Equation.Ionic is { } ionic && !text.IsHidden ? ionicLines[i].Join(ionic.Reactants, ionic.Products, "") : "");
                 ionicLines[i].SetStrength(IonicStrength * strength);
             }
         }

@@ -155,6 +155,14 @@ namespace com.ethnicthv.chemlab.client.tests
             for (var i = 0; i < 20; i++) yield return Wait();
             Check(!below.IsEmpty() && Has(below.Secrets), "what condenses forgets what is unknown");
 
+            var jars = Object.FindObjectsByType<SubstanceJar>(FindObjectsSortMode.None);
+            var salt = jars.Single(jar => jar.GetMainTransform().name == "Unknown Salt");
+            spoon.Portion.Clear();
+            spoon.Use(salt.gameObject, 0.1f, 0);
+            Check(Has(spoon.Portion.Secrets), "a spoon forgets that a salt is unknown");
+            salt.GetDropOptions(dish.gameObject).First(option => option.name.StartsWith("Add")).onClick();
+            Check(!dish.IsSolidEmpty() && Has(dish.Secrets), "a dish forgets that a salt is unknown");
+
             foreach (var tool in tools) Object.Destroy(tool);
             yield return Wait();
         }

@@ -4,6 +4,7 @@ using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.editor;
 using com.ethnicthv.chemlab.client.game;
 using com.ethnicthv.chemlab.client.game.device;
+using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
 using NUnit.Framework;
@@ -69,6 +70,36 @@ namespace com.ethnicthv.chemlab.client.tests
             var found = OpticalAnalyzer.Measure(mixture);
             CollectionAssert.AreEqual(new[] { Molecules.Water, Molecules.Ethanol }, found.Select(entry => entry.Molecule));
             Assert.AreEqual(0.5f, found[1].Concentration, 0.001f);
+        }
+
+        [Test]
+        public void Result_DoesNotNameTheUnknown()
+        {
+            var acid = SubstanceCatalog.CreateUnknownAcid(Molecules.HydrochloricAcid);
+            var contents = new SecretContents(acid);
+            var found = new[] { (Molecules.Water, 55f), (Molecules.SodiumIon, 0.2f), (Molecules.Chloride, 0.1f) };
+            CollectionAssert.AreEqual(new[] { (Molecules.Water, 55f), (Molecules.SodiumIon, 0.2f), (null, 0.1f) }, OpticalAnalyzer.Hide(found, contents));
+            acid.FindOut();
+            CollectionAssert.AreEqual(found, OpticalAnalyzer.Hide(found, contents));
+        }
+
+        private class Dish : ISolidSource
+        {
+            public Substance Content;
+            public SecretContents Secrets => new(Content);
+            public Molecule FindSolid() => Content.Molecule;
+            public float TakeSolid(float grams, out float water) => water = 0;
+        }
+
+        [Test]
+        public void Microscope_DoesNotNameTheUnknown()
+        {
+            var salt = SubstanceCatalog.CreateUnknownSalt(Molecules.SodiumChloride);
+            StringAssert.StartsWith("Only small crystals", Microscope.Describe(new Dish { Content = salt }));
+            Assert.AreEqual("Look through", Microscope.Describe(new Dish { Content = new Substance("Salt", Molecules.SodiumChloride) }));
+            salt.FindOut();
+            Assert.AreEqual("Look through", Microscope.Describe(new Dish { Content = salt }));
+            Assert.AreEqual("The dish is empty", Microscope.Describe(null));
         }
 
         [Test]

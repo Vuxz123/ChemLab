@@ -44,7 +44,22 @@ namespace com.ethnicthv.chemlab.client.game.room
         private const float WeakestUnknownAcid = 0.06f;
         private const float StrongestUnknownAcid = 0.18f;
 
-        private static Substance _unknownAcid = CreateUnknownAcid();
+        /// <summary> One of them is in the jar of the unknown acid </summary>
+        public static IReadOnlyList<Molecule> UnknownAcids { get; } = new[] { Molecules.HydrochloricAcid, Molecules.SulfuricAcid, Molecules.AceticAcid };
+
+        /// <summary> One of them is in the jar of the unknown salt. All are white </summary>
+        public static IReadOnlyList<Molecule> UnknownSalts => SaltNames.Keys.ToList();
+
+        private static readonly Dictionary<Molecule, string> SaltNames = new()
+        {
+            [Molecules.SodiumChloride] = "Sodium Chloride", [Molecules.PotassiumChloride] = "Potassium Chloride",
+            [Molecules.PotassiumBromide] = "Potassium Bromide", [Molecules.PotassiumIodide] = "Potassium Iodide",
+            [Molecules.SodiumCarbonate] = "Sodium Carbonate", [Molecules.AmmoniumChloride] = "Ammonium Chloride"
+        };
+
+        private static readonly Random Chance = new();
+        private static Substance _unknownAcid = CreateUnknownAcid(UnknownAcids[0]);
+        private static Substance _unknownSalt = CreateUnknownSalt(UnknownSalts[0]);
 
         private static readonly Molecule[] CommonLiquids =
         {
@@ -72,18 +87,29 @@ namespace com.ethnicthv.chemlab.client.game.room
             return new Substance(name, Molecules.HydrochloricAcid, (Molecules.Proton, moles), (Molecules.Chloride, moles));
         }
 
-        private static Substance CreateUnknownAcid()
+        public static Substance CreateUnknownAcid(Molecule acid)
         {
-            var part = (float)new Random().NextDouble();
-            var moles = WeakestUnknownAcid + part * (StrongestUnknownAcid - WeakestUnknownAcid);
-            return CreateAcid("Unknown Acid", moles).WithSecret($"{moles:0.000} M Hydrochloric Acid");
+            var moles = WeakestUnknownAcid + (float)Chance.NextDouble() * (StrongestUnknownAcid - WeakestUnknownAcid);
+            var (name, dissolved) = acid == Molecules.SulfuricAcid
+                ? ("Sulfuric Acid", new[] { (Molecules.Proton, moles), (Molecules.Hydrogensulfate, moles) })
+                : acid == Molecules.AceticAcid
+                    ? ("Acetic Acid", new[] { (Molecules.AceticAcid, moles) })
+                    : ("Hydrochloric Acid", new[] { (Molecules.Proton, moles), (Molecules.Chloride, moles) });
+            return new Substance("Unknown Acid", acid, dissolved)
+                .WithSecret(FormattableString.Invariant($"{moles:0.000} M {name}"), UnknownAcids.ToArray());
         }
 
-        /// <summary> Another concentration for each game </summary>
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        public static void RenewUnknownAcid()
+        public static Substance CreateUnknownSalt(Molecule salt)
         {
-            _unknownAcid = CreateUnknownAcid();
+            return new Substance("Unknown Salt", salt).WithSecret(SaltNames[salt], UnknownSalts.ToArray());
+        }
+
+        /// <summary> Another acid, concentration and salt for each game </summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        public static void RenewUnknown()
+        {
+            _unknownAcid = CreateUnknownAcid(UnknownAcids[Chance.Next(UnknownAcids.Count)]);
+            _unknownSalt = CreateUnknownSalt(UnknownSalts[Chance.Next(UnknownSalts.Count)]);
         }
 
         /// <summary>
@@ -95,6 +121,8 @@ namespace com.ethnicthv.chemlab.client.game.room
 
             var common = CommonLiquids.Select(Create).Concat(Solutions).Append(_unknownAcid)
                 .Concat(Indicators).Concat(CommonSolids.Select(Create)).ToList();
+            //Note: the cabinets are full, so it is the first one in the storeroom
+            common.Add(_unknownSalt);
             var names = common.Select(substance => substance.Name).ToHashSet();
             var others = molecules.Where(CanBeKept).Select(Create)
                 .OrderBy(substance => substance.Name, StringComparer.OrdinalIgnoreCase)
@@ -108,7 +136,7 @@ namespace com.ethnicthv.chemlab.client.game.room
         /// </summary>
         public static List<Substance> Search(IEnumerable<Substance> substances, string text)
         {
-            return NameSearch.Find(substances, text, substance => substance.Name, substance => substance.Formula);
+            return NameSearch.Find(substances, text, substance => substance.Name, substance => substance.IsUnknown ? "" : substance.Formula);
         }
 
         private static bool CanBeKept(Molecule molecule)

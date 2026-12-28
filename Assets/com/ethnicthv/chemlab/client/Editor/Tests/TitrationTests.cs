@@ -1,5 +1,6 @@
 using System.Linq;
 using com.ethnicthv.chemlab.client.api.core.game;
+using com.ethnicthv.chemlab.client.core.game;
 using com.ethnicthv.chemlab.client.core.game.hand;
 using com.ethnicthv.chemlab.client.editor;
 using com.ethnicthv.chemlab.client.game;
@@ -163,10 +164,56 @@ namespace com.ethnicthv.chemlab.client.tests
         {
             var acid = Find("Unknown Acid");
             Assert.AreSame(acid, Find("Unknown Acid"));
-            var moles = acid.CreateMixture().GetMoles(Molecules.Proton);
-            Assert.That(moles, Is.InRange(0.06f, 0.18f));
-            StringAssert.StartsWith($"{moles:0.000} M", acid.Secret);
             Assert.IsNull(Find("0.100 M Hydrochloric Acid").Secret);
+        }
+
+        [TestCase("hydrochloric_acid", "Hydrochloric Acid", "HCl")]
+        [TestCase("sulfuric_acid", "Sulfuric Acid", "H2SO4")]
+        [TestCase("acetic_acid", "Acetic Acid", "CH3COOH")]
+        public void UnknownAcid_CanBeEachOfThem(string id, string name, string formula)
+        {
+            var molecule = SubstanceCatalog.UnknownAcids.Single(entry => entry.GetFullID().EndsWith(id));
+            var acid = SubstanceCatalog.CreateUnknownAcid(molecule);
+            Assert.AreEqual("Unknown Acid", acid.Name);
+            StringAssert.IsMatch(@"^0\.\d{3} M " + name + "$", acid.Secret);
+            var mixture = acid.CreateMixture();
+            var moles = new[] { Molecules.Chloride, Molecules.Hydrogensulfate, Molecules.AceticAcid }.Sum(part => mixture.GetMoles(part));
+            Assert.That(moles, Is.InRange(0.06f, 0.18f));
+            StringAssert.StartsWith(moles.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture), acid.Secret);
+            CollectionAssert.AreEqual(SubstanceCatalog.UnknownAcids, acid.Candidates);
+            Assert.IsTrue(acid.TryFindOut(formula, new SubstanceTests.FakeTranslator()));
+        }
+
+        [Test]
+        public void UnknownSalt_CanBeEachOfThem()
+        {
+            foreach (var molecule in SubstanceCatalog.UnknownSalts)
+            {
+                var salt = SubstanceCatalog.CreateUnknownSalt(molecule);
+                Assert.IsTrue(salt.IsSolid && salt.IsUnknown);
+                Assert.AreEqual(Find(salt.Secret).Molecule, molecule);
+                CollectionAssert.AreEqual(SubstanceCatalog.UnknownSalts, salt.Candidates);
+                Assert.AreEqual(SolidColors.Get(SubstanceCatalog.UnknownSalts[0]), SolidColors.Get(molecule), "the color of the jar tells it");
+            }
+        }
+
+        [Test]
+        public void NewGames_ChangeTheUnknown()
+        {
+            var secrets = Enumerable.Range(0, 60).Select(_ =>
+            {
+                SubstanceCatalog.RenewUnknown();
+                return (Acid: Find("Unknown Acid").Molecule, Salt: Find("Unknown Salt").Molecule);
+            }).ToList();
+            CollectionAssert.AreEquivalent(SubstanceCatalog.UnknownAcids, secrets.Select(entry => entry.Acid).Distinct());
+            CollectionAssert.AreEquivalent(SubstanceCatalog.UnknownSalts, secrets.Select(entry => entry.Salt).Distinct());
+        }
+
+        [Test]
+        public void Search_DoesNotTellTheUnknown()
+        {
+            foreach (var formula in new[] { "HCl", "H2SO4", "CH3COOH", "NaCl", "KCl", "KBr", "KI", "Na2CO3", "NH4Cl" })
+                Assert.That(SubstanceCatalog.Search(SubstanceTests.GetAll(), formula).Select(substance => substance.Name), Has.None.StartsWith("Unknown"));
         }
 
         [Test]

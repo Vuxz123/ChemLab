@@ -31,6 +31,9 @@ namespace com.ethnicthv.chemlab.client.game.room
         /// <summary> The player has to find it out, and did not until now </summary>
         public bool IsUnknown => Secret != null && !_isFoundOut;
 
+        /// <summary> Everything that it could be, for a player who has not found it out </summary>
+        public IReadOnlyList<Molecule> Candidates { get; private set; }
+
         private bool _isFoundOut;
         private Indicator _indicator;
         private float _indicatorGrams;
@@ -91,9 +94,12 @@ namespace com.ethnicthv.chemlab.client.game.room
             };
         }
 
-        public Substance WithSecret(string secret)
+        /// <param name="secret"> The answer </param>
+        /// <param name="candidates"> What it could be in another game, as the player must not see a difference between them </param>
+        public Substance WithSecret(string secret, params Molecule[] candidates)
         {
             Secret = secret;
+            Candidates = candidates.Length > 0 ? candidates : new[] { Molecule };
             return this;
         }
 

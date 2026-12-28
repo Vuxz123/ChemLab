@@ -32,9 +32,15 @@ namespace com.ethnicthv.chemlab.client.ui.notebook
             SetTitle(title);
             LabField.SetText(_message, found.Count == 0 ? UiText.NothingMeasured : null);
             _list.Clear();
-            foreach (var (molecule, concentration) in found)
-                _list.Add(LabRow.MakeChoice(CompoundDetails.WriteName(_translator, molecule), Amount.WriteConcentration(concentration),
-                    () => _openMolecule(molecule)));
+            foreach (var (molecule, concentration) in found) _list.Add(MakeRow(molecule, Amount.WriteConcentration(concentration)));
+        }
+
+        private VisualElement MakeRow(Molecule molecule, string amount)
+        {
+            if (molecule != null) return LabRow.MakeChoice(CompoundDetails.WriteName(_translator, molecule), amount, () => _openMolecule(molecule));
+            var row = LabRow.Make();
+            LabRow.Bind(row, UiText.Unknown, amount);
+            return row;
         }
     }
 }

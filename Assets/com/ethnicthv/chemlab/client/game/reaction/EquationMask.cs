@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.engine.equation;
+using com.ethnicthv.chemlab.engine.molecule;
 
 namespace com.ethnicthv.chemlab.client.game.reaction
 {
@@ -18,33 +19,57 @@ namespace com.ethnicthv.chemlab.client.game.reaction
         private static readonly Regex Tag = new("<sup>.*?</sup>|<.*?>");
         private static readonly Regex Element = new("[A-Z][a-z]?");
         private static readonly Regex Arrow = new("[↓↑]$");
+        private static readonly Regex Count = new(@"^\d+");
 
-        /// <param name="side"> Of an equation, with rich tags </param>
-        public static string Hide(string side, IReadOnlyList<Substance> unknown) => Hide(side, Plus, unknown);
-
-        /// <param name="condition"> What is written above the arrow </param>
-        public static string HideCondition(string condition, IReadOnlyList<Substance> unknown) => Hide(condition, Comma, unknown);
-
-        private static string Hide(string text, string separator, IReadOnlyList<Substance> unknown)
+        /// <param name="contents"> What the player put into the vessel </param>
+        /// <returns> The sides and the condition as they are written, with rich tags </returns>
+        public static (string Reactants, string Products, string Condition, bool IsHidden) Hide(ReactionEquation equation, SecretContents contents)
         {
-            if (unknown.Count == 0 || text.Length == 0) return text;
-            var secrets = unknown.Select(substance => FindElements(TextbookFormula.Write(substance.Molecule))).ToList();
-            //Note: how many of it take part would tell something too, but what falls or leaves can be seen
-            return string.Join(separator, text.Split(separator)
-                .Select(term => secrets.Any(secret => Tells(term, secret)) ? Unknown + Arrow.Match(term).Value : term));
+            return Hide(equation.Reactants, equation.Products, equation.Condition, contents);
         }
 
-        //Note: a salt tells which acid it was made of, but water does not
-        private static bool Tells(string term, HashSet<string> secret)
+        public static (string Reactants, string Products, string Condition, bool IsHidden) Hide(string reactants, string products,
+            string condition, SecretContents contents)
         {
-            var elements = FindElements(Tag.Replace(term, ""));
-            var telling = secret.Where(element => element is not ("H" or "O")).ToList();
-            return telling.Count > 0 ? telling.Any(elements.Contains) : elements.SetEquals(secret);
+            var telling = FindTelling(contents);
+            if (telling.Count == 0) return (reactants, products, condition, false);
+
+            var (left, right) = (Hide(reactants, Plus, telling, contents), Hide(products, Plus, telling, null));
+            var above = Hide(condition, Comma, telling, contents);
+            if (left == reactants && right == products && above == condition) return (reactants, products, condition, false);
+            //Note: how many take part would tell an acid with two protons from one with one
+            return (RemoveCounts(left), RemoveCounts(right), above, true);
         }
 
-        private static HashSet<string> FindElements(string formula)
+        /// <param name="known"> What can be written as it came from a labelled jar. Not for products, as they would tell what
+        /// they were made of. Can be null </param>
+        private static string Hide(string text, string separator, HashSet<string> telling, SecretContents known)
         {
-            return Element.Matches(formula).Select(match => match.Value).ToHashSet();
+            return string.Join(separator, text.Split(separator).Select(term =>
+            {
+                var formula = Arrow.Replace(Count.Replace(Tag.Replace(term, ""), ""), "");
+                var isHidden = FindElements(formula).Any(telling.Contains) && known?.IsKnown(formula) != true;
+                //Note: what falls or leaves can be seen
+                return isHidden ? Unknown + Arrow.Match(term).Value : term;
+            }));
         }
+
+        private static string RemoveCounts(string side) => string.Join(Plus, side.Split(Plus).Select(term => Count.Replace(term, "")));
+
+        /// <returns> Whether this molecule could be a part of what the player has to find out </returns>
+        public static bool Tells(Molecule molecule, SecretContents contents)
+        {
+            return FindElements(TextbookFormula.Write(molecule)).Any(FindTelling(contents).Contains);
+        }
+
+        //Note: of everything that it could be. If only the right one was hidden, the place of the question marks would tell it
+        private static HashSet<string> FindTelling(SecretContents contents)
+        {
+            return contents.FindUnknown().SelectMany(substance => substance.Candidates)
+                .SelectMany(molecule => FindElements(TextbookFormula.Write(molecule)))
+                .Where(element => element is not ("H" or "O")).ToHashSet();
+        }
+
+        private static IEnumerable<string> FindElements(string formula) => Element.Matches(formula).Select(match => match.Value);
     }
 }

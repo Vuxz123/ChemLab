@@ -178,7 +178,7 @@ namespace com.ethnicthv.chemlab.client.tests
             board.Follow("Beaker", _object.transform, _log);
             string Read(int line) => board.GetComponentsInChildren<TextMeshPro>()[line].text;
             Assert.That(Read(1), Does.StartWith("NaOH + ? ").And.EndsWith("? + H<sub>2</sub>O"));
-            Assert.That(Read(2), Does.StartWith("H<sup>+</sup> + OH<sup>-</sup>"));
+            Assert.AreEqual("", Read(2), "ions tell a weak acid from a strong one");
             CollectionAssert.AreEqual(new[] { acid }, board.Page.FindUnknown());
             var chalk = AssetDatabase.LoadAssetAtPath<GameObject>(LabToolBuilder.ToolFolder + "Chalk.prefab").GetComponentInChildren<Chalk>();
             Assert.AreEqual("Write what the ? is", chalk.GetUse(board.gameObject, out _));
@@ -199,20 +199,65 @@ namespace com.ethnicthv.chemlab.client.tests
             _log.Secrets.Clear();
             var page = new BoardPage();
             page.Update(_log.Entries);
-            Assert.AreEqual("NaOH + ?", page.Rows[0].Reactants);
+            Assert.AreEqual("NaOH + ?", page.Rows[0].Text.Reactants);
         }
 
-        [TestCase("Zn + 2HCl", "Zn + ?")]
-        [TestCase("ZnCl<sub>2</sub> + H<sub>2</sub>↑", "? + H<sub>2</sub>↑")]
-        [TestCase("AgCl↓ + HNO<sub>3</sub>", "?↓ + HNO<sub>3</sub>")]
-        [TestCase("FeCl<sub>3</sub> + 3H<sub>2</sub>O", "? + 3H<sub>2</sub>O")]
-        [TestCase("Fe(OH)<sub>3</sub> + 3HCl", "Fe(OH)<sub>3</sub> + ?")]
-        [TestCase("Ag<sup>+</sup> + Cl<sup>-</sup>", "Ag<sup>+</sup> + ?")]
-        [TestCase("C<sub>6</sub>H<sub>6</sub> + CaO", "C<sub>6</sub>H<sub>6</sub> + CaO")]
-        public void Mask_HidesWhatTellsTheSecret(string side, string expected)
+        private static string Hide(string reactants, string products, Substance unknown, params Substance[] known)
         {
-            Assert.AreEqual(expected, EquationMask.Hide(side, new[] { CreateUnknown() }));
-            Assert.AreEqual(side, EquationMask.Hide(side, new Substance[0]));
+            var contents = new SecretContents(known);
+            contents.Add(new SecretContents(unknown));
+            var text = EquationMask.Hide(reactants, products, "", contents);
+            return text.Reactants + " = " + text.Products;
+        }
+
+        private static Substance Label(Molecule molecule) => new("label", molecule);
+
+        [TestCase("Zn + 2HCl", "ZnCl<sub>2</sub> + H<sub>2</sub>↑", "Zn + ? = ? + H<sub>2</sub>↑")]
+        [TestCase("NaOH + HCl", "NaCl + H<sub>2</sub>O", "NaOH + ? = ? + H<sub>2</sub>O")]
+        [TestCase("2NaOH + H<sub>2</sub>SO<sub>4</sub>", "Na<sub>2</sub>SO<sub>4</sub> + 2H<sub>2</sub>O", "NaOH + ? = ? + H<sub>2</sub>O")]
+        [TestCase("NaOH + CH<sub>3</sub>COOH", "CH<sub>3</sub>COONa + H<sub>2</sub>O", "NaOH + ? = ? + H<sub>2</sub>O")]
+        [TestCase("FeCl<sub>3</sub> + 3H<sub>2</sub>O", "Fe(OH)<sub>3</sub> + 3HCl", "? + H<sub>2</sub>O = Fe(OH)<sub>3</sub> + ?")]
+        public void Mask_IsTheSameForEveryAcid(string reactants, string products, string expected)
+        {
+            Assert.AreEqual(expected, Hide(reactants, products, SubstanceCatalog.CreateUnknownAcid(Molecules.HydrochloricAcid)));
+            Assert.AreEqual(expected, Hide(reactants, products, SubstanceCatalog.CreateUnknownAcid(Molecules.AceticAcid)));
+        }
+
+        [TestCase("AgNO<sub>3</sub> + NaCl", "AgCl↓ + NaNO<sub>3</sub>", "AgNO<sub>3</sub> + ? = ?↓ + ?")]
+        [TestCase("AgNO<sub>3</sub> + KI", "AgI↓ + KNO<sub>3</sub>", "AgNO<sub>3</sub> + ? = ?↓ + ?")]
+        [TestCase("NaOH + NH<sub>4</sub>Cl", "NaCl + NH<sub>3</sub>↑ + H<sub>2</sub>O", "NaOH + ? = ? + ?↑ + H<sub>2</sub>O")]
+        public void Mask_ShowsWhatCameFromALabelledJar(string reactants, string products, string expected)
+        {
+            var known = new[] { Label(Molecules.SilverNitrate), Label(Molecules.SodiumHydroxide) };
+            foreach (var salt in SubstanceCatalog.UnknownSalts)
+                Assert.AreEqual(expected, Hide(reactants, products, SubstanceCatalog.CreateUnknownSalt(salt), known));
+        }
+
+        [Test]
+        public void Mask_DoesNotTellAProductThatIsAlsoInALabelledJar()
+        {
+            var text = Hide("NaOH + HCl", "NaCl + H<sub>2</sub>O", SubstanceCatalog.CreateUnknownAcid(Molecules.HydrochloricAcid), Label(Molecules.SodiumChloride));
+            Assert.AreEqual("NaOH + ? = ? + H<sub>2</sub>O", text);
+        }
+
+        [Test]
+        public void Mask_LeavesTheRestAsItIs()
+        {
+            var acid = SubstanceCatalog.CreateUnknownAcid(Molecules.HydrochloricAcid);
+            Assert.AreEqual("2Mg + O<sub>2</sub> = 2MgO", Hide("2Mg + O<sub>2</sub>", "2MgO", acid));
+            acid.FindOut();
+            Assert.AreEqual("Zn + 2HCl = ZnCl<sub>2</sub> + H<sub>2</sub>↑", Hide("Zn + 2HCl", "ZnCl<sub>2</sub> + H<sub>2</sub>↑", acid));
+        }
+
+        [Test]
+        public void Jars_TellWhatIsInThemOnlyWithALabel()
+        {
+            IMixtureContainer known = new SubstanceSupply(new Substance("Water", Molecules.Water));
+            IMixtureContainer unknown = new SubstanceSupply(SubstanceCatalog.CreateUnknownAcid(Molecules.SulfuricAcid));
+            Assert.IsTrue(known.Secrets.IsKnown("H2O"));
+            Assert.IsFalse(unknown.Secrets.IsKnown("H2SO4"));
+            unknown.Secrets.FindUnknown().Single().FindOut();
+            Assert.IsTrue(unknown.Secrets.IsKnown("H2SO4"));
         }
 
         [Test]

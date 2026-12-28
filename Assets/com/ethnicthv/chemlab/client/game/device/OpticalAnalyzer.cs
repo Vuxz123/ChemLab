@@ -3,6 +3,8 @@ using System.Linq;
 using com.ethnicthv.chemlab.client.api.core.game;
 using com.ethnicthv.chemlab.client.core.game.hand;
 using com.ethnicthv.chemlab.client.game.effect;
+using com.ethnicthv.chemlab.client.game.reaction;
+using com.ethnicthv.chemlab.client.game.room;
 using com.ethnicthv.chemlab.client.ui;
 using com.ethnicthv.chemlab.engine.mixture;
 using com.ethnicthv.chemlab.engine.molecule;
@@ -12,7 +14,8 @@ using UnityEngine;
 namespace com.ethnicthv.chemlab.client.game.device
 {
     /// <summary>
-    /// Sends light through a small sample, and tells what is dissolved in it and how much. It does not care about labels.
+    /// Sends light through a small sample, and tells what is dissolved in it and how much. It does not care about labels,
+    /// but leaves it to the player to name what came from an unlabelled jar.
     /// </summary>
     public class OpticalAnalyzer : MonoBehaviour, IControlPanel, IGauge
     {
@@ -28,6 +31,7 @@ namespace com.ethnicthv.chemlab.client.game.device
         [SerializeField] private float duration = 5;
 
         private List<(Molecule Molecule, float Concentration)> _found;
+        private readonly SecretContents _contents = new();
         private string _title;
         private float _rest;
         private bool _wasCloudy;
@@ -62,7 +66,7 @@ namespace com.ethnicthv.chemlab.client.game.device
             if (IsRunning) return;
             if (_found != null)
             {
-                UIManager.Instance.ContentPanelController.SetupResult(_title, _found);
+                UIManager.Instance.ContentPanelController.SetupResult(_title, Hide(_found, _contents));
                 UIManager.Instance.ContentPanelController.OpenPanel();
                 return;
             }
@@ -85,6 +89,12 @@ namespace com.ethnicthv.chemlab.client.game.device
                 .OrderByDescending(entry => entry.Concentration).ToList();
         }
 
+        /// <returns> The same, but without a molecule where it would tell what the player has to find out </returns>
+        public static List<(Molecule Molecule, float Concentration)> Hide(IEnumerable<(Molecule Molecule, float Concentration)> found, SecretContents contents)
+        {
+            return found.Select(entry => EquationMask.Tells(entry.Molecule, contents) ? (null, entry.Concentration) : entry).ToList();
+        }
+
         private void Update()
         {
             Run(Time.deltaTime);
@@ -103,6 +113,8 @@ namespace com.ethnicthv.chemlab.client.game.device
             var sample = Sample;
             //Note: it could have dried up meanwhile. What lies on the bottom is below the light
             if (sample == null || sample.IsEmpty()) return;
+            _contents.Clear();
+            _contents.Add(sample.Secrets);
             _found = Measure(sample.GetPourableMixture() ?? sample.GetMixture());
             _wasCloudy = _found == null;
             _title = ToolDescription.GetName(holder.Tool.GetComponentInChildren<IInteractable>());

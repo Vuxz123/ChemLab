@@ -425,13 +425,14 @@ namespace com.ethnicthv.chemlab.client.tests
             ReleaseEnter(layer);
             yield return Settle();
             Check(answer.Error == UiText.WrongAnswer, "a wrong answer is not refused");
-            Type(layer, "HCl");
+            var right = acid.Secret.Substring(8);
+            Type(layer, right);
             yield return Settle();
-            Check(answer.Value == "HCl", $"after a wrong answer, typing HCl wrote '{answer.Value}'");
+            Check(answer.Value == right, $"after a wrong answer, typing {right} wrote '{answer.Value}'");
             PressEnter(layer);
             yield return Settle();
             Check(!stack.IsViewOpen && !acid.IsUnknown, "the right answer is not taken");
-            SubstanceCatalog.RenewUnknownAcid();
+            SubstanceCatalog.RenewUnknown();
             layer.RemoveFromHierarchy();
         }
 

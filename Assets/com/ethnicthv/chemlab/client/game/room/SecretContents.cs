@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
+using com.ethnicthv.chemlab.engine.equation;
 
 namespace com.ethnicthv.chemlab.client.game.room
 {
     /// <summary>
-    /// The substances in a vessel that came from a jar which does not tell what is in it. They go
-    /// with everything that leaves it: liquids, gases and solids.
+    /// The substances of the jars that something in a vessel came from. Some jars do not tell what is in them. It goes with
+    /// everything that leaves the vessel: liquids, gases and solids.
     /// </summary>
     public class SecretContents
     {
@@ -18,6 +19,12 @@ namespace com.ethnicthv.chemlab.client.game.room
 
         /// <summary> The ones that the player has not found out until now </summary>
         public IReadOnlyList<Substance> FindUnknown() => _substances.Where(substance => substance.IsUnknown).ToList();
+
+        /// <returns> Whether a substance with this formula was put in, and the player knows it </returns>
+        public bool IsKnown(string formula)
+        {
+            return _substances.Any(substance => !substance.IsUnknown && TextbookFormula.Write(substance.Molecule) == formula);
+        }
 
         /// <param name="other"> Null if it comes from something that does not remember it </param>
         public void Add(SecretContents other)

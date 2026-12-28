@@ -28,16 +28,18 @@ Trong `Assets/com/ethnicthv/chemlab/client`:
 | `game/room/Substance.cs` | `Secret`, `IsUnknown`, `FindOut`, `TryFindOut` (so tên hoặc công thức) |
 | `game/room/SecretContents.cs` | các chất giấu tên mà một bình đã nhận |
 | `api/core/game/IMixtureContainer.cs` | `Secrets`, được `TryPourInto` chuyển đi theo chất lỏng |
-| `game/reaction/EquationMask.cs` | đổi các chất làm lộ đáp án thành `?` |
+| `game/reaction/EquationMask.cs` | đổi các chất làm lộ đáp án thành `?`; máy đo quang và kính hiển vi cũng hỏi ở đây |
+| `game/room/SubstanceCatalog.cs` | danh sách axit và muối giấu tên, `RenewUnknown` chọn lại |
 | `game/reaction/BoardPage.cs`, `Chalkboard.cs` | các dòng trên bảng, viết lại mỗi khung hình |
 | `game/tool/Chalk.cs`, `ui/notebook/GuessDialog.cs` | chạm phấn vào bảng để khai |
 
 Vật chứa mới cần có một `SecretContents`, xóa nó khi rỗng, và nhận chất lỏng qua `TryPourInto`. Thứ cho hoặc nhận chất rắn, khí thì khai `Secrets` của `ISolidSource`, `ISolidReceiver`, `ISolidPile`, `IGasReceiver` (test: `SecretContentsTests`).
 
 ## Agent tự quyết, người dùng chưa xác nhận
-- Mọi chất chứa nguyên tố của chất giấu tên (trừ H và O) đều thành `?`, kể cả muối clorua từ lọ có nhãn.
-- `?` không kèm hệ số, nhưng giữ mũi tên kết tủa và khí.
-- "Start over" đổi nồng độ của Unknown Acid và coi nó là chưa biết trở lại.
+- Mọi chất chứa nguyên tố của bất kỳ đáp án nào có thể có (trừ H và O) đều thành `?`. Ngoại lệ: chất tham gia lấy từ lọ có nhãn.
+- Phương trình còn `?` thì không có hệ số và dòng ion rút gọn, nhưng giữ mũi tên kết tủa và khí.
+- Kính hiển vi không mở trang chất khi chất đó chưa khai.
+- "Start over" chọn lại chất của Unknown Acid và Unknown Salt, và coi chúng là chưa biết trở lại.
 
 ## Hạn chế đã biết
 - Không chặn đoán mò.
@@ -58,5 +60,5 @@ Việc mới lấy `master` làm gốc.
 
 ## Việc tiếp theo
 - Người dùng đang chơi thử bản `f699136`, chưa có phản hồi.
-- `docs/superpowers/specs/2026-12-25-unknown-samples-design.md` (lọ giấu tên đổi chất mỗi ván) chờ người dùng duyệt. Đừng viết code trước khi được duyệt.
+- Lọ giấu tên đổi chất mỗi ván đã làm, xem `docs/superpowers/specs/2026-12-25-unknown-samples-design.md`. Phiên Engine viết test nhận biết cho các cặp chất. Muốn thêm muối thì thêm vào `SubstanceCatalog.SaltNames`.
 - `UIManager.Instance.Faint` (mờ mắt, tỉnh dậy) đã sẵn sàng, chờ phiên Gameplay gọi khi làm khí độc.

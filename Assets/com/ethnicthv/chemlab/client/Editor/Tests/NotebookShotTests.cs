@@ -153,7 +153,7 @@ namespace com.ethnicthv.chemlab.client.tests
                 preview.Faint.WakeUp("You fainted", "There was too much chlorine in the air. Work with it in the fume hood, and leave the room when you start to cough.", null);
             });
             yield return ("guess", () => ShowGuess(preview, null));
-            yield return ("guess-error", () => ShowGuess(preview, "NaCl"));
+            yield return ("guess-error", () => ShowGuess(preview, "H2O"));
             yield return ("name", () =>
             {
                 preview.ShowLaboratory();
@@ -184,6 +184,7 @@ namespace com.ethnicthv.chemlab.client.tests
                 Molecules.Chloride, Molecules.Ethanol, Molecules.Copper));
             yield return ("content-long", () => ShowContent(preview, LongName,
                 Molecule.GetAllMolecules().Where(molecule => molecule != Molecules.Water).Take(30).Append(longest).Distinct().ToArray()));
+            yield return ("content-unknown", () => ShowContent(preview, "Sample Tube", Molecules.Water, null, Molecules.Proton));
             yield return ("content-empty", () => ShowContent(preview, "Beaker"));
             yield return ("tablet", () => ShowTablet(preview, "home"));
             yield return ("tablet-moles", () => ShowTablet(preview, "moles"));

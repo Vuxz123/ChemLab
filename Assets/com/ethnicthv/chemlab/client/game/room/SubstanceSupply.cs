@@ -32,7 +32,7 @@ namespace com.ethnicthv.chemlab.client.game.room
         public SubstanceSupply(Substance substance)
         {
             _substance = substance;
-            Secrets = substance.Secret == null ? new SecretContents() : new SecretContents(substance);
+            Secrets = new SecretContents(substance);
             if (!substance.IsSolid) _mixture = substance.CreateMixture();
         }
 
@@ -63,8 +63,13 @@ namespace com.ethnicthv.chemlab.client.game.room
             if (target is ISolidReceiver receiver && !receiver.CanReceive(molecule, out var problem)) return CreateNote(problem);
             if (target is not IMixtureContainer && !container.IsSolidEmpty() && !container.ContainsSolidMolecule(molecule))
                 return CreateNote("There is another solid");
-            return Helpings.Select(helping => ($"Add {helping.Name} of {Form.Name.ToLower()}", (Action)(() =>
-                container.AddSolidMolecule(molecule, helping.Grams * GetInaccuracy() / molecule.GetMass(), Form)))).ToList();
+            return Helpings.Select(helping => ($"Add {helping.Name} of {Form.Name.ToLower()}", (Action)(() => Add(container, helping.Grams)))).ToList();
+        }
+
+        private void Add(ISolidContainer container, float grams)
+        {
+            container.AddSolidMolecule(_substance.Molecule, grams * GetInaccuracy() / _substance.Molecule.GetMass(), Form);
+            (container as ISolidReceiver)?.Secrets?.Add(Secrets);
         }
 
         private void PourInto(IMixtureContainer target, float amount)

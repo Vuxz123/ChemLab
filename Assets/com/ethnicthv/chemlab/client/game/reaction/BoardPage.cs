@@ -22,12 +22,8 @@ namespace com.ethnicthv.chemlab.client.game.reaction
             /// <summary> What the player had to find out in the vessel </summary>
             public SecretContents Secrets { get; } = new();
 
-            public string Reactants => EquationMask.Hide(Equation.Reactants, Secrets.FindUnknown());
-            public string Products => EquationMask.Hide(Equation.Products, Secrets.FindUnknown());
-            public string Condition => EquationMask.HideCondition(Equation.Condition, Secrets.FindUnknown());
-
-            public (string Reactants, string Products)? Ionic => Equation.Ionic is not { } ionic ? null
-                : (EquationMask.Hide(ionic.Reactants, Secrets.FindUnknown()), EquationMask.Hide(ionic.Products, Secrets.FindUnknown()));
+            /// <summary> As far as the player knows it </summary>
+            public (string Reactants, string Products, string Condition, bool IsHidden) Text => EquationMask.Hide(Equation, Secrets);
         }
 
         /// <summary> Null where nothing is written </summary>
@@ -39,8 +35,7 @@ namespace com.ethnicthv.chemlab.client.game.reaction
         /// <returns> What the player has to find out to read everything, empty if nothing is hidden </returns>
         public IReadOnlyList<Substance> FindUnknown()
         {
-            return _rows.Where(row => row != null && (row.Reactants != row.Equation.Reactants || row.Products != row.Equation.Products ||
-                                                      row.Condition != row.Equation.Condition))
+            return _rows.Where(row => row is { Text: { IsHidden: true } })
                 .SelectMany(row => row.Secrets.FindUnknown()).Distinct().ToList();
         }
 

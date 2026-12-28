@@ -90,7 +90,7 @@ namespace com.ethnicthv.chemlab.client.ui
             var engine = ChemLabEngine.Instance;
             Destroy(engine.gameObject);
             while (engine != null) yield return null;
-            SubstanceCatalog.RenewUnknownAcid();
+            SubstanceCatalog.RenewUnknown();
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
