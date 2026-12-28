@@ -11,6 +11,8 @@ namespace com.ethnicthv.chemlab.engine.molecule
     {
         private const int White = unchecked((int)0xFFFFFFFF);
         private const int Black = unchecked((int)0xFF282828);
+        private const int PaleYellow = unchecked((int)0xFFF0E070);
+        private const int Cream = unchecked((int)0xFFF4EFC4);
 
         // How much of the color of the ion is in the salt, as a powder is paler
         private const float SaltStrength = 0.6f;
@@ -31,6 +33,9 @@ namespace com.ethnicthv.chemlab.engine.molecule
         public static int FindForSalt(Molecule salt)
         {
             var ions = salt.Ions.Select(entry => entry.Ion).ToList();
+            //Note: neither of the ions has a color, but the crystals do. Only how they look, not measured
+            if (ions.Contains(Molecules.SilverIon) && ions.Contains(Molecules.Iodide)) return PaleYellow;
+            if (ions.Contains(Molecules.SilverIon) && ions.Contains(Molecules.Carbonate)) return Cream;
             if (ions.Any(ion => IsSulfide(ion) || ion == Molecules.Oxide) && ions.Any(IsHeavyMetal)) return Black;
 
             var colored = ions.FirstOrDefault(ion => ion.GetCharge() > 0 && HasColor(ion));
